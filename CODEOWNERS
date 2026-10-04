@@ -1,0 +1,53 @@
+# CODEOWNERS: one owner per unit (docs/TEAM-SPLIT.md Section 2, AGENTS.md Section 2).
+# Later lines override earlier ones. GitHub asks ONE listed owner per matching line to approve, so
+# lines with several owners mean "any of them can approve". The rule that a contract change needs
+# EVERY affected owner (AGENTS.md Section 5) is a team agreement; this file cannot enforce it.
+#
+#   Member A Rhea     @RheaParthiban    Backend + Integration
+#   Member B Aniket   @aniket-kHegde    AI Agents
+#   Member C Varun    @varunaditya27    Data + RAG
+#   Member D Anushka  @annuushkaa       Transcription
+#   Member E Vishruth @SOFS-Sama        Frontend
+
+# Default: shared files (README, ARCHITECTURE, AGENTS.md, CLAUDE.md, docs/TEAM-SPLIT.md, workflow docs).
+# Member A merges as integration lead, but changes here need the group (AGENTS.md Section 5).
+*                                   @RheaParthiban
+
+# Member A: Backend + Integration
+/backend/                           @RheaParthiban
+/docker-compose.yml                 @RheaParthiban
+/.env.example                       @RheaParthiban
+/CODEOWNERS                         @RheaParthiban
+/docs/BACKEND-API.md                @RheaParthiban
+
+# Member B: AI Agents
+/ai-service/app/generate/           @aniket-kHegde
+/ai-service/app/agents/             @aniket-kHegde
+/ai-service/app/prompts/            @aniket-kHegde
+/ai-service/app/llm/                @aniket-kHegde
+
+# Member C: Data + RAG
+/ai-service/app/retrieval/          @varunaditya27
+/ai-service/app/curriculum/         @varunaditya27
+/data/                              @varunaditya27
+
+# ai-service files outside the four directories above (main.py, Dockerfile, requirements, tests, shared
+# config). The ownership table does not assign these. Both owners are listed until the group decides.
+/ai-service/                        @aniket-kHegde @varunaditya27
+/docs/AI-SERVICE.md                 @aniket-kHegde @varunaditya27
+
+# Member D: Transcription
+/transcription-service/             @annuushkaa
+/docs/TRANSCRIPTION-SERVICE.md      @annuushkaa
+
+# Member E: Frontend
+/frontend/                          @SOFS-Sama
+
+# Contracts: the provider drafts, every consumer reviews (contracts/README.md).
+/contracts/                                      @RheaParthiban
+/contracts/openapi/backend.yaml                  @RheaParthiban @SOFS-Sama
+/contracts/openapi/ai-service.yaml               @RheaParthiban @aniket-kHegde @varunaditya27
+/contracts/openapi/transcription.yaml            @RheaParthiban @annuushkaa
+/contracts/retrieval-interface.md                @aniket-kHegde @varunaditya27
+/contracts/schemas/                              @RheaParthiban @aniket-kHegde @varunaditya27 @annuushkaa @SOFS-Sama
+/contracts/DECISIONS.md                          @RheaParthiban @aniket-kHegde @varunaditya27 @annuushkaa @SOFS-Sama

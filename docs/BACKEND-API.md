@@ -1,0 +1,356 @@
+<div align="center">
+
+# BACKEND API SERVICE
+
+**FastAPI Server • User Interactions • Orchestration**
+
+</div>
+
+## Overview
+
+The Backend API Service is the primary HTTP interface for the Mosaic platform. It handles 
+user authentication, content management, job orchestration, and coordinates between frontend, 
+AI Service, and Transcription Service.
+
+---
+
+## Purpose
+
+**Who uses it?** Frontend application and internal services  
+**What it does?** User management, content storage and versioning, job orchestration, teacher review workflow  
+**Why separate?** Clear separation between user-facing API and AI processing  
+
+---
+
+## Architecture
+
+```mermaid
+graph LR
+    FE["Frontend<br/>Next.js"]
+    BE["Backend API<br/>FastAPI"]
+    
+    AI["AI Service"]
+    TR["Transcription Service"]
+    
+    PG["PostgreSQL"]
+    
+    FE -->|HTTP + SSE| BE
+    BE -->|HTTP| AI
+    BE -->|HTTP| TR
+    
+    BE -->|Read/Write| PG
+```
+
+Backend does **not** access Neo4j or ChromaDB. All curriculum queries go through the AI service.
+
+**Responsibilities:**
+- ✅ User authentication (JWT in httpOnly cookies; same-origin via the Next.js proxy)
+- ✅ Learning context management
+- ✅ Content storage and versioning
+- ✅ Job orchestration (Postgres `jobs` table + in-process tasks), SSE streaming, cancellation, idempotency
+- ✅ Teacher review workflow
+- ✅ Curriculum queries (proxied to AI service)
+- ✅ Class management (class codes)
+- ✅ Student Q&A conversations (history, class/private visibility)
+- ✅ Content approval and publishing
+- ✅ Integration with AI Service
+- ✅ Integration with Transcription Service
+
+---
+
+## API Summary
+
+> `contracts/openapi/backend.yaml` is the authority (53 operations). This is a map of it. Conventions and
+> decisions: `contracts/README.md`, `contracts/DECISIONS.md`.
+
+**Cross-cutting:** cookie auth (`mosaic_session`), `X-Requested-With: mosaic` on every state-changing request,
+cursor pagination `{items, next_cursor}`, `Idempotency-Key` on job-creating POSTs, errors as problem+json with a stable `code`.
+
+### Auth and account
+```
+POST   /api/v1/auth/register            # role: student | teacher (unverified)
+POST   /api/v1/auth/login
+POST   /api/v1/auth/logout
+POST   /api/v1/auth/refresh
+GET    /api/v1/users/me
+DELETE /api/v1/users/me                 # cascades to chats, content, lectures, owned classes
+```
+
+### Learning context (student)
+```
+GET /api/v1/context
+PUT /api/v1/context                     # {grade, subject, language}
+```
+
+### Classes
+```
+POST   /api/v1/classes                  # teacher; returns a 6-char join code
+GET    /api/v1/classes                  # owned (teacher) or joined (student)
+POST   /api/v1/classes/join             # student; instant, idempotent
+POST   /api/v1/classes/{class_id}/rotate-code
+GET    /api/v1/classes/{class_id}/members          # owning teacher
+DELETE /api/v1/classes/{class_id}/members/{user_id}  # teacher removes, or a student leaves
+GET    /api/v1/classes/{class_id}/materials        # pinned published versions
+```
+
+### Curriculum (read-only, proxied to the AI service)
+```
+GET /api/v1/curriculum/subjects?grade=
+GET /api/v1/curriculum/browse?grade=&subject=
+GET /api/v1/curriculum/search?q=&grade=&subject=&limit=
+GET /api/v1/curriculum/concepts/{concept_id}
+```
+
+### Self-learning generation (jobs)
+```
+POST /api/v1/generate/{explanation|notes|quiz|slides}   # {concept_id, grade, subject, output_language}; returns a job
+GET  /api/v1/jobs?status=
+GET  /api/v1/jobs/{job_id}/status
+GET  /api/v1/jobs/{job_id}/result       # references stored content, not the content itself
+GET  /api/v1/jobs/{job_id}/stream       # SSE: snapshot, stage, retrying, completed | failed | cancelled
+POST /api/v1/jobs/{job_id}/cancel
+```
+Student Q&A goes through Conversations, not a separate generate endpoint.
+
+### Content
+```
+GET /api/v1/content                      # the caller's own content (filters: origin, format, lecture_id)
+GET /api/v1/content/{content_id}         # owner: latest or ?version_id; student: the pinned published version
+GET /api/v1/content/{content_id}/versions
+```
+
+### Lectures (teacher)
+```
+POST   /api/v1/lectures/upload           # multipart audio (<= 90 min, <= 200 MB) + model + language [+ hidden dev engine]
+GET    /api/v1/lectures
+GET    /api/v1/lectures/{lecture_id}     # status + progress
+DELETE /api/v1/lectures/{lecture_id}     # audio + transcript only; materials stay
+GET    /api/v1/lectures/{lecture_id}/transcript
+PUT    /api/v1/lectures/{lecture_id}/transcript   # edit or paste; original ASR output kept
+POST   /api/v1/lectures/{lecture_id}/process      # teacher confirms: class_id + output_language + formats; returns a job
+```
+Transcription never auto-starts generation.
+
+### Teacher review and publishing
+```
+GET  /api/v1/teacher/reviews?status=pending
+GET  /api/v1/teacher/reviews/{review_id}
+POST /api/v1/teacher/reviews/{review_id}/approve   # {class_ids}; pins this version in those classes
+POST /api/v1/teacher/reviews/{review_id}/reject    # {feedback}; starts a revision job
+POST /api/v1/teacher/materials/{content_id}/unpublish   # {class_ids}
+```
+
+### Conversations (student Q&A)
+```
+POST   /api/v1/conversations             # visibility defaults: class if class_id given, else private
+GET    /api/v1/conversations
+GET    /api/v1/conversations/{id}
+PATCH  /api/v1/conversations/{id}        # change visibility
+DELETE /api/v1/conversations/{id}        # removes it for everyone, including the teacher
+GET    /api/v1/conversations/{id}/messages
+POST   /api/v1/conversations/{id}/messages   # {text, output_language, allow_ungrounded?}; returns a job
+GET    /api/v1/teacher/classes/{class_id}/conversations                           # class-visible only, anonymised
+GET    /api/v1/teacher/classes/{class_id}/conversations/{id}/messages
+```
+Backend sends the AI service the last 6 messages. Chats started in a class are shared with that class's teacher by default; private chats are never returned by any teacher endpoint. Teachers see a stable per-class label ("Student 7"), never a name.
+
+### Ops
+```
+GET /api/v1/health
+```
+
+---
+
+## Quick Start
+
+### Local Setup
+```bash
+cd backend
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Set environment
+export DATABASE_URL="postgresql://user:pass@localhost:5432/mosaic_db"
+export AI_SERVICE_URL="http://localhost:8001"
+
+# Run
+uvicorn app.main:app --reload --port 8000
+```
+
+### Docker
+```bash
+docker-compose up backend
+# Runs on http://localhost:8000 (the only service compose publishes besides the frontend)
+```
+
+---
+
+## Database Schema
+
+**Key Tables:**
+
+| Table | Purpose |
+|-------|---------|
+| `users` | Student/teacher accounts |
+| `sessions` | Auth sessions (httpOnly cookies, refresh) |
+| `learning_contexts` | Student learning context |
+| `generated_content` | AI-generated materials |
+| `generated_content_versions` | Version history |
+| `teacher_reviews` | Approval workflow |
+| `approved_materials` | Published content (pinned approved version per class) |
+| `jobs` | Job state: status, stage, result reference, error |
+| `conversations` | Student Q&A chats (`visibility`: class or private) |
+| `messages` | Chat turns |
+| `lecture_uploads` | Teacher lectures |
+| `lecture_transcripts` | Original ASR output plus the teacher's edited text |
+| `classes` | Teacher classes with join codes |
+| `class_members` | Student membership in classes |
+
+**Versioning Pattern:** All content changes create new versions. Teachers can see full history.
+
+The file layout of `backend/` is in `docs/DIRECTORY-STRUCTURE.md` Section 4.
+
+Full column-level schema is owned by Member A and will live next to the Alembic migrations (`backend/`).
+
+---
+
+## Key Patterns
+
+### Async Job Pattern
+1. Frontend submits task (with an `Idempotency-Key`) → Backend
+2. Backend inserts a `jobs` row, starts an in-process task and returns `job_id`
+3. The task holds the streaming connection to the AI service and writes progress to the row
+4. Frontend polls `GET /jobs/{job_id}/status` or follows SSE. A reconnecting stream always starts with a `snapshot` of the current state; missed stage events are not replayed
+5. Job completes → `GET /jobs/{job_id}/result`
+6. `POST /jobs/{job_id}/cancel` closes the AI connection, which stops generation
+7. If Backend restarts mid-job, running jobs are marked `failed` with `retryable: true`
+8. Backend runs exactly one uvicorn worker in the MVP, so tasks and cancel share a process
+
+### Teacher Review Workflow
+1. AI generates content (a new version is stored)
+2. Backend presents it to the teacher
+3. Teacher approves (and publishes to class(es)) or requests changes with feedback
+4. If changes: Backend calls the same AI endpoint with a `revision` block (previous body + feedback); a new version is stored
+5. Approval pins that version → visible to students in the selected class(es)
+6. A change request after publishing creates a draft version that students do not see until approved; the teacher can unpublish at any time
+7. If the Review Agent still failed after retries, the version carries `review.passed=false` and a warning; the teacher decides
+
+### Curriculum Context Flow
+1. Learner's context known (grade, subject, language)
+2. Backend sends concept + context to the AI Service
+3. AI Service queries Neo4j/ChromaDB and generates a grounded response
+4. Backend maps the AI service's stage events to its own SSE progress events and stores the result
+
+---
+
+## Technology Stack
+
+- **Framework**: FastAPI
+- **Language**: Python 3.11+
+- **ORM**: SQLAlchemy
+- **Database**: PostgreSQL
+- **Server**: Uvicorn
+- **Async**: Native FastAPI async/await
+
+---
+
+## Development Setup
+
+**Environment Variables:**
+```
+DATABASE_URL=postgresql://...
+STORAGE_PATH=/storage
+AI_SERVICE_URL=http://localhost:8001
+TRANSCRIPTION_SERVICE_URL=http://localhost:8002
+SECRET_KEY=dev-secret-key
+JWT_ALGORITHM=HS256
+JWT_EXPIRATION_HOURS=24
+```
+
+**Database Initialization:**
+```bash
+alembic upgrade head
+```
+
+**Running Tests:**
+```bash
+pytest
+```
+
+---
+
+## Deployment
+
+**Docker:**
+```dockerfile
+FROM python:3.11-slim
+# ... build steps ...
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+**Environment** (docker-compose.yml):
+```yaml
+backend:
+  environment:
+    DATABASE_URL: postgresql://...
+    STORAGE_PATH: /storage
+    AI_SERVICE_URL: http://ai-service:8001
+```
+
+---
+
+## Integration Points
+
+### Calls AI Service
+- `POST /generate/{explanation,quiz,notes,slides,answer}` and `POST /generate/lecture-materials` — streamed stage events, final result (Backend holds the connection)
+- `GET /curriculum/subjects`, `/curriculum/context/{concept_id}`, `/curriculum/search`, `/curriculum/browse` — proxied for the frontend
+
+### Calls Transcription Service
+- Writes audio to the shared volume, then `POST /api/v1/transcribe` with the file path
+- `GET /api/v1/transcribe/{job_id}` — Check status
+- `GET /api/v1/transcribe/{job_id}/result` — Get transcript, then store it in PostgreSQL
+- `DELETE /api/v1/transcribe/{job_id}` — Cancel
+
+### Reads/Writes PostgreSQL
+- All user, content, and review data
+- Full versioning and audit trail
+
+---
+
+## For Backend Developers
+
+**Phase 1:**
+- [ ] FastAPI project scaffold
+- [ ] PostgreSQL schema + migrations
+- [ ] User/auth endpoints
+- [ ] Learning context endpoints
+- [ ] Class + join-code endpoints
+- [ ] Database connection pooling
+
+**Phase 2 :**
+- [ ] Content generation job endpoints
+- [ ] Job queue logic
+- [ ] SSE streaming setup
+- [ ] Calls to AI Service
+- [ ] Calls to Transcription Service
+
+**Phase 3 :**
+- [ ] Student conversations + visibility rules (class / private)
+- [ ] Lecture lifecycle (edit transcript, process, delete)
+- [ ] Teacher review endpoints
+- [ ] Content approval workflow
+- [ ] Publishing logic (class visibility)
+- [ ] Curriculum proxy to AI service (search, browse, context)
+
+---
+
+<div align="center">
+
+## 📖 API Reference
+
+**Interactive docs:** http://localhost:8000/docs (Swagger)
+
+**System context:** See `ARCHITECTURE.md`
+
+</div>
