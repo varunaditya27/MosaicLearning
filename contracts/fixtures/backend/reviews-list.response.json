@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "rev_01HZX5E6F7G8H9J0K1L2M3N4PQ",
+      "status": "pending",
+      "content_id": "cnt_01HZX5C6D7E8F9G0H1J2K3L4MN",
+      "version_id": "ver_01HZX5C6D7E8F9G0H1J2K3L4MP",
+      "lecture_id": "lec_01HZX3K9P0Q7R2S5T8V1W4Y6Z0",
+      "format": "notes",
+      "title": "Photosynthesis",
+      "ai_review_passed": true,
+      "created_at": "2025-01-15T10:20:00Z"
+    }
+  ],
+  "next_cursor": null
+}

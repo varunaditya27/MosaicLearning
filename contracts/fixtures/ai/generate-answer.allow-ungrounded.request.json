@@ -1,0 +1,7 @@
+{
+  "question": "How tall is Mount Everest?",
+  "grade": 7,
+  "subject": "science",
+  "output_language": "en",
+  "allow_ungrounded": true
+}

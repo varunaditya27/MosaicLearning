@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "generated-content.json",
+  "title": "GenerationResult",
+  "description": "Payload of the AI service's terminal `result` event. Always an array of materials: one item for single-format endpoints, N for generate/lecture-materials. Bodies are typed JSON per format; Markdown appears only inside `*_md` text fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["materials"],
+  "properties": {
+    "materials": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/material" } }
+  },
+  "$defs": {
+    "language": { "type": "string", "enum": ["en", "hi", "kn", "te", "ta"] },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "output_language", "grounded", "concept_ids", "citations", "review", "body"],
+      "properties": {
+        "format": { "type": "string", "enum": ["explanation", "notes", "quiz", "slides", "answer"] },
+        "output_language": { "$ref": "#/$defs/language" },
+        "grounded": {
+          "type": "boolean",
+          "description": "False when no curriculum match backed this material (lecture fallback, or an allow_ungrounded answer)."
+        },
+        "concept_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "description": "Curriculum concepts this material covers. Empty when grounded is false."
+        },
+        "citations": { "type": "array", "items": { "$ref": "#/$defs/citation" } },
+        "review": { "$ref": "#/$defs/review" },
+        "body": {
+          "description": "Shape is fixed by `format`: explanation and notes use TextBody, quiz uses QuizBody, slides uses SlidesBody, answer uses AnswerBody.",
+          "oneOf": [
+            { "$ref": "#/$defs/text_body" },
+            { "$ref": "#/$defs/quiz_body" },
+            { "$ref": "#/$defs/slides_body" },
+            { "$ref": "#/$defs/answer_body" }
+          ]
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "format": { "enum": ["explanation", "notes"] } } }, "then": { "properties": { "body": { "$ref": "#/$defs/text_body" } } } },
+        { "if": { "properties": { "format": { "const": "quiz" } } }, "then": { "properties": { "body": { "$ref": "#/$defs/quiz_body" } } } },
+        { "if": { "properties": { "format": { "const": "slides" } } }, "then": { "properties": { "body": { "$ref": "#/$defs/slides_body" } } } },
+        { "if": { "properties": { "format": { "const": "answer" } } }, "then": { "properties": { "body": { "$ref": "#/$defs/answer_body" } } } }
+      ]
+    },
+    "citation": {
+      "type": "object",
+      "description": "A reference only. No passage text ever crosses the API (NCERT rights are unresolved).",
+      "additionalProperties": false,
+      "required": ["source_id", "title", "chunk_id"],
+      "properties": {
+        "source_id": { "type": "string" },
+        "title": { "type": "string" },
+        "chapter": { "type": "string" },
+        "page_range": { "type": "string", "description": "e.g. \"112-114\"" },
+        "chunk_id": { "type": "string" }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "scores", "issues", "attempts"],
+      "properties": {
+        "passed": { "type": "boolean", "description": "False if the Review Agent still failed after the maximum retries. The human decides." },
+        "scores": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["curriculum_alignment", "factual_accuracy", "completeness", "age_appropriateness", "clarity", "language_quality"],
+          "properties": {
+            "curriculum_alignment": { "$ref": "#/$defs/score" },
+            "factual_accuracy": { "$ref": "#/$defs/score" },
+            "completeness": { "$ref": "#/$defs/score" },
+            "age_appropriateness": { "$ref": "#/$defs/score" },
+            "clarity": { "$ref": "#/$defs/score" },
+            "language_quality": { "$ref": "#/$defs/score" }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["criterion", "message"],
+            "properties": {
+              "criterion": { "type": "string", "enum": ["curriculum_alignment", "factual_accuracy", "completeness", "age_appropriateness", "clarity", "language_quality"] },
+              "message": { "type": "string" }
+            }
+          }
+        },
+        "attempts": { "type": "integer", "minimum": 1, "maximum": 5, "description": "Generations used. Maximum 5 (the first plus 4 retries)." }
+      }
+    },
+    "score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "text_body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "sections"],
+      "properties": {
+        "title": { "type": "string" },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["heading", "body_md"],
+            "properties": { "heading": { "type": "string" }, "body_md": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "quiz_body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questions"],
+      "properties": {
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object", "additionalProperties": false,
+                "required": ["type", "prompt", "options", "answer_index", "explanation"],
+                "properties": {
+                  "type": { "const": "mcq" },
+                  "prompt": { "type": "string" },
+                  "options": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "string" } },
+                  "answer_index": { "type": "integer", "minimum": 0 },
+                  "explanation": { "type": "string" }
+                }
+              },
+              {
+                "type": "object", "additionalProperties": false,
+                "required": ["type", "prompt", "answer", "explanation"],
+                "properties": {
+                  "type": { "const": "true_false" },
+                  "prompt": { "type": "string" },
+                  "answer": { "type": "boolean" },
+                  "explanation": { "type": "string" }
+                }
+              },
+              {
+                "type": "object", "additionalProperties": false,
+                "required": ["type", "prompt", "answer", "explanation"],
+                "properties": {
+                  "type": { "const": "short_answer" },
+                  "prompt": { "type": "string" },
+                  "answer": { "type": "string" },
+                  "explanation": { "type": "string" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "slides_body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slides"],
+      "properties": {
+        "slides": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "bullets"],
+            "properties": {
+              "title": { "type": "string" },
+              "bullets": { "type": "array", "items": { "type": "string" } },
+              "speaker_notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "answer_body": {
+      "type": "object",
+      "description": "declined=true means nothing relevant was retrieved and no answer was given; answer_md is then absent and suggested_concept_ids lists nearby concepts.",
+      "additionalProperties": false,
+      "required": ["declined", "suggested_concept_ids"],
+      "properties": {
+        "declined": { "type": "boolean" },
+        "answer_md": { "type": "string" },
+        "related_concept_ids": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } },
+        "suggested_concept_ids": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } }
+      }
+    }
+  }
+}

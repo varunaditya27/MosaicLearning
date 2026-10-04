@@ -1,0 +1,8 @@
+{
+  "type": "about:blank",
+  "title": "Idempotency conflict",
+  "status": 409,
+  "detail": "This Idempotency-Key was already used with a different request.",
+  "code": "idempotency_conflict",
+  "retryable": false
+}

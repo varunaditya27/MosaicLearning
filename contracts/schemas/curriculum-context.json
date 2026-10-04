@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "curriculum-context.json",
+  "title": "CurriculumContext",
+  "description": "What the curriculum graph says about one concept. Returned by GET /curriculum/context/{concept_id} and used inside the AI service. Labels are English only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["concept", "position", "prerequisites", "related_concepts", "cross_subject_concepts"],
+  "properties": {
+    "concept": { "$ref": "#/$defs/concept" },
+    "position": { "$ref": "#/$defs/position" },
+    "prerequisites": { "type": "array", "items": { "$ref": "#/$defs/concept" } },
+    "related_concepts": { "type": "array", "items": { "$ref": "#/$defs/concept" } },
+    "cross_subject_concepts": { "type": "array", "items": { "$ref": "#/$defs/concept" } }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 120,
+      "description": "Stable across graph re-ingestion, e.g. ncert-cls7-science-photosynthesis."
+    },
+    "language": { "type": "string", "enum": ["en", "hi", "kn", "te", "ta"] },
+    "concept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "subject", "grade"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string" },
+        "definition": { "type": "string" },
+        "subject": { "$ref": "#/$defs/slug" },
+        "grade": { "type": "integer", "minimum": 1, "maximum": 12 }
+      }
+    },
+    "position": {
+      "type": "object",
+      "description": "Where the concept sits in Subject > Chapter > Topic.",
+      "additionalProperties": false,
+      "required": ["subject", "chapter", "topic"],
+      "properties": {
+        "subject": { "$ref": "#/$defs/node" },
+        "chapter": { "$ref": "#/$defs/node" },
+        "topic": { "$ref": "#/$defs/node" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,208 @@
+openapi: 3.1.0
+info:
+  title: Mosaic Transcription Service
+  version: 1.0.0-draft
+  description: |
+    Backend -> Transcription service. Internal only: reachable on the compose network, **never
+    published to the host or the internet**, and unauthenticated by design. Owner: Member D.
+
+    - Backend writes the audio to the shared volume, then submits the path. The service reads the file
+      from there and has **no database access**. Job state lives on disk or in memory.
+    - Backend polls for status, fetches the result once, and stores it in PostgreSQL.
+    - The service never starts generation. That happens only when the teacher confirms.
+    - Unknown request fields are rejected with 400 `validation_failed`. Consumers ignore unknown
+      response fields. See `contracts/README.md` for all conventions.
+servers:
+  - url: http://transcription-service:8002
+    description: Compose network
+tags:
+  - name: transcribe
+  - name: ops
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [ops]
+      operationId: health
+      summary: Liveness check
+      responses:
+        "200":
+          description: Service is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+
+  /api/v1/transcribe:
+    post:
+      tags: [transcribe]
+      operationId: submitTranscription
+      summary: Submit a transcription job
+      description: |
+        Queues a job and returns immediately.
+
+        - There is at most **one active job per `lecture_id`**. Submitting while one is `queued` or
+          `processing` returns 409 `conflict`. After a job reaches a terminal state, a new submission
+          for the same lecture creates a new job.
+        - The file at `audio_path` must exist and be readable, else 404 `not_found`.
+        - A file ffmpeg cannot decode, or longer than 90 minutes, is only discovered while
+          processing. The job then ends `failed` with `error.code: transcription_failed`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubmitRequest" }
+      responses:
+        "202":
+          description: Job accepted.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobAccepted" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "409": { $ref: "#/components/responses/Problem409" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/transcribe/{job_id}:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    get:
+      tags: [transcribe]
+      operationId: getTranscriptionStatus
+      summary: Job status and progress
+      responses:
+        "200":
+          description: Current status.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobStatus" }
+        "404": { $ref: "#/components/responses/Problem404" }
+    delete:
+      tags: [transcribe]
+      operationId: cancelTranscription
+      summary: Cancel a job and discard its state
+      description: |
+        Stops a `queued` or `processing` job (status becomes `cancelled`, then the job is removed).
+        For a finished job it discards the stored result. Repeating the call after success returns 404.
+        The audio file on the shared volume is never touched; Backend owns it.
+      responses:
+        "204":
+          description: Cancelled or discarded.
+        "404": { $ref: "#/components/responses/Problem404" }
+
+  /api/v1/transcribe/{job_id}/result:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    get:
+      tags: [transcribe]
+      operationId: getTranscriptionResult
+      summary: Result of a completed job
+      description: |
+        Available only when status is `completed`; otherwise 409 `conflict`. Results are kept for 24 hours
+        after completion unless discarded earlier, then the job is 404. Backend stores the result
+        immediately on completion.
+      responses:
+        "200":
+          description: The transcript.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/transcript.json" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "409": { $ref: "#/components/responses/Problem409" }
+
+components:
+  parameters:
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  schemas:
+    SubmitRequest:
+      type: object
+      additionalProperties: false
+      required: [lecture_id, audio_path, model, language]
+      properties:
+        lecture_id: { type: string, minLength: 1 }
+        audio_path:
+          type: string
+          pattern: "^/storage/lectures/[^/]+/[^/]+\\.(mp3|m4a|wav|ogg|flac|webm)$"
+          description: Absolute path on the shared volume, `/storage/lectures/{teacher_id}/{lecture_id}.{ext}`.
+        model:
+          type: string
+          enum: [english, indic]
+          description: The teacher's toggle. `english` implies `language` `en`. `indic` requires `hi`, `kn`, `te` or `ta`.
+        language:
+          type: string
+          enum: [en, hi, kn, te, ta]
+        engine:
+          type: string
+          enum: [indic-conformer, indic-whisper, audiox-south]
+          description: Hidden developer override, valid only with `model` `indic`. Omit to use the service default.
+        speaker_detection:
+          type: boolean
+          default: true
+          description: When false, segments have no `speaker`.
+      allOf:
+        - if:
+            properties: { model: { const: english } }
+          then:
+            properties: { language: { const: en } }
+            not: { required: [engine] }
+        - if:
+            properties: { model: { const: indic } }
+          then:
+            properties: { language: { enum: [hi, kn, te, ta] } }
+    JobAccepted:
+      type: object
+      additionalProperties: false
+      required: [job_id, lecture_id, status]
+      properties:
+        job_id: { type: string }
+        lecture_id: { type: string }
+        status: { type: string, enum: [queued] }
+    JobStatus:
+      type: object
+      additionalProperties: false
+      required: [job_id, lecture_id, status, progress]
+      properties:
+        job_id: { type: string }
+        lecture_id: { type: string }
+        status: { type: string, enum: [queued, processing, completed, failed, cancelled] }
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: 0 while queued, 100 when completed.
+        message:
+          type: string
+          description: Human-readable progress note, for example "Transcribing segment 3 of 8". Not for parsing.
+        error:
+          description: Present only when status is `failed`.
+          allOf:
+            - $ref: "../schemas/error.json"
+  responses:
+    Problem400:
+      description: Invalid request (`validation_failed`), including a model/language mismatch or unknown fields.
+      content:
+        application/problem+json:
+          schema: { $ref: "../schemas/error.json" }
+    Problem404:
+      description: Unknown job, or no file at `audio_path` (`not_found`).
+      content:
+        application/problem+json:
+          schema: { $ref: "../schemas/error.json" }
+    Problem409:
+      description: An active job already exists for this lecture, or the result is not ready (`conflict`).
+      content:
+        application/problem+json:
+          schema: { $ref: "../schemas/error.json" }
+    Problem503:
+      description: ASR models are not loaded or the service is overloaded (`upstream_unavailable`). `retryable` is true.
+      content:
+        application/problem+json:
+          schema: { $ref: "../schemas/error.json" }

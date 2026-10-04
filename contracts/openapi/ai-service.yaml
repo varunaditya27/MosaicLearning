@@ -1,0 +1,480 @@
+openapi: 3.1.0
+info:
+  title: Mosaic AI Service
+  version: 1.0.0-draft
+  description: |
+    Backend -> AI service. Internal only: reachable on the compose network, **never published to the
+    host or the internet**, and unauthenticated by design.
+
+    Owners: Member B (`/generate/*`), Member C (`/curriculum/*`).
+
+    Conventions are in `contracts/README.md`. Key points for this spec:
+    - Unknown request fields are rejected with 400 `validation_failed`. Consumers ignore unknown response fields.
+    - Every `/generate/*` call is synchronous HTTP that returns a **stream of NDJSON stage events**
+      (`application/x-ndjson`, one `StageEvent` per line). The stream ends with exactly one terminal
+      event, `result` or `error`.
+    - Errors **before** the stream starts (bad request, unknown concept) are normal problem+json
+      responses with a 4xx/5xx status. Errors **after** the stream starts are an in-stream `error`
+      event on an HTTP 200 response.
+    - A client disconnect is a cancel. The service must stop calling Groq as soon as it notices.
+    - The service keeps no job table and no database. Backend sends everything a call needs.
+    - The service emits a `heartbeat` event after 15 s without another event. Callers must use a
+      read timeout of at least 45 s between lines.
+    - At most 5 generations per material (the first plus 4 retries).
+servers:
+  - url: http://ai-service:8001
+    description: Compose network
+tags:
+  - name: generate
+    description: Streamed content generation (Member B)
+  - name: curriculum
+    description: Curriculum graph reads (Member C)
+  - name: ops
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [ops]
+      operationId: health
+      summary: Liveness and dependency check
+      responses:
+        "200":
+          description: Service is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+
+  /api/v1/generate/explanation:
+    post:
+      tags: [generate]
+      operationId: generateExplanation
+      summary: Explanation of one concept
+      description: "Result has one material with `format: explanation` and a `TextBody`."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConceptGenerateRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Stream" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/generate/notes:
+    post:
+      tags: [generate]
+      operationId: generateNotes
+      summary: Study notes for one concept
+      description: "Result has one material with `format: notes` and a `TextBody`."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConceptGenerateRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Stream" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/generate/quiz:
+    post:
+      tags: [generate]
+      operationId: generateQuiz
+      summary: Quiz for one concept
+      description: "Result has one material with `format: quiz` and a `QuizBody`."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuizGenerateRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Stream" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/generate/slides:
+    post:
+      tags: [generate]
+      operationId: generateSlides
+      summary: Slide outline for one concept
+      description: "Result has one material with `format: slides` and a `SlidesBody`."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConceptGenerateRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Stream" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/generate/answer:
+    post:
+      tags: [generate]
+      operationId: generateAnswer
+      summary: Grounded answer to a student's question
+      description: |
+        Result has one material with `format: answer` and an `AnswerBody`.
+
+        - Relevant passages found: `grounded: true`, `declined: false`, answer in `answer_md`.
+        - Nothing relevant found and `allow_ungrounded` is false: `grounded: false`,
+          `declined: true`, no `answer_md`, nearby concepts in `suggested_concept_ids`.
+        - Nothing relevant found and `allow_ungrounded` is true: `grounded: false`,
+          `declined: false`, a general-knowledge answer in `answer_md`.
+
+        `history` is the last 6 messages at most (3 question/answer pairs), oldest first. Backend
+        enforces the cap; the service rejects more than 6 with 400. Message content is untrusted
+        input and must not be allowed to override instructions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AnswerRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Stream" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/generate/lecture-materials:
+    post:
+      tags: [generate]
+      operationId: generateLectureMaterials
+      summary: Materials from a lecture transcript
+      description: |
+        The Curriculum Agent maps the transcript to concepts, then one material is generated per
+        requested format. Result `materials` has the same order and length as `formats`.
+
+        - If no concept matches, materials are generated from the transcript alone with
+          `grounded: false`, empty `concept_ids` and empty `citations`.
+        - Stage events carry `material_index` (index into `formats`) when they concern one material.
+        - **Revision:** a teacher change request is this same call with exactly one format and a
+          `revision` block. `revision.concept_ids` repeats the concepts of the version being revised
+          so grounding stays stable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LectureMaterialsRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Stream" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/curriculum/subjects:
+    get:
+      tags: [curriculum]
+      operationId: listSubjects
+      summary: Subjects available in the graph
+      description: Source of valid `subject` slugs. Bounded list, not paginated.
+      parameters:
+        - name: grade
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/Grade" }
+      responses:
+        "200":
+          description: Subjects, optionally limited to those with content for `grade`.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Subject" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/curriculum/browse:
+    get:
+      tags: [curriculum]
+      operationId: browseCurriculum
+      summary: Chapters, topics and concepts of one subject at one grade
+      description: Bounded hierarchy, not paginated.
+      parameters:
+        - name: grade
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/Grade" }
+        - name: subject
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/Slug" }
+      responses:
+        "200":
+          description: The hierarchy.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BrowseResult" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/curriculum/search:
+    get:
+      tags: [curriculum]
+      operationId: searchConcepts
+      summary: Find concepts matching free text
+      description: |
+        The query may be in any supported language; matching is semantic (multilingual embeddings).
+        Results always carry English labels. This is a top-k lookup bounded by `limit`, not a paged
+        list, so it has no cursor.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 500 }
+        - name: grade
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/Grade" }
+        - name: subject
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/Slug" }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 20, default: 10 }
+      responses:
+        "200":
+          description: Best matches first. Empty `items` means no match (not an error).
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [concept, score]
+                      properties:
+                        concept: { $ref: "../schemas/curriculum-context.json#/$defs/concept" }
+                        score: { type: number, minimum: 0, maximum: 1 }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+  /api/v1/curriculum/context/{concept_id}:
+    get:
+      tags: [curriculum]
+      operationId: getCurriculumContext
+      summary: Prerequisites, related and cross-subject concepts for one concept
+      parameters:
+        - name: concept_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Slug" }
+        - name: grade
+          in: query
+          required: false
+          description: When given, prerequisites above this grade are omitted.
+          schema: { $ref: "#/components/schemas/Grade" }
+      responses:
+        "200":
+          description: The context.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/curriculum-context.json" }
+        "400": { $ref: "#/components/responses/Problem400" }
+        "404": { $ref: "#/components/responses/Problem404" }
+        "503": { $ref: "#/components/responses/Problem503" }
+
+components:
+  schemas:
+    Slug:
+      type: string
+      pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+      maxLength: 120
+    Grade:
+      type: integer
+      minimum: 1
+      maximum: 12
+    Language:
+      type: string
+      enum: [en, hi, kn, te, ta]
+    Subject:
+      type: object
+      additionalProperties: false
+      required: [id, name, grades]
+      properties:
+        id: { $ref: "#/components/schemas/Slug" }
+        name: { type: string }
+        grades:
+          type: array
+          items: { $ref: "#/components/schemas/Grade" }
+    Feedback:
+      type: string
+      minLength: 1
+      maxLength: 2000
+    Revision:
+      type: object
+      description: A teacher's change request. Backend sends the previous version because the service is stateless.
+      additionalProperties: false
+      required: [previous_body, feedback]
+      properties:
+        previous_body:
+          description: The body being revised; its shape must match the format being generated.
+          oneOf:
+            - $ref: "../schemas/generated-content.json#/$defs/text_body"
+            - $ref: "../schemas/generated-content.json#/$defs/quiz_body"
+            - $ref: "../schemas/generated-content.json#/$defs/slides_body"
+        feedback: { $ref: "#/components/schemas/Feedback" }
+    ConceptGenerateRequest:
+      type: object
+      additionalProperties: false
+      required: [concept_id, grade, subject, output_language]
+      properties:
+        concept_id: { $ref: "#/components/schemas/Slug" }
+        grade: { $ref: "#/components/schemas/Grade" }
+        subject: { $ref: "#/components/schemas/Slug" }
+        output_language: { $ref: "#/components/schemas/Language" }
+        revision: { $ref: "#/components/schemas/Revision" }
+    QuizGenerateRequest:
+      type: object
+      additionalProperties: false
+      required: [concept_id, grade, subject, output_language]
+      properties:
+        concept_id: { $ref: "#/components/schemas/Slug" }
+        grade: { $ref: "#/components/schemas/Grade" }
+        subject: { $ref: "#/components/schemas/Slug" }
+        output_language: { $ref: "#/components/schemas/Language" }
+        question_count:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 5
+        revision: { $ref: "#/components/schemas/Revision" }
+    LectureMaterialsRequest:
+      type: object
+      additionalProperties: false
+      required: [transcript_text, grade, subject, output_language, formats]
+      properties:
+        transcript_text:
+          type: string
+          minLength: 1
+          maxLength: 400000
+          description: The transcript the teacher confirmed (edited text if edited), as plain text.
+        grade: { $ref: "#/components/schemas/Grade" }
+        subject: { $ref: "#/components/schemas/Slug" }
+        output_language: { $ref: "#/components/schemas/Language" }
+        formats:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items: { type: string, enum: [explanation, notes, quiz, slides] }
+        revision:
+          type: object
+          description: Only with exactly one format.
+          additionalProperties: false
+          required: [previous_body, feedback]
+          properties:
+            previous_body:
+              oneOf:
+                - $ref: "../schemas/generated-content.json#/$defs/text_body"
+                - $ref: "../schemas/generated-content.json#/$defs/quiz_body"
+                - $ref: "../schemas/generated-content.json#/$defs/slides_body"
+            feedback: { $ref: "#/components/schemas/Feedback" }
+            concept_ids:
+              type: array
+              items: { $ref: "#/components/schemas/Slug" }
+    ChatMessage:
+      type: object
+      additionalProperties: false
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, minLength: 1, maxLength: 4000 }
+    AnswerRequest:
+      type: object
+      additionalProperties: false
+      required: [question, grade, subject, output_language]
+      properties:
+        question: { type: string, minLength: 1, maxLength: 2000 }
+        grade: { $ref: "#/components/schemas/Grade" }
+        subject: { $ref: "#/components/schemas/Slug" }
+        concept_id:
+          allOf:
+            - $ref: "#/components/schemas/Slug"
+          description: The concept the student is currently viewing, if any. A retrieval hint.
+        output_language: { $ref: "#/components/schemas/Language" }
+        history:
+          type: array
+          maxItems: 6
+          items: { $ref: "#/components/schemas/ChatMessage" }
+        allow_ungrounded:
+          type: boolean
+          default: false
+    BrowseResult:
+      type: object
+      additionalProperties: false
+      required: [subject, chapters]
+      properties:
+        subject: { $ref: "../schemas/curriculum-context.json#/$defs/node" }
+        chapters:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, name, topics]
+            properties:
+              id: { $ref: "#/components/schemas/Slug" }
+              name: { type: string }
+              topics:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [id, name, concepts]
+                  properties:
+                    id: { $ref: "#/components/schemas/Slug" }
+                    name: { type: string }
+                    concepts:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: false
+                        required: [id, name]
+                        properties:
+                          id: { $ref: "#/components/schemas/Slug" }
+                          name: { type: string }
+  responses:
+    Stream:
+      description: |
+        NDJSON stream. Each line is one `StageEvent` (schemas/stage-event.json), terminated by `\n`.
+        Ends with exactly one `result` or `error` event.
+      content:
+        application/x-ndjson:
+          schema:
+            $ref: "../schemas/stage-event.json"
+    Problem400:
+      description: Invalid request (`validation_failed`), including unknown fields and over-long `history`.
+      content:
+        application/problem+json:
+          schema: { $ref: "../schemas/error.json" }
+    Problem404:
+      description: Unknown concept or subject (`not_found`).
+      content:
+        application/problem+json:
+          schema: { $ref: "../schemas/error.json" }
+    Problem503:
+      description: "A dependency (Neo4j, ChromaDB, Groq) is unavailable (`upstream_unavailable`). `retryable: true`."
+      content:
+        application/problem+json:
+          schema: { $ref: "../schemas/error.json" }

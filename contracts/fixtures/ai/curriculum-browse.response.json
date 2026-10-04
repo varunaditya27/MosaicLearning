@@ -1,0 +1,28 @@
+{
+  "subject": {
+    "id": "science",
+    "name": "Science"
+  },
+  "chapters": [
+    {
+      "id": "nutrition-in-plants",
+      "name": "Nutrition in Plants",
+      "topics": [
+        {
+          "id": "photosynthesis-topic",
+          "name": "How plants make food",
+          "concepts": [
+            {
+              "id": "ncert-cls7-science-photosynthesis",
+              "name": "Photosynthesis"
+            },
+            {
+              "id": "ncert-cls7-science-chlorophyll",
+              "name": "Chlorophyll"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

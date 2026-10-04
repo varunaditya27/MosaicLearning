@@ -1,0 +1,8 @@
+{
+  "type": "about:blank",
+  "title": "Unsupported media type",
+  "status": 415,
+  "detail": "Audio format 'aac' is not supported.",
+  "code": "unsupported_media_type",
+  "retryable": false
+}

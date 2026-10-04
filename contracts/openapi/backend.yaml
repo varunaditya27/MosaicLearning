@@ -1,0 +1,2951 @@
+openapi: 3.1.0
+info:
+  title: Mosaic Backend API
+  version: 1.0.0-draft
+  description: |-
+    Frontend -> Backend. Owner: Member A. Conventions are in `contracts/README.md`; decisions in `contracts/DECISIONS.md`.
+
+    - **Auth:** httpOnly cookies, same origin through the Next.js `/api/*` proxy. Every state-changing request needs `X-Requested-With: mosaic`.
+    - Errors are `application/problem+json` with a stable `code`. Unknown request fields are 400. Consumers ignore unknown response fields.
+    - Lists use cursor pagination `{items, next_cursor}`. Bounded lookups (curriculum, health) are not paginated.
+    - Job-creating POSTs need `Idempotency-Key`. Long work is a **job**; follow it with `/jobs/{id}/stream` (SSE) or poll.
+    - Roles: `student` and `teacher`, self-selected and unverified. Endpoints marked teacher/student return 403 for the other role.
+    - The Backend never exposes AI-service stage events; it publishes its own progress events.
+servers:
+- url: /
+  description: Same origin (Next.js proxies /api/* to Backend on port 8000)
+security:
+- cookieAuth: []
+tags:
+- name: ops
+- name: auth
+- name: context
+- name: classes
+- name: curriculum
+- name: generate
+- name: jobs
+- name: content
+- name: lectures
+- name: teacher
+- name: conversations
+paths:
+  /api/v1/health:
+    get:
+      tags:
+      - ops
+      operationId: health
+      summary: Liveness check
+      responses:
+        '200':
+          description: Up.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - ok
+                required:
+                - status
+        '500':
+          $ref: '#/components/responses/Problem500'
+      security: []
+  /api/v1/auth/register:
+    post:
+      tags:
+      - auth
+      operationId: register
+      summary: Create an account and sign in
+      description: Sets the session cookies. `role` is self-selected and **unverified**; "Teacher-Approved" means
+        approved by an account that chose `teacher`. Email is unique (409 `conflict`).
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created and signed in.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+      security: []
+  /api/v1/auth/login:
+    post:
+      tags:
+      - auth
+      operationId: login
+      summary: Sign in
+      description: Sets the session cookies. Wrong email or password is 401 `unauthenticated` (never says which).
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Signed in.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '500':
+          $ref: '#/components/responses/Problem500'
+      security: []
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - auth
+      operationId: logout
+      summary: Sign out
+      description: Clears both cookies. Succeeds even without a session.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Signed out.
+        '500':
+          $ref: '#/components/responses/Problem500'
+      security: []
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - auth
+      operationId: refresh
+      summary: Rotate the session cookies
+      description: Uses the refresh cookie (sent only to this path). 401 `unauthenticated` if it is missing or expired.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: New cookies set.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookie'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '500':
+          $ref: '#/components/responses/Problem500'
+      security: []
+  /api/v1/users/me:
+    get:
+      tags:
+      - auth
+      operationId: getMe
+      summary: The signed-in user
+      responses:
+        '200':
+          description: The user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    delete:
+      tags:
+      - auth
+      operationId: deleteMe
+      summary: Delete the account
+      description: 'Permanently deletes the user and cascades: their conversations and messages, self-generated
+        content, lectures (audio and transcripts) and, for teachers, their classes. Materials a teacher published
+        to classes are deleted with the account.'
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/context:
+    get:
+      tags:
+      - context
+      operationId: getContext
+      summary: The student's learning context
+      description: Student only (403 for teachers). 404 `not_found` until set.
+      responses:
+        '200':
+          description: The context.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningContext'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    put:
+      tags:
+      - context
+      operationId: setContext
+      summary: Set the student's learning context
+      description: Student only. Replaces the whole context.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LearningContext'
+      responses:
+        '200':
+          description: The context.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningContext'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/classes:
+    post:
+      tags:
+      - classes
+      operationId: createClass
+      summary: Create a class (teacher)
+      description: Returns the class with its 6-character join code. A teacher may own many classes.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClassRequest'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Class'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    get:
+      tags:
+      - classes
+      operationId: listClasses
+      summary: Classes the caller owns (teacher) or has joined (student)
+      description: '`join_code` is present only for the owning teacher.'
+      parameters:
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of classes.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Class'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/classes/join:
+    post:
+      tags:
+      - classes
+      operationId: joinClass
+      summary: Join a class with its code (student)
+      description: Joining is instant; there is no approval step. Joining a class you already belong to returns
+        200 with that class. An unknown or rotated-out code is 404 `not_found`.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinClassRequest'
+      responses:
+        '200':
+          description: The class.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Class'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/classes/{class_id}/rotate-code:
+    post:
+      tags:
+      - classes
+      operationId: rotateClassCode
+      summary: Replace the join code (owning teacher)
+      description: The old code stops working immediately; existing members stay.
+      parameters:
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '200':
+          description: The class with its new code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Class'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/classes/{class_id}/members:
+    get:
+      tags:
+      - classes
+      operationId: listClassMembers
+      summary: Members of a class (owning teacher)
+      parameters:
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of members.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ClassMember'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/classes/{class_id}/members/{user_id}:
+    delete:
+      tags:
+      - classes
+      operationId: removeClassMember
+      summary: Remove a student, or leave a class
+      description: The owning teacher may remove any member. A student may remove only themselves (leave).
+      parameters:
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^usr_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Removed.
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/classes/{class_id}/materials:
+    get:
+      tags:
+      - classes
+      operationId: listClassMaterials
+      summary: Materials published to a class
+      description: Class members and the owning teacher only. Each item is the **pinned** published version.
+      parameters:
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of published materials, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PublishedMaterial'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/curriculum/subjects:
+    get:
+      tags:
+      - curriculum
+      operationId: listSubjects
+      summary: Subjects in the curriculum graph
+      description: Proxied to the AI service (see `ai-service.yaml`). Source of valid `subject` slugs. Not paginated.
+      parameters:
+      - name: grade
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Grade'
+      responses:
+        '200':
+          description: Subjects.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: ai-service.yaml#/components/schemas/Subject
+                required:
+                - items
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '500':
+          $ref: '#/components/responses/Problem500'
+        '503':
+          $ref: '#/components/responses/Problem503'
+  /api/v1/curriculum/browse:
+    get:
+      tags:
+      - curriculum
+      operationId: browseCurriculum
+      summary: Chapters, topics and concepts of a subject at a grade
+      description: Proxied to the AI service. Names are English only. Not paginated.
+      parameters:
+      - name: grade
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Grade'
+      - name: subject
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Slug'
+      responses:
+        '200':
+          description: The hierarchy.
+          content:
+            application/json:
+              schema:
+                $ref: ai-service.yaml#/components/schemas/BrowseResult
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+        '503':
+          $ref: '#/components/responses/Problem503'
+  /api/v1/curriculum/search:
+    get:
+      tags:
+      - curriculum
+      operationId: searchConcepts
+      summary: Find concepts by free text
+      description: Proxied to the AI service. The query may be in any supported language. Top-k bounded by `limit`;
+        not paginated.
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 500
+      - name: grade
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Grade'
+      - name: subject
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Slug'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
+      responses:
+        '200':
+          description: Best matches first; empty `items` is not an error.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      properties:
+                        concept:
+                          $ref: ../schemas/curriculum-context.json#/$defs/concept
+                        score:
+                          type: number
+                          minimum: 0
+                          maximum: 1
+                      required:
+                      - concept
+                      - score
+                required:
+                - items
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '500':
+          $ref: '#/components/responses/Problem500'
+        '503':
+          $ref: '#/components/responses/Problem503'
+  /api/v1/curriculum/concepts/{concept_id}:
+    get:
+      tags:
+      - curriculum
+      operationId: getConcept
+      summary: Prerequisites, related and cross-subject concepts
+      description: Proxied to the AI service's `/curriculum/context/{concept_id}`.
+      parameters:
+      - name: concept_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Slug'
+      - name: grade
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Grade'
+      responses:
+        '200':
+          description: The context.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/curriculum-context.json
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+        '503':
+          $ref: '#/components/responses/Problem503'
+  /api/v1/generate/explanation:
+    post:
+      tags:
+      - generate
+      operationId: generateExplanation
+      summary: Generate an explanation for a concept
+      description: 'Starts a job and returns immediately (202). Requires an `Idempotency-Key`. The student''s own
+        result is stored as private content (`origin: self_generated`); fetch it via the job result. Follow progress
+        at `/jobs/{job_id}/stream` or poll `/jobs/{job_id}/status`.'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+      responses:
+        '202':
+          description: Job accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/generate/notes:
+    post:
+      tags:
+      - generate
+      operationId: generateNotes
+      summary: Generate study notes for a concept
+      description: 'Starts a job and returns immediately (202). Requires an `Idempotency-Key`. The student''s own
+        result is stored as private content (`origin: self_generated`); fetch it via the job result. Follow progress
+        at `/jobs/{job_id}/stream` or poll `/jobs/{job_id}/status`.'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+      responses:
+        '202':
+          description: Job accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/generate/quiz:
+    post:
+      tags:
+      - generate
+      operationId: generateQuiz
+      summary: Generate a quiz for a concept
+      description: 'Starts a job and returns immediately (202). Requires an `Idempotency-Key`. The student''s own
+        result is stored as private content (`origin: self_generated`); fetch it via the job result. Follow progress
+        at `/jobs/{job_id}/stream` or poll `/jobs/{job_id}/status`.'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateQuizRequest'
+      responses:
+        '202':
+          description: Job accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/generate/slides:
+    post:
+      tags:
+      - generate
+      operationId: generateSlides
+      summary: Generate a slide outline for a concept
+      description: 'Starts a job and returns immediately (202). Requires an `Idempotency-Key`. The student''s own
+        result is stored as private content (`origin: self_generated`); fetch it via the job result. Follow progress
+        at `/jobs/{job_id}/stream` or poll `/jobs/{job_id}/status`.'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+      responses:
+        '202':
+          description: Job accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/jobs:
+    get:
+      tags:
+      - jobs
+      operationId: listJobs
+      summary: The caller's jobs
+      description: Newest first. Lets the UI recover a job after a page refresh.
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/JobStatus'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of jobs.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Job'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/jobs/{job_id}/status:
+    get:
+      tags:
+      - jobs
+      operationId: getJobStatus
+      summary: Job status
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^job_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: The job.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/jobs/{job_id}/result:
+    get:
+      tags:
+      - jobs
+      operationId: getJobResult
+      summary: What a completed job produced
+      description: References stored entities; fetch them with `/content/{id}` or the conversation endpoints. 409
+        `conflict` unless status is `completed`.
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^job_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: The result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResult'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/jobs/{job_id}/stream:
+    get:
+      tags:
+      - jobs
+      operationId: streamJob
+      summary: Server-sent progress events
+      description: |-
+        `text/event-stream`, authenticated by the session cookie (`EventSource` with `withCredentials`).
+
+        Every event has `id` (an integer that increases within the stream), `event` (the name below) and `data` (one JSON object):
+        - `snapshot` - `JobSnapshotEvent`. Always the **first** event, so reconnecting needs no replay.
+        - `stage` - `JobStageEvent`.
+        - `retrying` - `JobRetryEvent`.
+        - `completed` - `JobCompletedEvent`. Terminal.
+        - `failed` - `JobFailedEvent`. Terminal.
+        - `cancelled` - `JobCancelledEvent`. Terminal.
+
+        A comment line (`: keep-alive`) is sent every 15 s. After a terminal event the server closes the stream. If the job is already terminal, the stream is a `snapshot` followed by the matching terminal event. On reconnect the client may send `Last-Event-ID`, but missed `stage` events are **not replayed**; the `snapshot` carries the current stage.
+
+        These events are Backend-defined and independent of the AI service's stage events.
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^job_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: Event stream.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/jobs/{job_id}/cancel:
+    post:
+      tags:
+      - jobs
+      operationId: cancelJob
+      summary: Cancel a job
+      description: 'Closes the connection to the AI service, which stops generation. Idempotent: cancelling a job
+        that is already terminal returns it unchanged.'
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^job_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '200':
+          description: The job, now `cancelled` (or unchanged if already terminal).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/content:
+    get:
+      tags:
+      - content
+      operationId: listContent
+      summary: The caller's own content
+      description: Self-generated content (students, teachers) and lecture-derived content (teachers). Newest first.
+      parameters:
+      - name: origin
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/ContentOrigin'
+      - name: format
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Format'
+      - name: lecture_id
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of content.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Content'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/content/{content_id}:
+    get:
+      tags:
+      - content
+      operationId: getContent
+      summary: One content item with one version
+      description: |-
+        Which version is returned depends on the caller:
+        - the owner gets the latest version, or the one named by `version_id`;
+        - a student who belongs to a class it was published to gets the **pinned published version** (`version_id` is not allowed: 403).
+        Anyone else gets 404.
+      parameters:
+      - name: content_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+      - name: version_id
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^ver_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: The content and version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentDetail'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/content/{content_id}/versions:
+    get:
+      tags:
+      - content
+      operationId: listContentVersions
+      summary: Version history (owner)
+      description: Full history, newest first. Includes the teacher feedback that produced each revised version.
+      parameters:
+      - name: content_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of versions.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ContentVersion'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/lectures/upload:
+    post:
+      tags:
+      - lectures
+      operationId: uploadLecture
+      summary: Upload a lecture recording and start transcription (teacher)
+      description: |-
+        `multipart/form-data`. The audio is limited to **90 minutes and 200 MB**; formats mp3, m4a, wav, ogg, flac, webm. Over the size limit is 413 `payload_too_large`; an unsupported type is 415. Duration is only known after decoding, so an over-long recording fails later with `transcription_failed`.
+
+        Backend saves the file to the shared volume, then submits it to the Transcription service. Transcription **never** starts generation; the teacher always confirms with `/lectures/{lecture_id}/process`. `engine` is a hidden developer override, not a teacher control.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadLectureRequest'
+      responses:
+        '202':
+          description: Accepted; transcription is running.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lecture'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '413':
+          $ref: '#/components/responses/Problem413'
+        '415':
+          $ref: '#/components/responses/Problem415'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/lectures:
+    get:
+      tags:
+      - lectures
+      operationId: listLectures
+      summary: The teacher's lectures
+      parameters:
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of lectures, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Lecture'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/lectures/{lecture_id}:
+    get:
+      tags:
+      - lectures
+      operationId: getLecture
+      summary: Lecture status and progress
+      description: While `transcribing`, `progress` and `message` are set. Poll this endpoint to follow transcription.
+      parameters:
+      - name: lecture_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: The lecture.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lecture'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    delete:
+      tags:
+      - lectures
+      operationId: deleteLecture
+      summary: Delete a lecture's audio and transcript
+      description: Removes the audio file and the transcript (original and edited). Materials already generated
+        or published **stay**. A running transcription is cancelled first.
+      parameters:
+      - name: lecture_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/lectures/{lecture_id}/transcript:
+    get:
+      tags:
+      - lectures
+      operationId: getTranscript
+      summary: The lecture transcript
+      description: 409 `conflict` until the lecture is `transcribed`.
+      parameters:
+      - name: lecture_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: The transcript.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LectureTranscript'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    put:
+      tags:
+      - lectures
+      operationId: putTranscript
+      summary: Edit or paste the transcript text
+      description: |-
+        Replaces the whole text used for generation. The original ASR output is kept alongside, unchanged. The edited text has no segments or speakers.
+
+        Allowed when the lecture is `transcribed` or `failed`. On a `failed` lecture this is the paste fallback: there is no original, and the lecture becomes `transcribed`.
+      parameters:
+      - name: lecture_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 400000
+              required:
+              - text
+      responses:
+        '200':
+          description: The transcript.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LectureTranscript'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/lectures/{lecture_id}/process:
+    post:
+      tags:
+      - lectures
+      operationId: processLecture
+      summary: Generate materials from the transcript (teacher confirms)
+      description: Starts one job that produces a draft content item (version 1) and a pending review for **each**
+        requested format. The class supplies `grade` and `subject`. 409 `conflict` unless the lecture is `transcribed`.
+        Requires an `Idempotency-Key`.
+      parameters:
+      - name: lecture_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProcessLectureRequest'
+      responses:
+        '202':
+          description: Job accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/reviews:
+    get:
+      tags:
+      - teacher
+      operationId: listReviews
+      summary: The teacher's reviews
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/ReviewStatus'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of reviews, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/reviews/{review_id}:
+    get:
+      tags:
+      - teacher
+      operationId: getReview
+      summary: One review with its version
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^rev_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: The review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDetail'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/reviews/{review_id}/approve:
+    post:
+      tags:
+      - teacher
+      operationId: approveReview
+      summary: Approve and publish this version to class(es)
+      description: Pins this version to each class in `class_ids` (replacing any earlier pinned version of the same
+        content there). Allowed even when the AI review failed (`review.passed=false`). 409 `conflict` unless the
+        review is `pending`.
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^rev_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                class_ids:
+                  type: array
+                  items:
+                    type: string
+                    pattern: ^cls_[A-Za-z0-9]+$
+                    maxLength: 40
+                  minItems: 1
+                  uniqueItems: true
+              required:
+              - class_ids
+      responses:
+        '200':
+          description: The approved review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDetail'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/reviews/{review_id}/reject:
+    post:
+      tags:
+      - teacher
+      operationId: requestChanges
+      summary: Request changes with feedback
+      description: Marks the review `changes_requested` and starts a job that regenerates only this material with
+        the feedback (a `revision` call). When it completes there is a new version and a new `pending` review. Nothing
+        the students see changes until the new version is approved. Requires an `Idempotency-Key`.
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^rev_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                feedback:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+              required:
+              - feedback
+      responses:
+        '202':
+          description: Job accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/materials/{content_id}/unpublish:
+    post:
+      tags:
+      - teacher
+      operationId: unpublishMaterial
+      summary: Remove a material from class(es)
+      description: Students lose access immediately. A newer version can be published later through a new approval.
+      parameters:
+      - name: content_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                class_ids:
+                  type: array
+                  items:
+                    type: string
+                    pattern: ^cls_[A-Za-z0-9]+$
+                    maxLength: 40
+                  minItems: 1
+                  uniqueItems: true
+              required:
+              - class_ids
+      responses:
+        '204':
+          description: Unpublished.
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/conversations:
+    post:
+      tags:
+      - conversations
+      operationId: createConversation
+      summary: Start a Q&A chat (student)
+      description: '`visibility` defaults to `class` when `class_id` is given (the student must be a member) and
+        to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only and anonymised**
+        with that class''s teacher; a student can switch it to private at any time.'
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateConversationRequest'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    get:
+      tags:
+      - conversations
+      operationId: listConversations
+      summary: The student's chats
+      parameters:
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page, most recently updated first.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Conversation'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/conversations/{conversation_id}:
+    get:
+      tags:
+      - conversations
+      operationId: getConversation
+      summary: One chat
+      parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: The chat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    patch:
+      tags:
+      - conversations
+      operationId: updateConversation
+      summary: Change a chat's visibility
+      description: Switching to `private` removes the chat from the teacher's view at once. Switching to `class`
+        requires the chat to have a `class_id`.
+      parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                visibility:
+                  $ref: '#/components/schemas/Visibility'
+              required:
+              - visibility
+      responses:
+        '200':
+          description: The chat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    delete:
+      tags:
+      - conversations
+      operationId: deleteConversation
+      summary: Delete a chat
+      description: Removes it, and its messages, for everyone, including the teacher.
+      parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/conversations/{conversation_id}/messages:
+    get:
+      tags:
+      - conversations
+      operationId: listMessages
+      summary: Messages in a chat, oldest first
+      parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of messages.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Message'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    post:
+      tags:
+      - conversations
+      operationId: postMessage
+      summary: Ask a question
+      description: |-
+        Stores the user message and starts a job. Backend sends the AI service the last 6 messages as history. When the job completes, the assistant message exists; fetch it with `listMessages`.
+
+        If the answer was `declined` (outside the loaded curriculum), the student may ask again with `allow_ungrounded: true`. That is a new user message, so the declined exchange stays in the history. Requires an `Idempotency-Key`.
+      parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostMessageRequest'
+      responses:
+        '202':
+          description: Job accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/classes/{class_id}/conversations:
+    get:
+      tags:
+      - teacher
+      operationId: listClassConversations
+      summary: Class-visible student chats (owning teacher)
+      description: 'Only chats with `visibility: class` for this class. Students appear as a stable per-class label
+        (`Student 7`), never a name. Private chats are never returned. In a small class a teacher may still be able
+        to guess who asked.'
+      parameters:
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page, most recently updated first.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TeacherConversation'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/classes/{class_id}/conversations/{conversation_id}/messages:
+    get:
+      tags:
+      - teacher
+      operationId: listClassConversationMessages
+      summary: Messages of a class-visible chat (owning teacher)
+      description: 404 if the chat is private, deleted or from another class (never 403, so existence is not leaked).
+      parameters:
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of messages.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Message'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: mosaic_session
+  parameters:
+    Csrf:
+      name: X-Requested-With
+      in: header
+      required: true
+      schema:
+        const: mosaic
+      description: CSRF guard. Required on every state-changing request (POST, PUT, PATCH, DELETE), including login
+        and register. Missing or wrong is 403 `forbidden`.
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Client-generated UUID. The same key with the same request within 24 h returns the original response
+        (same job). The same key with a different request is 409 `idempotency_conflict`.
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Opaque; pass back `next_cursor`.
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  headers:
+    SetCookie:
+      description: '`mosaic_session` (httpOnly, Secure, SameSite=Lax, path `/`) and `mosaic_refresh` (httpOnly,
+        Secure, SameSite=Strict, path `/api/v1/auth/refresh`).'
+      schema:
+        type: string
+  responses:
+    Problem400:
+      description: '`validation_failed`: malformed body or parameters, unknown request fields, or a rule such as
+        model/language mismatch.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+    Problem401:
+      description: '`unauthenticated`: no valid session cookie.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+    Problem403:
+      description: '`forbidden`: wrong role, or not the owner.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+    Problem404:
+      description: '`not_found`: unknown id, or not visible to the caller (existence is not leaked).'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+    Problem409:
+      description: '`conflict` (wrong state, duplicate) or `idempotency_conflict` (same `Idempotency-Key` with a
+        different request).'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+    Problem413:
+      description: '`payload_too_large`: upload over 200 MB.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+    Problem415:
+      description: '`unsupported_media_type`: audio format not allowed.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+    Problem500:
+      description: '`internal_error`.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+    Problem503:
+      description: '`upstream_unavailable`: AI service or Transcription service unreachable. `retryable: true`.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/error.json
+  schemas:
+    Slug:
+      type: string
+      pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+      maxLength: 120
+    Grade:
+      type: integer
+      minimum: 1
+      maximum: 12
+    Language:
+      type: string
+      enum:
+      - en
+      - hi
+      - kn
+      - te
+      - ta
+    Format:
+      type: string
+      enum:
+      - explanation
+      - notes
+      - quiz
+      - slides
+      - answer
+    Visibility:
+      type: string
+      enum:
+      - class
+      - private
+    Role:
+      type: string
+      enum:
+      - student
+      - teacher
+    ContentOrigin:
+      type: string
+      enum:
+      - self_generated
+      - lecture_derived
+    JobStatus:
+      type: string
+      enum:
+      - queued
+      - running
+      - completed
+      - failed
+      - cancelled
+    ReviewStatus:
+      type: string
+      enum:
+      - pending
+      - approved
+      - changes_requested
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          format: password
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        role:
+          $ref: '#/components/schemas/Role'
+      required:
+      - email
+      - password
+      - display_name
+      - role
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+      required:
+      - email
+      - password
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^usr_[A-Za-z0-9]+$
+          maxLength: 40
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+      - display_name
+      - role
+      - created_at
+    LearningContext:
+      type: object
+      additionalProperties: false
+      properties:
+        grade:
+          $ref: '#/components/schemas/Grade'
+        subject:
+          $ref: '#/components/schemas/Slug'
+        language:
+          $ref: '#/components/schemas/Language'
+      required:
+      - grade
+      - subject
+      - language
+    CreateClassRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        grade:
+          $ref: '#/components/schemas/Grade'
+        subject:
+          $ref: '#/components/schemas/Slug'
+      required:
+      - name
+      - grade
+      - subject
+    JoinClassRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          pattern: ^[A-HJ-NP-Z2-9]{6}$
+          description: 6 characters from an alphabet without 0, O, 1, I. Case-insensitive on input; the server normalises
+            to upper case.
+      required:
+      - code
+    Class:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+        name:
+          type: string
+        grade:
+          $ref: '#/components/schemas/Grade'
+        subject:
+          $ref: '#/components/schemas/Slug'
+        owner_id:
+          type: string
+          pattern: ^usr_[A-Za-z0-9]+$
+          maxLength: 40
+        join_code:
+          type: string
+          description: Present only for the owning teacher.
+        member_count:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+      - grade
+      - subject
+      - owner_id
+      - member_count
+      - created_at
+    ClassMember:
+      type: object
+      additionalProperties: false
+      properties:
+        user_id:
+          type: string
+          pattern: ^usr_[A-Za-z0-9]+$
+          maxLength: 40
+        display_name:
+          type: string
+        joined_at:
+          type: string
+          format: date-time
+      required:
+      - user_id
+      - display_name
+      - joined_at
+    PublishedMaterial:
+      type: object
+      additionalProperties: false
+      properties:
+        content_id:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+        version_id:
+          type: string
+          pattern: ^ver_[A-Za-z0-9]+$
+          maxLength: 40
+        class_id:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+        format:
+          $ref: '#/components/schemas/Format'
+        title:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+      required:
+      - content_id
+      - version_id
+      - class_id
+      - format
+      - title
+      - published_at
+    GenerateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        concept_id:
+          $ref: '#/components/schemas/Slug'
+        grade:
+          $ref: '#/components/schemas/Grade'
+        subject:
+          $ref: '#/components/schemas/Slug'
+        output_language:
+          $ref: '#/components/schemas/Language'
+      required:
+      - concept_id
+      - grade
+      - subject
+      - output_language
+    GenerateQuizRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        concept_id:
+          $ref: '#/components/schemas/Slug'
+        grade:
+          $ref: '#/components/schemas/Grade'
+        subject:
+          $ref: '#/components/schemas/Slug'
+        output_language:
+          $ref: '#/components/schemas/Language'
+        question_count:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 5
+      required:
+      - concept_id
+      - grade
+      - subject
+      - output_language
+    Job:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^job_[A-Za-z0-9]+$
+          maxLength: 40
+        type:
+          type: string
+          enum:
+          - generate
+          - lecture_materials
+          - revision
+          - answer
+        status:
+          $ref: '#/components/schemas/JobStatus'
+        stage:
+          oneOf:
+          - type: string
+            enum:
+            - curriculum
+            - teaching
+            - content
+            - review
+          - type: 'null'
+        lecture_id:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+        conversation_id:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+        error:
+          oneOf:
+          - $ref: ../schemas/error.json
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - type
+      - status
+      - stage
+      - error
+      - created_at
+      - updated_at
+      description: '`error` is set only when `status` is `failed`. If Backend restarts mid-job, running jobs become
+        `failed` with `retryable: true`.'
+    JobResult:
+      oneOf:
+      - type: object
+        additionalProperties: false
+        properties:
+          kind:
+            const: content
+          items:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              properties:
+                content_id:
+                  type: string
+                  pattern: ^cnt_[A-Za-z0-9]+$
+                  maxLength: 40
+                version_id:
+                  type: string
+                  pattern: ^ver_[A-Za-z0-9]+$
+                  maxLength: 40
+                format:
+                  $ref: '#/components/schemas/Format'
+              required:
+              - content_id
+              - version_id
+              - format
+            minItems: 1
+        required:
+        - kind
+        - items
+        description: Generate, lecture_materials and revision jobs. For lecture jobs `items` follows the requested
+          format order.
+      - type: object
+        additionalProperties: false
+        properties:
+          kind:
+            const: message
+          conversation_id:
+            type: string
+            pattern: ^cnv_[A-Za-z0-9]+$
+            maxLength: 40
+          message_id:
+            type: string
+            pattern: ^msg_[A-Za-z0-9]+$
+            maxLength: 40
+        required:
+        - kind
+        - conversation_id
+        - message_id
+        description: Answer jobs.
+    JobSnapshotEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        job:
+          $ref: '#/components/schemas/Job'
+      required:
+      - job
+    JobStageEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        stage:
+          type: string
+          enum:
+          - curriculum
+          - teaching
+          - content
+          - review
+        state:
+          type: string
+          enum:
+          - started
+          - done
+        format:
+          $ref: '#/components/schemas/Format'
+      required:
+      - stage
+      - state
+      description: '`format` is set for lecture jobs, naming the material the stage concerns.'
+    JobRetryEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        attempt:
+          type: integer
+          minimum: 2
+          maximum: 5
+        max_attempts:
+          const: 5
+        format:
+          $ref: '#/components/schemas/Format'
+      required:
+      - attempt
+      - max_attempts
+    JobCompletedEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        result:
+          $ref: '#/components/schemas/JobResult'
+      required:
+      - result
+    JobFailedEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          $ref: ../schemas/error.json
+      required:
+      - error
+    JobCancelledEvent:
+      type: object
+      additionalProperties: false
+      properties: {}
+    Content:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+        origin:
+          $ref: '#/components/schemas/ContentOrigin'
+        format:
+          $ref: '#/components/schemas/Format'
+        title:
+          type: string
+        owner_id:
+          type: string
+          pattern: ^usr_[A-Za-z0-9]+$
+          maxLength: 40
+        lecture_id:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+        latest_version_number:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - origin
+      - format
+      - title
+      - owner_id
+      - latest_version_number
+      - created_at
+    ContentVersion:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^ver_[A-Za-z0-9]+$
+          maxLength: 40
+        content_id:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+        version_number:
+          type: integer
+          minimum: 1
+        source:
+          type: string
+          enum:
+          - generated
+          - revised
+        revision_feedback:
+          type: string
+          description: Present when `source` is `revised`.
+        status:
+          type: string
+          enum:
+          - generated
+          - approved
+        material:
+          $ref: ../schemas/generated-content.json#/$defs/material
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - content_id
+      - version_number
+      - source
+      - status
+      - material
+      - created_at
+    ContentDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        content:
+          $ref: '#/components/schemas/Content'
+        version:
+          $ref: '#/components/schemas/ContentVersion'
+      required:
+      - content
+      - version
+    UploadLectureRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        audio:
+          type: string
+          format: binary
+        model:
+          type: string
+          enum:
+          - english
+          - indic
+        language:
+          $ref: '#/components/schemas/Language'
+        engine:
+          type: string
+          enum:
+          - indic-conformer
+          - indic-whisper
+          - audiox-south
+          description: Hidden developer override; only with model=indic.
+        title:
+          type: string
+          maxLength: 120
+      required:
+      - audio
+      - model
+      - language
+      description: '`model: english` requires `language: en`; `model: indic` requires hi, kn, te or ta.'
+    Lecture:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+        title:
+          type: string
+        status:
+          type: string
+          enum:
+          - transcribing
+          - transcribed
+          - failed
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        message:
+          type: string
+        model:
+          type: string
+          enum:
+          - english
+          - indic
+        language:
+          $ref: '#/components/schemas/Language'
+        engine:
+          type: string
+        duration_seconds:
+          type: number
+        quality_flag:
+          type: string
+          enum:
+          - good
+          - fair
+          - poor
+        overall_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        error:
+          $ref: ../schemas/error.json
+        transcript_edited:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - status
+      - model
+      - language
+      - transcript_edited
+      - created_at
+      description: '`progress`/`message` while transcribing; `duration_seconds`, `quality_flag`, `overall_confidence`
+        once transcribed; `error` when failed.'
+    LectureTranscript:
+      type: object
+      additionalProperties: false
+      properties:
+        original:
+          oneOf:
+          - $ref: ../schemas/transcript.json
+          - type: 'null'
+        edited_text:
+          oneOf:
+          - type: string
+          - type: 'null'
+        effective_text:
+          type: string
+          description: '`edited_text` if present, else the original `full_text`. This is what generation uses.'
+        edited_at:
+          oneOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+      required:
+      - original
+      - edited_text
+      - effective_text
+      - edited_at
+      description: '`original` is null only for a pasted transcript on a lecture whose transcription failed.'
+    ProcessLectureRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        class_id:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+        output_language:
+          $ref: '#/components/schemas/Language'
+        formats:
+          type: array
+          items:
+            type: string
+            enum:
+            - explanation
+            - notes
+            - quiz
+            - slides
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+      required:
+      - class_id
+      - output_language
+      - formats
+      description: The class must be owned by the caller; its grade and subject are used for generation.
+    Review:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^rev_[A-Za-z0-9]+$
+          maxLength: 40
+        status:
+          $ref: '#/components/schemas/ReviewStatus'
+        content_id:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+        version_id:
+          type: string
+          pattern: ^ver_[A-Za-z0-9]+$
+          maxLength: 40
+        lecture_id:
+          type: string
+          pattern: ^lec_[A-Za-z0-9]+$
+          maxLength: 40
+        format:
+          $ref: '#/components/schemas/Format'
+        title:
+          type: string
+        ai_review_passed:
+          type: boolean
+        feedback:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - status
+      - content_id
+      - version_id
+      - format
+      - title
+      - ai_review_passed
+      - created_at
+    ReviewDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        review:
+          $ref: '#/components/schemas/Review'
+        version:
+          $ref: '#/components/schemas/ContentVersion'
+        published_class_ids:
+          type: array
+          items:
+            type: string
+            pattern: ^cls_[A-Za-z0-9]+$
+            maxLength: 40
+      required:
+      - review
+      - version
+      - published_class_ids
+    CreateConversationRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        grade:
+          $ref: '#/components/schemas/Grade'
+        subject:
+          $ref: '#/components/schemas/Slug'
+        class_id:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+        visibility:
+          $ref: '#/components/schemas/Visibility'
+        concept_id:
+          $ref: '#/components/schemas/Slug'
+        title:
+          type: string
+          maxLength: 120
+      required:
+      - grade
+      - subject
+    Conversation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+        title:
+          type: string
+        visibility:
+          $ref: '#/components/schemas/Visibility'
+        class_id:
+          type: string
+          pattern: ^cls_[A-Za-z0-9]+$
+          maxLength: 40
+        grade:
+          $ref: '#/components/schemas/Grade'
+        subject:
+          $ref: '#/components/schemas/Slug'
+        concept_id:
+          $ref: '#/components/schemas/Slug'
+        message_count:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - title
+      - visibility
+      - grade
+      - subject
+      - message_count
+      - created_at
+      - updated_at
+    PostMessageRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        output_language:
+          $ref: '#/components/schemas/Language'
+        allow_ungrounded:
+          type: boolean
+          default: false
+      required:
+      - text
+      - output_language
+    Message:
+      oneOf:
+      - type: object
+        additionalProperties: false
+        properties:
+          id:
+            type: string
+            pattern: ^msg_[A-Za-z0-9]+$
+            maxLength: 40
+          role:
+            const: user
+          text:
+            type: string
+          created_at:
+            type: string
+            format: date-time
+        required:
+        - id
+        - role
+        - text
+        - created_at
+      - type: object
+        additionalProperties: false
+        properties:
+          id:
+            type: string
+            pattern: ^msg_[A-Za-z0-9]+$
+            maxLength: 40
+          role:
+            const: assistant
+          material:
+            $ref: ../schemas/generated-content.json#/$defs/material
+          created_at:
+            type: string
+            format: date-time
+        required:
+        - id
+        - role
+        - material
+        - created_at
+        description: '`material.format` is `answer`. A declined answer has `material.body.declined: true`.'
+    TeacherConversation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^cnv_[A-Za-z0-9]+$
+          maxLength: 40
+        student_label:
+          type: string
+          description: Stable per (class, student), e.g. `Student 7`. Never reused.
+        title:
+          type: string
+        concept_id:
+          $ref: '#/components/schemas/Slug'
+        message_count:
+          type: integer
+          minimum: 0
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - student_label
+      - title
+      - message_count
+      - updated_at

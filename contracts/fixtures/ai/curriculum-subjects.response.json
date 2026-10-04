@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "science",
+      "name": "Science",
+      "grades": [
+        6,
+        7,
+        8
+      ]
+    }
+  ]
+}

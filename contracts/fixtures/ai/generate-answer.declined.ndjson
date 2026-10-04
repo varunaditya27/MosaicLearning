@@ -1,0 +1,3 @@
+{"event": "curriculum.started", "seq": 1}
+{"event": "curriculum.done", "seq": 2}
+{"event": "result", "seq": 3, "data": {"materials": [{"format": "answer", "output_language": "en", "grounded": false, "concept_ids": [], "citations": [], "review": {"passed": true, "scores": {"curriculum_alignment": 0.94, "factual_accuracy": 0.96, "completeness": 0.9, "age_appropriateness": 0.93, "clarity": 0.91, "language_quality": 0.95}, "issues": [], "attempts": 1}, "body": {"declined": true, "suggested_concept_ids": ["ncert-cls7-science-photosynthesis", "ncert-cls7-science-chlorophyll"]}}]}}

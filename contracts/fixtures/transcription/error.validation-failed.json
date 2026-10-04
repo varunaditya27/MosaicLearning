@@ -1,0 +1,14 @@
+{
+  "type": "about:blank",
+  "title": "Validation failed",
+  "status": 400,
+  "detail": "model 'english' requires language 'en'.",
+  "code": "validation_failed",
+  "retryable": false,
+  "errors": [
+    {
+      "field": "/language",
+      "message": "must be 'en' when model is 'english'"
+    }
+  ]
+}

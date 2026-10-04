@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "concept": {
+        "id": "ncert-cls7-science-photosynthesis",
+        "name": "Photosynthesis",
+        "definition": "How green plants make food from light, water and carbon dioxide.",
+        "subject": "science",
+        "grade": 7
+      },
+      "score": 0.91
+    },
+    {
+      "concept": {
+        "id": "ncert-cls7-science-chlorophyll",
+        "name": "Chlorophyll",
+        "subject": "science",
+        "grade": 7
+      },
+      "score": 0.62
+    }
+  ]
+}

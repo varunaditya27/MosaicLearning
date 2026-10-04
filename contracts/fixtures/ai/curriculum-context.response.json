@@ -1,0 +1,47 @@
+{
+  "concept": {
+    "id": "ncert-cls7-science-photosynthesis",
+    "name": "Photosynthesis",
+    "definition": "How green plants make food from light, water and carbon dioxide.",
+    "subject": "science",
+    "grade": 7
+  },
+  "position": {
+    "subject": {
+      "id": "science",
+      "name": "Science"
+    },
+    "chapter": {
+      "id": "nutrition-in-plants",
+      "name": "Nutrition in Plants"
+    },
+    "topic": {
+      "id": "photosynthesis-topic",
+      "name": "How plants make food"
+    }
+  },
+  "prerequisites": [
+    {
+      "id": "ncert-cls7-science-autotrophic-nutrition",
+      "name": "Autotrophic nutrition",
+      "subject": "science",
+      "grade": 7
+    }
+  ],
+  "related_concepts": [
+    {
+      "id": "ncert-cls7-science-chlorophyll",
+      "name": "Chlorophyll",
+      "subject": "science",
+      "grade": 7
+    }
+  ],
+  "cross_subject_concepts": [
+    {
+      "id": "ncert-cls6-science-parts-of-a-plant",
+      "name": "Parts of a plant",
+      "subject": "science",
+      "grade": 6
+    }
+  ]
+}

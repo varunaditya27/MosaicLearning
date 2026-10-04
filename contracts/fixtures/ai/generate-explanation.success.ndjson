@@ -1,0 +1,9 @@
+{"event": "curriculum.started", "seq": 1}
+{"event": "curriculum.done", "seq": 2}
+{"event": "teaching.started", "seq": 3}
+{"event": "teaching.done", "seq": 4}
+{"event": "content.started", "seq": 5}
+{"event": "content.done", "seq": 6}
+{"event": "review.started", "seq": 7}
+{"event": "review.done", "seq": 8, "passed": true}
+{"event": "result", "seq": 9, "data": {"materials": [{"format": "explanation", "output_language": "en", "grounded": true, "concept_ids": ["ncert-cls7-science-photosynthesis"], "citations": [{"source_id": "ncert-cls7-science", "title": "NCERT Class 7 Science", "chapter": "Nutrition in Plants", "page_range": "12-14", "chunk_id": "ncert-cls7-science-p012-c03"}], "review": {"passed": true, "scores": {"curriculum_alignment": 0.94, "factual_accuracy": 0.96, "completeness": 0.9, "age_appropriateness": 0.93, "clarity": 0.91, "language_quality": 0.95}, "issues": [], "attempts": 1}, "body": {"title": "Photosynthesis", "sections": [{"heading": "What is photosynthesis?", "body_md": "Plants make their own food using **sunlight**, water and carbon dioxide."}, {"heading": "Where does it happen?", "body_md": "Mostly in the green leaves, in a pigment called chlorophyll."}]}}]}}

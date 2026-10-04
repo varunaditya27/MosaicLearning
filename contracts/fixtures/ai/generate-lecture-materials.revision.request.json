@@ -1,0 +1,24 @@
+{
+  "transcript_text": "Today we will learn how plants make food...",
+  "grade": 7,
+  "subject": "science",
+  "output_language": "en",
+  "formats": [
+    "notes"
+  ],
+  "revision": {
+    "previous_body": {
+      "title": "Photosynthesis",
+      "sections": [
+        {
+          "heading": "What is photosynthesis?",
+          "body_md": "Plants make their own food using **sunlight**, water and carbon dioxide."
+        }
+      ]
+    },
+    "feedback": "Add a section on why plants need water.",
+    "concept_ids": [
+      "ncert-cls7-science-photosynthesis"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "about:blank",
+  "title": "Upstream unavailable",
+  "status": 503,
+  "detail": "ASR models are still loading.",
+  "code": "upstream_unavailable",
+  "retryable": true,
+  "retry_after_seconds": 30
+}

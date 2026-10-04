@@ -1,0 +1,8 @@
+{
+  "type": "about:blank",
+  "title": "Payload too large",
+  "status": 413,
+  "detail": "Audio files are limited to 200 MB.",
+  "code": "payload_too_large",
+  "retryable": false
+}

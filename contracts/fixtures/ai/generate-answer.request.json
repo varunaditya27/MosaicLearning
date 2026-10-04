@@ -1,0 +1,18 @@
+{
+  "question": "Why do leaves look green?",
+  "grade": 7,
+  "subject": "science",
+  "concept_id": "ncert-cls7-science-photosynthesis",
+  "output_language": "en",
+  "history": [
+    {
+      "role": "user",
+      "content": "What is photosynthesis?"
+    },
+    {
+      "role": "assistant",
+      "content": "Photosynthesis is how plants make food from sunlight, water and carbon dioxide."
+    }
+  ],
+  "allow_ungrounded": false
+}

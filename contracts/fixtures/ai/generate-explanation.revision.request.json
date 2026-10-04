@@ -1,0 +1,18 @@
+{
+  "concept_id": "ncert-cls7-science-photosynthesis",
+  "grade": 7,
+  "subject": "science",
+  "output_language": "en",
+  "revision": {
+    "previous_body": {
+      "title": "Photosynthesis",
+      "sections": [
+        {
+          "heading": "What is photosynthesis?",
+          "body_md": "Plants make their own food using **sunlight**, water and carbon dioxide."
+        }
+      ]
+    },
+    "feedback": "Simplify for Class 7 and add an everyday example."
+  }
+}

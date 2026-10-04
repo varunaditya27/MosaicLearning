@@ -1,0 +1,14 @@
+{
+  "job_id": "transcribe_job_abc123",
+  "lecture_id": "lec_01HZX3K9P0Q7R2S5T8V1W4Y6Z0",
+  "status": "failed",
+  "progress": 30,
+  "error": {
+    "type": "about:blank",
+    "title": "Transcription failed",
+    "status": 422,
+    "detail": "The audio could not be decoded.",
+    "code": "transcription_failed",
+    "retryable": false
+  }
+}

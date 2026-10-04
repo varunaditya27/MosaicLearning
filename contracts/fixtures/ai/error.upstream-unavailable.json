@@ -1,0 +1,8 @@
+{
+  "type": "about:blank",
+  "title": "Upstream unavailable",
+  "status": 503,
+  "detail": "The curriculum graph is unreachable.",
+  "code": "upstream_unavailable",
+  "retryable": true
+}

@@ -1,0 +1,14 @@
+{
+  "type": "about:blank",
+  "title": "Validation failed",
+  "status": 400,
+  "detail": "Request body is invalid.",
+  "code": "validation_failed",
+  "retryable": false,
+  "errors": [
+    {
+      "field": "/formats",
+      "message": "must contain at least 1 item"
+    }
+  ]
+}

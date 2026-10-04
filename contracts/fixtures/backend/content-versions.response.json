@@ -1,0 +1,100 @@
+{
+  "items": [
+    {
+      "id": "ver_01HZX5C6D7E8F9G0H1J2K3L4MP",
+      "content_id": "cnt_01HZX5C6D7E8F9G0H1J2K3L4MN",
+      "version_number": 2,
+      "source": "revised",
+      "revision_feedback": "Add a section on why plants need water.",
+      "status": "approved",
+      "material": {
+        "format": "notes",
+        "output_language": "en",
+        "grounded": true,
+        "concept_ids": [
+          "ncert-cls7-science-photosynthesis"
+        ],
+        "citations": [
+          {
+            "source_id": "ncert-cls7-science",
+            "title": "NCERT Class 7 Science",
+            "chapter": "Nutrition in Plants",
+            "page_range": "12-14",
+            "chunk_id": "ncert-cls7-science-p012-c03"
+          }
+        ],
+        "review": {
+          "passed": true,
+          "scores": {
+            "curriculum_alignment": 0.94,
+            "factual_accuracy": 0.96,
+            "completeness": 0.9,
+            "age_appropriateness": 0.93,
+            "clarity": 0.91,
+            "language_quality": 0.95
+          },
+          "issues": [],
+          "attempts": 1
+        },
+        "body": {
+          "title": "Photosynthesis",
+          "sections": [
+            {
+              "heading": "What is photosynthesis?",
+              "body_md": "Plants make their own food using **sunlight**, water and carbon dioxide."
+            }
+          ]
+        }
+      },
+      "created_at": "2025-01-15T11:40:00Z"
+    },
+    {
+      "id": "ver_01HZX5C6D7E8F9G0H1J2K3L4MA",
+      "content_id": "cnt_01HZX5C6D7E8F9G0H1J2K3L4MN",
+      "version_number": 1,
+      "source": "generated",
+      "status": "generated",
+      "material": {
+        "format": "notes",
+        "output_language": "en",
+        "grounded": true,
+        "concept_ids": [
+          "ncert-cls7-science-photosynthesis"
+        ],
+        "citations": [
+          {
+            "source_id": "ncert-cls7-science",
+            "title": "NCERT Class 7 Science",
+            "chapter": "Nutrition in Plants",
+            "page_range": "12-14",
+            "chunk_id": "ncert-cls7-science-p012-c03"
+          }
+        ],
+        "review": {
+          "passed": true,
+          "scores": {
+            "curriculum_alignment": 0.94,
+            "factual_accuracy": 0.96,
+            "completeness": 0.9,
+            "age_appropriateness": 0.93,
+            "clarity": 0.91,
+            "language_quality": 0.95
+          },
+          "issues": [],
+          "attempts": 1
+        },
+        "body": {
+          "title": "Photosynthesis",
+          "sections": [
+            {
+              "heading": "What is photosynthesis?",
+              "body_md": "Plants make their own food using **sunlight**, water and carbon dioxide."
+            }
+          ]
+        }
+      },
+      "created_at": "2025-01-15T10:20:00Z"
+    }
+  ],
+  "next_cursor": null
+}

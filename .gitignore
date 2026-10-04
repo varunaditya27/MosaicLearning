@@ -1,0 +1,32 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Runtime data (never commit lecture audio, vector stores or databases)
+storage/
+chroma_db/
+
+# NCERT sources and derived data: rights unresolved, never commit (contracts/DECISIONS.md section 6)
+data/raw/
+data/processed/
+*.sqlite3
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

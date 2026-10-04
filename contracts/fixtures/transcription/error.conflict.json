@@ -1,0 +1,8 @@
+{
+  "type": "about:blank",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "An active job already exists for this lecture.",
+  "code": "conflict",
+  "retryable": false
+}

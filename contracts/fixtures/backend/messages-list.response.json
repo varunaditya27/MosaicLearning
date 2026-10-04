@@ -1,0 +1,52 @@
+{
+  "items": [
+    {
+      "id": "msg_01HZX6E7F8G9H0J1K2L3M4N5PQ",
+      "role": "user",
+      "text": "Why do leaves look green?",
+      "created_at": "2025-01-15T11:00:30Z"
+    },
+    {
+      "id": "msg_01HZX6F7G8H9J0K1L2M3N4P5QR",
+      "role": "assistant",
+      "material": {
+        "format": "answer",
+        "output_language": "en",
+        "grounded": true,
+        "concept_ids": [
+          "ncert-cls7-science-photosynthesis"
+        ],
+        "citations": [
+          {
+            "source_id": "ncert-cls7-science",
+            "title": "NCERT Class 7 Science",
+            "chapter": "Nutrition in Plants",
+            "page_range": "12-14",
+            "chunk_id": "ncert-cls7-science-p012-c03"
+          }
+        ],
+        "review": {
+          "passed": true,
+          "scores": {
+            "curriculum_alignment": 0.94,
+            "factual_accuracy": 0.96,
+            "completeness": 0.9,
+            "age_appropriateness": 0.93,
+            "clarity": 0.91,
+            "language_quality": 0.95
+          },
+          "issues": [],
+          "attempts": 1
+        },
+        "body": {
+          "declined": false,
+          "answer_md": "Leaves look green because of **chlorophyll**.",
+          "related_concept_ids": [],
+          "suggested_concept_ids": []
+        }
+      },
+      "created_at": "2025-01-15T11:01:00Z"
+    }
+  ],
+  "next_cursor": null
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage-event.json",
+  "title": "StageEvent",
+  "description": "One line of the NDJSON stream returned by every AI-service /generate/* call (Content-Type: application/x-ndjson). Exactly one terminal event (`result` or `error`) ends the stream. A client disconnect is a cancel. Backend maps these to its own, separate frontend progress events.",
+  "oneOf": [
+    { "$ref": "#/$defs/stage_event" },
+    { "$ref": "#/$defs/review_done" },
+    { "$ref": "#/$defs/content_retry" },
+    { "$ref": "#/$defs/heartbeat" },
+    { "$ref": "#/$defs/result" },
+    { "$ref": "#/$defs/error" }
+  ],
+  "$defs": {
+    "seq": { "type": "integer", "minimum": 1, "description": "Strictly increasing within one stream, starting at 1." },
+    "material_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Index into the request's requested formats. Present for lecture-materials events about one material; absent for events about the whole call."
+    },
+    "stage_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "seq"],
+      "properties": {
+        "event": {
+          "type": "string",
+          "enum": [
+            "curriculum.started", "curriculum.done",
+            "teaching.started", "teaching.done",
+            "content.started", "content.done",
+            "review.started"
+          ]
+        },
+        "seq": { "$ref": "#/$defs/seq" },
+        "material_index": { "$ref": "#/$defs/material_index" }
+      }
+    },
+    "review_done": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "seq", "passed"],
+      "properties": {
+        "event": { "const": "review.done" },
+        "seq": { "$ref": "#/$defs/seq" },
+        "material_index": { "$ref": "#/$defs/material_index" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "content_retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "seq", "attempt", "max_attempts"],
+      "properties": {
+        "event": { "const": "content.retry" },
+        "seq": { "$ref": "#/$defs/seq" },
+        "material_index": { "$ref": "#/$defs/material_index" },
+        "attempt": { "type": "integer", "minimum": 2, "maximum": 5, "description": "The attempt about to start." },
+        "max_attempts": { "const": 5 }
+      }
+    },
+    "heartbeat": {
+      "type": "object",
+      "description": "Sent every 15 s of silence so proxies do not drop an idle connection. Carries no progress.",
+      "additionalProperties": false,
+      "required": ["event", "seq"],
+      "properties": { "event": { "const": "heartbeat" }, "seq": { "$ref": "#/$defs/seq" } }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "seq", "data"],
+      "properties": {
+        "event": { "const": "result" },
+        "seq": { "$ref": "#/$defs/seq" },
+        "data": { "$ref": "generated-content.json" }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "seq", "error"],
+      "properties": {
+        "event": { "const": "error" },
+        "seq": { "$ref": "#/$defs/seq" },
+        "error": { "$ref": "error.json" }
+      }
+    }
+  }
+}

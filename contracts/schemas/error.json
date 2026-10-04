@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "error.json",
+  "title": "Problem",
+  "description": "RFC 9457 problem details plus a stable machine-readable code. Served as application/problem+json by every service, and carried by the stream's `error` event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "title", "status", "code", "retryable"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "format": "uri-reference",
+      "default": "about:blank",
+      "description": "Problem type URI. `about:blank` unless a specific type page exists."
+    },
+    "title": { "type": "string", "description": "Short, human-readable, the same for every occurrence of a `code`." },
+    "status": { "type": "integer", "minimum": 400, "maximum": 599 },
+    "detail": { "type": "string", "description": "Human-readable explanation of this occurrence. Never contains secrets or stack traces." },
+    "code": { "$ref": "#/$defs/code" },
+    "retryable": { "type": "boolean", "description": "True if repeating the same request later may succeed." },
+    "retry_after_seconds": { "type": "integer", "minimum": 1 },
+    "errors": {
+      "type": "array",
+      "description": "Field-level problems; present only for `validation_failed`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "message"],
+        "properties": {
+          "field": { "type": "string", "description": "JSON Pointer to the offending field." },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "code": {
+      "type": "string",
+      "description": "Closed set. Clients branch on this, never on `title` or `detail`.",
+      "enum": [
+        "validation_failed",
+        "unauthenticated",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "idempotency_conflict",
+        "payload_too_large",
+        "unsupported_media_type",
+        "rate_limited",
+        "upstream_unavailable",
+        "generation_failed",
+        "transcription_failed",
+        "job_cancelled",
+        "internal_error"
+      ]
+    }
+  }
+}

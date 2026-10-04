@@ -1,0 +1,43 @@
+{
+  "original": {
+    "job_id": "transcribe_job_abc123",
+    "lecture_id": "lec_01HZX3K9P0Q7R2S5T8V1W4Y6Z0",
+    "transcription": {
+      "full_text": "The process of photosynthesis is how plants convert light energy into chemical energy.",
+      "segments": [
+        {
+          "id": 1,
+          "text": "The process of photosynthesis",
+          "start_time_ms": 0,
+          "end_time_ms": 3500,
+          "speaker": "teacher",
+          "confidence": 0.94
+        },
+        {
+          "id": 2,
+          "text": "is how plants convert light energy into chemical energy.",
+          "start_time_ms": 3500,
+          "end_time_ms": 9500,
+          "speaker": "teacher",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "metadata": {
+      "duration_seconds": 1245,
+      "model_used": "english",
+      "engine": "faster-whisper",
+      "language": "en",
+      "speakers_detected": 2,
+      "detected_languages": [
+        "en"
+      ],
+      "overall_confidence": 0.92,
+      "quality_flag": "good",
+      "noisy_segments": []
+    }
+  },
+  "edited_text": null,
+  "effective_text": "The process of photosynthesis is how plants convert light energy into chemical energy.",
+  "edited_at": null
+}

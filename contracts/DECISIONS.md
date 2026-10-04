@@ -1,0 +1,116 @@
+# CONTRACT DECISIONS
+
+Every decision below was made explicitly by the project owner. Nothing here is an assumption. Items
+under **Open** are not decided yet.
+
+## 1. Process
+
+| # | Decision | Why |
+|---|----------|-----|
+| 1.1 | Contract = OpenAPI spec + JSON Schemas + fixtures. **No mock servers, no CI.** Conformance is each member's job, checked in PR review | The owner wants a spec every member follows, with no server setup. Prism cannot replay a timed NDJSON stream anyway |
+| 1.2 | Consumers build their own test doubles from `fixtures/` | Shared example data prevents each consumer inventing its own |
+| 1.3 | No fixed timeline. Work is organised in **phases**, each ending on exit criteria, not dates | Owner's instruction |
+
+## 2. Transport, auth and identity
+
+| # | Decision |
+|---|----------|
+| 2.1 | Frontend auth: httpOnly cookies for all requests including SSE |
+| 2.2 | Frontend and Backend are same-origin through a Next.js `/api/*` proxy. CSRF: SameSite cookies plus a required custom header on state-changing requests |
+| 2.3 | Internal services (AI 8001, Transcription 8002) have no auth; they are internal-network only and never exposed |
+| 2.4 | Roles (student / teacher) are self-selected at signup and unverified. "Teacher-Approved" means approved by an account that chose the teacher role |
+| 2.5 | Runtime IDs are opaque and prefixed; curriculum IDs are stable slugs |
+| 2.6 | Errors: RFC 9457 problem+json with a stable `code`, shared by all services and the stream `error` event |
+| 2.7 | `grade` = int 1-12; `subject` = slug validated against the graph |
+| 2.8 | Conventions bundle accepted: OpenAPI 3.1, `/api/v1`, snake_case, ISO 8601 UTC, cursor pagination (20 / 100), unknown request fields rejected |
+
+## 3. Generation (Backend <-> AI service)
+
+| # | Decision |
+|---|----------|
+| 3.1 | Generation calls are synchronous HTTP returning a **stream of NDJSON stage events** |
+| 3.2 | The stream emits stage events, a 15 s heartbeat, and exactly one terminal event (`result` or `error`). No token streaming |
+| 3.3 | `output_language` is required on every generate call |
+| 3.4 | `generate/lecture-materials` is one call returning N materials. Each material has its own review scores and its own versions in Backend, so a teacher can approve one and request changes on another |
+| 3.5 | A change request reuses the same endpoint with an optional `revision {previous_body, feedback}` block. The AI service stays stateless. No separate `/regenerate` endpoint |
+| 3.6 | Material bodies are typed JSON per format (explanation, notes, quiz, slides), with Markdown only inside text fields |
+| 3.7 | If the Review Agent still fails after the maximum of 5 generations (the first plus 4 retries), the stream ends in a normal `result` with `review.passed=false`, scores and `issues[]`. The teacher (or the student) decides |
+| 3.8 | Lecture with no matching curriculum concept: generate from the transcript alone, `grounded:false`, empty citations |
+| 3.9 | `generate/answer` with no relevant retrieval: decline, say it is outside the loaded curriculum and suggest nearby concepts. The student may re-send with `allow_ungrounded:true` to get a general-knowledge answer |
+| 3.10 | Citations are references only: `source_id, title, chapter, page_range, chunk_id`. No passage text crosses the API (NCERT rights are unresolved) |
+| 3.11 | `POST /evaluate/content` is **dropped** from the MVP contract (no caller) |
+| 3.12 | A client disconnect on a generation stream is treated as cancel; the AI service stops calling Groq |
+| 3.13 | Curriculum names are English only. Search accepts queries in any supported language |
+| 3.14 | `Retriever` (B <-> C) uses `async def` methods |
+
+## 3a. Student Q&A
+
+| # | Decision |
+|---|----------|
+| 3a.1 | Multi-turn. Backend sends the last **6 turns** (3 Q/A pairs) as `history[]` to `generate/answer`; the cap is in the contract |
+| 3a.2 | Conversations are **persisted in Postgres** (`conversations`, `messages`), with history endpoints and a history screen |
+| 3a.3 | Each conversation has `visibility: class \| private`. A chat started in a class context is **shared with that class's teacher by default**; the student can switch it to private. Private chats are stored but no teacher endpoint ever returns them |
+| 3a.4 | Teachers read class-visible chats **read-only and anonymised**, with a stable per-class label ("Student 7"), consistent across that class's chats |
+| 3a.5 | A student can delete a conversation; it disappears for everyone, including the teacher. Account deletion cascades |
+| 3a.6 | Analytics over chats is **future scope** and out of this contract |
+
+## 4. Backend behaviour
+
+| # | Decision |
+|---|----------|
+| 4.1 | Jobs: a Postgres `jobs` table is the source of truth; in-process background tasks run them. Backend restart marks running jobs `failed` with `retryable:true`. Backend runs **exactly one uvicorn worker** in the MVP, because in-process tasks and `POST /jobs/{id}/cancel` (which closes the AI connection) must live in the same process. Redis/worker queue can be added later with no contract change |
+| 4.2 | Frontend SSE carries **Backend-defined** progress events (queued, stage, retrying, completed, failed), decoupled from AI stage names, with `Last-Event-ID` resume |
+| 4.3 | `POST /jobs/{id}/cancel`; Transcription gets `DELETE /transcribe/{job_id}` |
+| 4.4 | `Idempotency-Key` on job-creating POSTs; repeats within 24 h return the original job |
+| 4.5 | **No rate limits** in the MVP. Groq limits surface as `rate_limited` errors. Accepted risk |
+| 4.6 | Class codes: permanent, rotatable by the teacher (old code stops working, members stay), a student joins many classes and can leave, a teacher owns many classes, joining is instant, a class has a grade and subject |
+| 4.7 | Publishing pins one approved version to the chosen class(es). Teachers can unpublish and republish a newer version. A change request after publishing creates a draft version that students do not see until approved |
+| 4.8 | Student self-generated content is stored privately for that student, `origin: self_generated`, labelled AI-generated and not teacher-reviewed |
+| 4.9 | A failed review on student content is shown with a "may contain errors" warning and a Regenerate button (same result object as the teacher path) |
+
+## 5. Teacher-assisted lecture path
+
+| # | Decision |
+|---|----------|
+| 5.1 | After transcription the teacher **always confirms**: sees transcript, quality flag and confidence, then picks formats, output language and class and presses "Generate materials" (`POST /lectures/{id}/process`). No auto-start |
+| 5.2 | Teacher can edit the transcript with a full-text `PUT`. The original ASR output (segments, confidence) is kept alongside; the edited text has no segments |
+| 5.3 | Upload limits: max 90 min and 200 MB, multipart, formats mp3, m4a, wav, ogg, flac, webm. Over-limit returns 413 problem+json |
+| 5.4 | Audio is kept until the teacher deletes the lecture. `DELETE /lectures/{id}` removes audio and transcript only; generated and published materials stay |
+| 5.5 | Hidden developer override for the Indic ASR engine (`engine`); teachers only choose English / Indian Language + the language. The default engine comes from the ASR benchmark |
+
+## 6. Open
+
+| Item | Notes |
+|------|-------|
+| Privacy / consent review | Shared-by-default student chats, no automatic expiry of minors' chats, indefinite audio retention (India's DPDP Act child-data provisions likely apply; needs qualified review) |
+| Anonymisation strength | Stable labels in a small class may let a teacher guess the student. The disclosure to students should say so |
+| Next.js proxy limits | SSE and 200 MB uploads through rewrites need a Phase 1 spike (Member E) |
+| NCERT scope and rights | Which classes and subjects; rights to embed and redistribute the text |
+| Embedding model | Multilingual model chosen by Member C in Phase 1 |
+| Groq model quality | `openai/gpt-oss-120b` in hi/kn/te/ta, checked by Member B |
+| Timeouts | Only the stream timings in Section 7 (P14) are fixed; Backend picks others in configuration |
+
+## 7. Accepted proposals (P1-P18)
+
+Each filled a gap the earlier decisions left open. The project owner reviewed and **accepted all 18 as drafted**: P4, P9 and P6-P8 with P12 were each confirmed explicitly, and the rest as one bundle.
+
+| # | Proposal | Where |
+|---|----------|-------|
+| P1 | CSRF header is `X-Requested-With: mosaic`, required on every POST/PUT/PATCH/DELETE, including login and register | backend.yaml |
+| P2 | Cookies: `mosaic_session` (SameSite=Lax) and `mosaic_refresh` (SameSite=Strict, path `/api/v1/auth/refresh`) | backend.yaml |
+| P3 | Passwords 8-128 characters; the email address is the unique login | backend.yaml |
+| P4 | SSE: the first event is always a `snapshot`, and missed `stage` events are **not replayed** after a reconnect (`Last-Event-ID` is accepted but replay is not guaranteed). This is a simpler form of the "Last-Event-ID resume" in 4.2 | backend.yaml |
+| P5 | Job statuses `queued, running, completed, failed, cancelled`; job types `generate, lecture_materials, revision, answer`; a job result always references stored entities | backend.yaml |
+| P6 | `PUT/GET /context` replaces the earlier `/context/set` and `/context/get` | backend.yaml |
+| P7 | `GET /lectures/{id}` replaces `/lectures/{id}/status` (one resource, with progress) | backend.yaml |
+| P8 | `GET /teacher/reviews?status=pending` replaces `/teacher/pending-reviews` | backend.yaml |
+| P9 | `/process` takes `class_id`, `output_language` and `formats`; the class supplies `grade` and `subject`. Publishing classes are chosen again at approval (`class_ids`) | backend.yaml |
+| P10 | Generate requests carry explicit `grade` and `subject` next to `concept_id` | both |
+| P11 | Added: `/curriculum/subjects` (source of subject slugs), `/health` on every service, `/users/me` (+ delete), `/jobs` list, `/content` list, class members endpoints | specs |
+| P12 | Validation errors are HTTP **400**, not FastAPI's default 422; Member A and B must override the default handler | all |
+| P13 | Transcription: one active job per `lecture_id` (409 otherwise); results kept 24 h after completion; the service enforces the 90 min limit while processing | transcription.yaml |
+| P14 | Generation stream: up to 5 generations (the first plus 4 retries); the 15 s heartbeat; caller read timeout of at least 45 s | ai-service.yaml |
+| P15 | Review scores are six numbers from 0 to 1 plus `passed`; quiz types `mcq`, `true_false`, `short_answer`; `question_count` 1-20, default 5 | schemas |
+| P16 | `search`, `browse` and `subjects` are bounded lookups, so they are exempt from cursor pagination | specs |
+| P17 | A declined Q&A answer is a normal material (`declined: true`); asking again with `allow_ungrounded` is a new user message | specs |
+| P18 | No timeout numbers beyond those above are fixed in the contract; Backend picks them in configuration | n/a |

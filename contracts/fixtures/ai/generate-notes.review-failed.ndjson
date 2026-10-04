@@ -1,0 +1,6 @@
+{"event": "curriculum.started", "seq": 1}
+{"event": "curriculum.done", "seq": 2}
+{"event": "teaching.done", "seq": 3}
+{"event": "content.done", "seq": 4}
+{"event": "review.done", "seq": 5, "passed": false}
+{"event": "result", "seq": 6, "data": {"materials": [{"format": "notes", "output_language": "en", "grounded": true, "concept_ids": ["ncert-cls7-science-photosynthesis"], "citations": [{"source_id": "ncert-cls7-science", "title": "NCERT Class 7 Science", "chapter": "Nutrition in Plants", "page_range": "12-14", "chunk_id": "ncert-cls7-science-p012-c03"}], "review": {"passed": false, "scores": {"curriculum_alignment": 0.94, "factual_accuracy": 0.96, "completeness": 0.9, "age_appropriateness": 0.5, "clarity": 0.91, "language_quality": 0.95}, "issues": [{"criterion": "age_appropriateness", "message": "Vocabulary is too advanced for Class 7."}], "attempts": 5}, "body": {"title": "Photosynthesis", "sections": [{"heading": "What is photosynthesis?", "body_md": "Plants make their own food using **sunlight**, water and carbon dioxide."}]}}]}}

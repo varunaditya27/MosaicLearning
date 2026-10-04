@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "transcript.json",
+  "title": "TranscriptionResult",
+  "description": "Result of one transcription job, returned by the Transcription service. Backend stores it unchanged as the original ASR output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["job_id", "lecture_id", "transcription", "metadata"],
+  "properties": {
+    "job_id": { "type": "string" },
+    "lecture_id": { "type": "string" },
+    "transcription": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["full_text", "segments"],
+      "properties": {
+        "full_text": { "type": "string" },
+        "segments": { "type": "array", "items": { "$ref": "#/$defs/segment" } }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duration_seconds", "model_used", "language", "overall_confidence", "quality_flag"],
+      "properties": {
+        "duration_seconds": { "type": "number", "minimum": 0 },
+        "model_used": { "type": "string", "enum": ["english", "indic"] },
+        "engine": { "type": "string", "description": "Engine that actually ran, e.g. faster-whisper, indic-conformer, indic-whisper, audiox-south." },
+        "language": { "type": "string", "enum": ["en", "hi", "kn", "te", "ta"], "description": "The language the teacher selected." },
+        "speakers_detected": { "type": "integer", "minimum": 0 },
+        "detected_languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Informational only; may be empty on some Indic engines."
+        },
+        "overall_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "quality_flag": {
+          "type": "string",
+          "enum": ["good", "fair", "poor"],
+          "description": "good: confidence > 0.85. fair: 0.70 to 0.85. poor: < 0.70."
+        },
+        "noisy_segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["segment_id", "severity"],
+            "properties": {
+              "segment_id": { "type": "integer" },
+              "severity": { "type": "string", "enum": ["low", "medium", "high"] }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "start_time_ms", "end_time_ms", "confidence"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "text": { "type": "string" },
+        "start_time_ms": { "type": "integer", "minimum": 0 },
+        "end_time_ms": { "type": "integer", "minimum": 0 },
+        "speaker": {
+          "type": "string",
+          "enum": ["teacher", "student", "background"],
+          "description": "A heuristic hint (most speaking time = teacher), not ground truth. Omitted when speaker_detection is false."
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}
