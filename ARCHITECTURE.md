@@ -86,7 +86,7 @@ This structure enables:
 
 ### Data Layer
 - **Relational**: PostgreSQL 16 (users, content, sessions, approvals)
-- **Graph**: Neo4j 5.13 (curriculum knowledge graph)
+- **Graph**: Neo4j 5.26 LTS (curriculum knowledge graph)
 - **Vector**: ChromaDB 0.4+ (educational content embeddings)
 - **Storage**: Local filesystem (lecture audio). Generated content is typed JSON in PostgreSQL
 

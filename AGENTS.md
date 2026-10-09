@@ -102,7 +102,7 @@ If something you need is missing, **stop and ask** (Section 5). Do not fill the 
   deletes it; Transcription only reads it. Transcription never deletes audio.
 
 ### 3.4 Technology is fixed
-FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.13, ChromaDB 0.4+, Groq (model
+FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.26 (LTS), ChromaDB 0.4+, Groq (model
 **`openai/gpt-oss-120b`** only), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, Tailwind CSS,
 Docker Compose, pip.
 
