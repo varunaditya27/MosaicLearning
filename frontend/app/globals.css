@@ -20,8 +20,8 @@ a:active { color: var(--color-ink); }
 .kind-present { --kind: var(--kind-present); --kind-edge: var(--kind-present-edge); --kind-ink: var(--color-accent-ink); }
 .kind-watch { --kind: var(--kind-watch); --kind-edge: var(--kind-watch-edge); --kind-ink: var(--color-ink); }
 
-/* The masthead stays at the top of the screen; --masthead-h is its measured height, used to park the form just below it. */
-:root { --masthead-h: 3.75rem; }
+/* The masthead stays at the top of the screen. --desk-top is where the form sits below it; it equals the form's resting position, so the form does not slide when scrolling starts. */
+:root { --desk-top: 5.2rem; }
 .masthead { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); padding-block: var(--space-sm) 0; }
 .masthead-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
 .brand { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--color-ink); text-decoration: none; }
@@ -34,7 +34,7 @@ a:active { color: var(--color-ink); }
 .layout { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); column-gap: var(--gap-columns); padding-block: var(--space-md) var(--space-2xl); align-items: start; }
 .desk { background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-lg); }
 /* On wide screens the form stays under the masthead while the results scroll; a short window scrolls the form inside itself. */
-@media (min-width: 60.01rem) { .desk { position: sticky; top: calc(var(--masthead-h) + var(--space-md)); align-self: start; max-height: calc(100dvh - var(--masthead-h) - var(--space-md) - var(--space-2xl)); overflow-y: auto; } }
+@media (min-width: 60.01rem) { .desk { position: sticky; top: var(--desk-top); align-self: start; max-height: calc(100dvh - var(--desk-top) - var(--space-2xl)); overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; } }
 .desk > h1 { font-size: var(--text-2xl); max-width: 16ch; }
 .desk > * + * { margin-top: var(--space-md); }
 .desk .form { margin-top: var(--space-lg); }
@@ -58,6 +58,23 @@ input::placeholder { color: var(--color-muted); }
 input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { background: var(--color-paper-2); }
 input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opacity: 0.6; }
 [aria-invalid="true"] { border-color: var(--color-error); }
+
+/* Scrollbars in the accent blue: the page, the form and the dropdown list. */
+html, .desk, ::picker(select) { scrollbar-color: var(--color-accent) var(--color-paper-2); }
+.desk, ::picker(select) { scrollbar-width: thin; }
+
+/* Themed dropdown. Browsers without customizable selects keep the native one. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); cursor: pointer; font-weight: 600; transition: background-color var(--dur-micro) var(--ease-out); }
+  select::picker-icon { color: var(--color-ink); transition: rotate var(--dur-micro) var(--ease-out); }
+  select:open::picker-icon { rotate: 180deg; }
+  ::picker(select) { margin-block: var(--space-2xs); padding: var(--space-2xs); border: 1.5px solid var(--color-ink); border-radius: var(--radius-stock); background: var(--color-card); box-shadow: var(--shadow-card); max-height: 18rem; }
+  select option { display: flex; align-items: center; min-height: 2.5rem; padding: var(--space-2xs) var(--space-sm); border-radius: 10px; font-weight: 500; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+  select option:hover, select option:focus-visible { background: var(--color-paper-2); outline: none; }
+  select option:checked { background: color-mix(in oklab, var(--color-accent) 14%, var(--color-card)); color: var(--color-ink); font-weight: 700; }
+  select option::checkmark { display: none; }
+}
 
 .choices { gap: 0; }
 .choices legend { margin-bottom: var(--space-xs); }
