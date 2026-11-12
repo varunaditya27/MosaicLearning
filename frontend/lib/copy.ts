@@ -38,7 +38,7 @@ export const CRITERIA: Record<Criterion, string> = {
 export interface Step { stages: string[]; label: string }
 
 export function stepsFor(formats: Format[]): Step[] {
-  const steps: Step[] = [{ stages: ["queued", "starting", "writing"], label: "Writing and checking the text" }];
+  const steps: Step[] = [{ stages: ["queued", "starting", "condensing", "writing", "typesetting"], label: "Writing and checking the text" }];
   if (formats.some((f) => f === "animation" || f === "narrated_video")) {
     steps.push(
       { stages: ["narrating", "planning_timing"], label: "Timing the scenes" },

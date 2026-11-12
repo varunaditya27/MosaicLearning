@@ -10,7 +10,8 @@ from app.jobs import JobManager
 from app.schemas import JobRequest
 
 router = APIRouter(prefix="/api/v1")
-_FILES = {"animation.mp4": "video/mp4", "narrated_video.mp4": "video/mp4", "poster.jpg": "image/jpeg"}
+_FILES = {"animation.mp4": "video/mp4", "narrated_video.mp4": "video/mp4", "poster.jpg": "image/jpeg",
+          "slides.pdf": "application/pdf"}
 
 
 def _manager(request: Request) -> JobManager:

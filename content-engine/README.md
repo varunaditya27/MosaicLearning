@@ -16,7 +16,7 @@ The web screen for this service is in `../frontend`.
 |---|---|
 | `explanation`, `notes` | `{title, sections[{heading, body_md}]}` |
 | `quiz` | `{questions[...]}` (mcq, true_false, short_answer) |
-| `slides` | `{slides[{title, bullets, speaker_notes}]}` |
+| `slides` | a self-study deck: `{deck_title, slides[{title, bullets, explanation, example, question, answer}], pdf_url}`, plus a themed 16:9 PDF |
 | `animation` | silent MP4 drawn by Manim |
 | `narrated_video` | the same MP4 with a Kokoro voice-over (English) |
 
@@ -109,6 +109,7 @@ This app is standalone, so it does not edit `contracts/`. Where it differs:
 - There is no curriculum retrieval, so every material has `grounded=false`, empty `concept_ids` and `citations`.
 - `curriculum_alignment` is scored as fit to the stated grade and subject.
 - No `revision` block and no `question_count` yet.
+- `slides` is a self-study deck, not teacher slides: its body adds `deck_title`, `explanation`, `example`, `question`, `answer` and `pdf_url`, and has no `speaker_notes`.
 
 ## Limits and not yet verified
 

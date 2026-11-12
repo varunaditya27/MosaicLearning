@@ -5,12 +5,14 @@ import logging
 import os
 import shutil
 import uuid
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from app.config import Settings
 from app.errors import AppError
 from app.generate.pipeline import generate_all, material
 from app.llm.base import LLMClient
+from app.render.slides_pdf import render_slides_pdf
 from app.render.tts import Narrator
 from app.render.video import render_video
 from app.schemas import TEXT_FORMATS, VIDEO_FORMATS, JobRequest
@@ -138,11 +140,23 @@ class JobManager:
                     self.llm, self.settings, transcript=req.transcript_text, grade=req.grade,
                     subject=req.subject, language=req.output_language, text_formats=text_formats,
                     want_plan=want_video, on_stage=stage)
+                files: dict[str, Path] = {}
+                if "slides" in texts:
+                    await stage("typesetting")
+                    pdf = self.root / job.id / "slides.pdf"
+                    try:
+                        await asyncio.to_thread(render_slides_pdf, texts["slides"]["body"], req.grade, req.subject, pdf)
+                        texts["slides"]["body"]["pdf_url"] = f"/api/v1/jobs/{job.id}/files/slides.pdf"
+                        files["slides"] = pdf
+                    except Exception as exc:  # the slides are still delivered, just without a PDF
+                        log.warning("job %s: the slides PDF could not be made: %s", job.id, type(exc).__name__)
                 video = None
                 if plan is not None:
                     narrator = self.narrator if "narrated_video" in req.formats else None
                     video = await render_video(plan[0], narrator, self.root / job.id, self.settings, stage)
-                    await self._export(job, video)
+                    files.update({k: video[k] for k in ("animation", "narrated_video", "poster") if k in video})
+                if files:
+                    await self._export(job, files)
 
                 materials = []
                 for fmt in req.formats:
@@ -166,21 +180,20 @@ class JobManager:
             job.error = AppError(500, "internal_error", "Unexpected error", retryable=False).problem()
             job.set(status="failed", stage="failed")
 
-    async def _export(self, job: Job, video: dict) -> None:
-        """Keep a copy of the finished videos outside the job's lifetime. A failure here never fails the job."""
+    async def _export(self, job: Job, files: dict[str, Path]) -> None:
+        """Keep a copy of the finished files outside the job's lifetime. A failure here never fails the job."""
         folder = self.settings.export_dir / f"{job.created_at:%Y%m%d-%H%M%S}-{job.request.subject}-{job.id[:8]}"
 
         def copy() -> None:
             folder.mkdir(parents=True, exist_ok=True)
-            for key in ("animation", "narrated_video", "poster"):
-                if key in video:
-                    shutil.copy2(video[key], folder / video[key].name)
+            for path in files.values():
+                shutil.copy2(path, folder / path.name)
 
         try:
             await asyncio.to_thread(copy)
-            log.info("job %s: videos saved to the export folder", job.id)
+            log.info("job %s: files saved to the export folder", job.id)
         except OSError as exc:
-            log.warning("job %s: could not save videos to the export folder: %s", job.id, exc)
+            log.warning("job %s: could not save files to the export folder: %s", job.id, exc)
 
     async def _sweep_forever(self) -> None:
         while True:

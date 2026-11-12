@@ -19,8 +19,20 @@ _FORMATS = {
              "Include key terms and any formulas or definitions from the lecture.",
     "quiz": "Write {count} quiz questions that test understanding of the lecture. Mix mcq, true_false and "
             "short_answer. Each needs a short explanation of the correct answer.",
-    "slides": "Write a slide outline of 5 to 10 slides. Each slide has a title, 2 to 5 short bullets, and "
-              "speaker_notes (1 to 3 sentences the teacher can say).",
+    "slides": "Write a self-study slide deck that a student can learn from without a teacher. Plan the deck "
+              "before you write it: list the ideas in the order the lecture teaches them, then give each idea as "
+              "many slides as it needs, usually 10 to 24 slides in all and never padded. Comfortable reading matters more "
+              "than a short deck, so never crowd a slide: "
+              "a slide holds ONE idea and about 60 words of body text at most. A slide may hold key_points (0 to 4 "
+              "short statements), an explanation in plain words, a worked example, and a check-yourself question "
+              "with its answer. When an idea needs more room, continue it on the next slide (for example 'Newton's "
+              "second law' and then 'Newton's second law: worked example'). Give a worked example with more than two "
+              "steps its own slide. Put check-yourself questions on their own slide or beside a short idea, on at "
+              "least a third of the deck. Slide 1 says what the student will learn and the last slide summarises "
+              "the lesson. Define every technical term the first time it appears. Plain text only, no Markdown. "
+              "Limits: title 50 characters, each key point 90, explanation 260, example 320, question 200, answer "
+              "200. Use an empty string for any part a slide does not have, and fill question and answer together "
+              "or not at all.",
     "plan": "Plan a short explainer video of 4 to 7 scenes. Each scene has a heading, a narration (what the "
             "narrator says aloud, 1 to 3 plain sentences, no symbols or markup) and ONE visual kind: "
             "bullets (key points), flow (steps of a process, short labels), equation (one LaTeX formula, "

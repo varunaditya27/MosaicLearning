@@ -27,7 +27,8 @@ export type QuizQuestion =
   | { type: "true_false"; prompt: string; answer: boolean; explanation: string }
   | { type: "short_answer"; prompt: string; answer: string; explanation: string };
 export interface QuizBody { questions: QuizQuestion[] }
-export interface SlidesBody { slides: { title: string; bullets: string[]; speaker_notes?: string }[] }
+export interface Slide { title: string; bullets: string[]; explanation: string; example: string; question: string; answer: string }
+export interface SlidesBody { deck_title: string; slides: Slide[]; pdf_url?: string }
 export interface VideoBody {
   title: string;
   scenes: { heading: string; narration: string }[];

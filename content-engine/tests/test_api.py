@@ -91,6 +91,18 @@ def test_health(client):
     assert r.json()["max_transcript_chars"] == 500 and r.json()["exports_writable"] is True
 
 
+def test_slides_come_with_a_pdf_that_is_served_and_exported(client, tmp_path):
+    jid = client.post("/api/v1/jobs", json={**BODY, "formats": ["slides"]}).json()["job_id"]
+    view = wait(client, jid)
+    body = view["result"]["materials"][0]["body"]
+    assert body["pdf_url"] == f"/api/v1/jobs/{jid}/files/slides.pdf" and body["deck_title"]
+    assert set(body["slides"][0]) == {"title", "bullets", "explanation", "example", "question", "answer"}
+    pdf = client.get(body["pdf_url"])
+    assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf" and pdf.content[:5] == b"%PDF-"
+    exported = list((tmp_path / "exports").iterdir())
+    assert len(exported) == 1 and (exported[0] / "slides.pdf").is_file()
+
+
 def test_happy_path_keeps_requested_order(client):
     r = client.post("/api/v1/jobs", json={**BODY, "formats": ["quiz", "slides", "notes", "explanation"]})
     assert r.status_code == 202 and r.headers["location"].endswith(r.json()["job_id"])

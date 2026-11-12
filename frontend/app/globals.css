@@ -97,7 +97,7 @@ input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opacit
 .board--ghost .tile { background: color-mix(in oklab, var(--kind) 28%, var(--color-paper)); box-shadow: inset 0 0 0 2px var(--kind-edge); color: var(--color-ink-2); cursor: default; }
 .board--ghost .tile:hover { translate: 0 0; box-shadow: inset 0 0 0 2px var(--kind-edge); }
 
-.reader { display: grid; gap: var(--space-lg); background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); border-top: 10px solid var(--kind); padding: var(--space-lg) var(--space-xl) var(--space-xl); }
+.reader { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); border-top: 10px solid var(--kind); padding: var(--space-lg) var(--space-xl) var(--space-xl); }
 .reader-body { max-width: 65ch; }
 .reader-body--wide { max-width: 60rem; }
 .reader-body h2 { font-size: var(--text-xl); }
@@ -129,3 +129,30 @@ summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: cent
 .scores .num { text-align: right; }
 .agate { font-variant-numeric: tabular-nums; font-weight: 700; }
 .edition-actions { padding-top: var(--space-md); }
+
+.deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+/* Sizes inside use cqw, the width of the card, so a slide scales like the PDF page. The card grows rather than clipping text. */
+.deck-card { container-type: inline-size; aspect-ratio: 16 / 9; background: var(--color-paper); border-radius: var(--radius-tile); border-top: 10px solid var(--kind); box-shadow: var(--shadow-card); }
+.deck-inner { position: relative; padding: max(1rem, 4cqw) max(1rem, 5cqw) max(2.25rem, 7cqw); }
+.slide-title { font-size: max(1.35rem, 3.28cqw); line-height: 1.15; max-width: none; margin-bottom: 2cqw; }
+.slide-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.4cqw; align-items: start; }
+@container (max-width: 34rem) { .slide-grid { grid-template-columns: minmax(0, 1fr); } }
+.slide-grid:has(.slide-col:only-child) { grid-template-columns: minmax(0, 1fr); max-width: 70cqw; }
+.slide-col { display: grid; gap: 1.7cqw; align-content: start; }
+.slide-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2cqw; font-size: max(1rem, 2.19cqw); font-weight: 500; line-height: 1.35; }
+.slide-points li { position: relative; padding-left: max(1.4rem, 2.5cqw); }
+.slide-points li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: max(0.6rem, 1.2cqw); height: max(0.6rem, 1.2cqw); border-radius: 25%; background: var(--kind); }
+.slide-box { border-radius: 1.7cqw; padding: 1.6cqw 2cqw; font-size: max(0.95rem, 1.875cqw); line-height: 1.45; }
+.slide-label { display: block; margin-bottom: 0.6cqw; font: 700 max(0.8rem, 1.25cqw)/1.2 var(--font-display); color: var(--color-muted); }
+.slide-box--plain { background: var(--color-paper-2); }
+.slide-box--example { background: color-mix(in oklab, var(--kind-read) 32%, var(--color-paper)); }
+.slide-box--check { background: color-mix(in oklab, var(--kind-practice) 26%, var(--color-paper)); }
+.slide-box details { margin-top: 0.8cqw; }
+.slide-box summary { min-height: 2.5rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+.slide-answer { margin-top: 0.4cqw; font-weight: 600; }
+.slide-count { position: absolute; right: max(1rem, 5cqw); bottom: max(0.5rem, 2cqw); font-size: max(0.8rem, 1.25cqw); font-weight: 500; color: var(--color-muted); }
+.deck-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.deck-progress { display: flex; flex-wrap: wrap; gap: var(--space-xs); justify-content: center; flex: 1 1 8rem; }
+.deck-dot { width: 1.1rem; height: 1.1rem; padding: 0; border: 0; border-radius: 6px; background: color-mix(in oklab, var(--kind-present) 28%, var(--color-paper)); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.deck-dot:hover { background: color-mix(in oklab, var(--kind-present) 60%, var(--color-paper)); }
+.deck-dot.is-current { background: var(--kind-present); box-shadow: 0 0 0 3px var(--color-ink); }

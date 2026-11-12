@@ -65,7 +65,7 @@ RUN rm -f /etc/apt/apt.conf.d/docker-clean \
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends \
-        fonts-noto-core libcairo2 libmp3lame0 libpango-1.0-0 libpangocairo-1.0-0 tini
+        fonts-noto-core libcairo2 libharfbuzz-subset0 libmp3lame0 libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 tini
 
 # A fixed user id, so files written to a mounted folder have a predictable owner.
 RUN groupadd --gid 1000 runner \

@@ -22,12 +22,14 @@ _REPLIES: dict[str, Any] = {
         {"type": "short_answer", "prompt": "Name one form of precipitation.", "options": [], "answer_index": -1,
          "answer_bool": False, "answer_text": "Rain", "explanation": "Rain, snow and hail are all precipitation."},
     ]},
-    "SlidesDraft": {"slides": [
-        {"title": "The Water Cycle", "bullets": ["Water moves between sea, sky and land", "It never runs out"],
-         "speaker_notes": "Introduce the idea that water keeps moving."},
-        {"title": "Three Steps", "bullets": ["Evaporation", "Condensation", "Precipitation"],
-         "speaker_notes": "Walk through the steps in order."},
-    ]},
+    "SlidesDraft": {"deck_title": "The Water Cycle", "slides": [
+        {"title": f"Step {i}: {name}", "key_points": [f"{name} is part of the cycle", "Water keeps moving, it is never used up"],
+         "explanation": f"{name} is one stage in the journey of water between sea, sky and land.",
+         "example": "A puddle that dries in the sun is evaporation at work." if i % 3 == 1 else "",
+         "question": f"What happens during {name.lower()}?" if i % 3 != 0 else "",
+         "answer": f"{name} is a stage of the water cycle." if i % 3 != 0 else ""}
+        for i, name in enumerate(["Evaporation", "Condensation", "Precipitation", "Collection", "Transpiration",
+                                  "Clouds", "Rain", "Rivers", "Groundwater", "The Sun", "Seas", "Summary"], start=1)]},
     "ScenePlan": {"title": "The Water Cycle", "scenes": [
         {"heading": "Water on the move", "narration": "Water on Earth is always moving. This journey is called the water cycle.",
          "kind": "bullets", "items": ["Water moves between sea, sky and land", "The same water is used again and again"],

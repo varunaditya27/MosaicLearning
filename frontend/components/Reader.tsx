@@ -1,6 +1,7 @@
 import type { Material, QuizQuestion, Review } from "@/lib/api";
 import { CRITERIA, KIND } from "@/lib/copy";
 import { Markdown } from "./Markdown";
+import { SlideDeck } from "./SlideDeck";
 
 function ReviewPanel({ review }: { review: Review }) {
   const tries = `${review.attempts} ${review.attempts === 1 ? "try" : "tries"}`;
@@ -85,16 +86,13 @@ function Content({ m }: { m: Material }) {
     case "slides":
       return (
         <>
-          <h2>Slides</h2>
-          <ol className="slides">
-            {m.body.slides.map((s, i) => (
-              <li key={i} className="block">
-                <h3>{s.title}</h3>
-                <ul>{s.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>
-                {s.speaker_notes && <p className="meta">Speaker notes: {s.speaker_notes}</p>}
-              </li>
-            ))}
-          </ol>
+          <h2>{m.body.deck_title}</h2>
+          {m.body.pdf_url && (
+            <p>
+              <a className="btn btn--secondary" href={m.body.pdf_url} download={`${m.body.deck_title}.pdf`}>Download PDF</a>
+            </p>
+          )}
+          <SlideDeck slides={m.body.slides} />
         </>
       );
     default:
@@ -121,7 +119,7 @@ export function Reader({ material }: { material: Material }) {
   return (
     <div id="reader" role="tabpanel" aria-labelledby={`tab-${material.format}`} tabIndex={0} className={`reader kind-${KIND[material.format]}`}>
       <ReviewPanel review={material.review} />
-      <div lang={material.output_language} className={`reader-body${material.format === "animation" || material.format === "narrated_video" ? " reader-body--wide" : ""}`}>
+      <div lang={material.output_language} className={`reader-body${["animation", "narrated_video", "slides"].includes(material.format) ? " reader-body--wide" : ""}`}>
         <Content m={material} />
       </div>
       <p className="meta">AI-generated, not teacher-reviewed.</p>
