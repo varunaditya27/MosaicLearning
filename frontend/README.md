@@ -8,7 +8,9 @@ The teacher screen for the content engine: paste a lecture transcript, choose wh
 
 ## Run
 
-The content engine must be running first (see `../content-engine/README.md`, default `http://127.0.0.1:8000`).
+The easiest way is Docker from the repository root: `docker compose up -d --build` (see `../content-engine/README.md`).
+
+To run it directly instead, start the content engine first (default `http://127.0.0.1:8000`), then:
 
 ```bash
 npm install

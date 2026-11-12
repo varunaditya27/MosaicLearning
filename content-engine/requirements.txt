@@ -8,5 +8,4 @@ groq==1.7.0
 manim==0.22.1
 kokoro-onnx==0.6.1
 soundfile
-pytest==9.2.0
-pytest-asyncio==1.4.1.post1
+numpy

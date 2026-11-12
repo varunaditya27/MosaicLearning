@@ -50,13 +50,40 @@ Recommended: `gemini` with `GEMINI_MODEL=gemini-3.1-flash-lite`.
 - Gemini limits are per project and are not published for these models; check [AI Studio](https://aistudio.google.com/rate-limit). On the tested key the 2.5 models returned 404, the Pro and 4.x models returned 429, and 3.7, 3.8 and 3.5 flash returned 503 or timed out. Pick the model from your own key's list.
 - Transcripts longer than `DIGEST_ABOVE_CHARS` (12,000) are first condensed once into key points, and every later call uses those points. On a 5,100 character test this cut the text by 60% and kept every fact.
 
-## Setup
+## Run with Docker (recommended)
 
-System packages: `ffmpeg`, a LaTeX install that includes the `standalone` class and `dvisvgm`, and the cairo and pango development headers (needed to build Manim). Python 3.12 is required because `kokoro-onnx` does not support 3.13 or later.
+From the repository root, with `content-engine/.env` filled in (see `.env.example`):
+
+```bash
+mkdir -p exports
+docker compose up -d --build
+```
+
+Open `http://localhost:3100` (change it with `FRONTEND_PORT`). Stop with `docker compose down`.
+
+- Only the web app is published. The engine is reachable inside the compose network only.
+- Finished videos are copied to `exports/` in the repository folder and stay until you delete them. Jobs themselves expire after 24 hours.
+- The voice model is built into the image and checked against a pinned checksum, so there is nothing to download by hand.
+- Both containers run as a normal user with a read-only filesystem, no Linux capabilities and memory limits. Job files live in memory-backed storage and vanish when the container stops.
+- A code-only rebuild takes seconds. Heavy layers (system packages, Python packages, model) are cached.
+
+How the engine image stays small (Docker reports 2.0 GB, down from 3.0 GB, and that now includes the 350 MB voice model):
+
+- Multi-stage build. The compiler and headers needed to build Manim's dependencies never reach the final image.
+- Python packages come from `requirements.lock`, pinned with hashes. Regenerate it with `uv pip compile requirements.txt --universal --python-version 3.12 --generate-hashes -o requirements.lock`.
+- ffmpeg is built from the signed official source with only the parts this app uses (8 MB instead of about 430 MB from the Debian package).
+- LaTeX comes from the official TeX Live installer with only the packages a formula needs (130 MB instead of about 530 MB). It follows TeX Live's current release, so rebuilding later may pick up newer package versions.
+- Base images use tags (`python:3.12-slim-trixie`, `node:26-alpine`), not digests, so rebuilding picks up security fixes. Run `docker compose build --pull` now and then.
+
+Two details worth knowing: `/tmp` is mounted with `exec` because the voice engine loads a shared library from there, and bind-mounting `exports/` carries the `z` flag so SELinux hosts (Fedora, RHEL) allow writing to it.
+
+## Run without Docker
+
+System packages: `ffmpeg` (with the MP3 encoder), a LaTeX install that includes the `standalone` class and `dvisvgm`, and the cairo and pango development headers (needed to build Manim). Python 3.12 is required because `kokoro-onnx` does not support 3.13 or later.
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install -p .venv -r requirements.txt
+uv pip install -p .venv -r requirements-dev.txt
 mkdir -p models && cd models
 curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx
 curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin
@@ -64,9 +91,7 @@ cd .. && cp .env.example .env   # then edit
 .venv/bin/uvicorn app.main:app --port 8000
 ```
 
-Run exactly one worker: jobs live in the process's memory and are forgotten on restart.
-
-Docker: `docker build -t mosaic-content-engine .`, then run with `--env-file .env -v $PWD/models:/app/models:ro,z -p 8000:8000`. The `z` flag is needed on hosts with SELinux (Fedora, RHEL); without it the container cannot read the model files.
+Run exactly one worker: jobs live in the process's memory and are forgotten on restart. Finished videos are copied to `EXPORT_DIR` (default `exports/` here).
 
 ## Tests
 

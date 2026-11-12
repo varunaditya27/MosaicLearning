@@ -1,0 +1,45 @@
+name: mosaic
+
+services:
+  engine:
+    build: ./content-engine
+    image: mosaic-content-engine:local
+    env_file: ./content-engine/.env
+    environment:
+      EXPORT_DIR: /app/exports
+    volumes:
+      # Finished videos are kept here on your machine. The z flag lets SELinux hosts (Fedora, RHEL) write to it.
+      - ./exports:/app/exports:z
+    tmpfs:
+      - /app/data:size=2g,uid=1000,gid=1000
+      # exec: the voice engine unpacks a shared library into /tmp and loads it from there.
+      - /tmp:size=512m,exec
+      - /home/runner:size=128m,uid=1000,gid=1000
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3g        # a job peaks near 1 GB while rendering
+    pids_limit: 256      # ffmpeg, manim and latex run as child processes
+    restart: unless-stopped
+    expose: ["8000"]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        CONTENT_ENGINE_URL: http://engine:8000
+    image: mosaic-frontend:local
+    depends_on:
+      engine:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3100}:3000"
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1001,gid=1001
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128
+    restart: unless-stopped

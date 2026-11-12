@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env*
+!.env.example
+.hallmark
+.playwright-cli
+*.tsbuildinfo
+next-env.d.ts
+Dockerfile
+.dockerignore
+README.md
