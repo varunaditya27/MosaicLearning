@@ -1,0 +1,12 @@
+# Runtime. Versions are the ones installed and tested on 2026-11-11.
+# CPU-only torch wheels: install with --extra-index-url https://download.pytorch.org/whl/cpu (see Dockerfile).
+fastapi==0.162.4
+uvicorn==0.54.0
+pydantic==2.14.3
+pydantic-settings==2.16.2
+python-ulid==4.1.0
+numpy==2.5.4
+faster-whisper==1.2.1
+pyannote.audio==4.0.7
+torch==2.15.0
+torchaudio==2.11.1

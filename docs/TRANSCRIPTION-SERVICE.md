@@ -223,7 +223,7 @@ Model 2: Indian Language Transcription
 | segments.text | Transcribed text for this segment |
 | segments.start_time_ms | When segment starts (reference audio) |
 | segments.end_time_ms | When segment ends |
-| segments.speaker | "teacher", "student", "background" (pyannote returns anonymous speakers; the speaker with the most speaking time is labelled teacher; a heuristic, so treat as a hint) |
+| segments.speaker | "teacher", "student", "background" (pyannote returns anonymous speakers; the role labeller picks the teacher, by default the speaker with the most speaking time; a heuristic, so treat as a hint. See "Speaker Diarization") |
 | segments.confidence | 0-1 score for accuracy |
 | metadata.overall_confidence | 0-1 average across all segments |
 | metadata.quality_flag | "good" (>85%), "fair" (70-85%), "poor" (<70%) |
@@ -234,23 +234,25 @@ Model 2: Indian Language Transcription
 ### Local Setup
 ```bash
 cd transcription-service
-
-# Install dependencies
-pip install -r requirements.txt
+python3.11 -m venv .venv   # 3.11+; tested on 3.12
+.venv/bin/pip install -r requirements-dev.txt
 
 # Set environment
-export STORAGE_PATH=/storage
-export HF_TOKEN=...   # pyannote models are gated on Hugging Face
+export STORAGE_PATH=/path/to/local/storage   # maps the contract's /storage/... paths
+export JOB_DIR=/tmp/transcription-jobs
+export HF_TOKEN=...   # pyannote models are gated on Hugging Face (accept the model terms first)
 
 # Run
-uvicorn app.main:app --reload --port 8002
+.venv/bin/uvicorn app.main:app --reload --port 8002
+
+# Tests (fake engines, generated audio; no real recordings)
+.venv/bin/python -m pytest            # fast suite
+.venv/bin/python -m pytest -m slow    # also runs real faster-whisper (tiny.en) on macOS `say` speech
 ```
 
 ### Docker
-```bash
-docker-compose up transcription-service
-# Internal only: compose does not publish port 8002 to the host
-```
+Not in `docker-compose.yml` yet (Member A adds it; see Deployment). When added, it is internal only:
+compose does not publish port 8002 to the host.
 
 ## Processing Details
 
@@ -270,16 +272,43 @@ segments, info = model.transcribe(audio_file)
 ```
 
 ### Speaker Diarization
-```python
-# Library: pyannote.audio (language-agnostic, both paths)
-# Identifies speaker changes
-# Marks segments as "teacher" or "student"
-```
+- Library: pyannote.audio 4.x, pipeline `pyannote/speaker-diarization-community-1` (gated; needs
+  `HF_TOKEN`), CPU. Language-agnostic, used on both paths. Uses the pipeline's
+  `exclusive_speaker_diarization` (no overlapping turns), which is meant for aligning with ASR.
+- Align (`app/pipeline/align.py`): each ASR word takes the speaker turn it overlaps most (nearest
+  turn if none). Speaker changes are then snapped to sentence boundaries (. ? ! or a pause), because
+  pyannote turn edges are less precise than Whisper's sentences and tend to start a new speaker late:
+  a short sentence goes whole to the speaker who finishes it; a long unpunctuated stretch keeps real
+  changes but merges one- or two-word flickers into a neighbour. Exception: when a short sentence holds
+  a run of at least `ALIGN_MIN_RUN_WORDS` words by a speaker who did not end the previous sentence
+  (Whisper merged two speakers with no punctuation between them), it is treated like a long stretch,
+  so that speaker keeps their words. Segments are split where the speaker
+  changes. Engines without word timestamps give the whole segment the speaker with the most overlap.
+  Thresholds: `ALIGN_MIN_RUN_WORDS`, `ALIGN_MIN_RUN_MS`, `ALIGN_PAUSE_MS`, `ALIGN_MAX_SENTENCE_WORDS`
+  (starting values from one clip; tune on benchmark data).
+- Role labeller (`app/diarization/roles.py`): per anonymous speaker it computes speaking-time
+  share, median turn length, loudness relative to the loudest speaker and mean ASR confidence, then
+  takes a weighted score. The top score is `teacher`; small, quiet or low-confidence speakers can be
+  `background`; the rest are `student`. Default weights use speaking time only, so the default is
+  the documented "most speaking time = teacher" rule. Other weights (`ROLE_WEIGHT_*`,
+  `BACKGROUND_MAX_*`) are changed only from measured benchmark results.
+- No speaker is ever identified as a person. Students stay anonymous `student`.
 
 ### Confidence Scoring
-- Per-segment confidence from ASR model
-- Overall confidence: average of all segments
+- Per-segment confidence from the ASR engine, normalised to 0-1 by the engine (faster-whisper: mean
+  word probability; `exp(avg_logprob)` when no words)
+- Overall confidence: duration-weighted mean of segment confidence (0 for an empty transcript)
 - Quality flag: based on overall confidence
+- `noisy_segments`: severity from segment confidence (`NOISY_*_BELOW`, untuned starting values)
+
+### Jobs
+- One worker runs jobs one at a time, in order (CPU only). More than `MAX_QUEUE` queued jobs → 503.
+- Models load in background threads at startup (`PRELOAD`); a submit needing a model that is still
+  loading, failed to load, or is not built yet gets 503 `upstream_unavailable` (`retryable: true`).
+- Job state: in memory plus one JSON file per job in `JOB_DIR` (container-local, not `/storage`).
+  Results are removed 24 h after completion. After a restart, jobs that were running are `failed`
+  with `retryable: true`.
+- Logs carry job IDs, stages, timings and error codes only: never transcript text or audio paths.
 
 ## Error Handling
 
@@ -308,17 +337,23 @@ segments, info = model.transcribe(audio_file)
 - Language: Python 3.11+
 - ASR: faster-whisper (English); IndicConformer / IndicWhisper / AudioX (Indic)
 - Speaker Diarization: pyannote.audio
-- Audio Processing: librosa, scipy
+- Audio Processing: ffmpeg (decode to 16 kHz mono WAV), numpy
 - Async: Native FastAPI async/await
 
 ## Development Setup
 
-Environment Variables
+Environment Variables (all in `app/config.py`)
 ```
-STORAGE_PATH=/storage
-HF_TOKEN=...
-WHISPER_MODEL=large-v3
+STORAGE_PATH=/storage          # where the shared volume is mounted
+JOB_DIR=/var/lib/transcription/jobs
+HF_TOKEN=...                   # secret, never logged
+DEVICE=cpu                     # CPU-only deployment
+CPU_THREADS=0                  # 0 = library default
+WHISPER_MODEL=large-v3         # default size to be confirmed by the CPU benchmark
 INDIC_ENGINE=indic-conformer   # default set by benchmark
+DIARIZATION_MODEL=pyannote/speaker-diarization-community-1
+PRELOAD=faster-whisper,pyannote
+MAX_QUEUE=10
 ```
 
 Audio Format Support
@@ -328,45 +363,38 @@ Audio Format Support
 
 Running Tests
 ```bash
-pytest
-
-# Test with sample audio
-pytest tests/test_transcription.py -k whisper
+.venv/bin/python -m pytest            # fast suite (fake engines)
+.venv/bin/python -m pytest -m slow    # real faster-whisper tiny.en on generated speech
 ```
 
 ## Deployment
 
-Docker
-```dockerfile
-FROM python:3.11-slim
-RUN apt-get install -y ffmpeg
-# ... build steps ...
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
-```
+Docker: `transcription-service/Dockerfile` (python:3.11-slim + ffmpeg, CPU-only torch wheels). Not built or run yet.
 
-Environment (docker-compose.yml):
-```yaml
-transcription-service:
-  environment:
-    STORAGE_PATH: /storage
-    WHISPER_MODEL: large-v3
-```
+What compose needs (Member A owns `docker-compose.yml`, which does not have this service yet; this is the request, not the file):
+- shared volume mounted at `/storage`, read-only for this service
+- a container-local volume for `JOB_DIR` and one for the model cache (Hugging Face downloads)
+- `HF_TOKEN` from `.env`; optional `WHISPER_MODEL`, `INDIC_ENGINE`, `PRELOAD`, `MAX_QUEUE`
+- port 8002 on the internal network only, never published
 
 ## For Audio Engineers / ML Team
 
 Phase 1
-- [ ] FastAPI scaffold
-- [ ] Benchmark ASR engines
-- [ ] Set up faster-whisper (English)
-- [ ] Set up Indic engines behind a common interface
-- [ ] Audio file handling
+- [x] FastAPI scaffold (all four endpoints, problem+json, 400 not 422, job store and runner)
+- [x] Benchmark scripts (`benchmarks/`: WER, role accuracy, real-time factor, peak memory)
+- [ ] Benchmark ASR engines (needs role-played recordings; nothing measured for the report yet)
+- [x] Set up faster-whisper (English), CPU int8
+- [x] Common engine interface (`app/engines/base.py`)
+- [ ] Indic engines behind it (not built: requests for them return 503)
+- [x] Audio file handling (ffmpeg decode, 90-minute limit)
 
 Phase 2
-- [ ] Speaker diarization implementation
-- [ ] Confidence score extraction
-- [ ] Metadata generation
-- [ ] Quality flagging logic
-- [ ] Error handling
+- [x] Speaker diarization (pyannote 4.x, run locally on CPU)
+- [x] Align and role labeller (default weights = most speaking time)
+- [x] Confidence score extraction
+- [x] Metadata generation
+- [x] Quality flagging logic
+- [x] Error handling
 
 Phase 3+
 - [ ] Re-benchmark on real classroom recordings
