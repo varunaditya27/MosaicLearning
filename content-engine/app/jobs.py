@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import re
 import shutil
 import uuid
 from pathlib import Path
@@ -182,10 +183,19 @@ class JobManager:
 
     async def _export(self, job: Job, files: dict[str, Path]) -> None:
         """Keep a copy of the finished files outside the job's lifetime. A failure here never fails the job."""
-        folder = self.settings.export_dir / f"{job.created_at:%Y%m%d-%H%M%S}-{job.request.subject}-{job.id[:8]}"
+        stem = f"class-{job.request.grade}-{job.request.subject}"
 
         def copy() -> None:
-            folder.mkdir(parents=True, exist_ok=True)
+            taken = [int(m.group(1)) for p in self.settings.export_dir.glob(f"{stem}-*")
+                     if (m := re.fullmatch(rf"{re.escape(stem)}-(\d+)", p.name))]
+            number = max(taken, default=0) + 1
+            while True:  # creating the folder claims the number, so two jobs finishing together cannot share one
+                folder = self.settings.export_dir / f"{stem}-{number}"
+                try:
+                    folder.mkdir()
+                    break
+                except FileExistsError:
+                    number += 1
             for path in files.values():
                 shutil.copy2(path, folder / path.name)
 

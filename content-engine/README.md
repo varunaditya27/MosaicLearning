@@ -74,7 +74,7 @@ docker compose up -d --build
 Open `http://localhost:3100` (change it with `FRONTEND_PORT`). Stop with `docker compose down`.
 
 - Only the web app is published. The engine is reachable inside the compose network only.
-- Finished videos are copied to `exports/` in the repository folder and stay until you delete them. Jobs themselves expire after 24 hours.
+- Finished videos and slides are copied to `exports/` in the repository folder and stay until you delete them. Each job gets a folder named `class-<number>-<subject>-<n>`, where `n` starts at 1 and goes up for each earlier folder with the same class and subject (`class-7-science-1`, `class-7-science-2`). Jobs themselves expire after 24 hours.
 - The voice model is built into the image and checked against a pinned checksum, so there is nothing to download by hand.
 - Both containers run as a normal user with a read-only filesystem, no Linux capabilities and memory limits. Job files live in memory-backed storage and vanish when the container stops.
 - A code-only rebuild takes seconds. Heavy layers (system packages, Python packages, model) are cached.

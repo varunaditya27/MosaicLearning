@@ -103,6 +103,13 @@ def test_slides_come_with_a_pdf_that_is_served_and_exported(client, tmp_path):
     assert len(exported) == 1 and (exported[0] / "slides.pdf").is_file()
 
 
+def test_each_export_folder_is_numbered_per_class_and_subject(client, tmp_path):
+    for body in (BODY, BODY, {**BODY, "grade": 7}, {**BODY, "subject": "maths"}, BODY):
+        wait(client, client.post("/api/v1/jobs", json={**body, "formats": ["slides"]}).json()["job_id"])
+    names = sorted(p.name for p in (tmp_path / "exports").iterdir())
+    assert names == ["class-6-maths-1", "class-6-science-1", "class-6-science-2", "class-6-science-3", "class-7-science-1"]
+
+
 def test_happy_path_keeps_requested_order(client):
     r = client.post("/api/v1/jobs", json={**BODY, "formats": ["quiz", "slides", "notes", "explanation"]})
     assert r.status_code == 202 and r.headers["location"].endswith(r.json()["job_id"])
@@ -118,7 +125,7 @@ def test_finished_videos_are_copied_to_the_export_folder(client, tmp_path):
     jid = client.post("/api/v1/jobs", json={**BODY, "formats": ["animation", "narrated_video"]}).json()["job_id"]
     wait(client, jid)
     folders = list((tmp_path / "exports").iterdir())
-    assert len(folders) == 1 and folders[0].name.endswith(f"-science-{jid[:8]}")
+    assert [f.name for f in folders] == ["class-6-science-1"]
     assert sorted(p.name for p in folders[0].iterdir()) == ["animation.mp4", "narrated_video.mp4", "poster.jpg"]
     client.delete(f"/api/v1/jobs/{jid}")  # discarding a job must not remove the saved copy
     assert len(list(folders[0].iterdir())) == 3
