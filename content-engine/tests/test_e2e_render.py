@@ -83,6 +83,19 @@ ALL_KINDS = [
     scene("wave", "A transverse wave", wave="transverse", marks=["crest", "trough", "amplitude", "wavelength"]),
     scene("wave", "Sound", wave="longitudinal", marks=["compression", "rarefaction", "wavelength"]),
     scene("graph", "A parabola", graph="parabola", a=1.0, b=-2.0, points=[-2.0, 2.0]),
+    scene("rays", "Reflection", rays="reflection", angle=40, marks=["incident ray", "reflected ray", "normal", "angle of incidence", "angle of reflection"]),
+    scene("rays", "Refraction", rays="refraction", angle=45, marks=["incident ray", "refracted ray", "normal", "angle of refraction"]),
+    scene("rays", "A convex lens", rays="convex_lens", angle=30, marks=["principal axis", "focus", "parallel rays", "refracted rays"]),
+    scene("rays", "A concave lens", rays="concave_lens", angle=30, marks=["principal axis", "focus", "parallel rays", "diverging rays"]),
+    scene("solid", "A cuboid", solid="cuboid", labels=["5 cm", "4 cm", "3 cm"], caption="V = l x w x h"),
+    scene("solid", "A cylinder", solid="cylinder", labels=["r = 7 cm", "h = 10 cm"], caption="V = pi r^2 h"),
+    scene("solid", "A cone", solid="cone", labels=["r = 3 cm", "h = 4 cm"], caption=""),
+    scene("solid", "A sphere", solid="sphere", labels=["r = 5 cm"], caption="V = 4/3 pi r^3"),
+    scene("probability", "Two coin tosses", stage1=[{"name": "heads", "chance": "1/2"}, {"name": "tails", "chance": "1/2"}],
+          stage2=[{"name": "heads", "chance": "1/2"}, {"name": "tails", "chance": "1/2"}]),
+    scene("table", "States of matter", columns=["State", "Shape", "Particles"], rows=[["Solid", "Fixed", "Close"], ["Liquid", "Flows", "Slide"], ["Gas", "None", "Far apart"]]),
+    scene("particles", "Solid, liquid, gas", states=["solid", "liquid", "gas"], notes=["Fixed shape", "Flows", "Spreads out"]),
+    scene("pyramid", "Energy pyramid", levels=["Plants", "Herbivores", "Carnivores"], amounts=["100%", "10%", "1%"]),
 ]
 
 
@@ -94,7 +107,9 @@ async def test_every_scene_kind_renders_without_falling_back(settings, tmp_path,
                                 right_items=["Spreads out"])]
     scenes = [{**x, "narration": NARRATION + " " + NARRATION} for x in scenes]  # a plan needs at least 260 spoken words
     for n, start in enumerate(range(0, len(scenes), 12)):  # a plan holds at most 14 scenes
-        plan = ScenePlan.model_validate({"title": "Every scene kind", "scenes": scenes[start:start + 12]})
+        batch = scenes[start:start + 12]
+        batch += scenes[:6 - len(batch)] if len(batch) < 6 else []  # a plan needs at least 6 scenes
+        plan = ScenePlan.model_validate({"title": "Every scene kind", "scenes": batch})
         result = await render_video(plan, None, tmp_path / str(n), settings, lambda stage: _noop())
         assert result["animation"].stat().st_size > 50_000
     assert "plain bullets" not in caplog.text, caplog.text
