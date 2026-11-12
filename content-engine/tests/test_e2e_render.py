@@ -45,3 +45,49 @@ async def test_real_render_is_in_sync(settings, tmp_path):
     assert silent == ["video"]  # the animation is the silent variant, on purpose
     spoken = sum(probe(tmp_path / f"scene{i}.wav", "format=duration")[0] for i in range(4))
     assert video[0] > spoken  # every scene is at least as long as its narration
+
+
+NARRATION = "This scene explains one single idea slowly and clearly, so that the picture on the screen and the voice of the narrator work together well."
+
+
+def scene(kind: str, heading: str, **fields) -> dict:
+    return {"kind": kind, "heading": heading, "narration": NARRATION, **fields}
+
+
+ALL_KINDS = [
+    scene("cycle", "The water cycle", center="Water cycle", stages=["Evaporation", "Condensation", "Rain", "Collection"],
+          icons=["sun", "cloud", "cloud-rain", "droplet"]),
+    scene("diagram", "Parts of a plant", center="Plant", center_icon="plant", parts=["Flower", "Leaf", "Stem", "Roots"],
+          icons=["flower", "leaf", "tree", "droplet"]),
+    scene("flow", "From seed to plant", steps=["Seed", "Sprout", "Plant"], icons=["none", "plant", "tree"]),
+    scene("steps", "Three quarters of twelve", lines=[r"\frac{3}{4} \times 12", r"12 \div 4 = 3", r"3 \times 3 = 9"],
+          notes=["Start", "One quarter", "Three of them"]),
+    scene("equation", "Newton's second law", equation=r"F = m \cdot a", captions=["F is force", "m is mass"]),
+    scene("fractions", "Equal fractions", fractions=["1/2", "2/4", "4/8"], style="bar"),
+    scene("fractions", "Three quarters", fractions=["3/4", "1/4"], style="pie"),
+    scene("numberline", "Fractions on a line", start=0.0, end=1.0, points=[0.25, 0.5, 0.75], labels=["1/4", "1/2", "3/4"]),
+    scene("chart", "Rainfall by month", style="bar", labels=["June", "July", "August"], values=[120.0, 210.0, 180.0], unit="mm"),
+    scene("chart", "Temperature", style="line", labels=["6am", "12pm", "6pm"], values=[14.0, 26.0, 21.0], unit="degrees"),
+    scene("forces", "Balanced forces", object="Book", forces=[{"label": "Push 20 N", "direction": "right", "size": 3},
+                                                              {"label": "Friction", "direction": "left", "size": 3}]),
+    scene("shape", "A right triangle", shape="right_triangle", labels=["4 cm", "3 cm", "5 cm"], caption="a2 + b2 = c2"),
+    scene("timeline", "Ideas about motion", events=["1590: Galileo", "1687: Newton", "1905: Einstein"]),
+]
+
+
+async def test_every_scene_kind_renders_without_falling_back(settings, tmp_path, caplog):
+    """Each drawing template must work; a fallback to bullets means a template crashed."""
+    from app.generate.models import ScenePlan
+
+    scenes = ALL_KINDS + [scene("compare", "Liquid and gas", left_title="Liquid", left_items=["Flows"], right_title="Gas",
+                                right_items=["Spreads out"])]
+    words = " ".join([NARRATION] * 14)
+    assert len(words.split()) >= 200
+    plan = ScenePlan.model_validate({"title": "Every scene kind", "scenes": scenes})
+    result = await render_video(plan, None, tmp_path, settings, lambda stage: _noop())
+    assert result["animation"].stat().st_size > 50_000
+    assert "plain bullets" not in caplog.text, caplog.text
+
+
+async def _noop():
+    return None

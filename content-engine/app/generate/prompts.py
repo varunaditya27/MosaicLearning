@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.generate.models import LATEX_COMMANDS
+from app.generate.models import ICON_NAMES, LATEX_COMMANDS
 
 LANGUAGES = {"en": "English", "hi": "Hindi", "kn": "Kannada", "te": "Telugu", "ta": "Tamil"}
 
@@ -33,13 +33,31 @@ _FORMATS = {
               "Limits: title 50 characters, each key point 90, explanation 260, example 320, question 200, answer "
               "200. Use an empty string for any part a slide does not have, and fill question and answer together "
               "or not at all.",
-    "plan": "Plan a short explainer video of 4 to 7 scenes. Each scene has a heading, a narration (what the "
-            "narrator says aloud, 1 to 3 plain sentences, no symbols or markup) and ONE visual kind: "
-            "bullets (key points), flow (steps of a process, short labels), equation (one LaTeX formula, "
-            "optional caption lines) or compare (two columns). Keep on-screen text short. Open with the "
-            "big idea and end with a summary scene. Hard limits: heading at most 50 characters; every "
-            "on-screen point at most 80 characters; flow step labels at most 25 characters; narration "
-            "20 to 500 characters. Keep normal punctuation, including apostrophes in names such as Newton's. Equations may use only these LaTeX commands: " + ", ".join(
+    "plan": "Plan an explainer video of 6 to 14 scenes, 2 to 4 minutes in all (350 to 600 spoken words), that teaches "
+            "the lecture's ideas by SHOWING them. The student watches and listens: the narrator explains in plain "
+            "spoken sentences and the screen draws the idea. Never put the narrator's sentences on screen; on-screen "
+            "text is only labels, numbers and key terms. Give every scene ONE idea and the picture that shows it best. "
+            "Each scene is an object whose kind is one of: "
+            "cycle (a repeating process such as the water cycle, with an icon per stage); "
+            "flow (a one-way process in 2 to 5 boxes of plain words, never formulas); "
+            "diagram (a subject in the middle with 2 to 6 labelled parts around it, such as the parts of a plant; each part is "
+            "a short label, at most 40 characters); "
+            "steps (a worked example of 2 to 5 lines of LaTeX working that appear one after another, with a short note per line; "
+            "every calculation belongs here); "
+            "equation (one key formula with what each symbol means); "
+            "fractions (fractions drawn as shaded bars or pies; show equal or compared fractions together); "
+            "numberline (numbers placed on a line); "
+            "chart (a bar or line chart of 2 to 6 numbers); "
+            "forces (an object with force arrows such as push, friction and weight); "
+            "shape (a triangle, right triangle, rectangle or circle with its measurements); "
+            "timeline (3 to 6 events in order, written as when: what); "
+            "compare (two things side by side); "
+            "bullets (a recap of 2 to 4 very short points, at most twice in the whole plan, normally the last scene). "
+            "An icon must stand for the thing itself (a drop for water, a leaf for a leaf); when none does, use none rather "
+            "than a decorative icon. Allowed icon names: " + ", ".join(ICON_NAMES) + ". Open with a scene "
+            "that poses the question or shows the big idea, develop one idea per scene, and end with a short recap. "
+            "Use real numbers and facts from the lecture in charts, steps and shapes. Limits: heading 50 characters; "
+            "narration 60 to 450 characters per scene. Write LaTeX using only these commands: " + ", ".join(
                 "\\" + c for c in sorted(LATEX_COMMANDS)) + ".",
 }
 

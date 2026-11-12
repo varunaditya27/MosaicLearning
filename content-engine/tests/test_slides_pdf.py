@@ -65,3 +65,18 @@ def test_text_is_escaped_in_the_pdf_source(tmp_path):
     body["slides"][0]["title"] = "<script>alert(1)</script> & more"
     render_slides_pdf(body, 6, "science", tmp_path / "x.pdf")
     assert pages(tmp_path / "x.pdf") == len(body["slides"]) + 1
+
+
+def test_every_page_of_the_pdf_is_light(tmp_path):
+    """The deck is light-themed only: no page may have a dark background, whatever the colours used."""
+    from PIL import Image
+
+    body = SlidesDraft.model_validate(deck()).body()
+    render_slides_pdf(body, 8, "physics", tmp_path / "deck.pdf")
+    subprocess.run(["pdftoppm", "-r", "30", "-png", str(tmp_path / "deck.pdf"), str(tmp_path / "pg")], check=True)
+    images = sorted(tmp_path.glob("pg-*.png"))
+    assert len(images) == len(body["slides"]) + 1
+    for path in images:
+        pixels = list(Image.open(path).convert("L").getdata())
+        assert sum(pixels) / len(pixels) > 225, f"{path.name} is not a light page"
+        assert min(Image.open(path).convert("L").getpixel((x, y)) for x in (5, 50) for y in (40, 60)) > 200  # page corners

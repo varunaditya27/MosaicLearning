@@ -17,7 +17,7 @@ The web screen for this service is in `../frontend`.
 | `explanation`, `notes` | `{title, sections[{heading, body_md}]}` |
 | `quiz` | `{questions[...]}` (mcq, true_false, short_answer) |
 | `slides` | a self-study deck: `{deck_title, slides[{title, bullets, explanation, example, question, answer}], pdf_url}`, plus a themed 16:9 PDF |
-| `animation` | silent MP4 drawn by Manim |
+| `animation` | silent MP4 drawn by Manim (shapes, diagrams, charts, worked steps) |
 | `narrated_video` | the same MP4 with a Kokoro voice-over (English) |
 
 Each material carries a `review` block (scores, issues, attempts). A second LLM call scores every draft; if a score is below `REVIEW_PASS_SCORE` the draft is regenerated with the reviewer's issues, up to `MAX_REVIEW_ATTEMPTS`. After the last attempt the best draft is returned with `review.passed=false`.
@@ -26,12 +26,24 @@ Video files are served from `GET /api/v1/jobs/{id}/files/{animation|narrated_vid
 
 ## How the video is made
 
-1. The LLM returns a **scene plan** (3 to 8 scenes). Each scene has a narration and one visual kind: `bullets`, `flow`, `equation` or `compare`. The model never writes code.
-2. Kokoro speaks each narration; the audio length sets the scene length.
-3. `app/render/manim_scene.py` (fixed templates) draws each scene with Manim. Layout, font and text fitting are controlled by us, so text cannot overflow and no model-written code is ever run.
-4. ffmpeg stretches each audio clip with silence to the video length, joins the scenes and levels the voice to -16 LUFS. The audio is MP3 rather than AAC because some editors (VS Code on Linux) cannot decode AAC and play the video silent.
+The video explains by showing. The narrator says the idea in plain sentences and the screen draws it, so the narration never repeats the words on screen.
+
+1. The LLM plans 6 to 14 scenes (2 to 4 minutes, 260 to 700 spoken words). Each scene has a narration and one picture, chosen from 13 scene types: `cycle`, `flow`, `diagram` (a subject with labelled parts), `steps` (a worked example, line by line), `equation`, `fractions` (shaded bars or pies), `numberline`, `chart` (bar or line), `forces` (arrows on an object), `shape` (triangle, rectangle, circle with measurements), `timeline`, `compare` and `bullets` (a recap, at most twice). The model never writes code.
+2. A validator checks every scene against its own type. It repairs what is safe to repair (a label slightly too long, one icon missing, a list too long) and rejects what it cannot (a too-short narration, unsafe LaTeX), telling the model what to fix.
+3. Kokoro speaks each narration; the audio length sets the scene length.
+4. `app/render/manim_scene.py` (fixed templates) draws each scene with Manim. Layout, font and text fitting are controlled by us, so text cannot overflow and no model-written code is ever run. Icons come from the bundled set in `app/assets/icons` (85 icons; the model picks names from the list in its prompt, and a wrong name becomes the closest real one or none).
+5. ffmpeg stretches each audio clip with silence to the video length, joins the scenes and levels the voice to -16 LUFS. The audio is MP3 rather than AAC because some editors (VS Code on Linux) cannot decode AAC and play the video silent.
 
 If a scene fails to render it is retried as plain bullets built from its narration. Equations are checked against a LaTeX command allowlist before they reach LaTeX.
+
+## How the slides are made
+
+The slides are a self-study deck, separate from the video: one idea per slide with key points, an explanation in plain words, an optional worked example and an optional check-yourself question with its answer. The model plans the deck and splits an idea over several slides when it needs room. If a slide would still not fit its page at the comfortable text size, it is split automatically into consecutive slides; nothing is ever shrunk. The deck is shown in the web app (one slide at a time, answers hidden until clicked) and is also written as a 16:9 PDF in the same light theme (`slides.pdf`, built with WeasyPrint). Both the viewer and the PDF are light only.
+
+## Third-party assets
+
+- Icons: [Tabler Icons](https://github.com/tabler/tabler-icons) v3.51.0, MIT licence (`app/assets/icons/LICENSE-tabler-icons.txt`).
+- Fonts: Lexend and Figtree, SIL Open Font Licence 1.1, used unmodified (licence files beside the fonts in `app/assets/fonts`). They are used for the slides PDF.
 
 ## Choosing the LLM
 
@@ -97,8 +109,10 @@ Run exactly one worker: jobs live in the process's memory and are forgotten on r
 
 ```bash
 .venv/bin/python -m pytest -q                 # fast, no network, no rendering
-RUN_E2E=1 .venv/bin/python -m pytest -q       # adds one real Kokoro + Manim + ffmpeg render (~30 s)
+RUN_E2E=1 .venv/bin/python -m pytest -q       # adds real Kokoro + Manim + ffmpeg renders, including one scene of every type (~2 minutes)
 ```
+
+The slides tests need `pdfinfo` and `pdftoppm` (the poppler tools).
 
 ## Differences from `contracts/`
 

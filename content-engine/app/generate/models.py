@@ -4,8 +4,10 @@ Contract bodies: contracts/schemas/generated-content.json ($defs text_body, quiz
 """
 from __future__ import annotations
 
+import difflib
 import re
-from typing import Literal
+from pathlib import Path
+from typing import Annotated, Literal, Union
 
 from pydantic import Field, model_validator
 
@@ -158,53 +160,385 @@ class SlidesDraft(Draft):
                            for s in self.slides]}
 
 
-class Scene(Draft):
+# Icons come from the bundled Tabler Icons set (app/assets/icons). The names are listed in the prompt, not in the
+# schema: providers reject a schema that repeats a list this long. A wrong name is corrected to the closest real one.
+ICON_NAMES = tuple(sorted(p.stem for p in (Path(__file__).resolve().parents[1] / "assets" / "icons").glob("*.svg")))
+Icon = str
+
+
+def fix_icon(name: str) -> str:
+    """A known icon name, the closest one to a near miss, or none."""
+    name = name.strip().lower().replace("_", "-").replace(" ", "-")
+    if name in ICON_NAMES or name == "none":
+        return name
+    close = difflib.get_close_matches(name, ICON_NAMES, n=1, cutoff=0.75)
+    return close[0] if close else "none"
+
+
+class SceneBase(Draft):
     heading: str = Field(description="Scene title, at most 50 characters")
-    narration: str = Field(description="What the narrator says, 1 to 3 plain sentences, no markup")
-    kind: Literal["bullets", "flow", "equation", "compare"]
-    items: list[str] = Field(description="bullets: 2-5 points. flow: 2-5 short step labels. equation: 0-3 "
-                                         "caption lines. compare: empty list")
-    equation: str = Field(description="LaTeX for kind=equation, otherwise an empty string")
-    left_title: str = Field(description="compare only, otherwise an empty string")
-    left_items: list[str] = Field(description="compare only, 1-4 points, otherwise an empty list")
-    right_title: str = Field(description="compare only, otherwise an empty string")
-    right_items: list[str] = Field(description="compare only, 1-4 points, otherwise an empty list")
+    narration: str = Field(description="What the narrator says, 1 to 4 plain sentences, 60 to 450 characters. It "
+                                       "explains what the picture shows and must not repeat the words on screen")
+
+
+class Bullets(SceneBase):
+    """A recap of 2 to 4 very short points. Use at most twice in a plan, preferably only at the end."""
+
+    kind: Literal["bullets"]
+    items: list[str]
+
+
+class Flow(SceneBase):
+    """A process as 2 to 5 boxes joined by arrows."""
+
+    kind: Literal["flow"]
+    steps: list[str] = Field(description="Box labels, at most 25 characters each")
+    icons: list[Icon] = Field(description="One icon name per step from the icon list, or none, or an empty list")
+
+
+class Equation(SceneBase):
+    """One formula, large, with up to 3 short lines saying what each symbol means."""
+
+    kind: Literal["equation"]
+    equation: str = Field(description="LaTeX")
+    captions: list[str]
+
+
+class Compare(SceneBase):
+    """Two columns side by side."""
+
+    kind: Literal["compare"]
+    left_title: str
+    left_items: list[str]
+    right_title: str
+    right_items: list[str]
+
+
+class Steps(SceneBase):
+    """A worked example: 2 to 5 lines of LaTeX that appear one after another, each with an optional short note."""
+
+    kind: Literal["steps"]
+    lines: list[str] = Field(description="LaTeX, one line of working each")
+    notes: list[str] = Field(description="A short note per line (at most 40 characters), or an empty list")
+
+
+class Fractions(SceneBase):
+    """Fractions drawn as bars or pies, shaded. Several fractions show equivalence or comparison."""
+
+    kind: Literal["fractions"]
+    fractions: list[str] = Field(description='1 to 3 fractions like "3/4", numerator not above the denominator, denominator 2 to 12')
+    style: Literal["bar", "pie"]
+
+
+class NumberLine(SceneBase):
+    """A number line from start to end with labelled points."""
+
+    kind: Literal["numberline"]
+    start: float
+    end: float
+    points: list[float] = Field(description="1 to 6 values between start and end")
+    labels: list[str] = Field(description="A label per point (at most 12 characters), or an empty list")
+
+
+class Chart(SceneBase):
+    """A bar chart or line chart of 2 to 6 values."""
+
+    kind: Literal["chart"]
+    style: Literal["bar", "line"]
+    labels: list[str] = Field(description="At most 14 characters each")
+    values: list[float] = Field(description="Not negative, one per label")
+    unit: str = Field(description="Unit or axis name, at most 20 characters, or an empty string")
+
+
+class Cycle(SceneBase):
+    """A repeating process: 3 to 6 stages in a circle joined by arrows."""
+
+    kind: Literal["cycle"]
+    center: str = Field(description="Name of the cycle, at most 30 characters")
+    stages: list[str] = Field(description="At most 26 characters each")
+    icons: list[Icon] = Field(description="One icon name per stage from the icon list, or none, or an empty list")
+
+
+class Diagram(SceneBase):
+    """A subject in the middle with 2 to 6 labelled parts around it."""
+
+    kind: Literal["diagram"]
+    center: str = Field(description="The subject, at most 30 characters")
+    center_icon: Icon = Field(description="An icon name from the icon list, or none")
+    parts: list[str] = Field(description="At most 40 characters each")
+    icons: list[Icon] = Field(description="One icon name per part from the icon list, or none, or an empty list")
+
+
+class Force(Draft):
+    label: str = Field(description="At most 24 characters, for example Push 20 N")
+    direction: Literal["left", "right", "up", "down"]
+    size: int = Field(description="1 small, 2 medium, 3 large")
+
+
+class Forces(SceneBase):
+    """An object with 1 to 4 force arrows, each in a different direction."""
+
+    kind: Literal["forces"]
+    object: str = Field(description="At most 20 characters")
+    forces: list[Force]
+
+
+SHAPE_LABELS = {"triangle": 3, "right_triangle": 3, "rectangle": 2, "circle": 1}
+
+
+class Shape(SceneBase):
+    """A geometric shape with its measurements written on it."""
+
+    kind: Literal["shape"]
+    shape: Literal["triangle", "right_triangle", "rectangle", "circle"]
+    labels: list[str] = Field(description="Measurements, at most 16 characters each: triangle and right_triangle "
+                                          "bottom, left, right; rectangle width, height; circle radius")
+    caption: str = Field(description="A formula or name under the shape, at most 40 characters, or an empty string")
+
+
+class Timeline(SceneBase):
+    """3 to 6 events in order along a line."""
+
+    kind: Literal["timeline"]
+    events: list[str] = Field(description='"when: what" at most 60 characters each')
+
+
+Scene = Annotated[
+    Union[Bullets, Flow, Equation, Compare, Steps, Fractions, NumberLine, Chart, Cycle, Diagram, Forces, Shape, Timeline],
+    Field(discriminator="kind"),
+]
+_FRACTION = re.compile(r"^(\d{1,2})/(\d{1,2})$")
+
+
+_SYMBOLS = {r"\times": "×", r"\div": "÷", r"\cdot": "·", r"\pi": "π", r"\pm": "±", r"\leq": "≤", r"\le": "≤",
+            r"\geq": "≥", r"\ge": "≥", r"\neq": "≠", r"\approx": "≈", r"\rightarrow": "→", r"\to": "→",
+            r"\theta": "θ", r"\alpha": "α", r"\beta": "β", r"\Delta": "Δ", r"\infty": "∞"}
+
+
+def plain(text: str) -> str:
+    """A label is plain text: LaTeX left in it by the model becomes readable symbols."""
+    if "\\" not in text:
+        return text
+    text = re.sub(r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", text)
+    for tex, symbol in sorted(_SYMBOLS.items(), key=lambda kv: -len(kv[0])):
+        text = re.sub(re.escape(tex) + r"(?![A-Za-z])", symbol, text)
+    return re.sub(r"\\[A-Za-z]+|[{}\\]", "", text)
+
+
+def _trim(text: str, limit: int) -> str:
+    """Shorten a label to the limit at a word boundary, with an ellipsis."""
+    text = plain(text).strip()
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1].rsplit(" ", 1)[0] if " " in text[: limit - 1] else text[: limit - 1]
+    return cut.rstrip(" ,;:-") + "…"
+
+
+def _trim_narration(text: str, limit: int = 450) -> str:
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind("."), cut.rfind("!"), cut.rfind("?"))
+    return cut[: end + 1] if end > 100 else _trim(text, limit)
+
+
+def _align(values: list[str], count: int, filler: list[str] | str) -> list[str]:
+    """An optional per-item list: empty stays empty, otherwise cut or padded to one entry per item."""
+    if not values:
+        return []
+    out = values[:count]
+    while len(out) < count:
+        out.append(filler[len(out)] if isinstance(filler, list) else filler)
+    return out
+
+
+def coerce_scene(s: SceneBase) -> SceneBase:
+    """Repair what is safe to repair (too long, too many, misaligned) so a plan is not rejected over trimmable details.
+
+    Anything that cannot be repaired without changing its meaning is left alone for check_scene to reject.
+    """
+    s.heading = _trim(s.heading, 50)
+    s.narration = _trim_narration(s.narration)
+    k = s.kind
+    if k == "bullets":
+        s.items = [_trim(t, 60) for t in s.items[:4]]
+    elif k == "flow":
+        s.steps = [_trim(t, 25) for t in s.steps[:5]]
+        s.icons = _align([fix_icon(i) for i in s.icons], len(s.steps), "none")
+    elif k == "equation":
+        s.captions = [_trim(t, 60) for t in s.captions[:3]]
+    elif k == "compare":
+        s.left_title, s.right_title = _trim(s.left_title, 30), _trim(s.right_title, 30)
+        s.left_items = [_trim(t, 60) for t in s.left_items[:4]]
+        s.right_items = [_trim(t, 60) for t in s.right_items[:4]]
+    elif k == "steps":
+        s.lines = [t.strip() for t in s.lines[:5]]
+        s.notes = _align([_trim(t, 40) for t in s.notes], len(s.lines), "")
+    elif k == "fractions":
+        s.fractions = [t.strip() for t in s.fractions[:3]]
+    elif k == "numberline":
+        s.points = s.points[:6]
+        if s.points:  # a point outside the line widens it
+            s.start, s.end = min(s.start, *s.points), max(s.end, *s.points)
+        s.labels = _align([_trim(t, 12) for t in s.labels], len(s.points), [f"{p:g}" for p in s.points])
+    elif k == "chart":
+        n = min(len(s.labels), len(s.values), 6)
+        s.labels = [_trim(t, 14) for t in s.labels[:n]]
+        s.values = s.values[:n]
+        s.unit = _trim(s.unit, 20)
+    elif k == "cycle":
+        s.center = _trim(s.center, 30)
+        s.stages = [_trim(t, 26) for t in s.stages[:6]]
+        s.icons = _align([fix_icon(i) for i in s.icons], len(s.stages), "none")
+    elif k == "diagram":
+        s.center, s.center_icon = _trim(s.center, 30), fix_icon(s.center_icon)
+        s.parts = [_trim(t, 40) for t in s.parts[:6]]
+        s.icons = _align([fix_icon(i) for i in s.icons], len(s.parts), "none")
+    elif k == "forces":
+        s.object = _trim(s.object, 20)
+        seen, forces = set(), []
+        for f in s.forces:
+            if f.direction not in seen and len(forces) < 4:
+                seen.add(f.direction)
+                forces.append(Force(label=_trim(f.label, 24), direction=f.direction, size=min(3, max(1, f.size))))
+        s.forces = forces
+    elif k == "shape":
+        s.labels = [_trim(t, 16) for t in s.labels[: SHAPE_LABELS[s.shape]]]
+        s.caption = _trim(s.caption, 40)
+    elif k == "timeline":
+        s.events = [_trim(t, 60) for t in s.events[:6]]
+    return s
+
+
+def _short(items: list[str], limit: int, where: str, what: str) -> None:
+    if any(not t.strip() or len(t) > limit for t in items):
+        raise ValueError(f"{where}: every {what} must be 1 to {limit} characters")
+
+
+def _icons(icons: list[str], count: int, where: str) -> None:
+    if icons and len(icons) != count:
+        raise ValueError(f"{where}: icons must be an empty list or one per item ({count})")
+
+
+def check_scene(s: SceneBase, where: str) -> None:
+    if not s.heading.strip() or len(s.heading) > 50:
+        raise ValueError(f"{where}: heading must be 1 to 50 characters")
+    if not 60 <= len(s.narration.strip()) <= 450:
+        raise ValueError(f"{where}: narration must be 60 to 450 characters")
+    k = s.kind
+    if k == "bullets":
+        if not 2 <= len(s.items) <= 4:
+            raise ValueError(f"{where}: bullets needs 2 to 4 items")
+        _short(s.items, 60, where, "item")
+    elif k == "flow":
+        if not 2 <= len(s.steps) <= 5:
+            raise ValueError(f"{where}: flow needs 2 to 5 steps")
+        _short(s.steps, 25, where, "step")
+        _icons(s.icons, len(s.steps), where)
+    elif k == "equation":
+        if len(s.captions) > 3:
+            raise ValueError(f"{where}: equation allows at most 3 captions")
+        _short(s.captions, 60, where, "caption") if s.captions else None
+        try:
+            check_latex(s.equation)
+        except ValueError as exc:
+            raise ValueError(f"{where}: {exc}") from None
+    elif k == "compare":
+        if not (1 <= len(s.left_items) <= 4 and 1 <= len(s.right_items) <= 4):
+            raise ValueError(f"{where}: compare needs 1 to 4 items on each side")
+        if not s.left_title.strip() or not s.right_title.strip():
+            raise ValueError(f"{where}: compare needs both titles")
+        _short([*s.left_items, *s.right_items], 60, where, "item")
+    elif k == "steps":
+        if not 2 <= len(s.lines) <= 5:
+            raise ValueError(f"{where}: steps needs 2 to 5 lines")
+        for line in s.lines:
+            try:
+                check_latex(line)
+            except ValueError as exc:
+                raise ValueError(f"{where}: {exc}") from None
+        if s.notes and len(s.notes) != len(s.lines):
+            raise ValueError(f"{where}: notes must be an empty list or one per line")
+        if any(len(n) > 40 for n in s.notes):
+            raise ValueError(f"{where}: every note must be at most 40 characters")
+    elif k == "fractions":
+        if not 1 <= len(s.fractions) <= 3:
+            raise ValueError(f"{where}: fractions needs 1 to 3 fractions")
+        for f in s.fractions:
+            m = _FRACTION.match(f.strip())
+            if not m or not 2 <= int(m[2]) <= 12 or int(m[1]) > int(m[2]):
+                raise ValueError(f'{where}: "{f}" is not a fraction like 3/4 with a denominator from 2 to 12')
+    elif k == "numberline":
+        if not s.start < s.end or s.end - s.start > 10000:
+            raise ValueError(f"{where}: numberline needs start below end")
+        if not 1 <= len(s.points) <= 6 or any(not s.start <= v <= s.end for v in s.points):
+            raise ValueError(f"{where}: numberline needs 1 to 6 points between start and end")
+        if s.labels and len(s.labels) != len(s.points):
+            raise ValueError(f"{where}: labels must be an empty list or one per point")
+        if s.labels:
+            _short(s.labels, 12, where, "label")
+    elif k == "chart":
+        if not 2 <= len(s.labels) <= 6 or len(s.values) != len(s.labels):
+            raise ValueError(f"{where}: chart needs 2 to 6 labels and one value per label")
+        if any(v < 0 or v != v or v > 1e9 for v in s.values) or max(s.values) <= 0:
+            raise ValueError(f"{where}: chart values must be positive numbers")
+        _short(s.labels, 14, where, "label")
+        if len(s.unit) > 20:
+            raise ValueError(f"{where}: unit is over 20 characters")
+    elif k == "cycle":
+        if not 3 <= len(s.stages) <= 6:
+            raise ValueError(f"{where}: cycle needs 3 to 6 stages")
+        _short(s.stages, 26, where, "stage")
+        _icons(s.icons, len(s.stages), where)
+        if not s.center.strip() or len(s.center) > 30:
+            raise ValueError(f"{where}: center must be 1 to 30 characters")
+    elif k == "diagram":
+        if not 2 <= len(s.parts) <= 6:
+            raise ValueError(f"{where}: diagram needs 2 to 6 parts")
+        _short(s.parts, 40, where, "part")
+        _icons(s.icons, len(s.parts), where)
+        if not s.center.strip() or len(s.center) > 30:
+            raise ValueError(f"{where}: center must be 1 to 30 characters")
+    elif k == "forces":
+        if not 1 <= len(s.forces) <= 4 or len({f.direction for f in s.forces}) != len(s.forces):
+            raise ValueError(f"{where}: forces needs 1 to 4 forces, each in a different direction")
+        if any(not 1 <= f.size <= 3 or not f.label.strip() or len(f.label) > 24 for f in s.forces):
+            raise ValueError(f"{where}: each force needs a label of at most 24 characters and a size from 1 to 3")
+        if not s.object.strip() or len(s.object) > 20:
+            raise ValueError(f"{where}: object must be 1 to 20 characters")
+    elif k == "shape":
+        if len(s.labels) != SHAPE_LABELS[s.shape]:
+            raise ValueError(f"{where}: a {s.shape} needs exactly {SHAPE_LABELS[s.shape]} labels")
+        _short(s.labels, 16, where, "label")
+        if len(s.caption) > 40:
+            raise ValueError(f"{where}: caption is over 40 characters")
+    elif k == "timeline":
+        if not 3 <= len(s.events) <= 6:
+            raise ValueError(f"{where}: timeline needs 3 to 6 events")
+        _short(s.events, 60, where, "event")
 
 
 class ScenePlan(Draft):
     title: str
-    scenes: list[Scene] = Field(description="3 to 8 scenes")
+    scenes: list[Scene] = Field(description="6 to 14 scenes, 2 to 4 minutes of narration in all")
 
     @model_validator(mode="after")
     def _check(self) -> "ScenePlan":
-        if not self.title.strip() or not 3 <= len(self.scenes) <= 8:
-            raise ValueError("need a title and 3 to 8 scenes")
+        if not self.title.strip() or len(self.title) > 70:
+            raise ValueError("title must be 1 to 70 characters")
+        if not 6 <= len(self.scenes) <= 14:
+            raise ValueError("need 6 to 14 scenes")
         for i, s in enumerate(self.scenes):
-            where = f"scene {i}"
-            if not s.heading.strip() or len(s.heading) > 60:
-                raise ValueError(f"{where}: heading must be 1-60 characters")
-            if not 20 <= len(s.narration.strip()) <= 600:
-                raise ValueError(f"{where}: narration must be 20-600 characters")
-            if any(not t.strip() or len(t) > 90 for t in [*s.items, *s.left_items, *s.right_items]):
-                raise ValueError(f"{where}: every point must be 1-90 characters")
-            if s.kind == "bullets" and not 2 <= len(s.items) <= 5:
-                raise ValueError(f"{where}: bullets needs 2-5 items")
-            if s.kind == "flow" and not 2 <= len(s.items) <= 5:
-                raise ValueError(f"{where}: flow needs 2-5 items")
-            if s.kind == "flow" and any(len(t) > 30 for t in s.items):
-                raise ValueError(f"{where}: flow step labels must be at most 30 characters")
-            if s.kind == "equation":
-                if len(s.items) > 3:
-                    raise ValueError(f"{where}: equation allows at most 3 caption lines")
-                try:
-                    check_latex(s.equation)
-                except ValueError as exc:
-                    raise ValueError(f"{where}: {exc}") from None
-            if s.kind == "compare":
-                if not (1 <= len(s.left_items) <= 4 and 1 <= len(s.right_items) <= 4):
-                    raise ValueError(f"{where}: compare needs 1-4 items on each side")
-                if not s.left_title.strip() or not s.right_title.strip():
-                    raise ValueError(f"{where}: compare needs both titles")
+            if s.kind == "steps" and len(s.lines) == 1:  # one line of working is a formula, not steps
+                s = self.scenes[i] = Equation(kind="equation", heading=s.heading, narration=s.narration,
+                                              equation=s.lines[0], captions=[n for n in s.notes if n][:1])
+            check_scene(coerce_scene(s), f"scene {i + 1}")
+        if sum(1 for s in self.scenes if s.kind == "bullets") > 2:
+            raise ValueError("use at most 2 bullets scenes; draw the other ideas with a diagram, chart, steps or another visual")
+        words = sum(len(s.narration.split()) for s in self.scenes)
+        if not 260 <= words <= 700:
+            raise ValueError(f"the narration has {words} words; it should be between 260 and 700 (2 to 4 minutes)")
         return self
 
 

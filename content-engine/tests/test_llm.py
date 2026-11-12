@@ -18,6 +18,14 @@ from app.llm.mock import _REPLIES
 from tests.conftest import Scripted
 
 
+def test_union_schema_uses_anyof_with_a_tagged_kind_in_every_variant():
+    schema = portable_schema(ScenePlan)
+    variants = schema["properties"]["scenes"]["items"]["anyOf"]
+    assert len(variants) == 13 and "oneOf" not in json.dumps(schema) and "discriminator" not in json.dumps(schema)
+    assert len(json.dumps(schema)) < 12_000  # providers reject schemas that repeat long lists such as the icon names
+    assert {v["properties"]["kind"]["enum"][0] for v in variants} >= {"cycle", "steps", "fractions", "forces"}
+
+
 def test_portable_schema_is_flat_strict_and_ref_free():
     for model in (QuizDraft, ScenePlan):
         schema = portable_schema(model)
@@ -26,6 +34,8 @@ def test_portable_schema_is_flat_strict_and_ref_free():
         stack = [schema]
         while stack:
             node = stack.pop()
+            for variant in node.get("anyOf", []):
+                stack.append(variant)
             if node.get("type") == "object":
                 assert node["additionalProperties"] is False
                 assert sorted(node["required"]) == sorted(node["properties"])  # strict mode: all required

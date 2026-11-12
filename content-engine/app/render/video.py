@@ -9,7 +9,7 @@ from pathlib import Path
 
 from app.config import Settings
 from app.errors import AppError
-from app.generate.models import Scene, ScenePlan
+from app.generate.models import Bullets, ScenePlan, SceneBase
 from app.render.tts import Narrator
 
 log = logging.getLogger(__name__)
@@ -38,17 +38,16 @@ def _minimal_env(scene_file: Path) -> dict[str, str]:
     return {**keep, "SCENE_FILE": str(scene_file)}
 
 
-def _fallback(scene: Scene) -> Scene:
-    """A plain-text version of a scene, used when its fancy visual fails to render."""
-    sentences = [s.strip() for s in scene.narration.replace("!", ".").replace("?", ".").split(".") if s.strip()]
-    items = [s[:90] for s in sentences[:5]] or [scene.heading]
+def _fallback(scene: SceneBase) -> Bullets:
+    """A plain-text version of a scene, used when its picture fails to render."""
+    sentences = [x.strip() for x in scene.narration.replace("!", ".").replace("?", ".").split(".") if x.strip()]
+    items = [x[:60] for x in sentences[:4]] or [scene.heading]
     if len(items) < 2:
         items.append(scene.heading)
-    return Scene(heading=scene.heading, narration=scene.narration, kind="bullets", items=items, equation="",
-                 left_title="", left_items=[], right_title="", right_items=[])
+    return Bullets(kind="bullets", heading=scene.heading, narration=scene.narration, items=items)
 
 
-async def _render_scene(scene: Scene, hold: float, index: int, total: int, work: Path,
+async def _render_scene(scene: SceneBase, hold: float, index: int, total: int, work: Path,
                         settings: Settings) -> Path:
     name = f"scene{index}"
     spec = work / f"{name}.json"

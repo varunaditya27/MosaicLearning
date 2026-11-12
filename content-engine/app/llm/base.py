@@ -15,7 +15,8 @@ log = logging.getLogger(__name__)
 
 # Keywords every provider's constrained decoder accepts. Everything else (lengths, patterns,
 # defaults) is enforced by our own pydantic validation instead, so a provider never rejects a schema.
-_PORTABLE_KEYS = {"type", "properties", "required", "additionalProperties", "items", "enum", "description"}
+# Tagged unions (a "kind" field choosing between object shapes) are sent as anyOf.
+_PORTABLE_KEYS = {"type", "properties", "required", "additionalProperties", "items", "enum", "description", "anyOf"}
 
 
 class Draft(BaseModel):
@@ -38,6 +39,11 @@ def portable_schema(model: type[BaseModel]) -> dict[str, Any]:
             return node
         if "$ref" in node:
             return walk(defs[node["$ref"].rsplit("/", 1)[-1]])
+        node = dict(node)
+        if "oneOf" in node:  # pydantic writes tagged unions as oneOf plus a discriminator; providers take anyOf
+            node["anyOf"] = node.pop("oneOf")
+        if "const" in node:
+            node["enum"] = [node.pop("const")]
         out = {}
         for key, value in node.items():
             if key not in _PORTABLE_KEYS:

@@ -21,7 +21,9 @@ def test_arrow_with_label_is_allowed():
 def test_plan_prompt_states_the_limits_the_validator_enforces():
     from app.generate.prompts import build_prompt
     prompt = build_prompt("plan", "t", 6, "science", "en")
-    assert "flow step labels at most 25" in prompt and "\\xrightarrow" in prompt
+    assert "narration 60 to 450 characters" in prompt and "\\xrightarrow" in prompt
+    for kind in ("cycle", "diagram", "steps", "fractions", "numberline", "chart", "forces", "shape", "timeline"):
+        assert f"{kind} (" in prompt
 
 
 @pytest.mark.parametrize("src", [r"\input{/etc/passwd}", r"\write18{ls}", r"\def\x{1}", "", "a" * 200,
@@ -56,26 +58,128 @@ def test_short_answer_needs_answer():
         QuizDraft.model_validate(data)
 
 
-@pytest.mark.parametrize("path,value", [
-    (("scenes", 0, "items"), ["only one"]),
-    (("scenes", 1, "items"), ["a" * 40, "b"]),
-    (("scenes", 2, "equation"), r"\input{x}"),
-    (("scenes", 3, "right_items"), []),
-    (("scenes", 0, "narration"), "short"),
-    (("scenes", 0, "heading"), "h" * 61),
+def plan(**scene_changes):
+    data = copy.deepcopy(_REPLIES["ScenePlan"])
+    for index, changes in scene_changes.items():
+        data["scenes"][int(index.removeprefix("s"))].update(changes)
+    return data
+
+
+def test_the_mock_plan_is_valid_and_keeps_each_scene_kind():
+    kinds = [s.kind for s in ScenePlan.model_validate(_REPLIES["ScenePlan"]).scenes]
+    assert kinds == ["cycle", "diagram", "chart", "equation", "compare", "bullets"]
+
+
+@pytest.mark.parametrize("changes", [
+    {"s0": {"stages": ["a", "b"]}},                                   # a cycle needs 3 to 6 stages
+    {"s1": {"parts": ["only one"]}},
+    {"s2": {"values": [0.0, 0.0, 0.0, 0.0]}},                         # nothing to draw
+    {"s2": {"style": "pie"}},
+    {"s3": {"equation": r"\input{x}"}},
+    {"s4": {"right_items": []}},
+    {"s5": {"items": ["only one"]}},
+    {"s0": {"narration": "short"}},                                   # too short to repair
+    {"s0": {"kind": "hologram"}},
 ])
-def test_bad_scene_plan_rejected(path, value):
-    data = copy.deepcopy(_REPLIES["ScenePlan"])
-    node = data
-    for key in path[:-1]:
-        node = node[key]
-    node[path[-1]] = value
+def test_invalid_scenes_are_rejected(changes):
     with pytest.raises(ValidationError):
+        ScenePlan.model_validate(plan(**changes))
+
+
+def scene_at(index: int, scene: dict) -> dict:
+    data = plan()
+    base = {"heading": "A scene", "narration": data["scenes"][index]["narration"]}  # keeps the plan's word count realistic
+    data["scenes"][index] = {**base, **scene}
+    return data
+
+
+@pytest.mark.parametrize("scene", [
+    {"kind": "steps", "lines": [r"\frac{3}{4} \times 12"], "notes": []},                  # one line is not steps
+    {"kind": "steps", "lines": [r"\input{x}", "y"], "notes": []},                           # unsafe LaTeX
+    {"kind": "fractions", "fractions": ["3/4", "5/4"], "style": "bar"},
+    {"kind": "fractions", "fractions": ["1/20"], "style": "pie"},
+    {"kind": "numberline", "start": 5.0, "end": 1.0, "points": [], "labels": []},
+    {"kind": "shape", "shape": "circle", "labels": [], "caption": ""},                      # circle needs a radius label
+    {"kind": "timeline", "events": ["one", "two"]},
+    {"kind": "forces", "object": "Book", "forces": []},
+])
+def test_each_new_kind_still_rejects_what_cannot_be_repaired(scene):
+    if scene["kind"] == "steps" and "frac" in scene["lines"][0]:
+        ScenePlan.model_validate(scene_at(1, scene))  # becomes an equation scene instead
+        return
+    with pytest.raises(ValidationError):
+        ScenePlan.model_validate(scene_at(1, scene))
+
+
+@pytest.mark.parametrize("scene", [
+    {"kind": "steps", "lines": ["x", "y"], "notes": ["only one note"]},
+    {"kind": "numberline", "start": 0.0, "end": 1.0, "points": [2.0], "labels": []},
+    {"kind": "forces", "object": "Book", "forces": [{"label": "a", "direction": "left", "size": 9}]},
+    {"kind": "shape", "shape": "circle", "labels": ["r", "extra"], "caption": ""},
+    {"kind": "heading-too-long", "heading": "h" * 80},
+])
+def test_each_new_kind_repairs_what_can_be_repaired(scene):
+    if scene["kind"] == "heading-too-long":
+        data = plan(s0={"heading": scene["heading"]})
+        assert len(ScenePlan.model_validate(data).scenes[0].heading) <= 50
+        return
+    ScenePlan.model_validate(scene_at(1, scene))
+
+
+def test_a_plan_needs_6_to_14_scenes_and_at_most_2_recaps():
+    with pytest.raises(ValidationError):
+        ScenePlan.model_validate(plan() | {"scenes": plan()["scenes"][:4]})
+    recap = copy.deepcopy(_REPLIES["ScenePlan"]["scenes"][-1])
+    data = plan()
+    data["scenes"] += [recap, recap]
+    with pytest.raises(ValidationError, match="at most 2 bullets"):
         ScenePlan.model_validate(data)
 
 
-def test_scene_plan_needs_3_to_8_scenes():
-    data = copy.deepcopy(_REPLIES["ScenePlan"])
-    data["scenes"] = data["scenes"][:2]
-    with pytest.raises(ValidationError):
+def test_the_narration_length_decides_the_video_length():
+    data = plan()
+    for scene in data["scenes"]:
+        scene["narration"] = scene["narration"][:70]
+    with pytest.raises(ValidationError, match="words"):
         ScenePlan.model_validate(data)
+
+
+def test_a_wrong_icon_name_is_corrected_to_the_closest_real_icon_or_none():
+    plan_data = plan(s0={"icons": ["Sun", "clouds", "completely-unknown", "droplets"]})
+    result = ScenePlan.model_validate(plan_data).scenes[0]
+    assert result.icons == ["sun", "cloud", "none", "droplet"]
+
+
+def test_small_overruns_are_repaired_not_rejected():
+    long_label = "A label that is far longer than a diagram part is allowed to be"
+    data = plan(s1={"parts": [long_label, "Rivers", "Clouds", "Groundwater", "a", "b", "extra one", "extra two"]},
+                s0={"stages": ["Evaporation", "Condensation", "Precipitation", "Collection"], "icons": ["sun"]},
+                s2={"labels": ["a", "b", "c", "d"], "values": [1.0, 2.0, 3.0, 4.0, 5.0]})
+    scenes = ScenePlan.model_validate(data).scenes
+    assert len(scenes[1].parts) == 6 and len(scenes[1].parts[0]) <= 40 and scenes[1].parts[0].endswith("…")
+    assert scenes[0].icons == ["sun", "none", "none", "none"]          # padded to one icon per stage
+    assert scenes[2].values == [1.0, 2.0, 3.0, 4.0]                    # cut to one value per label
+
+
+def test_a_single_line_of_steps_becomes_an_equation_scene():
+    data = plan()
+    data["scenes"][3] = {"kind": "steps", "heading": "One line", "narration": data["scenes"][3]["narration"],
+                         "lines": [r"F = m \cdot a"], "notes": ["Newton"]}
+    assert ScenePlan.model_validate(data).scenes[3].kind == "equation"
+
+
+def test_a_number_line_point_outside_the_line_widens_the_line():
+    data = plan()
+    data["scenes"][3] = {"kind": "numberline", "heading": "Line", "narration": data["scenes"][3]["narration"],
+                         "start": 0.0, "end": 1.0, "points": [0.5, 1.5], "labels": []}
+    scene = ScenePlan.model_validate(data).scenes[3]
+    assert scene.end == 1.5 and scene.labels == []
+
+
+def test_forces_in_the_same_direction_keep_only_the_first():
+    data = plan()
+    forces = [{"label": "Push", "direction": "right", "size": 2}, {"label": "Pull", "direction": "right", "size": 9},
+              {"label": "Friction", "direction": "left", "size": 1}]
+    data["scenes"][3] = {"kind": "forces", "heading": "Forces", "narration": data["scenes"][3]["narration"],
+                         "object": "Box", "forces": forces}
+    assert [f.label for f in ScenePlan.model_validate(data).scenes[3].forces] == ["Push", "Friction"]
