@@ -6,7 +6,7 @@ const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend", display: 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Mosaic",
+  title: "Mosaic Learning",
   description: "Turn a lecture transcript into notes, a quiz, slides and a narrated animation.",
 };
 

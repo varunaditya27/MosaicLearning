@@ -150,9 +150,9 @@ export function Desk() {
     <>
       <header className="masthead">
         <div className="container masthead-row">
-          <Link className="brand" href="/" aria-label="Mosaic, home">
+          <Link className="brand" href="/" aria-label="Mosaic Learning, home">
             <Logo />
-            <span className="wordmark">Mosaic</span>
+            <span className="wordmark">Mosaic Learning</span>
           </Link>
           <p className="byline">See how it all fits together.</p>
         </div>
