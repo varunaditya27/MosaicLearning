@@ -76,7 +76,7 @@ async def test_silent_narration_is_rejected(tmp_path):
 
     class FakeKokoro:
         def get_voices(self): return ["af_heart"]
-        def create(self, *a, **k): return np.zeros(24000, dtype=np.float32), 24000
+        def create_timed(self, *a, **k): return np.zeros(24000, dtype=np.float32), 24000, []
 
     narrator = Narrator(tmp_path / "m", tmp_path / "v", "af_heart", 1.0)
     narrator._kokoro = FakeKokoro()

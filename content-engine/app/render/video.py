@@ -10,6 +10,7 @@ from pathlib import Path
 from app.config import Settings
 from app.errors import AppError
 from app.generate.models import Bullets, ScenePlan, SceneBase
+from app.render.cues import plan_cues
 from app.render.tts import Narrator
 
 log = logging.getLogger(__name__)
@@ -47,10 +48,11 @@ def _fallback(scene: SceneBase) -> Bullets:
     return Bullets(kind="bullets", heading=scene.heading, narration=scene.narration, items=items)
 
 
-async def _render_scene(scene: SceneBase, hold: float, index: int, work: Path, settings: Settings) -> Path:
+async def _render_scene(scene: SceneBase, hold: float, starts: list[float], index: int, work: Path,
+                        settings: Settings) -> Path:
     name = f"scene{index}"
     spec = work / f"{name}.json"
-    spec.write_text(json.dumps({"scene": scene.model_dump(), "hold": hold}))
+    spec.write_text(json.dumps({"scene": scene.model_dump(), "hold": hold, "cues": plan_cues(scene, starts, hold)}))
     media = work / f"media_{name}"
     cmd = [sys.executable, "-m", "manim", "render", str(SCENE_SCRIPT), "Explainer", "-r", "1280,720",
            "--fps", "30", "--media_dir", str(media), "-o", name, "--disable_caching", "-v", "ERROR"]
@@ -99,25 +101,28 @@ async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, s
     work.mkdir(parents=True, exist_ok=True)
     holds: list[float] = []
     wavs: list[Path] = []
+    starts: list[list[float]] = []
     await on_stage("narrating" if narrator else "planning_timing")
     for i, scene in enumerate(plan.scenes):
         if narrator:
             wav = work / f"scene{i}.wav"
-            seconds = await narrator.synthesize(scene.narration, wav)
+            speech = await narrator.synthesize(scene.narration, wav)
             wavs.append(wav)
+            seconds, word_times = speech.seconds, speech.starts
         else:
-            seconds = len(scene.narration.split()) / 2.6  # about 155 words a minute
+            seconds, word_times = len(scene.narration.split()) / 2.6, []  # about 155 words a minute
+        starts.append(word_times)
         holds.append(max(3.0, seconds + _FADE_AND_PAUSE))
 
     silent: list[Path] = []
     await on_stage("rendering")
     for i, scene in enumerate(plan.scenes):
         try:
-            silent.append(await _render_scene(scene, holds[i], i, work, settings))
+            silent.append(await _render_scene(scene, holds[i], starts[i], i, work, settings))
         except RuntimeError as first:
             log.warning("scene %d failed (%s); retrying as plain bullets", i, str(first)[:200])
             try:
-                silent.append(await _render_scene(_fallback(scene), holds[i], i, work, settings))
+                silent.append(await _render_scene(_fallback(scene), holds[i], starts[i], i, work, settings))
             except RuntimeError as second:
                 raise AppError(502, "generation_failed", "Animation render failed",
                                f"Scene {i + 1} could not be rendered.", retryable=True) from second

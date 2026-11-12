@@ -3,12 +3,37 @@ from __future__ import annotations
 import asyncio
 import os
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 
 from app.errors import AppError
+
+
+@dataclass(frozen=True)
+class Speech:
+    seconds: float
+    starts: list[float]  # when each spoken word begins, in seconds; empty if the model reports no timings
+
+
+def word_starts(timings) -> list[float]:
+    """Kokoro reports one entry per phoneme and a space entry between words; pauses and punctuation hold no letters."""
+    starts: list[float] = []
+    begin, spoken = None, False
+    for t in timings:
+        if t.phoneme == " ":
+            if spoken:
+                starts.append(begin)
+            begin, spoken = None, False
+            continue
+        if begin is None:
+            begin = t.start
+        spoken = spoken or t.phoneme.isalpha()
+    if spoken:
+        starts.append(begin)
+    return starts
 
 
 class Narrator:
@@ -37,15 +62,15 @@ class Narrator:
                                f"KOKORO_VOICE={self.voice} is not in the voices file.")
         return self._kokoro
 
-    def _synthesize(self, text: str, out: Path) -> float:
-        samples, rate = self._load().create(text, voice=self.voice, speed=self.speed, lang="en-us")
+    def _synthesize(self, text: str, out: Path) -> Speech:
+        samples, rate, timings = self._load().create_timed(text, voice=self.voice, speed=self.speed, lang="en-us")
         if len(samples) == 0 or float(np.max(np.abs(samples))) < 1e-3:
             raise AppError(502, "generation_failed", "Narration came out silent", retryable=True)
         sf.write(out, samples, rate)
-        return len(samples) / rate
+        return Speech(len(samples) / rate, word_starts(timings))
 
-    async def synthesize(self, text: str, out: Path) -> float:
-        """Write a WAV file and return its length in seconds."""
+    async def synthesize(self, text: str, out: Path) -> Speech:
+        """Write a WAV file and return its length in seconds and when each word starts."""
         text = re.sub(r"\s+", " ", "".join(c for c in text if c.isprintable())).strip()
         if not text:
             raise AppError(502, "generation_failed", "Empty narration")
