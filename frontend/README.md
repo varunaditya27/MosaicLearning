@@ -8,7 +8,7 @@ The teacher screen for the content engine: paste a lecture transcript, choose wh
 
 ## Run
 
-The content engine must be running first (see `../README.md`, default `http://127.0.0.1:8000`).
+The content engine must be running first (see `../content-engine/README.md`, default `http://127.0.0.1:8000`).
 
 ```bash
 npm install

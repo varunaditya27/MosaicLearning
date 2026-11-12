@@ -6,6 +6,8 @@ A standalone FastAPI service that turns a lecture transcript into notes, a quiz,
 
 </div>
 
+The web screen for this service is in `../frontend`.
+
 ## What it does
 
 `POST /api/v1/jobs` takes a transcript and a list of formats and returns a job id. The job runs in the background; poll `GET /api/v1/jobs/{id}` until `status` is `completed`.
