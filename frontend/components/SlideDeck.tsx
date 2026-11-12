@@ -1,12 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Slide } from "@/lib/api";
 
 export function SlideDeck({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
+  const card = useRef<HTMLDivElement>(null);
   const slide = slides[index];
-  const go = (to: number) => setIndex(Math.min(slides.length - 1, Math.max(0, to)));
+  const go = (to: number) => {
+    setIndex(Math.min(slides.length - 1, Math.max(0, to)));
+    // Keep the whole slide on screen after a change (nothing moves if it already is).
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  };
 
   function key(event: React.KeyboardEvent) {
     if (event.key === "ArrowRight") go(index + 1);
@@ -46,7 +52,7 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
 
   return (
     <div className="deck kind-present" role="region" aria-label="Slides" tabIndex={0} onKeyDown={key}>
-      <div className="deck-card" aria-live="polite">
+      <div className="deck-card" aria-live="polite" ref={card}>
         <div className="deck-inner">
           <h3 className="slide-title">{slide.title}</h3>
           <div className="slide-grid">

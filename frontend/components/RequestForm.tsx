@@ -79,7 +79,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
         <label htmlFor={`${uid}-transcript`}>Lecture transcript</label>
         <textarea
           id={`${uid}-transcript`}
-          rows={7}
+          rows={5}
           value={transcript}
           disabled={busy}
           onChange={(e) => setTranscript(e.target.value)}
