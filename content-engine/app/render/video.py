@@ -11,6 +11,7 @@ from app.config import Settings
 from app.errors import AppError
 from app.generate.models import Bullets, ScenePlan, SceneBase
 from app.render.cues import plan_cues
+from app.render.derive import derive
 from app.render.tts import Narrator
 
 log = logging.getLogger(__name__)
@@ -52,7 +53,8 @@ async def _render_scene(scene: SceneBase, hold: float, starts: list[float], inde
                         settings: Settings) -> Path:
     name = f"scene{index}"
     spec = work / f"{name}.json"
-    spec.write_text(json.dumps({"scene": scene.model_dump(), "hold": hold, "cues": plan_cues(scene, starts, hold)}))
+    spec.write_text(json.dumps({"scene": {**scene.model_dump(), "derived": derive(scene)}, "hold": hold,
+                            "cues": plan_cues(scene, starts, hold)}))
     media = work / f"media_{name}"
     cmd = [sys.executable, "-m", "manim", "render", str(SCENE_SCRIPT), "Explainer", "-r", "1280,720",
            "--fps", "30", "--media_dir", str(media), "-o", name, "--disable_caching", "-v", "ERROR"]

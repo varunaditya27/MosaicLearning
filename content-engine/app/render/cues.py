@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from app.generate.models import SceneBase
+from app.render.derive import SHELL_NAMES, derive
 
 _STOPWORDS = {"a", "an", "the", "of", "and", "or", "to", "in", "on", "at", "is", "are", "by", "for", "with", "from", "as"}
 _FIRST_CUE, _LAST_GAP = 0.9, 1.3  # seconds: nothing is revealed before the title has drawn or after the fade starts
@@ -44,6 +45,22 @@ def part_labels(scene: SceneBase) -> list[str]:
         return s["parts"]
     if kind == "timeline":
         return s["events"]
+    if kind == "reaction":
+        return [x["name"] for x in (*s["reactants"], *s["products"])]
+    if kind == "atom":
+        return ["nucleus", *SHELL_NAMES[: len(derive(scene)["shells"])]]
+    if kind == "molecule":
+        return derive(scene)["names"]
+    if kind == "cell":
+        return [x.replace("_", " ") for x in s["labels"]]
+    if kind == "punnett":
+        return [*derive(scene)["offspring"], *([s["caption"]] if s["caption"] else [])]
+    if kind == "circuit":
+        return s["labels"]
+    if kind == "wave":
+        return s["marks"]
+    if kind == "graph":
+        return [f"{pt['x']:g} {pt['y']:g}" for pt in derive(scene)["points"]]
     raise ValueError(f"unknown scene kind {kind}")
 
 
@@ -95,11 +112,13 @@ def match_times(labels: list[str], text: str, times: list[float]) -> list[float 
         if not (want and usable):
             continue
         best, best_score = None, 0.0
+        span = 8 if all(t.isdigit() for t in want) else len(want) + 1  # numbers are spoken with words between them
         for i in range(len(words)):
-            hit = [j for j in range(i, min(len(words), i + len(want) + 1)) if any(spoken(t, j) for t in want)]
+            window = range(i, min(len(words), i + span))
+            hit = [j for j in window if any(spoken(t, j) for t in want)]
             if not hit:
                 continue
-            score = sum(any(spoken(t, j) for j in range(i, min(len(words), i + len(want) + 1))) for t in want) / len(want)
+            score = sum(any(spoken(t, j) for j in window) for t in want) / len(want)
             if score > best_score and hit[0] not in taken:
                 best, best_score = hit[0], score
         if best is not None and best_score >= 0.6:

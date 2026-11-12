@@ -183,3 +183,54 @@ def test_forces_in_the_same_direction_keep_only_the_first():
     data["scenes"][3] = {"kind": "forces", "heading": "Forces", "narration": data["scenes"][3]["narration"],
                          "object": "Box", "forces": forces}
     assert [f.label for f in ScenePlan.model_validate(data).scenes[3].forces] == ["Push", "Friction"]
+
+
+SP = {"formula": "2H_2", "name": "hydrogen"}
+SUBJECT_SCENES = [
+    {"kind": "reaction", "reactants": [SP, {"formula": "O_2", "name": "oxygen"}], "products": [{"formula": "2H_2O", "name": "water"}], "condition": "heat"},
+    {"kind": "atom", "name": "Carbon", "symbol": "C", "protons": 6, "neutrons": 6},
+    {"kind": "molecule", "molecule": "water"},
+    {"kind": "cell", "cell": "plant", "labels": ["cell_wall", "nucleus", "chloroplast"]},
+    {"kind": "punnett", "parent1": "Tt", "parent2": "Tt", "caption": "3 tall : 1 short"},
+    {"kind": "circuit", "circuit": "series", "labels": ["Battery 6 V", "Bulb 1", "Bulb 2"]},
+    {"kind": "wave", "wave": "transverse", "marks": ["crest", "wavelength"]},
+    {"kind": "graph", "graph": "parabola", "a": 1.0, "b": -2.0, "points": [-2.0, 2.0]},
+]
+
+
+@pytest.mark.parametrize("scene", SUBJECT_SCENES, ids=[s["kind"] for s in SUBJECT_SCENES])
+def test_each_subject_scene_is_accepted(scene):
+    ScenePlan.model_validate(scene_at(1, scene))
+
+
+@pytest.mark.parametrize("scene", [
+    {"kind": "reaction", "reactants": [{"formula": "h2o", "name": "water"}], "products": [SP], "condition": ""},   # not a formula
+    {"kind": "reaction", "reactants": [], "products": [SP], "condition": ""},
+    {"kind": "atom", "name": "Iron", "symbol": "Fe", "protons": 26, "neutrons": 30},                              # beyond the first 20
+    {"kind": "cell", "cell": "animal", "labels": ["cell_wall", "chloroplast"]},                                     # animal cells have neither
+    {"kind": "punnett", "parent1": "Tt", "parent2": "Rr", "caption": ""},                                           # different genes
+    {"kind": "punnett", "parent1": "T", "parent2": "Tt", "caption": ""},
+    {"kind": "circuit", "circuit": "parallel", "labels": ["Battery"]},
+    {"kind": "wave", "wave": "longitudinal", "marks": ["crest"]},                                                   # only transverse waves have crests
+    {"kind": "graph", "graph": "line", "a": 0.0, "b": 1.0, "points": []},                                          # a flat line is not a line graph
+    {"kind": "graph", "graph": "parabola", "a": 1.0, "b": 0.0, "points": [9.0]},                                   # x outside the drawn range
+])
+def test_each_subject_scene_rejects_what_cannot_be_repaired(scene):
+    with pytest.raises(ValidationError):
+        ScenePlan.model_validate(scene_at(1, scene))
+
+
+def test_subject_scenes_repair_what_is_safe_to_repair():
+    from pydantic import TypeAdapter
+    from app.generate.models import Scene, coerce_scene
+
+    adapter = TypeAdapter(Scene)
+    cell = coerce_scene(adapter.validate_python({"kind": "cell", "heading": "h", "narration": "n", "cell": "animal",
+                                                 "labels": ["nucleus", "cell_wall", "nucleus", "mitochondria"]}))
+    assert cell.labels == ["nucleus", "mitochondria"]  # the wall is dropped for an animal, the repeat too
+    punnett = coerce_scene(adapter.validate_python({"kind": "punnett", "heading": "h", "narration": "n", "parent1": "tT",
+                                                    "parent2": "Tt", "caption": ""}))
+    assert punnett.parent1 == "Tt"
+    wave = coerce_scene(adapter.validate_python({"kind": "wave", "heading": "h", "narration": "n", "wave": "longitudinal",
+                                                 "marks": ["crest", "compression"]}))
+    assert wave.marks == ["compression"]

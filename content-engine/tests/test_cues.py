@@ -91,3 +91,23 @@ def test_word_starts_split_the_phoneme_stream_at_spaces():
               T(phoneme="ð", start=0.4), T(phoneme="ə", start=0.5), T(phoneme=" ", start=0.6), T(phoneme=".", start=0.7),
               T(phoneme=" ", start=0.8), T(phoneme="ˈ", start=0.9), T(phoneme="o", start=1.0)]
     assert word_starts(stream) == [0.1, 0.4, 0.9]
+
+
+def test_the_new_subject_scenes_list_their_parts_in_reveal_order():
+    sp = lambda f, n: {"formula": f, "name": n}  # noqa: E731
+    assert labels_of("reaction", reactants=[sp("2H_2", "hydrogen"), sp("O_2", "oxygen")], products=[sp("2H_2O", "water")],
+                     condition="heat") == ["hydrogen", "oxygen", "water"]
+    assert labels_of("atom", name="Carbon", symbol="C", protons=6, neutrons=6) == ["nucleus", "first shell", "second shell"]
+    assert labels_of("molecule", molecule="water") == ["oxygen", "hydrogen", "hydrogen"]
+    assert labels_of("cell", cell="plant", labels=["cell_wall", "nucleus"]) == ["cell wall", "nucleus"]
+    assert labels_of("punnett", parent1="Tt", parent2="Tt", caption="3 tall : 1 short") == ["TT", "Tt", "Tt", "tt", "3 tall : 1 short"]
+    assert labels_of("punnett", parent1="Tt", parent2="Tt", caption="") == ["TT", "Tt", "Tt", "tt"]
+    assert labels_of("circuit", circuit="simple", labels=["Battery", "Bulb"]) == ["Battery", "Bulb"]
+    assert labels_of("wave", wave="transverse", marks=["crest", "trough"]) == ["crest", "trough"]
+    assert labels_of("graph", graph="line", a=2.0, b=1.0, points=[2.0]) == ["2 5"]
+
+
+def test_a_graph_point_is_cued_when_its_numbers_are_spoken():
+    text = "When x is 2, the value of y is 5, and that is our second point."
+    times = [float(i) for i in range(len(text.split()))]
+    assert match_times(["2 5"], text, times) == [3.0]

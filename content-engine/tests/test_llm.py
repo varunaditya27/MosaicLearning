@@ -21,9 +21,9 @@ from tests.conftest import Scripted
 def test_union_schema_uses_anyof_with_a_tagged_kind_in_every_variant():
     schema = portable_schema(ScenePlan)
     variants = schema["properties"]["scenes"]["items"]["anyOf"]
-    assert len(variants) == 13 and "oneOf" not in json.dumps(schema) and "discriminator" not in json.dumps(schema)
-    assert len(json.dumps(schema)) < 12_000  # providers reject schemas that repeat long lists such as the icon names
-    assert {v["properties"]["kind"]["enum"][0] for v in variants} >= {"cycle", "steps", "fractions", "forces"}
+    assert len(variants) == 21 and "oneOf" not in json.dumps(schema) and "discriminator" not in json.dumps(schema)
+    assert len(json.dumps(schema)) < 18_000  # Gemini accepts about 17 KB; providers reject schemas that repeat long lists such as the icon names
+    assert {v["properties"]["kind"]["enum"][0] for v in variants} >= {"cycle", "steps", "fractions", "forces", "reaction", "atom", "molecule", "cell", "punnett", "circuit", "wave", "graph"}
 
 
 def test_portable_schema_is_flat_strict_and_ref_free():

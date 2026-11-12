@@ -72,6 +72,17 @@ ALL_KINDS = [
                                                               {"label": "Friction", "direction": "left", "size": 3}]),
     scene("shape", "A right triangle", shape="right_triangle", labels=["4 cm", "3 cm", "5 cm"], caption="a2 + b2 = c2"),
     scene("timeline", "Ideas about motion", events=["1590: Galileo", "1687: Newton", "1905: Einstein"]),
+    scene("reaction", "Burning hydrogen", reactants=[{"formula": "2H_2", "name": "hydrogen"}, {"formula": "O_2", "name": "oxygen"}],
+          products=[{"formula": "2H_2O", "name": "water"}], condition="heat"),
+    scene("atom", "A carbon atom", name="Carbon", symbol="C", protons=6, neutrons=6),
+    scene("molecule", "Methane", molecule="methane"),
+    scene("cell", "A plant cell", cell="plant", labels=["cell_wall", "nucleus", "chloroplast", "vacuole"]),
+    scene("cell", "An animal cell", cell="animal", labels=["cell_membrane", "nucleus", "mitochondria"]),
+    scene("punnett", "Two tall plants", parent1="Tt", parent2="Tt", caption="3 tall : 1 short"),
+    scene("circuit", "A parallel circuit", circuit="parallel", labels=["Battery 6 V", "Bulb 1", "Bulb 2"]),
+    scene("wave", "A transverse wave", wave="transverse", marks=["crest", "trough", "amplitude", "wavelength"]),
+    scene("wave", "Sound", wave="longitudinal", marks=["compression", "rarefaction", "wavelength"]),
+    scene("graph", "A parabola", graph="parabola", a=1.0, b=-2.0, points=[-2.0, 2.0]),
 ]
 
 
@@ -81,11 +92,11 @@ async def test_every_scene_kind_renders_without_falling_back(settings, tmp_path,
 
     scenes = ALL_KINDS + [scene("compare", "Liquid and gas", left_title="Liquid", left_items=["Flows"], right_title="Gas",
                                 right_items=["Spreads out"])]
-    words = " ".join([NARRATION] * 14)
-    assert len(words.split()) >= 200
-    plan = ScenePlan.model_validate({"title": "Every scene kind", "scenes": scenes})
-    result = await render_video(plan, None, tmp_path, settings, lambda stage: _noop())
-    assert result["animation"].stat().st_size > 50_000
+    scenes = [{**x, "narration": NARRATION + " " + NARRATION} for x in scenes]  # a plan needs at least 260 spoken words
+    for n, start in enumerate(range(0, len(scenes), 12)):  # a plan holds at most 14 scenes
+        plan = ScenePlan.model_validate({"title": "Every scene kind", "scenes": scenes[start:start + 12]})
+        result = await render_video(plan, None, tmp_path / str(n), settings, lambda stage: _noop())
+        assert result["animation"].stat().st_size > 50_000
     assert "plain bullets" not in caplog.text, caplog.text
 
 

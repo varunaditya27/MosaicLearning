@@ -303,10 +303,103 @@ class Timeline(SceneBase):
     events: list[str] = Field(description='"when: what" at most 60 characters each')
 
 
+class Species(Draft):
+    formula: str = Field(description="With its coefficient, for example 2H_2 or CO_2")
+    name: str = Field(description="Plain name, at most 20 characters, for example hydrogen")
+
+
+class Reaction(SceneBase):
+    """A chemical equation: 1 to 3 reactants, an arrow, 1 to 3 products."""
+
+    kind: Literal["reaction"]
+    reactants: list[Species]
+    products: list[Species]
+    condition: str = Field(description="Written over the arrow, at most 20 characters, for example heat, or an empty string")
+
+
+class Atom(SceneBase):
+    """An atom of one of the first 20 elements: nucleus and electron shells."""
+
+    kind: Literal["atom"]
+    name: str = Field(description="Element name, at most 20 characters")
+    symbol: str = Field(description="One or two letters")
+    protons: int = Field(description="1 to 20")
+    neutrons: int = Field(description="0 to 40")
+
+
+MOLECULES = ("water", "carbon_dioxide", "methane", "ammonia", "oxygen", "hydrogen", "nitrogen")
+
+
+class Molecule(SceneBase):
+    """A ball-and-stick model of a molecule."""
+
+    kind: Literal["molecule"]
+    molecule: Literal["water", "carbon_dioxide", "methane", "ammonia", "oxygen", "hydrogen", "nitrogen"]
+
+
+ORGANELLES = ("cell_membrane", "cell_wall", "cytoplasm", "nucleus", "mitochondria", "chloroplast", "vacuole")
+PLANT_ONLY = {"cell_wall", "chloroplast"}
+
+
+class Cell(SceneBase):
+    """A plant or animal cell with 2 to 6 of its parts labelled, in the order they are spoken."""
+
+    kind: Literal["cell"]
+    cell: Literal["animal", "plant"]
+    labels: list[Literal["cell_membrane", "cell_wall", "cytoplasm", "nucleus", "mitochondria", "chloroplast", "vacuole"]]
+
+
+class Punnett(SceneBase):
+    """A Punnett square for a cross of two parents with one gene each."""
+
+    kind: Literal["punnett"]
+    parent1: str = Field(description="Two letters, for example Tt")
+    parent2: str = Field(description="Two letters of the same gene, for example Tt")
+    caption: str = Field(description="The result in words, at most 40 characters, for example 3 tall : 1 short")
+
+
+CIRCUIT_PARTS = {"simple": 2, "series": 3, "parallel": 3}
+
+
+class Circuit(SceneBase):
+    """A circuit with moving current. simple: battery, bulb. series and parallel: battery, bulb, bulb."""
+
+    kind: Literal["circuit"]
+    circuit: Literal["simple", "series", "parallel"]
+    labels: list[str] = Field(description="Battery first, then the bulbs; at most 16 characters each, for example Battery 6 V")
+
+
+WAVE_MARKS = {"transverse": ("wavelength", "amplitude", "crest", "trough"), "longitudinal": ("wavelength", "compression", "rarefaction")}
+
+
+class Wave(SceneBase):
+    """A moving wave with 1 to 4 of its features marked, in the order they are spoken."""
+
+    kind: Literal["wave"]
+    wave: Literal["transverse", "longitudinal"]
+    marks: list[Literal["wavelength", "amplitude", "crest", "trough", "compression", "rarefaction"]] = Field(
+        description="transverse: wavelength, amplitude, crest, trough. longitudinal: wavelength, compression, rarefaction")
+
+
+GRAPH_DOMAIN = {"line": (-5.0, 5.0), "parabola": (-4.0, 4.0), "sine": (-6.5, 6.5), "exponential": (-3.0, 4.0)}
+
+
+class Graph(SceneBase):
+    """A graph of y = a x + b (line), a x^2 + b (parabola), a sin x + b (sine) or a 2^x + b (exponential)."""
+
+    kind: Literal["graph"]
+    graph: Literal["line", "parabola", "sine", "exponential"]
+    a: float
+    b: float
+    points: list[float] = Field(description="0 to 3 values of x to mark on the curve, inside its range")
+
+
 Scene = Annotated[
-    Union[Bullets, Flow, Equation, Compare, Steps, Fractions, NumberLine, Chart, Cycle, Diagram, Forces, Shape, Timeline],
+    Union[Bullets, Flow, Equation, Compare, Steps, Fractions, NumberLine, Chart, Cycle, Diagram, Forces, Shape, Timeline,
+          Reaction, Atom, Molecule, Cell, Punnett, Circuit, Wave, Graph],
     Field(discriminator="kind"),
 ]
+_FORMULA = re.compile(r"^[0-9]{0,2}[A-Z][A-Za-z0-9_{}()^+\-]{0,18}$")
 _FRACTION = re.compile(r"^(\d{1,2})/(\d{1,2})$")
 
 
@@ -351,6 +444,12 @@ def _align(values: list[str], count: int, filler: list[str] | str) -> list[str]:
     while len(out) < count:
         out.append(filler[len(out)] if isinstance(filler, list) else filler)
     return out
+
+
+def _genotype(text: str) -> str:
+    """Two letters of one gene, the capital first: tT becomes Tt."""
+    text = text.strip()
+    return "".join(sorted(text, key=lambda c: (c.islower(), c))) if len(text) == 2 and text.isalpha() else text
 
 
 def coerce_scene(s: SceneBase) -> SceneBase:
@@ -408,6 +507,23 @@ def coerce_scene(s: SceneBase) -> SceneBase:
         s.caption = _trim(s.caption, 40)
     elif k == "timeline":
         s.events = [_trim(t, 60) for t in s.events[:6]]
+    elif k == "reaction":
+        s.reactants = [Species(formula=x.formula.strip(), name=_trim(x.name, 20)) for x in s.reactants[:3]]
+        s.products = [Species(formula=x.formula.strip(), name=_trim(x.name, 20)) for x in s.products[:3]]
+        s.condition = _trim(s.condition, 20)
+    elif k == "atom":
+        s.name, s.symbol = _trim(s.name, 20), s.symbol.strip()[:2]
+    elif k == "cell":
+        s.labels = list(dict.fromkeys(x for x in s.labels if s.cell == "plant" or x not in PLANT_ONLY))[:6]
+    elif k == "punnett":
+        s.parent1, s.parent2 = (_genotype(g) for g in (s.parent1, s.parent2))
+        s.caption = _trim(s.caption, 40)
+    elif k == "circuit":
+        s.labels = [_trim(t, 16) for t in s.labels[: CIRCUIT_PARTS[s.circuit]]]
+    elif k == "wave":
+        s.marks = list(dict.fromkeys(x for x in s.marks if x in WAVE_MARKS[s.wave]))[:4]
+    elif k == "graph":
+        s.points = s.points[:3]
     return s
 
 
@@ -517,6 +633,43 @@ def check_scene(s: SceneBase, where: str) -> None:
         if not 3 <= len(s.events) <= 6:
             raise ValueError(f"{where}: timeline needs 3 to 6 events")
         _short(s.events, 60, where, "event")
+    elif k == "reaction":
+        if not (1 <= len(s.reactants) <= 3 and 1 <= len(s.products) <= 3):
+            raise ValueError(f"{where}: a reaction needs 1 to 3 reactants and 1 to 3 products")
+        for x in (*s.reactants, *s.products):
+            if not _FORMULA.match(x.formula) or not x.name.strip() or len(x.name) > 20:
+                raise ValueError(f"{where}: \"{x.formula}\" must be a formula like 2H_2 or CO_2 with a name of at most 20 characters")
+        if len(s.condition) > 20:
+            raise ValueError(f"{where}: condition is over 20 characters")
+    elif k == "atom":
+        if not 1 <= s.protons <= 20 or not 0 <= s.neutrons <= 40:
+            raise ValueError(f"{where}: an atom needs 1 to 20 protons and 0 to 40 neutrons")
+        if not s.name.strip() or not 1 <= len(s.symbol) <= 2 or not s.symbol.isalpha():
+            raise ValueError(f"{where}: an atom needs a name and a symbol of one or two letters")
+    elif k == "cell":
+        if not 2 <= len(s.labels) <= 6 or any(x in PLANT_ONLY and s.cell == "animal" for x in s.labels):
+            raise ValueError(f"{where}: a cell needs 2 to 6 distinct parts it really has (an animal cell has no cell wall or chloroplast)")
+    elif k == "punnett":
+        for g in (s.parent1, s.parent2):
+            if len(g) != 2 or not g.isalpha():
+                raise ValueError(f"{where}: each parent is two letters, like Tt")
+        if s.parent1.lower()[0] != s.parent2.lower()[0] or s.parent1.lower()[0] != s.parent1.lower()[1] or s.parent2.lower()[0] != s.parent2.lower()[1]:
+            raise ValueError(f"{where}: both parents must carry the same gene, like Tt and Tt")
+        if len(s.caption) > 40:
+            raise ValueError(f"{where}: caption is over 40 characters")
+    elif k == "circuit":
+        if len(s.labels) != CIRCUIT_PARTS[s.circuit]:
+            raise ValueError(f"{where}: a {s.circuit} circuit needs exactly {CIRCUIT_PARTS[s.circuit]} labels")
+        _short(s.labels, 16, where, "label")
+    elif k == "wave":
+        if not 1 <= len(s.marks) <= 4 or any(x not in WAVE_MARKS[s.wave] for x in s.marks):
+            raise ValueError(f"{where}: a {s.wave} wave can mark only {', '.join(WAVE_MARKS[s.wave])}")
+    elif k == "graph":
+        if abs(s.a) > 20 or abs(s.b) > 20 or s.a == 0:
+            raise ValueError(f"{where}: a must not be 0 and a and b must be between -20 and 20")
+        lo, hi = GRAPH_DOMAIN[s.graph]
+        if len(s.points) > 3 or any(not lo <= x <= hi for x in s.points):
+            raise ValueError(f"{where}: mark at most 3 points with x between {lo:g} and {hi:g}")
 
 
 class ScenePlan(Draft):
