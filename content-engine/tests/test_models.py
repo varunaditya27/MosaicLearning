@@ -195,6 +195,13 @@ SUBJECT_SCENES = [
     {"kind": "circuit", "circuit": "series", "labels": ["Battery 6 V", "Bulb 1", "Bulb 2"]},
     {"kind": "wave", "wave": "transverse", "marks": ["crest", "wavelength"]},
     {"kind": "graph", "graph": "parabola", "a": 1.0, "b": -2.0, "points": [-2.0, 2.0]},
+    {"kind": "rays", "rays": "reflection", "angle": 40, "marks": ["incident ray", "normal", "angle of reflection"]},
+    {"kind": "solid", "solid": "cuboid", "labels": ["5 cm", "4 cm", "3 cm"], "caption": "V = l x w x h"},
+    {"kind": "probability", "stage1": [{"name": "heads", "chance": "1/2"}, {"name": "tails", "chance": "1/2"}],
+     "stage2": [{"name": "heads", "chance": "1/2"}, {"name": "tails", "chance": "1/2"}]},
+    {"kind": "table", "columns": ["State", "Particles"], "rows": [["Solid", "Fixed"], ["Liquid", "Slide"]]},
+    {"kind": "particles", "states": ["solid", "gas"], "notes": ["Fixed shape", "Spreads out"]},
+    {"kind": "pyramid", "levels": ["Plants", "Herbivores", "Carnivores"], "amounts": ["100%", "10%", "1%"]},
 ]
 
 
@@ -214,6 +221,11 @@ def test_each_subject_scene_is_accepted(scene):
     {"kind": "wave", "wave": "longitudinal", "marks": ["crest"]},                                                   # only transverse waves have crests
     {"kind": "graph", "graph": "line", "a": 0.0, "b": 1.0, "points": []},                                          # a flat line is not a line graph
     {"kind": "graph", "graph": "parabola", "a": 1.0, "b": 0.0, "points": [9.0]},                                   # x outside the drawn range
+    {"kind": "rays", "rays": "reflection", "angle": 40, "marks": ["focus"]},                                       # no focus on a mirror
+    {"kind": "solid", "solid": "cylinder", "labels": ["3 cm"], "caption": ""},                                      # a cylinder needs two measurements
+    {"kind": "probability", "stage1": [{"name": "a", "chance": "1/2"}, {"name": "b", "chance": "1/3"}], "stage2": []},  # does not add up to 1
+    {"kind": "table", "columns": ["A", "B"], "rows": [["1"]]},                                                    # a row is too short, one row only
+    {"kind": "pyramid", "levels": ["Only one"], "amounts": []},
 ])
 def test_each_subject_scene_rejects_what_cannot_be_repaired(scene):
     with pytest.raises(ValidationError):
@@ -234,3 +246,6 @@ def test_subject_scenes_repair_what_is_safe_to_repair():
     wave = coerce_scene(adapter.validate_python({"kind": "wave", "heading": "h", "narration": "n", "wave": "longitudinal",
                                                  "marks": ["crest", "compression"]}))
     assert wave.marks == ["compression"]
+    particles = coerce_scene(adapter.validate_python({"kind": "particles", "heading": "h", "narration": "n", "states": ["solid", "solid", "gas"],
+                                                      "notes": ["a", "b", "c"]}))
+    assert particles.states == ["solid", "gas"] and particles.notes == ["a", "b"]

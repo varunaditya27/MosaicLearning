@@ -56,3 +56,18 @@ def test_the_catalog_file_and_the_schema_list_the_same_molecules():
 
 def test_scenes_without_extra_facts_derive_nothing():
     assert derive(make("bullets", items=["a", "b"])) == {}
+
+
+def test_glass_bends_the_ray_toward_the_normal_by_snells_law():
+    from app.render.derive import refracted_angle
+    assert refracted_angle(30) == 19 and refracted_angle(45) == 28 and refracted_angle(70) == 39
+
+
+def test_probability_paths_multiply_along_the_branches():
+    from app.render.derive import probability_paths
+    two = make("probability", stage1=[{"name": "heads", "chance": "1/2"}, {"name": "tails", "chance": "1/2"}],
+               stage2=[{"name": "odd", "chance": "1/3"}, {"name": "even", "chance": "2/3"}])
+    assert [(p["names"], p["chance"]) for p in probability_paths(two)] == [
+        (["heads", "odd"], "1/6"), (["heads", "even"], "1/3"), (["tails", "odd"], "1/6"), (["tails", "even"], "1/3")]
+    one = make("probability", stage1=[{"name": "red", "chance": "1/4"}, {"name": "blue", "chance": "3/4"}], stage2=[])
+    assert [p["chance"] for p in probability_paths(one)] == ["1/4", "3/4"]

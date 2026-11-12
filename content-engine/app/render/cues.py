@@ -61,6 +61,18 @@ def part_labels(scene: SceneBase) -> list[str]:
         return s["marks"]
     if kind == "graph":
         return [f"{pt['x']:g} {pt['y']:g}" for pt in derive(scene)["points"]]
+    if kind == "rays":
+        return s["marks"]
+    if kind == "solid":
+        return [*s["labels"], *([s["caption"]] if s["caption"] else [])]
+    if kind == "probability":
+        return [o["name"] for o in s["stage1"]] + ([" ".join(p["names"]) for p in derive(scene)["paths"]] if s["stage2"] else [])
+    if kind == "table":
+        return [row[0] for row in s["rows"]]
+    if kind == "particles":
+        return s["states"]
+    if kind == "pyramid":
+        return s["levels"]
     raise ValueError(f"unknown scene kind {kind}")
 
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+from fractions import Fraction
 from pathlib import Path
 
 from app.generate.models import GRAPH_DOMAIN, SceneBase
@@ -75,6 +76,20 @@ def molecule_facts(name: str) -> dict:
             "bonds": entry["bonds"], "names": [_ELEMENT_NAMES[s] for s, _, _ in entry["atoms"]]}
 
 
+def refracted_angle(degrees: int, index: float = 1.5) -> int:
+    """Snell's law from air into glass: sin(i) = n sin(r)."""
+    return round(math.degrees(math.asin(math.sin(math.radians(degrees)) / index)))
+
+
+def probability_paths(scene) -> list[dict]:
+    """Every end of the tree: its names and the product of the chances along the way, as a fraction."""
+    first = [(o.name, Fraction(o.chance)) for o in scene.stage1]
+    second = [(o.name, Fraction(o.chance)) for o in scene.stage2]
+    if not second:
+        return [{"names": [n], "chance": str(p)} for n, p in first]
+    return [{"names": [n1, n2], "chance": str(p1 * p2)} for n1, p1 in first for n2, p2 in second]
+
+
 def derive(scene: SceneBase) -> dict:
     """Everything the template for this scene needs beyond the scene's own fields."""
     k = scene.kind
@@ -86,4 +101,8 @@ def derive(scene: SceneBase) -> dict:
         return graph_facts(scene)
     if k == "molecule":
         return molecule_facts(scene.molecule)
+    if k == "rays":
+        return {"second": refracted_angle(scene.angle) if scene.rays == "refraction" else scene.angle}
+    if k == "probability":
+        return {"paths": probability_paths(scene)}
     return {}

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import difflib
 import re
+from fractions import Fraction
 from pathlib import Path
 from typing import Annotated, Literal, Union
 
@@ -394,9 +395,79 @@ class Graph(SceneBase):
     points: list[float] = Field(description="0 to 3 values of x to mark on the curve, inside its range")
 
 
+RAY_MARKS = {
+    "reflection": ("incident ray", "reflected ray", "normal", "angle of incidence", "angle of reflection"),
+    "refraction": ("incident ray", "refracted ray", "normal", "angle of incidence", "angle of refraction"),
+    "convex_lens": ("principal axis", "focus", "parallel rays", "refracted rays"),
+    "concave_lens": ("principal axis", "focus", "parallel rays", "diverging rays"),
+}
+
+
+class Rays(SceneBase):
+    """A light-ray diagram with 1 to 5 features marked, in the order they are spoken."""
+
+    kind: Literal["rays"]
+    rays: Literal["reflection", "refraction", "convex_lens", "concave_lens"]
+    angle: int = Field(description="Angle of the incident ray to the normal, 20 to 70 (mirror and glass only)")
+    marks: list[Literal["incident ray", "reflected ray", "refracted ray", "normal", "angle of incidence", "angle of reflection",
+                        "angle of refraction", "principal axis", "focus", "parallel rays", "refracted rays", "diverging rays"]] = Field(
+        description="reflection: incident ray, reflected ray, normal, angle of incidence, angle of reflection. refraction: "
+                    "incident ray, refracted ray, normal, angle of incidence, angle of refraction. lenses: principal axis, "
+                    "focus, parallel rays, refracted rays (convex) or diverging rays (concave)")
+
+
+SOLID_LABELS = {"cube": 1, "cuboid": 3, "cylinder": 2, "cone": 2, "sphere": 1}
+
+
+class Solid(SceneBase):
+    """A solid with its measurements. cube: side. cuboid: length, width, height. cylinder, cone: radius, height. sphere: radius."""
+
+    kind: Literal["solid"]
+    solid: Literal["cube", "cuboid", "cylinder", "cone", "sphere"]
+    labels: list[str] = Field(description="Measurements in the order above, at most 16 characters each, for example 5 cm")
+    caption: str = Field(description="The formula, at most 40 characters, for example V = l x w x h, or an empty string")
+
+
+class Outcome(Draft):
+    name: str = Field(description="At most 14 characters, for example heads")
+    chance: str = Field(description="A fraction like 1/2")
+
+
+class Probability(SceneBase):
+    """A tree diagram of one or two stages. Each stage lists its outcomes and their chances, which add up to 1."""
+
+    kind: Literal["probability"]
+    stage1: list[Outcome]
+    stage2: list[Outcome] = Field(description="The second stage, or an empty list for a one-stage tree")
+
+
+class Table(SceneBase):
+    """A table of 2 to 4 columns and 2 to 5 rows."""
+
+    kind: Literal["table"]
+    columns: list[str] = Field(description="At most 16 characters each")
+    rows: list[list[str]] = Field(description="Each row has one cell per column, at most 20 characters each")
+
+
+class Particles(SceneBase):
+    """Particles of 1 to 3 states of matter, moving."""
+
+    kind: Literal["particles"]
+    states: list[Literal["solid", "liquid", "gas"]] = Field(description="1 to 3 different states")
+    notes: list[str] = Field(description="A short note per state (at most 24 characters), or an empty list")
+
+
+class Pyramid(SceneBase):
+    """Layers of a pyramid such as an energy pyramid, bottom layer first."""
+
+    kind: Literal["pyramid"]
+    levels: list[str] = Field(description="2 to 5 layers, bottom first, at most 22 characters each")
+    amounts: list[str] = Field(description="An amount per layer (at most 8 characters, for example 10%), or an empty list")
+
+
 Scene = Annotated[
     Union[Bullets, Flow, Equation, Compare, Steps, Fractions, NumberLine, Chart, Cycle, Diagram, Forces, Shape, Timeline,
-          Reaction, Atom, Molecule, Cell, Punnett, Circuit, Wave, Graph],
+          Reaction, Atom, Molecule, Cell, Punnett, Circuit, Wave, Graph, Rays, Solid, Probability, Table, Particles, Pyramid],
     Field(discriminator="kind"),
 ]
 _FORMULA = re.compile(r"^[0-9]{0,2}[A-Z][A-Za-z0-9_{}()^+\-]{0,18}$")
@@ -524,6 +595,24 @@ def coerce_scene(s: SceneBase) -> SceneBase:
         s.marks = list(dict.fromkeys(x for x in s.marks if x in WAVE_MARKS[s.wave]))[:4]
     elif k == "graph":
         s.points = s.points[:3]
+    elif k == "rays":
+        s.angle = min(70, max(20, s.angle))
+        s.marks = list(dict.fromkeys(x for x in s.marks if x in RAY_MARKS[s.rays]))[:5]
+    elif k == "solid":
+        s.labels = [_trim(t, 16) for t in s.labels[: SOLID_LABELS[s.solid]]]
+        s.caption = _trim(s.caption, 40)
+    elif k == "probability":
+        s.stage1 = [Outcome(name=_trim(o.name, 14), chance=o.chance.strip()) for o in s.stage1[:3]]
+        s.stage2 = [Outcome(name=_trim(o.name, 14), chance=o.chance.strip()) for o in s.stage2[:3]]
+    elif k == "table":
+        s.columns = [_trim(t, 16) for t in s.columns[:4]]
+        s.rows = [[_trim(c, 20) for c in row[: len(s.columns)]] for row in s.rows[:5]]
+    elif k == "particles":
+        s.states = list(dict.fromkeys(s.states))[:3]
+        s.notes = _align([_trim(t, 24) for t in s.notes], len(s.states), "")
+    elif k == "pyramid":
+        s.levels = [_trim(t, 22) for t in s.levels[:5]]
+        s.amounts = _align([_trim(t, 8) for t in s.amounts], len(s.levels), "")
     return s
 
 
@@ -664,6 +753,45 @@ def check_scene(s: SceneBase, where: str) -> None:
     elif k == "wave":
         if not 1 <= len(s.marks) <= 4 or any(x not in WAVE_MARKS[s.wave] for x in s.marks):
             raise ValueError(f"{where}: a {s.wave} wave can mark only {', '.join(WAVE_MARKS[s.wave])}")
+    elif k == "rays":
+        if not 1 <= len(s.marks) <= 5 or any(x not in RAY_MARKS[s.rays] for x in s.marks):
+            raise ValueError(f"{where}: a {s.rays} diagram can mark only {', '.join(RAY_MARKS[s.rays])}")
+    elif k == "solid":
+        if len(s.labels) != SOLID_LABELS[s.solid]:
+            raise ValueError(f"{where}: a {s.solid} needs exactly {SOLID_LABELS[s.solid]} labels")
+        _short(s.labels, 16, where, "label")
+        if len(s.caption) > 40:
+            raise ValueError(f"{where}: caption is over 40 characters")
+    elif k == "probability":
+        for name, stage in (("stage1", s.stage1), ("stage2", s.stage2)):
+            if not stage and name == "stage2":
+                continue
+            if not 2 <= len(stage) <= 3 or any(not o.name.strip() or len(o.name) > 14 for o in stage):
+                raise ValueError(f"{where}: {name} needs 2 or 3 outcomes with names of at most 14 characters")
+            try:
+                total = sum(Fraction(o.chance) for o in stage)
+            except (ValueError, ZeroDivisionError):
+                raise ValueError(f"{where}: every chance in {name} must be a fraction like 1/2") from None
+            if total != 1 or any(not 0 < Fraction(o.chance) < 1 for o in stage):
+                raise ValueError(f"{where}: the chances in {name} must each be between 0 and 1 and add up to 1")
+    elif k == "table":
+        if not 2 <= len(s.columns) <= 4 or not 2 <= len(s.rows) <= 5 or any(len(r) != len(s.columns) for r in s.rows):
+            raise ValueError(f"{where}: a table needs 2 to 4 columns and 2 to 5 rows with one cell per column")
+        _short(s.columns, 16, where, "column")
+        _short([c for r in s.rows for c in r], 20, where, "cell")
+    elif k == "particles":
+        if not 1 <= len(s.states) <= 3 or len(set(s.states)) != len(s.states):
+            raise ValueError(f"{where}: particles needs 1 to 3 different states")
+        if s.notes and len(s.notes) != len(s.states):
+            raise ValueError(f"{where}: notes must be an empty list or one per state")
+        if any(len(n) > 24 for n in s.notes):
+            raise ValueError(f"{where}: every note must be at most 24 characters")
+    elif k == "pyramid":
+        if not 2 <= len(s.levels) <= 5:
+            raise ValueError(f"{where}: a pyramid needs 2 to 5 levels")
+        _short(s.levels, 22, where, "level")
+        if s.amounts and len(s.amounts) != len(s.levels):
+            raise ValueError(f"{where}: amounts must be an empty list or one per level")
     elif k == "graph":
         if abs(s.a) > 20 or abs(s.b) > 20 or s.a == 0:
             raise ValueError(f"{where}: a must not be 0 and a and b must be between -20 and 20")

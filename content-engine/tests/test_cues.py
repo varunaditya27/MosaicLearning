@@ -111,3 +111,15 @@ def test_a_graph_point_is_cued_when_its_numbers_are_spoken():
     text = "When x is 2, the value of y is 5, and that is our second point."
     times = [float(i) for i in range(len(text.split()))]
     assert match_times(["2 5"], text, times) == [3.0]
+
+
+def test_the_last_scene_types_list_their_parts_in_reveal_order():
+    assert labels_of("rays", rays="refraction", angle=40, marks=["incident ray", "normal"]) == ["incident ray", "normal"]
+    assert labels_of("solid", solid="cylinder", labels=["3 cm", "8 cm"], caption="V = pi r^2 h") == ["3 cm", "8 cm", "V = pi r^2 h"]
+    two = labels_of("probability", stage1=[{"name": "heads", "chance": "1/2"}, {"name": "tails", "chance": "1/2"}],
+                    stage2=[{"name": "heads", "chance": "1/2"}, {"name": "tails", "chance": "1/2"}])
+    assert two == ["heads", "tails", "heads heads", "heads tails", "tails heads", "tails tails"]
+    assert labels_of("probability", stage1=[{"name": "red", "chance": "1/4"}, {"name": "blue", "chance": "3/4"}], stage2=[]) == ["red", "blue"]
+    assert labels_of("table", columns=["A", "B"], rows=[["Ice", "solid"], ["Water", "liquid"]]) == ["Ice", "Water"]
+    assert labels_of("particles", states=["solid", "gas"], notes=[]) == ["solid", "gas"]
+    assert labels_of("pyramid", levels=["Plants", "Herbivores"], amounts=[]) == ["Plants", "Herbivores"]
