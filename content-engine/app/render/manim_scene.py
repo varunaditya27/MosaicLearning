@@ -1,6 +1,6 @@
 """Manim scene that draws ONE validated scene spec. Run by `manim render`, never imported by the app.
 
-Input comes from the JSON file named in SCENE_FILE: {"scene": {...}, "hold": seconds, "index": i, "total": n}.
+Input comes from the JSON file named in SCENE_FILE: {"scene": {...}, "hold": seconds}.
 The LLM never writes code; it only fills the spec, so layout and timing are fully controlled here.
 """
 import json
@@ -97,12 +97,10 @@ class Explainer(Scene):
 
         title = fit(label(s["heading"], 44, 38, FG, "BOLD"), 12.4, 1.3).to_edge(UP, buff=0.45)
         rule = Line(LEFT, RIGHT, color=BLUE, stroke_width=6).set_width(1.6).next_to(title, DOWN, buff=0.2)
-        counter = Text(f"{SPEC['index'] + 1} / {SPEC['total']}", font_size=22, color=MUTED, font=FONT).to_corner(UR, buff=0.35)
-        self.add(counter)
         self.play(FadeIn(title, shift=DOWN * 0.2), FadeIn(rule), run_time=0.6)
 
         body = getattr(self, "draw_" + s["kind"])(s)
-        everything = VGroup(title, rule, counter, *body)
+        everything = VGroup(title, rule, *body)
 
         remaining = hold - 0.35 - self.time
         if remaining > 0.05:

@@ -47,11 +47,10 @@ def _fallback(scene: SceneBase) -> Bullets:
     return Bullets(kind="bullets", heading=scene.heading, narration=scene.narration, items=items)
 
 
-async def _render_scene(scene: SceneBase, hold: float, index: int, total: int, work: Path,
-                        settings: Settings) -> Path:
+async def _render_scene(scene: SceneBase, hold: float, index: int, work: Path, settings: Settings) -> Path:
     name = f"scene{index}"
     spec = work / f"{name}.json"
-    spec.write_text(json.dumps({"scene": scene.model_dump(), "hold": hold, "index": index, "total": total}))
+    spec.write_text(json.dumps({"scene": scene.model_dump(), "hold": hold}))
     media = work / f"media_{name}"
     cmd = [sys.executable, "-m", "manim", "render", str(SCENE_SCRIPT), "Explainer", "-r", "1280,720",
            "--fps", "30", "--media_dir", str(media), "-o", name, "--disable_caching", "-v", "ERROR"]
@@ -98,7 +97,6 @@ async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, s
     Each scene lasts as long as its narration, so picture and voice stay in sync by construction.
     """
     work.mkdir(parents=True, exist_ok=True)
-    total = len(plan.scenes)
     holds: list[float] = []
     wavs: list[Path] = []
     await on_stage("narrating" if narrator else "planning_timing")
@@ -115,11 +113,11 @@ async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, s
     await on_stage("rendering")
     for i, scene in enumerate(plan.scenes):
         try:
-            silent.append(await _render_scene(scene, holds[i], i, total, work, settings))
+            silent.append(await _render_scene(scene, holds[i], i, work, settings))
         except RuntimeError as first:
             log.warning("scene %d failed (%s); retrying as plain bullets", i, str(first)[:200])
             try:
-                silent.append(await _render_scene(_fallback(scene), holds[i], i, total, work, settings))
+                silent.append(await _render_scene(_fallback(scene), holds[i], i, work, settings))
             except RuntimeError as second:
                 raise AppError(502, "generation_failed", "Animation render failed",
                                f"Scene {i + 1} could not be rendered.", retryable=True) from second
