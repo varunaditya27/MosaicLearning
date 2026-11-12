@@ -7,15 +7,17 @@ import json
 import os
 import textwrap
 
-from manim import (DOWN, LEFT, RIGHT, UP, UR, Arrow, Dot, FadeIn, FadeOut, GrowArrow, LaggedStart,
+from manim import (DOWN, LEFT, RIGHT, UL, UP, UR, Arrow, Dot, FadeIn, FadeOut, GrowArrow, LaggedStart,
                    Line, MathTex, RoundedRectangle, Scene, Succession, Text, VGroup, Write)
 
-# Brand colours of the web app (paper, ink, brick) so videos match the product.
-BG = "#eeebe3"
-FG = "#130e0a"
-MUTED = "#5e5650"
-ACCENT = "#8c2f1f"
-CARD = "#e4dfd5"
+# Brand colours of the web app (daylight white, blue-black ink and the four tile colours) so videos match it.
+BG = "#fbfbf5"
+FG = "#0d172f"
+MUTED = "#535b6c"
+YELLOW = "#ffdc3a"
+CORAL = "#fd736d"
+BLUE = "#245fd4"
+MINT = "#6ce6ab"
 FONT = "Noto Sans"  # pinned so output does not depend on the machine's default font
 AREA_W, AREA_H, AREA_Y = 11.6, 4.9, -0.55
 
@@ -38,8 +40,8 @@ def fit(mob, max_w: float = AREA_W, max_h: float = AREA_H):
     return mob
 
 
-def bullet_rows(items: list[str], size: int, width: int) -> VGroup:
-    rows = [VGroup(Dot(color=ACCENT, radius=0.07), label(t, size, width)).arrange(RIGHT, buff=0.3, aligned_edge=UP)
+def bullet_rows(items: list[str], size: int, width: int, dot: str = CORAL) -> VGroup:
+    rows = [VGroup(Dot(color=dot, radius=0.09), label(t, size, width)).arrange(RIGHT, buff=0.3, aligned_edge=UP)
             for t in items]
     return VGroup(*rows).arrange(DOWN, aligned_edge=LEFT, buff=0.4)
 
@@ -50,7 +52,7 @@ class Explainer(Scene):
         self.camera.background_color = BG
 
         title = fit(label(s["heading"], 44, 38, FG, "BOLD"), 12.4, 1.3).to_edge(UP, buff=0.45)
-        rule = Line(LEFT, RIGHT, color=ACCENT, stroke_width=4).set_width(1.6).next_to(title, DOWN, buff=0.2)
+        rule = Line(LEFT, RIGHT, color=BLUE, stroke_width=6).set_width(1.6).next_to(title, DOWN, buff=0.2)
         counter = Text(f"{SPEC['index'] + 1} / {SPEC['total']}", font_size=22, color=MUTED, font=FONT).to_corner(UR, buff=0.35)
         self.add(counter)
         self.play(FadeIn(title, shift=DOWN * 0.2), FadeIn(rule), run_time=0.6)
@@ -74,7 +76,7 @@ class Explainer(Scene):
         for t in s["items"]:
             txt = label(t, 28, 14)
             box = RoundedRectangle(corner_radius=0.2, width=max(txt.width + 0.7, 2.0), height=txt.height + 0.7,
-                                   color=ACCENT, fill_color=CARD, fill_opacity=1, stroke_width=3)
+                                   color=FG, fill_color=MINT, fill_opacity=1, stroke_width=3)
             boxes.append(VGroup(box, txt.move_to(box)))
         row = VGroup(*boxes).arrange(RIGHT, buff=1.0)
         arrows = [Arrow(a.get_right(), b.get_left(), buff=0.1, color=FG, stroke_width=4)
@@ -106,13 +108,15 @@ class Explainer(Scene):
 
     def draw_compare(self, s) -> list:
         cards = []
-        for title, items in ((s["left_title"], s["left_items"]), (s["right_title"], s["right_items"])):
-            content = VGroup(label(title, 34, 22, ACCENT, "BOLD"), bullet_rows(items, 28, 24)).arrange(
+        sides = ((s["left_title"], s["left_items"], YELLOW), (s["right_title"], s["right_items"], CORAL))
+        for title, items, fill in sides:
+            content = VGroup(label(title, 34, 22, FG, "BOLD"), bullet_rows(items, 28, 24, FG)).arrange(
                 DOWN, aligned_edge=LEFT, buff=0.4)
             fit(content, 5.0, 3.9)
-            card = RoundedRectangle(corner_radius=0.25, width=5.6, height=4.5, color=MUTED, fill_color=CARD,
-                                    fill_opacity=1, stroke_width=2)
-            cards.append(VGroup(card, content.move_to(card)))
+            card = RoundedRectangle(corner_radius=0.3, width=5.6, height=4.5, color=fill, fill_color=fill,
+                                    fill_opacity=1, stroke_width=0)
+            content.move_to(card.get_corner(UL) + RIGHT * 0.5 + DOWN * 0.5, aligned_edge=UL)  # same start height in both cards
+            cards.append(VGroup(card, content))
         both = VGroup(*cards).arrange(RIGHT, buff=0.6).move_to([0, AREA_Y + 0.1, 0])
         self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.25) for c in cards], lag_ratio=0.5, run_time=1.4))
         return [both]

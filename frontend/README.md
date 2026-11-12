@@ -29,6 +29,6 @@ The browser only talks to this app. Requests to `/api/*` are forwarded to `CONTE
 
 ## Notes
 
-- Styling is plain CSS in `app/`: `tokens.css` (colours, fonts, spacing), `base.css`, `globals.css`. The look is the Newsprint theme from the Hallmark design skill.
+- Styling is plain CSS in `app/`: `tokens.css` (colours, fonts, spacing), `base.css`, `globals.css`. The look is a light-only custom theme (Lexend and Figtree). Each kind of material has one colour that follows it everywhere: yellow for reading (notes, explanation), coral for practice (quiz), blue for slides, mint for video. The generated videos use the same colours.
 - Types in `lib/api.ts` are written by hand to match the engine's responses. Change them together.
 - If `npm run build` fails in `/_global-error` with a `useContext` error, check that `NODE_ENV` is not set to `development` in your shell.

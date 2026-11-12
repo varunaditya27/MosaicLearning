@@ -9,6 +9,13 @@ export const FORMATS: { id: Format; label: string; hint: string; video: boolean 
   { id: "narrated_video", label: "Narrated video", hint: "With a voice-over", video: true },
 ];
 
+export type Kind = "read" | "practice" | "present" | "watch";
+
+/** One colour per kind of material: reading, practice, presenting, watching. */
+export const KIND: Record<Format, Kind> = {
+  notes: "read", explanation: "read", quiz: "practice", slides: "present", animation: "watch", narrated_video: "watch",
+};
+
 export const LABEL: Record<Format, string> = Object.fromEntries(FORMATS.map((f) => [f.id, f.label])) as Record<Format, string>;
 
 export const LANGUAGES: { id: Language; label: string }[] = [

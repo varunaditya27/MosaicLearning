@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Mosaic mark: four tiles, one in brick red">
-  <rect x="0" y="0" width="18" height="14" fill="#130e0a"/>
-  <rect x="20" y="0" width="12" height="14" fill="#130e0a"/>
-  <rect x="0" y="16" width="12" height="16" fill="#130e0a"/>
-  <rect x="14" y="16" width="18" height="16" fill="#8c2f1f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Mosaic mark: four coloured tiles">
+  <rect x="0" y="0" width="18" height="14" rx="4" fill="#ffdc3a"/>
+  <rect x="20" y="0" width="12" height="14" rx="4" fill="#fd736d"/>
+  <rect x="0" y="16" width="12" height="16" rx="4" fill="#6ce6ab"/>
+  <rect x="14" y="16" width="18" height="16" rx="4" fill="#245fd4"/>
 </svg>

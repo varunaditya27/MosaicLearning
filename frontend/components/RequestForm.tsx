@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import type { ApiError, Format, Health, JobRequest, Language } from "@/lib/api";
-import { FORMATS, LANGUAGES, errorMessage, slugify } from "@/lib/copy";
+import { FORMATS, KIND, LANGUAGES, errorMessage, slugify } from "@/lib/copy";
 
 const MAX_FILE_BYTES = 2_000_000;
 const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -149,6 +149,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
                 disabled={blocked}
                 onChange={(e) => toggle(f.id, e.target.checked)}
               />
+              <span className={`swatch kind-${KIND[f.id]}`} aria-hidden="true" />
               <span className="choice-text">
                 <span className="choice-name">{f.label}</span>
                 {f.hint && <span className="meta">{f.hint}</span>}

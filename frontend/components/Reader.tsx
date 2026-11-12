@@ -1,5 +1,5 @@
 import type { Material, QuizQuestion, Review } from "@/lib/api";
-import { CRITERIA } from "@/lib/copy";
+import { CRITERIA, KIND } from "@/lib/copy";
 import { Markdown } from "./Markdown";
 
 function ReviewPanel({ review }: { review: Review }) {
@@ -119,7 +119,7 @@ function Content({ m }: { m: Material }) {
 
 export function Reader({ material }: { material: Material }) {
   return (
-    <div id="reader" role="tabpanel" aria-labelledby={`tab-${material.format}`} tabIndex={0} className="reader">
+    <div id="reader" role="tabpanel" aria-labelledby={`tab-${material.format}`} tabIndex={0} className={`reader kind-${KIND[material.format]}`}>
       <ReviewPanel review={material.review} />
       <div lang={material.output_language} className={`reader-body${material.format === "animation" || material.format === "narrated_video" ? " reader-body--wide" : ""}`}>
         <Content m={material} />

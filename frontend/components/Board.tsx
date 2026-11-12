@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import type { Format, Material } from "@/lib/api";
-import { LABEL } from "@/lib/copy";
+import { KIND, LABEL } from "@/lib/copy";
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -50,7 +50,7 @@ export function Board({ materials, selected, onSelect }: { materials: Material[]
           aria-selected={m.format === selected}
           aria-controls="reader"
           tabIndex={m.format === selected ? 0 : -1}
-          className={`tile${isVideo(m.format) ? " tile--wide" : ""}`}
+          className={`tile kind-${KIND[m.format]}${isVideo(m.format) ? " tile--wide" : ""}`}
           onClick={() => onSelect(m.format)}
           onKeyDown={(e) => key(e, i)}
         >
@@ -67,7 +67,7 @@ export function GhostBoard({ formats }: { formats: Format[] }) {
   return (
     <div className="board board--ghost" aria-hidden="true">
       {formats.map((f) => (
-        <div key={f} className={`tile${isVideo(f) ? " tile--wide" : ""}`}>
+        <div key={f} className={`tile kind-${KIND[f]}${isVideo(f) ? " tile--wide" : ""}`}>
           <span className="tile-name">{LABEL[f]}</span>
         </div>
       ))}
