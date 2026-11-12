@@ -1,11 +1,10 @@
 <div align="center">
 
-# TRANSCRIPTION SERVICE
+# Transcription service
 
-**Speech-to-Text • Speaker Detection • Quality Scoring**
+Speech to text, speaker detection and quality scoring.
 
 </div>
-
 
 ## Overview
 
@@ -13,35 +12,17 @@ The Transcription Service converts teacher classroom lectures into structured tr
 It reads the audio Backend saved on the shared volume, runs ASR and speaker diarization, scores
 confidence and flags quality, enabling the teacher-assisted learning path.
 
----
-
 ## Purpose
 
-**Who uses it?** Backend API (internal)  
-**What it does?** Audio → Transcript with timestamps, speakers, confidence  
-**Why separate?** Resource-intensive; scales/fails independently from API  
-
----
+Who uses it? Backend API (internal)  
+What it does? Audio → Transcript with timestamps, speakers, confidence  
+Why separate? Resource-intensive; scales/fails independently from API  
 
 ## Architecture
 
-```mermaid
-graph LR
-    BE["Backend API"]
-    TR["Transcription Service<br/>FastAPI"]
-    
-    ASR["ASR Engines<br/>Whisper / IndicConformer / IndicWhisper"]
-    DIAR["Speaker<br/>Diarization"]
-    
-    FS["Shared Volume<br/>/storage/lectures"]
-    
-    BE -->|HTTP| TR
-    TR -->|Process| ASR
-    TR -->|Separate| DIAR
-    TR -->|Read audio| FS
-```
+<p align="center"><img src="diagrams/transcription-service.svg" alt="The backend calls the transcription service. It runs speech recognition engines, separates speakers, and reads audio from a shared volume." width="100%"></p>
 
-**Responsibilities:**
+Responsibilities
 - Reads audio from the shared volume (written by Backend)
 - ASR model selection (`english` or `indic`, chosen by teacher toggle)
 - Speech-to-text conversion
@@ -50,9 +31,7 @@ graph LR
 - Metadata extraction (duration, detected languages)
 - Quality flagging (good/fair/poor)
 - Error handling and quality gates
-- Job state kept on disk/in memory only. **No database access**; Backend stores results
-
----
+- Job state kept on disk/in memory only. No database access; Backend stores results
 
 ## Processing Pipeline
 
@@ -76,12 +55,10 @@ The file layout of `transcription-service/` is in `docs/DIRECTORY-STRUCTURE.md` 
 8. Return Transcript to Backend
 ```
 
----
-
 ## API Summary
 
 > `contracts/openapi/transcription.yaml` is the authority. This is a map of it. Each job is one
-> lecture; there is at most **one active job per `lecture_id`** (a second submission gets 409), and results
+> lecture; there is at most one active job per `lecture_id` (a second submission gets 409), and results
 > are kept for 24 h after completion. Audio up to 90 minutes is accepted.
 
 ### Job Submission
@@ -156,30 +133,28 @@ Response:
 ```
 (HTTP 409 `conflict` until the job is `completed`.)
 
----
-
 ## ASR Models (MVP Research Phase)
 
 ### Two Independent Models
 
-**Model 1: English Transcription**
+Model 1: English Transcription
 - Purpose: Lectures in English or English-dominant
 - Default: `faster-whisper` large-v3 (self-hosted)
 - Accuracy and code-switching behaviour: to be verified in the Phase 1 benchmark
 
-**Model 2: Indian Language Transcription**
+Model 2: Indian Language Transcription
 - Purpose: Lectures in Hindi, Kannada, Telugu, Tamil
 - Pluggable engines, all kept available for testing; the Phase 1 benchmark picks the default:
-  - AI4Bharat **IndicConformer-600M** multilingual (MIT license, 22 languages)
-  - AI4Bharat **IndicWhisper** (Whisper fine-tune; best on most Vistaar benchmarks)
-  - Jivi **AudioX-South** (Tamil, Telugu, Kannada, Malayalam)
+  - AI4Bharat IndicConformer-600M multilingual (MIT license, 22 languages)
+  - AI4Bharat IndicWhisper (Whisper fine-tune; best on most Vistaar benchmarks)
+  - Jivi AudioX-South (Tamil, Telugu, Kannada, Malayalam)
 - Accuracy: measured on the team's own samples (WER, real-time factor, memory, timestamp support)
 
 ### Teacher Selection
 - No automatic language detection in MVP
 - Teacher explicitly selects "English" or "Indian Language" with a toggle in the frontend
 - `model: english` implies `language: en`; `model: indic` requires `language` ∈ hi, kn, te, ta
-- `engine` values for the Indic path: `indic-conformer`, `indic-whisper`, `audiox-south`. The field is a **hidden developer override**; teachers only choose English / Indian Language + the language, and the benchmark-chosen default is used otherwise
+- `engine` values for the Indic path: `indic-conformer`, `indic-whisper`, `audiox-south`. The field is a hidden developer override; teachers only choose English / Indian Language + the language, and the benchmark-chosen default is used otherwise
 - Simple, unambiguous
 
 ### Research Tasks (Phase 1)
@@ -188,8 +163,6 @@ Response:
 - [ ] Check whether each Indic engine provides segment/word timestamps
 - [ ] Test on sample lectures with accents/noise/code-switching (>=5 per language)
 - [ ] Document setup and performance in a benchmark report
-
----
 
 ## Transcript Output Format
 
@@ -247,16 +220,14 @@ Response:
 
 | Field | Purpose |
 |-------|---------|
-| **segments.text** | Transcribed text for this segment |
-| **segments.start_time_ms** | When segment starts (reference audio) |
-| **segments.end_time_ms** | When segment ends |
-| **segments.speaker** | "teacher", "student", "background" (pyannote returns anonymous speakers; the speaker with the most speaking time is labelled teacher; a heuristic, so treat as a hint) |
-| **segments.confidence** | 0-1 score for accuracy |
-| **metadata.overall_confidence** | 0-1 average across all segments |
-| **metadata.quality_flag** | "good" (>85%), "fair" (70-85%), "poor" (<70%) |
-| **metadata.detected_languages** | Languages reported by the engine, informational only (may be empty on some Indic engines); the language used is the one the teacher selected |
-
----
+| segments.text | Transcribed text for this segment |
+| segments.start_time_ms | When segment starts (reference audio) |
+| segments.end_time_ms | When segment ends |
+| segments.speaker | "teacher", "student", "background" (pyannote returns anonymous speakers; the speaker with the most speaking time is labelled teacher; a heuristic, so treat as a hint) |
+| segments.confidence | 0-1 score for accuracy |
+| metadata.overall_confidence | 0-1 average across all segments |
+| metadata.quality_flag | "good" (>85%), "fair" (70-85%), "poor" (<70%) |
+| metadata.detected_languages | Languages reported by the engine, informational only (may be empty on some Indic engines); the language used is the one the teacher selected |
 
 ## Quick Start
 
@@ -281,14 +252,12 @@ docker-compose up transcription-service
 # Internal only: compose does not publish port 8002 to the host
 ```
 
----
-
 ## Processing Details
 
 ### Audio Storage
-- **Input Path**: `/storage/lectures/{teacher_id}/{lecture_id}.{ext}` (shared volume, written by Backend)
-- **Temp Processing**: Service reads from input path
-- **Output**: Transcript returned over HTTP; Backend stores it in PostgreSQL
+- Input Path: `/storage/lectures/{teacher_id}/{lecture_id}.{ext}` (shared volume, written by Backend)
+- Temp Processing: Service reads from input path
+- Output: Transcript returned over HTTP; Backend stores it in PostgreSQL
 
 ### ASR Processing
 ```python
@@ -312,45 +281,39 @@ segments, info = model.transcribe(audio_file)
 - Overall confidence: average of all segments
 - Quality flag: based on overall confidence
 
----
-
 ## Error Handling
 
 ### If Transcription Fails
-1. **Status**: "failed"
-2. **Return**: Error message to Backend
-3. **Fallback Options**:
+1. Status: "failed"
+2. Return: Error message to Backend
+3. Fallback Options:
    - Teacher re-records audio
    - Teacher manually pastes a transcript (Backend endpoint, no ASR involved)
 
 ### If Quality is Poor (<70% confidence)
-1. **Generate transcript anyway**
-2. **Flag with quality warning**
-3. **Show confidence to teacher**
-4. **Teacher can re-record if unsatisfied**
-5. **Or proceed anyway (the teacher's content review is the final check)**
+1. Generate transcript anyway
+2. Flag with quality warning
+3. Show confidence to teacher
+4. Teacher can re-record if unsatisfied
+5. Or proceed anyway (the teacher's content review is the final check)
 
 ### No Mandatory Review Gate
 - Transcript is returned to Backend, which stores it. Generation starts only when the teacher confirms
 - Confidence scores shown for information
 - Generated materials are still checked by the Review Agent and the teacher
 
----
-
 ## Technology Stack
 
-- **Framework**: FastAPI
-- **Language**: Python 3.11+
-- **ASR**: faster-whisper (English); IndicConformer / IndicWhisper / AudioX (Indic)
-- **Speaker Diarization**: pyannote.audio
-- **Audio Processing**: librosa, scipy
-- **Async**: Native FastAPI async/await
-
----
+- Framework: FastAPI
+- Language: Python 3.11+
+- ASR: faster-whisper (English); IndicConformer / IndicWhisper / AudioX (Indic)
+- Speaker Diarization: pyannote.audio
+- Audio Processing: librosa, scipy
+- Async: Native FastAPI async/await
 
 ## Development Setup
 
-**Environment Variables:**
+Environment Variables
 ```
 STORAGE_PATH=/storage
 HF_TOKEN=...
@@ -358,12 +321,12 @@ WHISPER_MODEL=large-v3
 INDIC_ENGINE=indic-conformer   # default set by benchmark
 ```
 
-**Audio Format Support:**
+Audio Format Support
 - MP3, M4A, WAV, OGG, FLAC, WEBM (browser recordings)
 - FFmpeg handles conversion
 - Maximum 90 minutes. Backend also limits uploads to 200 MB; an undecodable or over-long file ends the job `failed` with `transcription_failed`
 
-**Running Tests:**
+Running Tests
 ```bash
 pytest
 
@@ -371,11 +334,9 @@ pytest
 pytest tests/test_transcription.py -k whisper
 ```
 
----
-
 ## Deployment
 
-**Docker:**
+Docker
 ```dockerfile
 FROM python:3.11-slim
 RUN apt-get install -y ffmpeg
@@ -383,7 +344,7 @@ RUN apt-get install -y ffmpeg
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
 ```
 
-**Environment** (docker-compose.yml):
+Environment (docker-compose.yml):
 ```yaml
 transcription-service:
   environment:
@@ -391,35 +352,31 @@ transcription-service:
     WHISPER_MODEL: large-v3
 ```
 
----
-
 ## For Audio Engineers / ML Team
 
-**Phase 1:**
+Phase 1
 - [ ] FastAPI scaffold
 - [ ] Benchmark ASR engines
 - [ ] Set up faster-whisper (English)
 - [ ] Set up Indic engines behind a common interface
 - [ ] Audio file handling
 
-**Phase 2:**
+Phase 2
 - [ ] Speaker diarization implementation
 - [ ] Confidence score extraction
 - [ ] Metadata generation
 - [ ] Quality flagging logic
 - [ ] Error handling
 
-**Phase 3+:**
+Phase 3+
 - [ ] Re-benchmark on real classroom recordings
 - [ ] Optimize for classroom noise
 - [ ] Handle code-switching
 - [ ] Caching/optimization
 
----
-
 ## Integration with Backend
 
-**Backend submits:**
+Backend submits
 ```
 POST /api/v1/transcribe
 {
@@ -431,7 +388,7 @@ POST /api/v1/transcribe
 }
 ```
 
-**Transcription Service returns** `{job_id, lecture_id, status: "queued"}`. Backend polls status, then fetches `/result`:
+Transcription Service returns `{job_id, lecture_id, status: "queued"}`. Backend polls status, then fetches `/result`:
 ```
 {
   "job_id": "transcribe_job_...",
@@ -441,19 +398,17 @@ POST /api/v1/transcribe
 }
 ```
 
-**Backend then:**
+Backend then
 1. Stores transcript in PostgreSQL
 2. Shows the transcript to the teacher, who may edit it
 3. On the teacher's "Generate materials", passes it to the AI Service and shows progress via SSE
 
----
-
 <div align="center">
 
-## 📖 API Reference
+## API Reference
 
-**Interactive docs:** http://localhost:8002/docs (Swagger, when the service is run locally)
+Interactive docs: http://localhost:8002/docs (Swagger, when the service is run locally)
 
-**System context:** See `ARCHITECTURE.md`
+System context: See `ARCHITECTURE.md`
 
 </div>

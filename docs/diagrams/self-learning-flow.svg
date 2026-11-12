@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 600" width="1080" height="600" role="img" aria-labelledby="self-learning-flow-title self-learning-flow-desc">
+<title id="self-learning-flow-title">How a student learns a concept</title>
+<desc id="self-learning-flow-desc">The student logs in, sets class and language, and picks a topic. A chain of agents then explains it. From the explanation the student can ask a question, which returns to the first agent, or ask for a quiz, notes or slides, which the content agent writes.</desc>
+<defs><marker id="self-learning-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#0d172f"/></marker></defs>
+<rect width="1080" height="600" fill="#fbfbf5"/>
+<path d="M260 80 L300 80" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M520 80 L560 80" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M670 120 L670 152 Q670 160 678 160 L922 160 Q930 160 930 168 L930 200" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M820 240 L780 240" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M560 240 L520 240" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M300 240 L260 240" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M100 280 L100 360" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M200 280 L200 316 Q200 324 208 324 L332 324 Q340 324 340 332 L340 360" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M410 360 L410 280" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<path d="M100 440 L100 476 Q100 484 108 484 L952 484 Q960 484 960 476 L960 280" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#self-learning-flow-arrow)"/>
+<rect x="774.5" y="128" width="51" height="20" rx="3" fill="#fbfbf5"/>
+<text x="800" y="142" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">TOPIC</text>
+<rect x="121.5" y="310" width="37" height="20" rx="3" fill="#fbfbf5"/>
+<text x="140" y="324" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">ASK</text>
+<rect x="241" y="292" width="58" height="20" rx="3" fill="#fbfbf5"/>
+<text x="270" y="306" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">FORMAT</text>
+<rect x="424.5" y="312" width="51" height="20" rx="3" fill="#fbfbf5"/>
+<text x="450" y="326" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">WRITE</text>
+<rect x="431" y="452" width="198" height="20" rx="3" fill="#fbfbf5"/>
+<text x="530" y="466" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">RETURNS TO THE FIRST AGENT</text>
+<rect x="40" y="40" width="220" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="150" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Log in</text>
+<text x="150" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">student account</text>
+<rect x="300" y="40" width="220" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="410" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Set class and language</text>
+<text x="410" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">a regional language</text>
+<rect x="560" y="40" width="220" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="670" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Select a topic</text>
+<text x="670" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">from the curriculum</text>
+<rect x="820" y="200" width="220" height="80" rx="8" fill="#c9f5e0" stroke="#0d172f" stroke-width="1.5"/>
+<text x="930" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Curriculum agent</text>
+<text x="930" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">gets the concept context</text>
+<rect x="560" y="200" width="220" height="80" rx="8" fill="#c9f5e0" stroke="#0d172f" stroke-width="1.5"/>
+<text x="670" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Vector retrieval</text>
+<text x="670" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">finds the source passages</text>
+<rect x="300" y="200" width="220" height="80" rx="8" fill="#c9f5e0" stroke="#0d172f" stroke-width="1.5"/>
+<text x="410" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Content agent</text>
+<text x="410" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">writes the explanation</text>
+<rect x="40" y="200" width="220" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="150" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Show to the student</text>
+<text x="150" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">in their language</text>
+<rect x="40" y="360" width="220" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="150" y="388" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Ask a question</text>
+<text x="150" y="406" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">optional</text>
+<rect x="300" y="360" width="220" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="410" y="388" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Make a quiz, notes or slides</text>
+<text x="410" y="406" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">on request</text>
+<line x1="40" y1="544" x2="1040" y2="544" stroke="#c9cfdb"/>
+<rect x="40" y="554" width="16" height="16" rx="4" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="64" y="567" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Person or screen</text>
+<rect x="208" y="554" width="16" height="16" rx="4" fill="#c9f5e0" stroke="#0d172f" stroke-width="1.5"/>
+<text x="232" y="567" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">External or AI</text>
+</svg>

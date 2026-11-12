@@ -1,0 +1,152 @@
+<div align="center">
+
+# Content Engine
+
+A standalone FastAPI service that turns a lecture transcript into notes, a quiz, slides, an explanation and a narrated Manim video.
+
+</div>
+
+The web screen for this service is in `../frontend`.
+
+## What it does
+
+`POST /api/v1/jobs` takes a transcript and a list of formats and returns a job id. The job runs in the background; poll `GET /api/v1/jobs/{id}` until `status` is `completed`.
+
+| Format | Result |
+|---|---|
+| `explanation`, `notes` | `{title, sections[{heading, body_md}]}` |
+| `quiz` | `{questions[...]}` (mcq, true_false, short_answer) |
+| `slides` | a self-study deck: `{deck_title, slides[{title, bullets, explanation, example, question, answer}], pdf_url}`, plus a themed 16:9 PDF |
+| `animation` | silent MP4 drawn by Manim (shapes, diagrams, charts, worked steps) |
+| `narrated_video` | the same MP4 with a Kokoro voice-over (English) |
+
+Each material carries a `review` block (scores, issues, attempts). A second LLM call scores every draft; if a score is below `REVIEW_PASS_SCORE` the draft is regenerated with the reviewer's issues, up to `MAX_REVIEW_ATTEMPTS`. After the last attempt the best draft is returned with `review.passed=false`.
+
+Video files are served from `GET /api/v1/jobs/{id}/files/{animation|narrated_video}.mp4` and a `poster.jpg` frame (supports Range requests). `DELETE /api/v1/jobs/{id}` cancels a running job or discards a finished one.
+
+## How the video is made
+
+The video explains by showing. The narrator says the idea in plain sentences and the screen draws it, so the narration never repeats the words on screen.
+
+1. The LLM plans 6 to 14 scenes (2 to 4 minutes, 260 to 700 spoken words). Each scene has a narration and one picture, chosen from 21 scene types. General: `cycle`, `flow`, `diagram` (a subject with labelled parts), `steps` (a worked example, line by line), `equation`, `fractions` (shaded bars or pies), `numberline`, `chart` (bar or line), `forces` (arrows on an object), `shape` (triangle, rectangle, circle with measurements), `timeline`, `compare` and `bullets` (a recap, at most twice). Chemistry: `reaction` (a balanced equation), `atom` (nucleus and electron shells for the first 20 elements) and `molecule` (ball-and-stick: water, carbon dioxide, methane, ammonia, oxygen, hydrogen, nitrogen). Biology: `cell` (plant or animal, with its parts labelled) and `punnett` (a gene cross). Physics: `circuit` (simple, series or parallel, with current flowing) and `wave` (transverse or sound, then travelling). Maths: `graph` (line, parabola, sine or exponential from its numbers, with marked points). The model never writes code: it only picks a type and fills its fields, and facts such as electron shells, Punnett boxes and graph values are worked out in `app/render/video/derive.py`.
+2. A validator checks every scene against its own type. It repairs what is safe to repair (a label slightly too long, one icon missing, a list too long) and rejects what it cannot (a too-short narration, unsafe LaTeX), telling the model what to fix.
+3. Kokoro speaks each narration; the audio length sets the scene length. Kokoro also reports when every word starts, so the video knows the moment each part of a picture is said.
+4. `app/render/video/cues.py` finds each part's words in the narration (a box labelled "Right Atrium" is cued when the narrator says it; if only "the atria" is said, its head word triggers both atria). Parts the narrator never names are spread evenly between their neighbours, and a silent animation spreads all of them evenly. `app/render/scenes/` (fixed templates, one module per subject) draws each scene with Manim and reveals every part at its cue: it pops in inside a ring while the parts already shown dim, then everything returns to full brightness after a pause. On wide pictures (diagram, cycle, flow, timeline, compare, forces) the camera also moves gently toward the spoken part, only as far as nothing is cut off. An arrow between two parts is drawn once both are shown. Layout, font and text fitting are controlled by us, so text cannot overflow and no model-written code is ever run. Text is set in the web app's fonts: Lexend for titles, Figtree for text and Caveat (handwriting) for labels on pictures. Icons come from the bundled set in `app/assets/icons` (85 icons; the model picks names from the list in its prompt, and a wrong name becomes the closest real one or none).
+5. ffmpeg stretches each audio clip with silence to the video length, joins the scenes and levels the voice to -16 LUFS. The audio is MP3 rather than AAC because some editors (VS Code on Linux) cannot decode AAC and play the video silent.
+
+If a scene fails to render it is retried as plain bullets built from its narration. Equations are checked against a LaTeX command allowlist before they reach LaTeX.
+
+## How the slides are made
+
+The slides are a self-study deck, separate from the video: one idea per slide with key points, an explanation in plain words, an optional worked example and an optional check-yourself question with its answer. The model plans the deck and splits an idea over several slides when it needs room. If a slide would still not fit its page at the comfortable text size, it is split automatically into consecutive slides; nothing is ever shrunk. The deck is shown in the web app (one slide at a time, answers hidden until clicked) and is also written as a 16:9 PDF in the same light theme (`slides.pdf`, built with WeasyPrint). Both the viewer and the PDF are light only.
+
+## Third-party assets
+
+- Icons: [Tabler Icons](https://github.com/tabler/tabler-icons) v3.51.0, MIT licence (`app/assets/icons/LICENSE-tabler-icons.txt`).
+- Fonts: Lexend, Figtree and Caveat, SIL Open Font Licence 1.1, used unmodified (licence files beside the fonts in `app/assets/fonts`). Lexend and Figtree are used for the slides PDF and the videos, Caveat for picture labels in the videos.
+
+## Choosing the LLM
+
+Set `LLM_PROVIDER` in `.env` to `gemini`, `groq` or `mock`. There is no default and no silent fallback: the service will not start if the provider or its key is missing. `mock` returns fixed offline content for development.
+
+Both providers are asked for schema-constrained JSON, and every reply is validated again with pydantic. Invalid replies are retried with the error fed back; rate limits and 5xx errors are retried with backoff (`Retry-After` is honoured). Wrong keys and model names fail at once with a message that names the setting to fix.
+
+Recommended: `gemini` with `GEMINI_MODEL=gemini-3.6-flash`. Every Gemini flash model on the tested key has the same limits (1,048,576 input tokens, 65,536 output tokens), so the choice is about quality and reliability, not context size.
+
+| Video plan for 3 fictional lectures, measured 12 Nov 2026 | Time per plan | Notes |
+|---|---|---|
+| `gemini-3.6-flash` | 26 to 36 s | all 3 valid, at most 1 retry, fullest narration (291 to 419 words), chose subject scenes every time |
+| `gemini-3.5-flash-lite` | 9 to 15 s | all 3 valid, terse narration |
+| `gemini-3.1-flash-lite` | 13 to 179 s | all 3 valid, one plan needed 14 retries |
+| `gemini-3.5-flash` | 61 s, 174 s, one timeout | unreliable on this key |
+| `gemini-3.7-flash`, `gemini-3.8-flash` | not usable | 503 (high demand) or timeout when tested |
+
+Pro and 4.x models returned 429 (quota) on the tested key and the 2.5 models returned 404 (retired for new users). Availability changes: re-check with the model list call before switching.
+
+- Groq's free plan allows 8,000 tokens per minute and 200,000 per day for this model ([Groq rate limits](https://console.groq.com/docs/rate-limits)), so it suits short transcripts and occasional use. Set `LLM_CONCURRENCY=1` on that plan.
+- Gemini limits are per project and are not published for these models; check [AI Studio](https://aistudio.google.com/rate-limit). Pick the model from your own key's list.
+- Transcripts longer than `DIGEST_ABOVE_CHARS` (12,000) are first condensed once into key points, and every later call uses those points. On a 5,100 character test this cut the text by 60% and kept every fact.
+
+## Run with Docker (recommended)
+
+From the repository root, with `content-engine/.env` filled in (see `.env.example`):
+
+```bash
+mkdir -p exports
+docker compose up -d --build
+```
+
+Open `http://localhost:3100` for the landing page; the tool itself is at `http://localhost:3100/studio` (change the port with `FRONTEND_PORT`). Stop with `docker compose down`.
+
+- Only the web app is published. The engine is reachable inside the compose network only.
+- Finished videos and slides are copied to `exports/` in the repository folder and stay until you delete them. Each job gets a folder named `class-<number>-<subject>-<n>`, where `n` starts at 1 and goes up for each earlier folder with the same class and subject (`class-7-science-1`, `class-7-science-2`). Jobs themselves expire after 24 hours.
+- The voice model is built into the image and checked against a pinned checksum, so there is nothing to download by hand.
+- Both containers run as a normal user with a read-only filesystem, no Linux capabilities and memory limits. Job files live in memory-backed storage and vanish when the container stops.
+- A code-only rebuild takes seconds. Heavy layers (system packages, Python packages, model) are cached.
+
+How the engine image stays small (Docker reports 2.0 GB, down from 3.0 GB, and that now includes the 350 MB voice model):
+
+- Multi-stage build. The compiler and headers needed to build Manim's dependencies never reach the final image.
+- Python packages come from `requirements.lock`, pinned with hashes. Regenerate it with `uv pip compile requirements.txt --universal --python-version 3.12 --generate-hashes -o requirements.lock`.
+- ffmpeg is built from the signed official source with only the parts this app uses (8 MB instead of about 430 MB from the Debian package).
+- LaTeX comes from the official TeX Live installer with only the packages a formula needs (130 MB instead of about 530 MB). It follows TeX Live's current release, so rebuilding later may pick up newer package versions.
+- Base images use tags (`python:3.12-slim-trixie`, `node:26-alpine`), not digests, so rebuilding picks up security fixes. Run `docker compose build --pull` now and then.
+
+Two details worth knowing: `/tmp` is mounted with `exec` because the voice engine loads a shared library from there, and bind-mounting `exports/` carries the `z` flag so SELinux hosts (Fedora, RHEL) allow writing to it.
+
+## Run without Docker
+
+System packages: `ffmpeg` (with the MP3 encoder), a LaTeX install that includes the `standalone` class and `dvisvgm`, and the cairo and pango development headers (needed to build Manim). Python 3.12 is required because `kokoro-onnx` does not support 3.13 or later.
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install -p .venv -r requirements-dev.txt
+mkdir -p models && cd models
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin
+cd .. && cp .env.example .env   # then edit
+.venv/bin/uvicorn app.main:app --port 8000
+```
+
+Run exactly one worker: jobs live in the process's memory and are forgotten on restart. Finished videos are copied to `EXPORT_DIR` (default `exports/` here).
+
+## Code layout
+
+- `app/main.py`, `config.py`, `errors.py`: start-up, settings and the error format.
+- `app/api/`: the HTTP routes and the request schema.
+- `app/jobs/`: the in-memory job table (`manager.py`), one job's state (`job.py`), what a job produces (`pipeline.py`) and the numbered export folders (`export.py`).
+- `app/llm/`: one client per provider (Gemini, Groq, mock) behind a common base.
+- `app/generate/`: the prompts, the generate, review and retry loop, and `models/`, the schemas the model fills in: text, quiz, slides, review and, under `models/scenes/`, one module per subject. Each scene type carries its own repair and check rules.
+- `app/render/video/`: the voice (`tts.py`), the cues, the derived facts and the pipeline that renders and joins the scenes.
+- `app/render/scenes/`: the Manim drawing code. `entry.py` is the file Manim runs, `engine.py` handles timing, highlights and camera, `kit.py` holds colours, fonts and helpers, and one module per subject holds the templates.
+- `app/render/slides.py`: the slides PDF.
+- `app/assets/`: fonts, icons and the molecule catalog.
+- `tests/` has one folder per package above.
+
+To add a scene type: define its fields and its `repair` and `check` rules in `models/scenes/<subject>.py` and add it to the union in `models/scenes/plan.py`; name its parts in `part_labels` (`render/video/cues.py`) and add any worked-out facts to `derive`; draw it with a `draw_<kind>` method in `render/scenes/<subject>.py`, returning its parts in the same order; describe it in the plan prompt; add one example to `tests/render/test_e2e_render.py`.
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest -q                 # fast, no network, no rendering
+RUN_E2E=1 .venv/bin/python -m pytest -q       # adds real Kokoro + Manim + ffmpeg renders, including one scene of every type (~2 minutes)
+```
+
+The slides tests need `pdfinfo` and `pdftoppm` (the poppler tools).
+
+## Differences from `contracts/`
+
+This app is standalone, so it does not edit `contracts/`. Where it differs:
+
+- `formats` also accepts `animation` and `narrated_video`; their `body` is `{title, scenes, duration_seconds, video_url, poster_url}`.
+- It is asynchronous (job id and polling) instead of an NDJSON stream.
+- There is no curriculum retrieval, so every material has `grounded=false`, empty `concept_ids` and `citations`.
+- `curriculum_alignment` is scored as fit to the stated grade and subject.
+- No `revision` block and no `question_count` yet.
+- `slides` is a self-study deck, not teacher slides: its body adds `deck_title`, `explanation`, `example`, `question`, `answer` and `pdf_url`, and has no `speaker_notes`.
+
+## Limits and not yet verified
+
+- Video is English-only for now (Kokoro voice and on-screen fonts). Other output languages work for text formats.
+- Transcripts above `MAX_TRANSCRIPT_CHARS` (100,000) are rejected with 413.
+- Tested with real Gemini and Groq keys on short transcripts (about 3 minutes of speech). Long lectures were tested only through the condensing step, not for output quality.

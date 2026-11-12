@@ -1,245 +1,124 @@
+<p align="center"><img src="assets/brand/banner.svg" alt="Mosaic Learning: four coloured tiles that fit together, the name, and the tagline See how it all fits together." width="100%"></p>
+
 <div align="center">
 
-# 🎓 MOSAIC LEARNING
-
-**See how it all fits together.**
-
-*A curriculum-grounded learning platform connecting knowledge, language, and classroom context*
+![Status: early development](https://img.shields.io/badge/status-early%20development-e0a800) ![Licence: MIT](https://img.shields.io/badge/licence-MIT-245fd4)
 
 </div>
 
----
+## Why
 
-## Overview
+A lecture is heard once. A student who missed a point has nothing to go back to, least of all in their own language, and a teacher spends evenings turning the same lecture into notes, a quiz and slides.
 
-**Mosaic Learning** is a curriculum-grounded learning platform that turns fragmented learning into meaningful understanding.
+Mosaic Learning turns a classroom lecture into study material for the class: notes, a quiz, slides, a plain-language explanation and a short explainer video, grounded in the school curriculum and written in the student's language. The teacher approves what reaches the class. Students can also explore a topic on their own and see how its concepts connect.
 
-The platform serves two complementary learning paths:
+It is built for school students in science, technology, engineering and maths (STEM) subjects, and for the teachers who teach them. English is supported, and so are Hindi, Kannada, Telugu and Tamil.
 
-### 📚 Multilingual Self-Learning
-✅ Students explore concepts in their preferred regional language  
-✅ Grounded in curriculum context  
-✅ AI-powered explanations with prerequisite discovery  
-✅ Optional learning format generation (quizzes, notes, slides)
+## The product
 
-### 👨‍🏫 Teacher-Assisted Learning  
-✅ Teachers capture classroom lectures  
-✅ Automatically transformed into structured learning materials  
-✅ Students continue learning after class  
-✅ Teacher maintains control over published materials
+Mosaic Learning is one platform with two ways in. Both end in the same place: material a student can study from, in their own language, tied to the curriculum.
 
-### 🔗 Shared Foundation
-✅ **Curriculum Knowledge Graph** — Neo4j concept relationships  
-✅ **Dual RAG Architecture** — Graph context + source material  
-✅ **Agentic Generation** — Multi-agent quality pipeline  
-✅ **Human-in-the-Loop** — Nothing reaches a class without teacher approval  
-✅ **Multilingual** — Content in Indian regional languages  
+### Teacher-assisted path
 
----
+A teacher, Meera, has just taught photosynthesis to Class 7.
 
-## 🚀 Quick Start
+1. She records the lecture and uploads it, choosing English or an Indian language. The platform turns the audio into a transcript (the lecture written out), marks who spoke, and flags poor audio. She can edit the transcript, or paste one instead.
+2. She chooses what to create (notes, a quiz, slides, an explanation, a video), the language and the classes. Nothing is generated until she confirms.
+3. The platform maps the lecture to curriculum concepts and drafts each item from what she said, using the textbook as the reference. An automatic check scores each draft for accuracy, clarity and fit to the class. A draft that fails is rewritten, and one that still fails carries a visible warning.
+4. Meera reviews the drafts. She approves them, or writes a note such as "too advanced, add examples", and the draft is rewritten with her note. She can publish, and later unpublish.
+5. Her students see the published material in their class. Deleting the lecture removes the audio and transcript but not the published material.
 
-### Docker Compose (Recommended)
+### Self-learning path
+
+A student, Arjun, joins his class with a code. He sets his class, subject and language, then picks a topic from a browsable map of the curriculum. He reads an explanation in Kannada and sees which concepts it depends on and which it leads to, including links across subjects. He can ask questions and get answers built from the curriculum with the source cited. If the curriculum has nothing on the question, the platform says so instead of guessing. He can ask for notes, a quiz or slides on a topic; these are labelled AI-generated and not teacher-reviewed. His chats can be shared with the class teacher, who sees them without his name, or kept private.
+
+### The explainer video
+
+The video is the most distinctive output. The platform plans a sequence of scenes, each with a heading, a spoken line and a picture, and draws it with maths-style animation. There are 27 kinds of picture, such as a graph, a circuit, a molecule, a cell, a probability tree and an energy pyramid. The drawing appears as the line is spoken, with the matching part highlighted. The video can be silent or narrated.
+
+### What the finished platform includes
+
+- Teachers and students with separate accounts, classes and class codes.
+- Lecture upload, transcription in English, Hindi, Kannada, Telugu and Tamil, and transcript editing.
+- Generated notes, quizzes, slides, explanations and videos, in the student's language.
+- A curriculum map of subjects, chapters, topics and concepts, with prerequisites and cross-subject links, and a textbook search behind it.
+- Teacher review, approval, change requests, publishing and versions.
+- Student questions with history and a private or shared switch.
+- Live progress while material is generated.
+
+The focus is STEM subjects for school students. Which classes and subjects are in the first release is still to be decided by the group.
+
+## Principles
+
+- Contracts first. The files in `contracts/` are the ground truth. Every unit builds against the frozen specification and the shared fixtures, so no unit waits for another.
+- The teacher decides. Nothing reaches a class without the teacher's approval.
+- Grounded, not invented. Answers cite the curriculum. When retrieval finds nothing, the service says so instead of guessing. Passage text never leaves the AI service.
+- Students are minors. No real student, teacher, chat, audio or transcript data goes into the repository, tests, logs or prompts.
+- Honest about AI. Every material says it is AI-generated, and a draft that fails the automatic check carries a warning.
+- Small units with one owner each. Three services and a web app, each with one owner, so five people can build in parallel.
+
+## Architecture
+
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend calls the backend API over REST and server-sent events. The backend calls the AI service and the transcription service, and reads and writes PostgreSQL. The AI service queries Neo4j for curriculum concepts and retrieves source passages from ChromaDB." width="100%"></p>
+
+The frontend talks only to the backend. The backend owns users, classes, jobs and PostgreSQL, and calls the AI service for generation and the transcription service for speech to text. Only the AI service touches Neo4j and ChromaDB. [`ARCHITECTURE.md`](ARCHITECTURE.md) explains the reasoning and the alternatives.
+
+## Status
+
+Built and working now: the content engine and the web app. Paste a transcript at `/studio`, choose the outputs, and download the notes, quiz, slides (also as a PDF) and video. This covers the generation step of the teacher path, without accounts or review.
+
+Designed in full, not built yet: the backend (accounts, classes, jobs, review and publishing), the AI service (the agents, the curriculum map and textbook search), and the transcription service. Their interfaces are written down first in `contracts/`, so five people can build in parallel.
+
+The plan has five phases, each finished when its exit checks are met, not on a date:
+
+1. Contract: the interfaces and example data are written and agreed.
+2. Foundation: every unit runs on its own, the database layout exists, and the speech recognition benchmark is done.
+3. Core workflows: each unit implements its main requests for real.
+4. Feature paths: both paths work end to end, including review, publishing and chat.
+5. Integration and launch: end-to-end tests, a security pass, and a first deployment.
+
+The detail, and who owns each unit, is in [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md).
+
+### Run it
+
+To run the content engine and the web app:
 
 ```bash
-# 1. Copy environment template
-cp .env.example .env
-
-# 2. Add your Groq API key (and a Hugging Face token for pyannote)
-# GROQ_API_KEY=your-key-here
-# HF_TOKEN=your-token-here
-
-# 3. Start all services
-docker-compose up -d
-
-# 4. Access the platform
-# Frontend:        http://localhost:3000
-# Backend API:     http://localhost:8000/docs
+cp content-engine/.env.example content-engine/.env   # add your Gemini API key
+mkdir -p exports
+docker compose up -d --build
 ```
 
-> The AI service (8001) and Transcription service (8002) are internal: compose does not publish them to
-> the host. To work on one of them, run it locally with `uvicorn` and open its `/docs` on that port.
+Then open `http://localhost:3100`.
 
-> `.env.example` and `docker-compose.yml` do not exist yet. They are created in Phase 0 by the
-> Backend + Integration owner (see [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md)).
+The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`](AGENTS.md). Gemini is the language model for now, replacing Groq; the decision is in [`contracts/DECISIONS.md`](contracts/DECISIONS.md).
 
----
+## Documentation
 
-## 📚 Documentation Guide
+| Document | What it covers |
+|---|---|
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | The system design, the decisions and the alternatives that were rejected |
+| [`docs/BACKEND-API.md`](docs/BACKEND-API.md) | The backend service: users, jobs, review and publishing |
+| [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md) | The AI service: agents, retrieval and the language model |
+| [`docs/TRANSCRIPTION-SERVICE.md`](docs/TRANSCRIPTION-SERVICE.md) | Speech to text for English and Indian languages |
+| [`docs/TEACHER-ASSISTED-WORKFLOW.md`](docs/TEACHER-ASSISTED-WORKFLOW.md) | From a recorded lecture to published material |
+| [`docs/SELF-LEARNING-WORKFLOW.md`](docs/SELF-LEARNING-WORKFLOW.md) | How a student explores and learns a topic |
+| [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md) | Who owns what, the phases, and where to start by role |
+| [`docs/DIRECTORY-STRUCTURE.md`](docs/DIRECTORY-STRUCTURE.md) | Where every file goes |
+| [`docs/glossary.md`](docs/glossary.md) | Every term used in the docs, in plain words |
+| [`AGENTS.md`](AGENTS.md) | The rules for every contributor and every AI coding agent |
+| [`contracts/README.md`](contracts/README.md), [`contracts/DECISIONS.md`](contracts/DECISIONS.md) | The API conventions, and every decision with its reason |
+| [`content-engine/README.md`](content-engine/README.md) | Running, configuring and extending the content engine |
+| [`frontend/README.md`](frontend/README.md) | The web app: pages, components and styles |
 
-| Document | Purpose | Read When |
-|----------|---------|-----------|
-| **ARCHITECTURE.md** | 🏗️ Complete system design & decisions | First thing |
-| **docs/BACKEND-API.md** | ⚙️ Backend service details | Before backend dev |
-| **docs/AI-SERVICE.md** | 🧠 AI agent service details | Before AI dev |
-| **docs/TRANSCRIPTION-SERVICE.md** | 🎙️ Speech-to-text service | Before audio work |
-| **docs/TEACHER-ASSISTED-WORKFLOW.md** | 👨‍🏫 Lecture → published materials | To understand flow |
-| **docs/SELF-LEARNING-WORKFLOW.md** | 📖 Student exploration → learning | To understand flow |
-| **docs/TEAM-SPLIT.md** | 👥 Ownership, contracts, phase plan | Before writing any code |
-| **docs/DIRECTORY-STRUCTURE.md** | 🗂️ Where every file goes, per unit | Before creating files |
-| **AGENTS.md** | 🤖 Rules for every contributor and every AI coding agent | Before your first change |
-| **contracts/README.md**, **contracts/DECISIONS.md** | 📜 API contracts, conventions, every decision and why | Before touching anything across units |
+The brand assets are in [`assets/brand/`](assets/brand/): the banner, the mark and the footer.
 
----
+## Contributing
 
-## 🏗️ System Architecture
+Read [`AGENTS.md`](AGENTS.md) and [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md) before your first change. Each unit has one owner, and a change that crosses a unit needs the group's agreement first. Work happens on short-lived branches with one concern per pull request, and a change to a contract is always its own pull request.
 
-```
-Frontend (Next.js)
-    ↓ HTTP + SSE
-┌───────────────────────────────┐
-│ Backend API (FastAPI)         │
-│ • User auth                   │
-│ • Content management          │
-│ • Job orchestration           │
-└─────┬──────────────┬──────────┘
-      │              │
-   HTTP          HTTP
-      │              │
-┌─────▼───┐  ┌──────▼──────────┐
-│ AI      │  │ Transcription   │
-│ Service │  │ Service         │
-│(FastAPI)│  │ (FastAPI)       │
-└─────┬───┘  └─────────────────┘
-      │
-  Neo4j + ChromaDB          Backend ──► PostgreSQL
-```
+## Licence
 
----
+The code is released under the [MIT licence](LICENSE). The fonts (Lexend, Figtree and Caveat) are under the SIL Open Font Licence and the icons are Tabler Icons under the MIT licence; their licence files sit beside them. The repository holds no NCERT text, and the rights to embed it are an open item.
 
-## 💻 Technology Stack
-
-| Layer | Technology |
-|-------|-----------|
-| **Frontend** | Next.js 16 + React 19 + TypeScript + Tailwind CSS |
-| **Backend** | FastAPI + Python 3.11+ |
-| **AI Service** | FastAPI + Python 3.11+ |
-| **Transcription** | FastAPI + faster-whisper (English) + IndicConformer/IndicWhisper (Indian languages) + pyannote |
-| **Databases** | PostgreSQL + Neo4j + ChromaDB |
-| **LLM** | Groq Cloud (`openai/gpt-oss-120b`) |
-| **Storage** | Local Filesystem |
-| **Deployment** | Docker + Docker Compose |
-| **Package Manager** | pip |
-
----
-
-## 🎯 MVP Features
-
-### For Students ✅
-- ✅ Choose learning context (grade, subject, language)
-- ✅ Explore topics and discover prerequisites
-- ✅ Get AI explanations grounded in curriculum
-- ✅ See connections between concepts
-- ✅ Ask curriculum-aligned questions
-- ✅ Generate learning formats (quizzes, notes, slides)
-
-### For Teachers ✅
-- ✅ Record or upload classroom lectures
-- ✅ Auto-transcription (English or Indian languages, chosen with a toggle)
-- ✅ Auto-generated learning materials
-- ✅ Review and approve content
-- ✅ Provide feedback for regeneration
-- ✅ Publish materials to students
-
-### Shared Intelligence ✅
-- ✅ Curriculum knowledge graph
-- ✅ Graph-based retrieval (conceptual context)
-- ✅ Vector-based retrieval (source material)
-- ✅ 4-agent orchestration pipeline
-- ✅ Quality evaluation & validation
-- ✅ Content versioning & history
-
----
-
-## 👥 Team Structure
-
-**5-person team, one owner per deployable unit.**
-
-| Unit | Focus |
-|------|-------|
-| 🔧 Backend + Integration | API, PostgreSQL, jobs/SSE, review workflow, contracts, compose |
-| 🧠 AI Agents | Groq integration, 4-agent pipeline, prompts |
-| 🕸️ Data + RAG | Neo4j curriculum graph, NCERT ingestion, retrieval layer |
-| 🎙️ Transcription | ASR engines (English + Indic), diarization, quality flags |
-| 🎨 Frontend | Next.js UI, SSE progress, teacher/student flows |
-
-**Design Principle:** contracts in `/contracts` are ground truth and every consumer works against the
-frozen spec and shared fixtures, so no unit blocks another. Work moves in phases, not dates. See [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md).
-
----
-
-## 📖 Getting Started by Role
-
-### 🔧 Backend + Integration
-1. Read [`AGENTS.md`](AGENTS.md) and [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md)
-2. Read [`docs/BACKEND-API.md`](docs/BACKEND-API.md) and [`contracts/README.md`](contracts/README.md)
-3. Read [`ARCHITECTURE.md`](ARCHITECTURE.md) Section 3
-4. Review the Quick Start above
-
-### 🧠 AI Agents / 🕸️ Data + RAG
-1. Read [`AGENTS.md`](AGENTS.md), [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md) and [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md)
-2. Read `contracts/openapi/ai-service.yaml` and `contracts/retrieval-interface.md`
-3. Study workflows in `docs/`
-
-### 🎙️ Transcription
-1. Read [`AGENTS.md`](AGENTS.md), [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md) Section 6 and [`docs/TRANSCRIPTION-SERVICE.md`](docs/TRANSCRIPTION-SERVICE.md)
-2. Read `contracts/openapi/transcription.yaml`
-
-### 🎨 Frontend
-1. Read [`AGENTS.md`](AGENTS.md) and [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md)
-2. Study both workflow docs
-3. Develop against the frozen `/contracts` spec and `contracts/fixtures/`
-
-### 🔐 DevOps / Infrastructure
-Owned by the Backend + Integration member.
-1. Read `ARCHITECTURE.md` Section 6
-2. Review `docker-compose.yml` (once created in Phase 0)
-3. Check the Quick Start above
-
----
-
-## 🔗 Key Reference
-
-| What | Where |
-|------|-------|
-| 🏗️ System design | `ARCHITECTURE.md` |
-| ⚙️ Backend API | `docs/BACKEND-API.md` |
-| 🧠 AI agents | `docs/AI-SERVICE.md` |
-| 🎙️ Transcription | `docs/TRANSCRIPTION-SERVICE.md` |
-| 👨‍🏫 Teacher workflow | `docs/TEACHER-ASSISTED-WORKFLOW.md` |
-| 📖 Student workflow | `docs/SELF-LEARNING-WORKFLOW.md` |
-| 👥 Team split & contracts | `docs/TEAM-SPLIT.md`, `contracts/` (specs, schemas, fixtures, `DECISIONS.md`) |
-| 🤖 Working rules | `AGENTS.md` |
-
----
-
-## ❓ FAQ
-
-**Q: Why two learning paths?**  
-A: Self-learning is student-driven (explore). Teacher-assisted is teacher-driven (lecture → materials). Both use same intelligence layer.
-
-**Q: Monolith or microservices?**  
-A: Three services (Backend, AI, Transcription): not a monolith, not fine-grained microservices.
-
-**Q: What LLM?**  
-A: Groq Cloud API, model `openai/gpt-oss-120b`. Free tier for the MVP.
-
-**Q: How to run locally?**  
-A: Docker Compose recommended. See Quick Start above.
-
-**Q: Who decides architecture?**  
-A: Architecture is in `ARCHITECTURE.md`; every API decision and its reason is in `contracts/DECISIONS.md`. Cross-unit changes need the group (see `AGENTS.md`).
-
----
-
-<div align="center">
-
-## 🚀 Ready to Build?
-
-Start with **ARCHITECTURE.md** for the complete picture.
-
-Then pick your service doc based on your role.
-
-Questions? Everything is documented.
-
-</div>
+<p align="center"><img src="assets/brand/footer.svg" alt="Mosaic Learning: See how it all fits together." width="100%"></p>
