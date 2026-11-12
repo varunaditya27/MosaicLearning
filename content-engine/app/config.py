@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     review_pass_score: float = Field(0.6, ge=0, le=1)
 
     data_dir: Path = ROOT / "data"
+    # Finished videos are copied here and kept until you delete them (jobs themselves expire after job_ttl_hours).
+    export_dir: Path = ROOT / "exports"
     kokoro_model_path: Path = ROOT / "models" / "kokoro-v1.0.onnx"
     kokoro_voices_path: Path = ROOT / "models" / "voices-v1.0.bin"
     kokoro_voice: str = "af_heart"

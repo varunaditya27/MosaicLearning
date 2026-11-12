@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import shutil
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -63,7 +64,16 @@ class JobManager:
     async def start(self) -> None:
         shutil.rmtree(self.root, ignore_errors=True)  # leftovers from a previous run belong to forgotten jobs
         self.root.mkdir(parents=True, exist_ok=True)
+        if not self.exports_writable():
+            log.warning("the export folder is not writable; finished videos will not be saved there")
         self._janitor = asyncio.create_task(self._sweep_forever())
+
+    def exports_writable(self) -> bool:
+        try:
+            self.settings.export_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            return False
+        return os.access(self.settings.export_dir, os.W_OK)
 
     async def stop(self) -> None:
         tasks = [j.task for j in self.jobs.values() if j.task and not j.task.done()]
@@ -132,6 +142,7 @@ class JobManager:
                 if plan is not None:
                     narrator = self.narrator if "narrated_video" in req.formats else None
                     video = await render_video(plan[0], narrator, self.root / job.id, self.settings, stage)
+                    await self._export(job, video)
 
                 materials = []
                 for fmt in req.formats:
@@ -154,6 +165,22 @@ class JobManager:
             log.error("job %s crashed: %s", job.id, type(exc).__name__, exc_info=True)  # never log request data
             job.error = AppError(500, "internal_error", "Unexpected error", retryable=False).problem()
             job.set(status="failed", stage="failed")
+
+    async def _export(self, job: Job, video: dict) -> None:
+        """Keep a copy of the finished videos outside the job's lifetime. A failure here never fails the job."""
+        folder = self.settings.export_dir / f"{job.created_at:%Y%m%d-%H%M%S}-{job.request.subject}-{job.id[:8]}"
+
+        def copy() -> None:
+            folder.mkdir(parents=True, exist_ok=True)
+            for key in ("animation", "narrated_video", "poster"):
+                if key in video:
+                    shutil.copy2(video[key], folder / video[key].name)
+
+        try:
+            await asyncio.to_thread(copy)
+            log.info("job %s: videos saved to the export folder", job.id)
+        except OSError as exc:
+            log.warning("job %s: could not save videos to the export folder: %s", job.id, exc)
 
     async def _sweep_forever(self) -> None:
         while True:

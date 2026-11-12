@@ -37,6 +37,7 @@ async def fake_render(plan: ScenePlan, narrator, work: Path, settings, on_stage)
 def client(monkeypatch, tmp_path):
     monkeypatch.setenv("LLM_PROVIDER", "mock")
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("EXPORT_DIR", str(tmp_path / "exports"))
     monkeypatch.setenv("MAX_TRANSCRIPT_CHARS", "500")
     config.get_settings.cache_clear()
     monkeypatch.setattr(jobs, "render_video", fake_render)
@@ -87,7 +88,7 @@ async def test_silent_narration_is_rejected(tmp_path):
 def test_health(client):
     r = client.get("/api/v1/health")
     assert r.status_code == 200 and r.json()["llm_provider"] == "mock"
-    assert r.json()["max_transcript_chars"] == 500
+    assert r.json()["max_transcript_chars"] == 500 and r.json()["exports_writable"] is True
 
 
 def test_happy_path_keeps_requested_order(client):
@@ -99,6 +100,29 @@ def test_happy_path_keeps_requested_order(client):
     assert [m["format"] for m in mats] == ["quiz", "slides", "notes", "explanation"]
     assert all(m["grounded"] is False and m["citations"] == [] and m["concept_ids"] == [] for m in mats)
     assert set(mats[0]["review"]) == {"passed", "scores", "issues", "attempts"}
+
+
+def test_finished_videos_are_copied_to_the_export_folder(client, tmp_path):
+    jid = client.post("/api/v1/jobs", json={**BODY, "formats": ["animation", "narrated_video"]}).json()["job_id"]
+    wait(client, jid)
+    folders = list((tmp_path / "exports").iterdir())
+    assert len(folders) == 1 and folders[0].name.endswith(f"-science-{jid[:8]}")
+    assert sorted(p.name for p in folders[0].iterdir()) == ["animation.mp4", "narrated_video.mp4", "poster.jpg"]
+    client.delete(f"/api/v1/jobs/{jid}")  # discarding a job must not remove the saved copy
+    assert len(list(folders[0].iterdir())) == 3
+
+
+async def test_an_unwritable_export_folder_does_not_fail_the_job(settings, tmp_path, monkeypatch):
+    monkeypatch.setattr(jobs, "render_video", fake_render)
+    blocker = tmp_path / "blocker"
+    blocker.write_text("a file where a folder is needed")
+    mgr = JobManager(settings.model_copy(update={"export_dir": blocker / "exports"}), MockClient(),
+                     Narrator(Path("x"), Path("y"), "a", 1.0))
+    await mgr.start()
+    job = mgr.submit(JobRequest(**{**BODY, "formats": ["animation"]}))
+    await job.task
+    assert job.status == "completed"
+    await mgr.stop()
 
 
 def test_video_formats_and_file_download(client):

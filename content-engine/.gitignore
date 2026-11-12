@@ -5,3 +5,6 @@ data/
 __pycache__/
 .pytest_cache/
 media/
+
+# Copies of finished videos (host folder in Docker)
+exports/

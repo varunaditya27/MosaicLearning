@@ -23,7 +23,8 @@ async def health(request: Request) -> dict:
     return {"status": "ok", "llm_provider": m.settings.llm_provider,
             "ffmpeg": shutil.which("ffmpeg") is not None,
             "kokoro_files": not m.narrator.missing_files(),
-            "max_transcript_chars": m.settings.max_transcript_chars}
+            "max_transcript_chars": m.settings.max_transcript_chars,
+            "exports_writable": m.exports_writable()}
 
 
 @router.post("/jobs", status_code=202)
