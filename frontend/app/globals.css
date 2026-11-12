@@ -4,6 +4,7 @@
  * nav: a plain masthead with the mosaic mark and a byline · signature: the colour-coded tile board
  * states: empty, running, failed, cancelled, completed · surface: paper
  * axes: light/geometric-sans/chromatic-blue · posture: full-palette, four coded kind colours that each mean one thing · contrast: pass · v2.0.0 */
+/* Hallmark · dismissed 11 · the press-down lift is the card-stock effect that every pressable control and tile in this tile board shares, so it is one signal for the product, not a repeated card template */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the board is the only strong object, so the form stays plain on purpose; the colour system carries the rest */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -69,6 +70,9 @@ input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opacit
 .btn--primary { background: var(--color-ink); color: var(--color-paper); box-shadow: 0 5px 0 0 var(--color-ink-edge); transition-timing-function: var(--ease-spring); }
 .btn--primary:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 7px 0 0 var(--color-ink-edge); }
 .btn--primary:active:not(:disabled) { translate: 0 4px; box-shadow: 0 1px 0 0 var(--color-ink-edge); }
+.btn--kind { background: var(--kind); color: var(--kind-ink); box-shadow: 0 5px 0 0 var(--kind-edge); }
+.btn--kind:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 7px 0 0 var(--kind-edge); }
+.btn--kind:active:not(:disabled) { translate: 0 4px; box-shadow: 0 1px 0 0 var(--kind-edge); }
 .btn--secondary { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink), 0 4px 0 0 var(--color-rule); }
 .btn--secondary:hover:not(:disabled) { background: var(--color-paper-2); translate: 0 -1px; }
 .btn--secondary:active:not(:disabled) { translate: 0 3px; box-shadow: inset 0 0 0 2px var(--color-ink), 0 1px 0 0 var(--color-rule); }
@@ -133,7 +137,7 @@ summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: cent
 .deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 /* Sizes inside use cqw, the width of the card, so a slide scales like the PDF page. The card grows rather than clipping text. */
 .deck-card { container-type: inline-size; aspect-ratio: 16 / 9; background: var(--color-paper); border-radius: var(--radius-tile); border-top: 10px solid var(--kind); box-shadow: var(--shadow-card); }
-.deck-inner { position: relative; padding: max(1rem, 4cqw) max(1rem, 5cqw) max(2.25rem, 7cqw); }
+.deck-inner { position: relative; padding: max(var(--space-md), 4cqw) max(var(--space-md), 5cqw) max(var(--space-xl), 7cqw); }
 .slide-title { font-size: max(1.35rem, 3.28cqw); line-height: 1.15; max-width: none; margin-bottom: 2cqw; }
 .slide-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.4cqw; align-items: start; }
 @container (max-width: 34rem) { .slide-grid { grid-template-columns: minmax(0, 1fr); } }

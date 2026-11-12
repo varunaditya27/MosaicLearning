@@ -71,7 +71,7 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
             />
           ))}
         </div>
-        <button type="button" className="btn btn--primary" disabled={index === slides.length - 1} onClick={() => go(index + 1)}>Next</button>
+        <button type="button" className="btn btn--kind" disabled={index === slides.length - 1} onClick={() => go(index + 1)}>Next</button>
       </div>
     </div>
   );
