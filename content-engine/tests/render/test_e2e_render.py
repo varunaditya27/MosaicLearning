@@ -8,7 +8,7 @@ import pytest
 
 from app.generate.models import ScenePlan
 from app.llm.mock import _REPLIES
-from app.render.tts import Narrator
+from app.render.video.tts import Narrator
 from app.render.video import render_video
 
 pytestmark = pytest.mark.skipif(os.environ.get("RUN_E2E") != "1", reason="set RUN_E2E=1 to run")

@@ -1,6 +1,6 @@
 """Facts a picture needs that are worked out here, in testable Python, so the Manim templates only draw.
 
-`derive` adds them to the scene sent to manim_scene.py; `cues.part_labels` uses the same numbers to name the parts.
+`derive` adds them to the scene sent to scenes/entry.py; `cues.part_labels` uses the same numbers to name the parts.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 from app.generate.models import GRAPH_DOMAIN, SceneBase
 
-_CATALOG = json.loads((Path(__file__).resolve().parents[1] / "assets" / "molecules.json").read_text(encoding="utf-8"))
+_CATALOG = json.loads((Path(__file__).resolve().parents[2] / "assets" / "molecules.json").read_text(encoding="utf-8"))
 _ELEMENT_NAMES = {"H": "hydrogen", "C": "carbon", "N": "nitrogen", "O": "oxygen"}
 SHELL_NAMES = ("first shell", "second shell", "third shell", "fourth shell")
 _SHELL_SIZES = (2, 8, 8, 18)  # enough for the first 20 elements

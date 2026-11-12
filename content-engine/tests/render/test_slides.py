@@ -4,7 +4,7 @@ import subprocess
 
 from app.generate.models import SlidesDraft
 from app.llm.mock import _REPLIES
-from app.render.slides_pdf import crowded_slides, render_slides_pdf, split_crowded
+from app.render.slides import crowded_slides, render_slides_pdf, split_crowded
 
 
 def pages(pdf) -> int:

@@ -1,7 +1,7 @@
 from pydantic import TypeAdapter
 
 from app.generate.models import Scene
-from app.render.cues import fill_gaps, match_times, part_labels, plan_cues, word_times
+from app.render.video.cues import fill_gaps, match_times, part_labels, plan_cues, word_times
 
 NARRATION = "This scene explains one single idea slowly and clearly, so that the picture and the voice work together."
 TEXT = "The heart has four chambers. The right atrium receives blood, then the right ventricle pumps it to the lungs."
@@ -20,7 +20,7 @@ def test_a_second_identical_label_falls_back_to_its_head_word():
 
 
 def test_irregular_plurals_match():
-    from app.render.cues import _same
+    from app.render.video.cues import _same
     assert _same("atrium", "atria") and _same("ventricle", "ventricle") and not _same("left", "right")
 
 
@@ -85,7 +85,7 @@ def test_each_scene_kind_lists_its_parts_in_reveal_order():
 
 def test_word_starts_split_the_phoneme_stream_at_spaces():
     from types import SimpleNamespace as T
-    from app.render.tts import word_starts
+    from app.render.video.tts import word_starts
 
     stream = [T(phoneme="h", start=0.1), T(phoneme="i", start=0.2), T(phoneme=",", start=0.3), T(phoneme=" ", start=0.35),
               T(phoneme="ð", start=0.4), T(phoneme="ə", start=0.5), T(phoneme=" ", start=0.6), T(phoneme=".", start=0.7),

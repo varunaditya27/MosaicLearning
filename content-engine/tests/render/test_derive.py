@@ -4,7 +4,7 @@ import pytest
 from pydantic import TypeAdapter
 
 from app.generate.models import MOLECULES, Scene
-from app.render.derive import derive, graph_equation, graph_facts, molecule_facts, offspring, shells
+from app.render.video.derive import derive, graph_equation, graph_facts, molecule_facts, offspring, shells
 
 
 def make(kind: str, **fields):
@@ -48,9 +48,9 @@ def test_every_molecule_in_the_schema_is_in_the_catalog_with_a_name_per_atom():
 
 def test_the_catalog_file_and_the_schema_list_the_same_molecules():
     from pathlib import Path
-    import app.render.derive as module
+    import app.render.video.derive as module
 
-    catalog = json.loads((Path(module.__file__).resolve().parents[1] / "assets" / "molecules.json").read_text())
+    catalog = json.loads((Path(module.__file__).resolve().parents[2] / "assets" / "molecules.json").read_text())
     assert set(catalog) == set(MOLECULES)
 
 
@@ -59,12 +59,12 @@ def test_scenes_without_extra_facts_derive_nothing():
 
 
 def test_glass_bends_the_ray_toward_the_normal_by_snells_law():
-    from app.render.derive import refracted_angle
+    from app.render.video.derive import refracted_angle
     assert refracted_angle(30) == 19 and refracted_angle(45) == 28 and refracted_angle(70) == 39
 
 
 def test_probability_paths_multiply_along_the_branches():
-    from app.render.derive import probability_paths
+    from app.render.video.derive import probability_paths
     two = make("probability", stage1=[{"name": "heads", "chance": "1/2"}, {"name": "tails", "chance": "1/2"}],
                stage2=[{"name": "odd", "chance": "1/3"}, {"name": "even", "chance": "2/3"}])
     assert [(p["names"], p["chance"]) for p in probability_paths(two)] == [

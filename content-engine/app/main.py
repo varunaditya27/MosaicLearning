@@ -12,8 +12,8 @@ from app.config import get_settings
 from app.errors import AppError
 from app.jobs import JobManager
 from app.llm import build_llm
-from app.render.tts import Narrator
-from app.routes import router
+from app.render.video.tts import Narrator
+from app.api.routes import router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 PROBLEM = "application/problem+json"

@@ -1,6 +1,6 @@
 """When each part of a scene is spoken, so the picture can reveal it on its word.
 
-`part_labels` lists a scene's parts in the order manim_scene.py reveals them; `plan_cues` turns those labels and the
+`part_labels` lists a scene's parts in the order scenes/entry.py reveals them; `plan_cues` turns those labels and the
 narration's word times into one start time per part.
 """
 from __future__ import annotations
@@ -8,14 +8,14 @@ from __future__ import annotations
 import re
 
 from app.generate.models import SceneBase
-from app.render.derive import SHELL_NAMES, derive
+from app.render.video.derive import SHELL_NAMES, derive
 
 _STOPWORDS = {"a", "an", "the", "of", "and", "or", "to", "in", "on", "at", "is", "are", "by", "for", "with", "from", "as"}
 _FIRST_CUE, _LAST_GAP = 0.9, 1.3  # seconds: nothing is revealed before the title has drawn or after the fade starts
 
 
 def part_labels(scene: SceneBase) -> list[str]:
-    """The text that names each revealable part of `scene`, in reveal order. Must match draw_<kind> in manim_scene.py."""
+    """The text that names each revealable part of `scene`, in reveal order. Must match draw_<kind> in scenes/entry.py."""
     s = scene.model_dump()
     kind = s["kind"]
     if kind == "bullets":

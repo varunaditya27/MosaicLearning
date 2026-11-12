@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 
 from app.errors import AppError
 from app.jobs import JobManager
-from app.schemas import JobRequest
+from app.api.schemas import JobRequest
 
 router = APIRouter(prefix="/api/v1")
 _FILES = {"animation.mp4": "video/mp4", "narrated_video.mp4": "video/mp4", "poster.jpg": "image/jpeg",

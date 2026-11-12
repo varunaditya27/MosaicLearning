@@ -8,12 +8,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, jobs
+from app import config
+from app.jobs import pipeline as job_pipeline
 from app.generate.models import ScenePlan
 from app.jobs import JobManager
 from app.llm.mock import MockClient, _REPLIES
-from app.render.tts import Narrator
-from app.schemas import JobRequest
+from app.render.video.tts import Narrator
+from app.api.schemas import JobRequest
 from tests.conftest import Scripted
 
 BODY = {"transcript_text": "A fictional lecture about water.", "grade": 6, "subject": "science",
@@ -40,7 +41,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setenv("EXPORT_DIR", str(tmp_path / "exports"))
     monkeypatch.setenv("MAX_TRANSCRIPT_CHARS", "500")
     config.get_settings.cache_clear()
-    monkeypatch.setattr(jobs, "render_video", fake_render)
+    monkeypatch.setattr(job_pipeline, "render_video", fake_render)
     monkeypatch.setattr(Narrator, "missing_files", lambda self: [])
     from app.main import create_app
     with TestClient(create_app()) as c:
@@ -132,7 +133,7 @@ def test_finished_videos_are_copied_to_the_export_folder(client, tmp_path):
 
 
 async def test_an_unwritable_export_folder_does_not_fail_the_job(settings, tmp_path, monkeypatch):
-    monkeypatch.setattr(jobs, "render_video", fake_render)
+    monkeypatch.setattr(job_pipeline, "render_video", fake_render)
     blocker = tmp_path / "blocker"
     blocker.write_text("a file where a folder is needed")
     mgr = JobManager(settings.model_copy(update={"export_dir": blocker / "exports"}), MockClient(),

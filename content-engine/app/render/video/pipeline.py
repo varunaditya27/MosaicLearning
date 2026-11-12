@@ -10,13 +10,13 @@ from pathlib import Path
 from app.config import Settings
 from app.errors import AppError
 from app.generate.models import Bullets, ScenePlan, SceneBase
-from app.render.cues import plan_cues
-from app.render.derive import derive
-from app.render.tts import Narrator
+from app.render.video.cues import plan_cues
+from app.render.video.derive import derive
+from app.render.video.tts import Narrator
 
 log = logging.getLogger(__name__)
 
-SCENE_SCRIPT = Path(__file__).with_name("manim_scene.py")
+SCENE_SCRIPT = Path(__file__).resolve().parents[1] / "scenes" / "entry.py"
 _render_slot = asyncio.Semaphore(1)  # rendering is CPU heavy: one scene at a time across all jobs
 _FADE_AND_PAUSE = 0.8  # seconds added after the narration so the scene can fade out
 
