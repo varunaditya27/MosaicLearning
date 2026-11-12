@@ -1,0 +1,46 @@
+/* Fields, the themed dropdown and scrollbar, and the format choices. */
+.form { display: grid; gap: var(--space-lg); }
+.field { display: grid; gap: var(--space-xs); border: 0; padding: 0; margin: 0; min-width: 0; }
+.field > label, legend { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); padding: 0; }
+.field-pair { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.4fr) minmax(0, 1.2fr); gap: var(--space-sm); }
+.field-pair select { padding-inline: var(--space-sm); }
+.field-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.field-error { color: var(--color-error); font-size: var(--text-sm); font-weight: 600; }
+input[type="text"], select, textarea {
+  width: 100%; min-height: 3rem; padding: var(--space-xs) var(--space-md);
+  border: 1.5px solid var(--color-muted); border-radius: var(--radius-stock);
+  background: var(--color-card); color: var(--color-ink);
+}
+textarea { resize: vertical; line-height: 1.5; }
+input::placeholder { color: var(--color-muted); }
+input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { background: var(--color-paper-2); }
+input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opacity: 0.6; }
+[aria-invalid="true"] { border-color: var(--color-error); }
+
+/* Scrollbars in the accent blue: the page and the dropdown list. */
+html, ::picker(select) { scrollbar-color: var(--color-accent) var(--color-paper-2); }
+::picker(select) { scrollbar-width: thin; }
+
+/* Themed dropdown. Browsers without customizable selects keep the native one. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); cursor: pointer; font-weight: 600; transition: background-color var(--dur-micro) var(--ease-out); }
+  select::picker-icon { color: var(--color-ink); transition: rotate var(--dur-micro) var(--ease-out); }
+  select:open::picker-icon { rotate: 180deg; }
+  ::picker(select) { margin-block: var(--space-2xs); padding: var(--space-2xs); border: 1.5px solid var(--color-ink); border-radius: var(--radius-stock); background: var(--color-card); box-shadow: var(--shadow-card); max-height: 18rem; }
+  select option { display: flex; align-items: center; min-height: 2.5rem; padding: var(--space-2xs) var(--space-sm); border-radius: 10px; font-weight: 500; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+  select option:hover, select option:focus-visible { background: var(--color-paper-2); outline: none; }
+  select option:checked { background: color-mix(in oklab, var(--color-accent) 14%, var(--color-card)); color: var(--color-ink); font-weight: 700; }
+  select option::checkmark { display: none; }
+}
+
+.choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-2xs); }
+.choices legend { margin-bottom: var(--space-xs); }
+@media (max-width: 40rem) { .choices { grid-template-columns: minmax(0, 1fr); } }
+.choice { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--space-sm); align-items: center; min-height: 2.75rem; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-stock); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.choice:hover { background: var(--color-paper-2); }
+.choice input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--color-ink); }
+.swatch { width: 1.1rem; height: 1.1rem; border-radius: 6px; background: var(--kind); }
+.choice-text { display: grid; }
+.choice-name { font-weight: 600; }
+.choices > .meta, .choices > .field-error { grid-column: 1 / -1; margin-top: var(--space-xs); padding-inline: var(--space-sm); }

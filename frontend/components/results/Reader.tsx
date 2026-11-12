@@ -1,7 +1,7 @@
 import type { Material, QuizQuestion, Review } from "@/lib/api";
 import { CRITERIA, KIND } from "@/lib/copy";
-import { Markdown } from "./Markdown";
-import { SlideDeck } from "./SlideDeck";
+import { Markdown } from "@/components/results/Markdown";
+import { SlideDeck } from "@/components/results/SlideDeck";
 
 function ReviewPanel({ review }: { review: Review }) {
   const tries = `${review.attempts} ${review.attempts === 1 ? "try" : "tries"}`;

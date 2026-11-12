@@ -1,0 +1,12 @@
+/* The tool's two columns: the request on the left, the results on the right. */
+.layout { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); column-gap: var(--gap-columns); padding-block: var(--space-md) var(--space-2xl); align-items: start; }
+.desk { background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: calc(var(--space-lg) + var(--space-xs)); }
+/* On wide, tall windows the form stays under the masthead while the results scroll. In a shorter window it scrolls with the page, so it never needs a scrollbar of its own. */
+@media (min-width: 60.01rem) and (min-height: 60rem) { .desk { position: sticky; top: calc(var(--masthead-h) + var(--space-md)); } }
+.desk > h1 { font-size: var(--text-xl); }
+.desk > * + * { margin-top: var(--space-md); }
+.desk .form { margin-top: var(--space-lg); }
+.edition > * + * { margin-top: var(--space-md); }
+.edition > h2 { font-size: var(--text-section); }
+@media (max-width: 60rem) { .layout { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); } }
+.edition-actions { padding-top: var(--space-md); }

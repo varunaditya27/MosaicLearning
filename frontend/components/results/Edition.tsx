@@ -1,0 +1,70 @@
+"use client";
+
+import type { Format } from "@/lib/api";
+import { errorMessage } from "@/lib/copy";
+import { cancelledProblem, type JobRunner } from "@/hooks/useJobRunner";
+import { Board, GhostBoard } from "./Board";
+import { Notice } from "./Notice";
+import { Progress } from "./Progress";
+import { Reader } from "./Reader";
+
+/** The results column: the empty board, progress, any problem, and the finished material. */
+export function Edition({ run, selected }: { run: JobRunner; selected: Format[] }) {
+  const { job, pollError, running, current, materials } = run;
+  return (
+    <section className="edition" aria-labelledby="edition-title">
+      <h2 id="edition-title">Results</h2>
+
+      {!job && !pollError && <GhostBoard formats={selected} />}
+
+      {running && job && <Progress job={job} cancelling={run.cancelling} onCancel={run.cancel} />}
+
+      {pollError && (
+        <Notice message={errorMessage(pollError)}>
+          {pollError.code !== "not_found" && (
+            <button type="button" className="btn btn--secondary" onClick={run.checkAgain}>Check again</button>
+          )}
+          <button type="button" className="btn btn--secondary" onClick={run.reset}>Start over</button>
+        </Notice>
+      )}
+
+      {!pollError && job?.status === "failed" && (
+        <Notice message={job.error ? errorMessage(job.error) : "This could not be completed."}>
+          {job.error?.retryable && run.lastRequest && (
+            <button type="button" className="btn btn--primary" disabled={run.submitting} onClick={() => void run.start(run.lastRequest!)}>
+              Try again
+            </button>
+          )}
+          <button type="button" className="btn btn--secondary" onClick={run.reset}>Start over</button>
+        </Notice>
+      )}
+
+      {!pollError && job?.status === "cancelled" && (
+        <Notice message={errorMessage(cancelledProblem)} alert={false}>
+          <button type="button" className="btn btn--secondary" onClick={run.reset}>Start over</button>
+        </Notice>
+      )}
+
+      {!pollError && current && (
+        <>
+          <Board materials={materials} selected={current.format} onSelect={run.choose} />
+          <Reader material={current} />
+          <div className="actions edition-actions">
+            {run.confirmDiscard ? (
+              <>
+                <span className="meta">Delete these results?</span>
+                <button type="button" className="btn btn--primary" onClick={() => void run.discard()}>Delete</button>
+                <button type="button" className="btn btn--secondary" onClick={() => run.setConfirmDiscard(false)}>Keep it</button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="btn btn--secondary" onClick={() => run.setConfirmDiscard(true)}>Delete results</button>
+                <button type="button" className="btn btn--secondary" onClick={run.reset}>Start over</button>
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

@@ -1,5 +1,5 @@
-import { Desk } from "@/components/Desk";
+import { Studio } from "@/components/studio/Studio";
 
 export default function Page() {
-  return <Desk />;
+  return <Studio />;
 }
