@@ -1,5 +1,6 @@
 /* The page's base: light colour scheme, headings, links and the four colours that follow each kind of material. */
 html { color-scheme: light; }
+html, body { overflow-x: clip; }
 h1, h2, h3 { font-weight: var(--display-weight); letter-spacing: var(--tracking-display); }
 a { color: var(--color-accent); text-decoration-color: var(--color-accent); }
 a:hover { text-decoration-thickness: 2px; }

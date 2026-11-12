@@ -7,6 +7,11 @@
 .btn--kind { background: var(--kind); color: var(--kind-ink); box-shadow: 0 5px 0 0 var(--kind-edge); }
 .btn--kind:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 7px 0 0 var(--kind-edge); }
 .btn--kind:active:not(:disabled) { translate: 0 4px; box-shadow: 0 1px 0 0 var(--kind-edge); }
+.btn--large { min-height: 3.25rem; padding-inline: var(--space-xl); font-size: var(--text-lg); }
+.btn--small { min-height: 2.75rem; padding-inline: var(--space-md); }
+.btn--paper { background: var(--color-paper); color: var(--color-ink); box-shadow: 0 5px 0 0 var(--kind-present-edge); }
+.btn--paper:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 7px 0 0 var(--kind-present-edge); }
+.btn--paper:active:not(:disabled) { translate: 0 4px; box-shadow: 0 1px 0 0 var(--kind-present-edge); }
 .btn--secondary { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink), 0 4px 0 0 var(--color-rule); }
 .btn--secondary:hover:not(:disabled) { background: var(--color-paper-2); translate: 0 -1px; }
 .btn--secondary:active:not(:disabled) { translate: 0 3px; box-shadow: inset 0 0 0 2px var(--color-ink), 0 1px 0 0 var(--color-rule); }

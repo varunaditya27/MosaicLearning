@@ -1,0 +1,22 @@
+/* Hallmark · shape: landing and app screen · genre: playful · theme: custom (Hum and Werkstatt, light only)
+ * idea: "every kind of material is a coloured tile in one mosaic, and its colour follows it everywhere" · vibe: "bright, friendly, daylight classroom"
+ * paper: oklch(98.6% 0.007 100) · accent: oklch(50% 0.19 262) · display: Lexend · body: Figtree
+ * hero: a headline beside the brand mark made large, four coloured tiles · nav: a plain masthead with the mosaic mark and one action · signature: the brand mark made large, four coloured tiles that gather as you scroll
+ * states: empty, running, failed, cancelled, completed, playing, paused · surface: paper
+ * axes: light/geometric-sans/chromatic-blue · posture: full-palette, four coded kind colours that each mean one thing · contrast: pass · v2.0.0 */
+/* Hallmark · dismissed 11 · the press-down lift is the card-stock effect that every pressable control and tile in this tile board shares (primary, kind and paper buttons, and the tiles), so it is one signal for the product, not a repeated card template */
+/* Hallmark · waive 23 · the four tile fields paint 8.6% of the 1280 hero · the tiles are the brand mark made large and each colour is one kind of material, so the colour is the picture and not an accent */
+/* Hallmark · dismissed F19 · the app text uses 400 to 700 and only the wordmark adds a light 500 beside the bold name · four weights across a tool and a landing page, none decorative */
+/* Hallmark · dismissed F8 · the paper, the steps and the tiles are one pinned chapter on one scroll timeline · they move together as a single story and nothing else on the page scrolls with the thumb */
+/* Hallmark · waive 44c · the mosaic's left edge is 87px from the headline and the lint measures to the nearest picture inside it · the hero picture is four tiles, so no single image sits beside the text */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the board is the only strong object, so the form stays plain on purpose; the colour system carries the rest */
+@import url("../styles/tokens.css");
+@import url("../styles/base.css");
+@import url("../styles/foundation.css");
+@import url("../styles/masthead.css");
+@import url("../styles/studio.css");
+@import url("../styles/forms.css");
+@import url("../styles/buttons.css");
+@import url("../styles/results.css");
+@import url("../styles/deck.css");
+@import url("../styles/landing.css");

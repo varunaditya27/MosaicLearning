@@ -26,6 +26,7 @@
 
   --font-display: var(--font-lexend), "Lexend", ui-rounded, ui-sans-serif, sans-serif;
   --font-body: var(--font-figtree), "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Caveat", ui-rounded, cursive;
   --font-outlier: var(--font-body);
   --tracking-display: -0.02em; --display-weight: 700;
 

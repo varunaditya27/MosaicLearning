@@ -6,7 +6,7 @@ export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Mosaic Learning, home">
       <Logo />
-      <span className="wordmark">Mosaic Learning</span>
+      <span className="wordmark"><strong>Mosaic</strong> Learning</span>
     </Link>
   );
 }

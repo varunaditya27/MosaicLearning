@@ -76,7 +76,7 @@ mkdir -p exports
 docker compose up -d --build
 ```
 
-Open `http://localhost:3100` (change it with `FRONTEND_PORT`). Stop with `docker compose down`.
+Open `http://localhost:3100` for the landing page; the tool itself is at `http://localhost:3100/studio` (change the port with `FRONTEND_PORT`). Stop with `docker compose down`.
 
 - Only the web app is published. The engine is reachable inside the compose network only.
 - Finished videos and slides are copied to `exports/` in the repository folder and stay until you delete them. Each job gets a folder named `class-<number>-<subject>-<n>`, where `n` starts at 1 and goes up for each earlier folder with the same class and subject (`class-7-science-1`, `class-7-science-2`). Jobs themselves expire after 24 hours.
