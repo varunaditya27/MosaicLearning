@@ -14,7 +14,8 @@ COPY app ./app
 
 # Job snapshots live here (container-local, never the shared /storage volume).
 ENV JOB_DIR=/var/lib/transcription/jobs
-RUN mkdir -p /var/lib/transcription/jobs
+# IndicConformer files (about 2.4 GB) are downloaded here on first load; mount a volume to keep them.
+RUN mkdir -p /var/lib/transcription/jobs /var/lib/transcription/models
 
 # Internal only: compose must not publish this port.
 EXPOSE 8002

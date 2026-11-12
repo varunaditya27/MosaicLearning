@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     indic_engine: IndicEngineName = "indic-conformer"  # Default is decided by the benchmark.
     # Default pipeline of pyannote.audio 4.x (gated on Hugging Face: accept its terms, set HF_TOKEN).
     diarization_model: str = "pyannote/speaker-diarization-community-1"
+    # IndicConformer: folder holding the model's files. Downloaded there on first load if missing (needs
+    # HF_TOKEN and the model's terms accepted). Must hold real files, not Hugging Face cache symlinks.
+    indic_conformer_dir: Path = Path("/var/lib/transcription/models/indic-conformer-600m-multilingual")
+    # Longest chunk fed to IndicConformer. Longer chunks lose words (spike: 3.0% CER at 10 s, 29.5% at 30 s).
+    indic_chunk_max_seconds: float = 10.0
     # Comma-separated models to load at startup: faster-whisper, pyannote, or engine names.
     preload: str = "faster-whisper,pyannote"
 

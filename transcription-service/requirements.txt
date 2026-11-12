@@ -10,3 +10,5 @@ faster-whisper==1.2.1
 pyannote.audio==4.0.7
 torch==2.15.0
 torchaudio==2.11.1
+onnxruntime==1.31.1   # IndicConformer (also used by faster-whisper VAD)
+huggingface_hub==2.4.0   # IndicConformer download

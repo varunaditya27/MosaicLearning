@@ -160,7 +160,7 @@ Model 2: Indian Language Transcription
 ### Research Tasks (Phase 1)
 - [ ] Evaluate faster-whisper large-v3 (English)
 - [ ] Evaluate IndicConformer, IndicWhisper, AudioX-South (hi/kn/te/ta)
-- [ ] Check whether each Indic engine provides segment/word timestamps
+- [ ] Check whether each Indic engine provides segment/word timestamps (IndicConformer: yes, from its CTC path)
 - [ ] Test on sample lectures with accents/noise/code-switching (>=5 per language)
 - [ ] Document setup and performance in a benchmark report
 
@@ -271,6 +271,26 @@ segments, info = model.transcribe(audio_file)
 # Indic path: an engine interface with IndicConformer / IndicWhisper / AudioX implementations
 ```
 
+IndicConformer (`app/engines/indic_conformer.py`, built; the other two Indic engines are not yet):
+- Model `ai4bharat/indic-conformer-600m-multilingual` at a pinned revision (MIT; gated, so accept its
+  terms with the account behind `HF_TOKEN`). The model repo's own loader needs `transformers` and
+  `trust_remote_code`; the service does not run it. It runs the same steps with torch and onnxruntime:
+  TorchScript preprocessor, ONNX encoder, ONNX CTC decoder, greedy, with the language's vocabulary mask.
+- Model files live in `INDIC_CONFORMER_DIR` and are downloaded there on first load if missing. They must be
+  real files: onnxruntime 1.31 refuses the model's external weights when reached through the Hugging Face
+  cache's symlinks.
+- Audio is cut at Silero VAD speech regions (bundled with faster-whisper) into chunks of at most
+  `INDIC_CHUNK_MAX_SECONDS` (10). Long inputs silently lose words: in a spike on synthetic Hindi, a single
+  30 s pass dropped most of seconds 4-15, and the character error rate was 3.0% with 10 s chunks against
+  29.5% with 30 s chunks. One ASR segment per chunk.
+- Word timestamps from the CTC path, 80 ms per encoder frame (measured). Confidence: mean, over a
+  chunk's words, of each word's mean token probability.
+- The output has no punctuation, so speaker alignment splits sentences at pauses only.
+- `detected_languages` is empty: the engine is told the language and does not detect one.
+- Spike measurements (synthetic macOS voice, one speaker, 8 GB Mac, CPU): peak memory about 2.7 GB,
+  level from 10 to 30 minutes of audio; processing time about 0.06-0.085 of the audio length. These say
+  the engine runs; accuracy on real classrooms is for the benchmark.
+
 ### Speaker Diarization
 - Library: pyannote.audio 4.x, pipeline `pyannote/speaker-diarization-community-1` (gated; needs
   `HF_TOKEN`), CPU. Language-agnostic, used on both paths. Uses the pipeline's
@@ -296,7 +316,8 @@ segments, info = model.transcribe(audio_file)
 
 ### Confidence Scoring
 - Per-segment confidence from the ASR engine, normalised to 0-1 by the engine (faster-whisper: mean
-  word probability; `exp(avg_logprob)` when no words)
+  word probability; `exp(avg_logprob)` when no words; IndicConformer: mean word probability from the
+  CTC frame probabilities)
 - Overall confidence: duration-weighted mean of segment confidence (0 for an empty transcript)
 - Quality flag: based on overall confidence
 - `noisy_segments`: severity from segment confidence (`NOISY_*_BELOW`, untuned starting values)
@@ -351,8 +372,10 @@ DEVICE=cpu                     # CPU-only deployment
 CPU_THREADS=0                  # 0 = library default
 WHISPER_MODEL=large-v3         # default size to be confirmed by the CPU benchmark
 INDIC_ENGINE=indic-conformer   # default set by benchmark
+INDIC_CONFORMER_DIR=/var/lib/transcription/models/indic-conformer-600m-multilingual
+INDIC_CHUNK_MAX_SECONDS=10
 DIARIZATION_MODEL=pyannote/speaker-diarization-community-1
-PRELOAD=faster-whisper,pyannote
+PRELOAD=faster-whisper,pyannote  # add indic-conformer to load it at startup instead of on first request
 MAX_QUEUE=10
 ```
 
@@ -365,6 +388,8 @@ Running Tests
 ```bash
 .venv/bin/python -m pytest            # fast suite (fake engines)
 .venv/bin/python -m pytest -m slow    # real faster-whisper tiny.en on generated speech
+# The IndicConformer slow test runs only when the model files are present:
+INDIC_CONFORMER_DIR=<folder> .venv/bin/python -m pytest -m slow tests/engines/test_indic_conformer.py
 ```
 
 ## Deployment
@@ -373,7 +398,8 @@ Docker: `transcription-service/Dockerfile` (python:3.11-slim + ffmpeg, CPU-only 
 
 What compose needs (Member A owns `docker-compose.yml`, which does not have this service yet; this is the request, not the file):
 - shared volume mounted at `/storage`, read-only for this service
-- a container-local volume for `JOB_DIR` and one for the model cache (Hugging Face downloads)
+- a container-local volume for `JOB_DIR` and one for the model cache (Hugging Face downloads), plus one
+  for `/var/lib/transcription/models` (IndicConformer, about 2.4 GB) so it is not downloaded on every start
 - `HF_TOKEN` from `.env`; optional `WHISPER_MODEL`, `INDIC_ENGINE`, `PRELOAD`, `MAX_QUEUE`
 - port 8002 on the internal network only, never published
 
@@ -385,7 +411,8 @@ Phase 1
 - [ ] Benchmark ASR engines (needs role-played recordings; nothing measured for the report yet)
 - [x] Set up faster-whisper (English), CPU int8
 - [x] Common engine interface (`app/engines/base.py`)
-- [ ] Indic engines behind it (not built: requests for them return 503)
+- [x] IndicConformer behind it (CPU, VAD chunks of at most 10 s)
+- [ ] IndicWhisper and AudioX-South (not built: requests for them return 503)
 - [x] Audio file handling (ffmpeg decode, 90-minute limit)
 
 Phase 2

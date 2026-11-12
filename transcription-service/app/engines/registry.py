@@ -39,9 +39,14 @@ def default_factories(settings: Settings) -> dict[str, Callable[[], Any]]:
 
         return PyannoteDiarizer(settings)
 
-    # Indic engines (indic-conformer, indic-whisper, audiox-south) are not built yet (Phase 2).
-    # Without a factory they report "failed" and requests for them get 503.
-    return {ENGLISH_ENGINE: whisper, DIARIZER: pyannote}
+    def indic_conformer() -> Any:
+        from app.engines.indic_conformer import IndicConformerEngine
+
+        return IndicConformerEngine(settings)
+
+    # indic-whisper and audiox-south are not built yet. Without a factory they report "failed" and
+    # requests for them get 503.
+    return {ENGLISH_ENGINE: whisper, DIARIZER: pyannote, "indic-conformer": indic_conformer}
 
 
 class ModelRegistry:
