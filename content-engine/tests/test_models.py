@@ -14,8 +14,18 @@ def test_safe_latex_allowed(src):
     assert check_latex(src) == src
 
 
+def test_arrow_with_label_is_allowed():
+    assert check_latex(r"A \xrightarrow{heat} B")
+
+
+def test_plan_prompt_states_the_limits_the_validator_enforces():
+    from app.generate.prompts import build_prompt
+    prompt = build_prompt("plan", "t", 6, "science", "en")
+    assert "flow step labels at most 25" in prompt and "\\xrightarrow" in prompt
+
+
 @pytest.mark.parametrize("src", [r"\input{/etc/passwd}", r"\write18{ls}", r"\def\x{1}", "", "a" * 200,
-                                 r"\frac{a", "$(id)", r"\usepackage{x}", "x\x00y"])
+                                 r"\frac{a", "$(id)", r"\usepackage{x}", "x\x00y", r"\degree"])
 def test_unsafe_latex_rejected(src):
     with pytest.raises(ValueError):
         check_latex(src)

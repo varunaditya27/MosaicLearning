@@ -32,5 +32,16 @@ async def test_real_render_is_in_sync(settings, tmp_path):
     video = probe(result["narrated_video"], "stream=duration")  # video then audio stream
     assert len(video) == 2 and abs(video[0] - video[1]) < 0.1
     assert abs(result["duration_seconds"] - video[0]) < 0.2
+    loudness = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(result["narrated_video"]), "-af", "volumedetect",
+                               "-vn", "-f", "null", "-"], capture_output=True, text=True).stderr
+    mean = float(loudness.split("mean_volume:")[1].split("dB")[0])
+    peak = float(loudness.split("max_volume:")[1].split("dB")[0])
+    assert mean > -22 and peak < -0.5, f"narration not audible or clipped: mean {mean} dB, peak {peak} dB"
+    codecs = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0",
+                             str(result["narrated_video"])], capture_output=True, text=True).stdout.split()
+    assert codecs == ["h264", "mp3"]  # MP3 audio plays everywhere, including editors that cannot decode AAC
+    silent = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0",
+                             str(result["animation"])], capture_output=True, text=True).stdout.split()
+    assert silent == ["video"]  # the animation is the silent variant, on purpose
     spoken = sum(probe(tmp_path / f"scene{i}.wav", "format=duration")[0] for i in range(4))
     assert video[0] > spoken  # every scene is at least as long as its narration

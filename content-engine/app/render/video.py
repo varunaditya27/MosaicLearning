@@ -81,11 +81,15 @@ async def _duration(path: Path) -> float:
     return float(out.decode().strip())
 
 
-async def _concat(parts: list[Path], out: Path) -> None:
+async def _concat(parts: list[Path], out: Path, normalise_audio: bool = False) -> None:
     listing = out.with_suffix(".txt")
     listing.write_text("".join(f"file '{p.resolve()}'\n" for p in parts))
-    await _ffmpeg(["-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy", "-movflags", "+faststart",
-                   str(out)])
+    # Kokoro speech is quiet (mean about -25 dB), so the final narration is brought to broadcast level
+    # (EBU R128: -16 LUFS, true peak -1.5 dB) once over the whole video.
+    # The audio is MP3, not AAC: some Electron builds (VS Code on Linux) cannot decode AAC and play the video silent.
+    codecs = (["-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "160k"]
+              if normalise_audio else ["-c", "copy"])
+    await _ffmpeg(["-f", "concat", "-safe", "0", "-i", str(listing), *codecs, "-movflags", "+faststart", str(out)])
 
 
 async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, settings: Settings,
@@ -137,10 +141,10 @@ async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, s
             out = work / f"voiced{i}.mp4"
             # apad + -shortest: the audio is stretched with silence to exactly the video length.
             await _ffmpeg(["-i", str(clip), "-i", str(wav), "-filter_complex", "[1:a]aresample=44100,apad[a]",
-                           "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+                           "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "libmp3lame", "-b:a", "192k",
                            "-shortest", str(out)])
             voiced.append(out)
         narrated = work / "narrated_video.mp4"
-        await _concat(voiced, narrated)
+        await _concat(voiced, narrated, normalise_audio=True)
         result["narrated_video"] = narrated
     return result

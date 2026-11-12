@@ -16,12 +16,13 @@ CRITERIA = ("curriculum_alignment", "factual_accuracy", "completeness", "age_app
 
 # Only these LaTeX commands may appear in an equation. Anything else (\input, \write, \def, ...)
 # could read files or run code inside the LaTeX process, so it is rejected before rendering.
-_LATEX_COMMANDS = {
+LATEX_COMMANDS = {
     "frac", "sqrt", "times", "cdot", "div", "pm", "mp", "pi", "theta", "alpha", "beta", "gamma", "delta",
     "Delta", "lambda", "mu", "sigma", "Sigma", "omega", "Omega", "phi", "rho", "tau", "epsilon", "sum", "int",
     "prod", "infty", "leq", "geq", "neq", "approx", "to", "rightarrow", "leftarrow", "Rightarrow", "mathrm",
-    "sin", "cos", "tan", "log", "ln", "exp", "lim", "partial", "left", "right", "ldots", "cdots", "degree",
-    "propto", "equiv", "vec", "hat", "bar", "overline", "quad", "text",
+    "sin", "cos", "tan", "log", "ln", "exp", "lim", "partial", "left", "right", "ldots", "cdots",
+    "propto", "equiv", "vec", "hat", "bar", "overline", "quad", "text", "xrightarrow", "longrightarrow",
+    "rightleftharpoons", "uparrow", "downarrow", "mathbf", "le", "ge", "ne", "angle", "circ",
 }
 _LATEX_CHARS = re.compile(r"^[A-Za-z0-9\s+\-=*/()\[\]{}^_.,:;|<>!'\\%]+$")
 
@@ -33,7 +34,7 @@ def check_latex(src: str) -> str:
     if not _LATEX_CHARS.match(src):
         raise ValueError("equation contains characters outside the allowed set")
     for cmd in re.findall(r"\\([A-Za-z]+|.)", src):
-        if cmd not in _LATEX_COMMANDS and cmd not in {"{", "}", ",", ";", "!", "%", "|", " "}:
+        if cmd not in LATEX_COMMANDS and cmd not in {"{", "}", ",", ";", "!", "%", "|", " "}:
             raise ValueError(f"LaTeX command \\{cmd} is not allowed")
     if src.count("{") != src.count("}"):
         raise ValueError("unbalanced braces in equation")
@@ -171,6 +172,16 @@ class ScenePlan(Draft):
                     raise ValueError(f"{where}: compare needs 1-4 items on each side")
                 if not s.left_title.strip() or not s.right_title.strip():
                     raise ValueError(f"{where}: compare needs both titles")
+        return self
+
+
+class Digest(Draft):
+    points: list[str] = Field(description="Short factual statements in the order they were taught")
+
+    @model_validator(mode="after")
+    def _check(self) -> "Digest":
+        if not 3 <= len(self.points) <= 150 or any(not p.strip() or len(p) > 500 for p in self.points):
+            raise ValueError("need 3 to 150 points of 1 to 500 characters each")
         return self
 
 

@@ -97,6 +97,8 @@ def test_gemini_error_mapping():
     assert isinstance(c._classify(api(503)), Retry)
     assert c._classify(api(401)).code == "upstream_unavailable"
     assert c._classify(api(400)).code == "generation_failed"
+    bad_key = genai_errors.APIError(400, {"error": {"message": "API key not valid. Please pass a valid API key."}})
+    assert c._classify(bad_key).detail == "Check GEMINI_API_KEY."
     assert isinstance(c._classify(httpx.ConnectTimeout("t")), Retry)
     assert c._classify(ValueError()) is None
 
@@ -109,8 +111,11 @@ def test_groq_error_mapping():
     assert c._classify(rl).delay == 7.0
     assert isinstance(c._classify(groq.InternalServerError("x", response=resp(500), body=None)), Retry)
     assert c._classify(groq.AuthenticationError("x", response=resp(401), body=None)).code == "upstream_unavailable"
+    too_big = groq.APIStatusError("Request too large", response=resp(413), body=None)
+    assert c._classify(too_big).code == "payload_too_large"
     bad = groq.BadRequestError("json_validate_failed", response=resp(400), body=None)
     assert isinstance(c._classify(bad), BadOutput)
+    assert "GROQ_MODEL" in c._classify(groq.NotFoundError("no model", response=resp(404), body=None)).detail
     other = groq.BadRequestError("model not found", response=resp(400), body=None)
     assert c._classify(other).code == "generation_failed"
 

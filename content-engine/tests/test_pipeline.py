@@ -56,6 +56,40 @@ async def test_model_cannot_pass_itself_with_low_scores(settings):
     assert result["passed"] is False  # pass/fail comes from our threshold on the scores
 
 
+async def test_long_transcript_is_condensed_once_and_the_digest_is_used_afterwards(settings):
+    settings = settings.model_copy(update={"digest_above_chars": 1000})
+    long_text = "UNIQUE-LECTURE-MARKER " * 100
+    llm = Scripted()
+    prompts: list[str] = []
+    original = llm._complete
+
+    async def spy(system, prompt, schema, name):
+        prompts.append(prompt)
+        return await original(system, prompt, schema, name)
+
+    llm._complete = spy
+    stages: list[str] = []
+
+    async def stage(name): stages.append(name)
+
+    await generate_all(llm, settings, transcript=long_text, grade=6, subject="science", language="en",
+                       text_formats=["notes", "quiz"], want_plan=False, on_stage=stage)
+    assert llm.calls[0] == "Digest" and llm.calls.count("Digest") == 1
+    assert stages[:2] == ["condensing", "writing"]
+    assert "UNIQUE-LECTURE-MARKER" in prompts[0]
+    assert all("UNIQUE-LECTURE-MARKER" not in p for p in prompts[1:])  # later calls only see the digest
+
+
+async def test_short_transcript_skips_the_digest(settings):
+    llm = Scripted()
+
+    async def stage(_): pass
+
+    await generate_all(llm, settings, transcript="short", grade=6, subject="science", language="en",
+                       text_formats=["notes"], want_plan=False, on_stage=stage)
+    assert "Digest" not in llm.calls
+
+
 async def test_failure_in_one_format_cancels_the_others(settings):
     started = asyncio.Event()
 

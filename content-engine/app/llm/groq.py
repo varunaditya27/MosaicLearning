@@ -41,11 +41,18 @@ class GroqClient(LLMClient):
                 return Retry(float(header) if header else None)
             except ValueError:
                 return Retry()
+        if isinstance(exc, groq.APIStatusError) and exc.status_code == 413:
+            return AppError(413, "payload_too_large", "Too large for this LLM plan",
+                            "The request is bigger than Groq's per-minute token limit. Shorten the transcript "
+                            "or use another provider.", retryable=False)
         if isinstance(exc, (groq.APIConnectionError, groq.APITimeoutError, groq.InternalServerError)):
             return Retry()
         if isinstance(exc, (groq.AuthenticationError, groq.PermissionDeniedError)):
             return AppError(503, "upstream_unavailable", "LLM provider rejected the API key",
                             "Check GROQ_API_KEY.", retryable=False)
+        if isinstance(exc, groq.NotFoundError):
+            return AppError(502, "generation_failed", "LLM provider rejected the request",
+                            "Groq does not know this model; check GROQ_MODEL.", retryable=False)
         if isinstance(exc, groq.BadRequestError):
             if "json_validate_failed" in str(exc) or "does not match" in str(exc):
                 return BadOutput("reply did not match the required JSON schema")

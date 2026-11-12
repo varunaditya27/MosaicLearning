@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = 8192
 
     max_transcript_chars: int = 100_000
+    # Longer transcripts are condensed once into key points, so the many follow-up calls stay small.
+    digest_above_chars: int = Field(12_000, ge=1_000)
+    llm_concurrency: int = Field(2, ge=1, le=8)
     max_review_attempts: int = Field(3, ge=1, le=5)  # contract caps attempts at 5
     review_pass_score: float = Field(0.6, ge=0, le=1)
 

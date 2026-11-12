@@ -57,6 +57,33 @@ def wait(client, job_id, timeout=10):
     raise AssertionError("job did not finish")
 
 
+def test_unreadable_model_files_count_as_missing_not_a_crash(monkeypatch, tmp_path):
+    model = tmp_path / "m.onnx"
+    model.write_bytes(b"x")
+    narrator = Narrator(model, tmp_path / "v.bin", "af_heart", 1.0)
+    assert narrator.missing_files() == [str(tmp_path / "v.bin")]
+
+    def denied(self):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(Path, "is_file", denied)
+    assert len(narrator.missing_files()) == 2
+
+
+async def test_silent_narration_is_rejected(tmp_path):
+    import numpy as np
+
+    class FakeKokoro:
+        def get_voices(self): return ["af_heart"]
+        def create(self, *a, **k): return np.zeros(24000, dtype=np.float32), 24000
+
+    narrator = Narrator(tmp_path / "m", tmp_path / "v", "af_heart", 1.0)
+    narrator._kokoro = FakeKokoro()
+    with pytest.raises(Exception) as e:
+        narrator._synthesize("hello there", tmp_path / "out.wav")
+    assert getattr(e.value, "code", "") == "generation_failed"
+
+
 def test_health(client):
     r = client.get("/api/v1/health")
     assert r.status_code == 200 and r.json()["llm_provider"] == "mock"

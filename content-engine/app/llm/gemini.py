@@ -39,12 +39,12 @@ class GeminiClient(LLMClient):
             code = exc.code
             if code in (429, 500, 502, 503, 504):
                 return Retry()
-            if code in (401, 403):
+            if code in (401, 403) or (code == 400 and "api key" in str(exc).lower()):
                 return AppError(503, "upstream_unavailable", "LLM provider rejected the API key",
                                 "Check GEMINI_API_KEY.", retryable=False)
             if code in (400, 404):
                 return AppError(502, "generation_failed", "LLM provider rejected the request",
-                                f"Gemini returned {code}; check GEMINI_MODEL and the schema.", retryable=False)
+                                f"Gemini returned {code}; check GEMINI_MODEL.", retryable=False)
         if isinstance(exc, (httpx.TimeoutException, httpx.TransportError)):
             return Retry()
         return None

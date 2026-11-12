@@ -8,14 +8,15 @@ import os
 import textwrap
 
 from manim import (DOWN, LEFT, RIGHT, UP, UR, Arrow, Dot, FadeIn, FadeOut, GrowArrow, LaggedStart,
-                   Line, MathTex, RoundedRectangle, Scene, Succession, Text, VGroup, Write, config)
+                   Line, MathTex, RoundedRectangle, Scene, Succession, Text, VGroup, Write)
 
-BG = "#0F1B2D"
-FG = "#F4F1EA"
-MUTED = "#9FB0C7"
-ACCENT = "#F2B84B"
+# Brand colours of the web app (paper, ink, brick) so videos match the product.
+BG = "#eeebe3"
+FG = "#130e0a"
+MUTED = "#5e5650"
+ACCENT = "#8c2f1f"
+CARD = "#e4dfd5"
 FONT = "Noto Sans"  # pinned so output does not depend on the machine's default font
-CARD = "#1B2B45"
 AREA_W, AREA_H, AREA_Y = 11.6, 4.9, -0.55
 
 SPEC = json.load(open(os.environ["SCENE_FILE"], encoding="utf-8"))

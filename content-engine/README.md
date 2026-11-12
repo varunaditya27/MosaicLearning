@@ -29,7 +29,7 @@ Video files are served from `GET /api/v1/jobs/{id}/files/{animation|narrated_vid
 1. The LLM returns a **scene plan** (3 to 8 scenes). Each scene has a narration and one visual kind: `bullets`, `flow`, `equation` or `compare`. The model never writes code.
 2. Kokoro speaks each narration; the audio length sets the scene length.
 3. `app/render/manim_scene.py` (fixed templates) draws each scene with Manim. Layout, font and text fitting are controlled by us, so text cannot overflow and no model-written code is ever run.
-4. ffmpeg stretches each audio clip with silence to the video length and joins the scenes.
+4. ffmpeg stretches each audio clip with silence to the video length, joins the scenes and levels the voice to -16 LUFS. The audio is MP3 rather than AAC because some editors (VS Code on Linux) cannot decode AAC and play the video silent.
 
 If a scene fails to render it is retried as plain bullets built from its narration. Equations are checked against a LaTeX command allowlist before they reach LaTeX.
 
@@ -37,7 +37,18 @@ If a scene fails to render it is retried as plain bullets built from its narrati
 
 Set `LLM_PROVIDER` in `.env` to `gemini`, `groq` or `mock`. There is no default and no silent fallback: the service will not start if the provider or its key is missing. `mock` returns fixed offline content for development.
 
-Both providers are asked for schema-constrained JSON, and every reply is validated again with pydantic. Invalid replies are retried with the error fed back; rate limits and 5xx errors are retried with backoff (`Retry-After` is honoured).
+Both providers are asked for schema-constrained JSON, and every reply is validated again with pydantic. Invalid replies are retried with the error fed back; rate limits and 5xx errors are retried with backoff (`Retry-After` is honoured). Wrong keys and model names fail at once with a message that names the setting to fix.
+
+Recommended: `gemini` with `GEMINI_MODEL=gemini-3.1-flash-lite`.
+
+| Measured on 12 Nov 2026, 527-word fictional classroom conversation, all six outputs | Time | Notes |
+|---|---|---|
+| Gemini `gemini-3.1-flash-lite` | 63 to 72 s | every output passed review on the first try |
+| Groq `openai/gpt-oss-120b`, free plan | 193 s | 11 waits on rate limits; richer quiz, stricter review |
+
+- Groq's free plan allows 8,000 tokens per minute and 200,000 per day for this model ([Groq rate limits](https://console.groq.com/docs/rate-limits)), so it suits short transcripts and occasional use. Set `LLM_CONCURRENCY=1` on that plan.
+- Gemini limits are per project and are not published for these models; check [AI Studio](https://aistudio.google.com/rate-limit). On the tested key the 2.5 models returned 404, the Pro and 4.x models returned 429, and 3.7, 3.8 and 3.5 flash returned 503 or timed out. Pick the model from your own key's list.
+- Transcripts longer than `DIGEST_ABOVE_CHARS` (12,000) are first condensed once into key points, and every later call uses those points. On a 5,100 character test this cut the text by 60% and kept every fact.
 
 ## Setup
 
@@ -55,7 +66,7 @@ cd .. && cp .env.example .env   # then edit
 
 Run exactly one worker: jobs live in the process's memory and are forgotten on restart.
 
-Docker: `docker build -t mosaic-content-engine .`, then run with `--env-file .env -v $PWD/models:/app/models -p 8000:8000`.
+Docker: `docker build -t mosaic-content-engine .`, then run with `--env-file .env -v $PWD/models:/app/models:ro,z -p 8000:8000`. The `z` flag is needed on hosts with SELinux (Fedora, RHEL); without it the container cannot read the model files.
 
 ## Tests
 
@@ -78,4 +89,4 @@ This app is standalone, so it does not edit `contracts/`. Where it differs:
 
 - Video is English-only for now (Kokoro voice and on-screen fonts). Other output languages work for text formats.
 - Transcripts above `MAX_TRANSCRIPT_CHARS` (100,000) are rejected with 413.
-- Live Gemini and Groq calls were not tested against the real APIs when this was written; only their request shapes and error handling were checked against the installed SDKs and unit tests.
+- Tested with real Gemini and Groq keys on short transcripts (about 3 minutes of speech). Long lectures were tested only through the condensing step, not for output quality.

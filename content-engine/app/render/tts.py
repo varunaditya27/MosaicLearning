@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 from pathlib import Path
 
+import numpy as np
 import soundfile as sf
 
 from app.errors import AppError
@@ -18,7 +20,13 @@ class Narrator:
         self._lock = asyncio.Lock()
 
     def missing_files(self) -> list[str]:
-        return [str(p) for p in (self.model_path, self.voices_path) if not p.is_file()]
+        """Model files that are absent or unreadable by this process (for example a mount without permission)."""
+        def usable(p: Path) -> bool:
+            try:
+                return p.is_file() and os.access(p, os.R_OK)
+            except OSError:
+                return False
+        return [str(p) for p in (self.model_path, self.voices_path) if not usable(p)]
 
     def _load(self):
         if self._kokoro is None:
@@ -31,6 +39,8 @@ class Narrator:
 
     def _synthesize(self, text: str, out: Path) -> float:
         samples, rate = self._load().create(text, voice=self.voice, speed=self.speed, lang="en-us")
+        if len(samples) == 0 or float(np.max(np.abs(samples))) < 1e-3:
+            raise AppError(502, "generation_failed", "Narration came out silent", retryable=True)
         sf.write(out, samples, rate)
         return len(samples) / rate
 

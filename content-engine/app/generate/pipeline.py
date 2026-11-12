@@ -6,8 +6,8 @@ from collections.abc import Awaitable, Callable
 from typing import TypeVar
 
 from app.config import Settings
-from app.generate.models import (CRITERIA, QuizDraft, ReviewDraft, ScenePlan, SlidesDraft, TextDraft)
-from app.generate.prompts import REVIEW_SYSTEM, SYSTEM, build_prompt, review_prompt
+from app.generate.models import (CRITERIA, Digest, QuizDraft, ReviewDraft, ScenePlan, SlidesDraft, TextDraft)
+from app.generate.prompts import REVIEW_SYSTEM, SYSTEM, build_prompt, digest_prompt, review_prompt
 from app.llm.base import Draft, LLMClient
 
 D = TypeVar("D", bound=Draft)
@@ -58,13 +58,17 @@ def material(fmt: str, language: str, body: dict, review: dict) -> dict:
 async def generate_all(llm: LLMClient, settings: Settings, *, transcript: str, grade: int, subject: str,
                        language: str, text_formats: list[str], want_plan: bool,
                        on_stage: Callable[[str], Awaitable[None]]) -> tuple[dict[str, dict], tuple[ScenePlan, dict] | None]:
-    gate = asyncio.Semaphore(2)  # stay gentle with free-tier rate limits
+    gate = asyncio.Semaphore(settings.llm_concurrency)  # stay gentle with free-tier rate limits
 
     async def run(fmt: str, model: type[Draft]):
         async with gate:
             return await generate_reviewed(llm, settings, fmt=fmt, model=model, transcript=transcript,
                                            grade=grade, subject=subject, language=language)
 
+    if len(transcript) > settings.digest_above_chars:
+        await on_stage("condensing")
+        digest = await llm.generate_json(SYSTEM, digest_prompt(transcript), Digest)
+        transcript = "\n".join(f"- {p}" for p in digest.points)
     await on_stage("writing")
     jobs = {f: run(f, TEXT_FORMATS[f]) for f in text_formats}
     if want_plan:

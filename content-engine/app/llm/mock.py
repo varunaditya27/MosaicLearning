@@ -42,6 +42,8 @@ _REPLIES: dict[str, Any] = {
          "kind": "compare", "items": [], "equation": "", "left_title": "Liquid", "left_items": ["You can see it", "Flows downhill"],
          "right_title": "Vapour", "right_items": ["Invisible", "Rises when warm"]},
     ]},
+    "Digest": {"points": ["Water moves between sea, sky and land", "The sun makes water rise as vapour",
+                          "Vapour cools into clouds", "Water falls again as rain"]},
     "ReviewDraft": {"scores": {"curriculum_alignment": 0.9, "factual_accuracy": 0.95, "completeness": 0.85,
                                "age_appropriateness": 0.9, "clarity": 0.9, "language_quality": 0.9}, "issues": []},
 }
