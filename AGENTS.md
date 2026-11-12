@@ -102,8 +102,8 @@ If something you need is missing, **stop and ask** (Section 5). Do not fill the 
   deletes it; Transcription only reads it. Transcription never deletes audio.
 
 ### 3.4 Technology is fixed
-FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.26 (LTS), ChromaDB 0.4+, Groq (model
-**`openai/gpt-oss-120b`** only), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, Tailwind CSS,
+FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.26 (LTS), ChromaDB 0.4+, Gemini (decision 3.15 in
+`contracts/DECISIONS.md`; the recommended model is **`gemini-3.6-flash`**), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, Tailwind CSS,
 Docker Compose, pip.
 
 - Adding a library **inside your own unit** is fine if it does not replace or duplicate a choice above.
@@ -116,7 +116,7 @@ Docker Compose, pip.
 - Never log request bodies, transcripts, chat text or audio paths of real users.
 - Private chats are never returned by any teacher endpoint. Teachers see class-visible chats **anonymised**
   (stable per-class label such as "Student 7", never a name).
-- Secrets (`GROQ_API_KEY`, `HF_TOKEN`, database passwords, `SECRET_KEY`) live in `.env`, which is never
+- Secrets (`GEMINI_API_KEY`, `HF_TOKEN`, database passwords, `SECRET_KEY`) live in `.env`, which is never
   committed. Never print or echo them.
 
 ### 3.6 Git
@@ -148,7 +148,7 @@ Each section lists what is non-obvious. The full detail is in the contract and y
 ### Member B: AI Agents
 - Agents receive a `Retriever` by constructor injection. **Never import `neo4j` or `chromadb`.**
 - Generate calls return an NDJSON stream: stage events, a 15 s `heartbeat`, exactly one terminal `result`
-  or `error`. No token streaming. Stop calling Groq when the client disconnects.
+  or `error`. No token streaming. Stop calling the language model when the client disconnects.
 - At most **5 generations** per material (first plus 4 retries). If review still fails, return a normal
   `result` with `review.passed=false`, `scores`, `issues`. Do not raise.
 - `revision {previous_body, feedback}` is how change requests arrive. You keep no history.
@@ -269,7 +269,7 @@ depends on one, use Section 5.
 | Next.js proxy limits for SSE and 200 MB uploads | Member E runs the spike and reports to the group |
 | Multilingual embedding model | Member C proposes in Phase 1; the group is told |
 | Default Indic ASR engine | Member D's measured benchmark; the group is told |
-| `openai/gpt-oss-120b` quality in hi/kn/te/ta | Member B measures and reports |
+| `gemini-3.6-flash` quality in hi/kn/te/ta | Member B measures and reports |
 | Timeout values beyond those in the contract | Member A, in configuration |
 
 ---

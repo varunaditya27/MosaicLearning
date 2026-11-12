@@ -1,391 +1,226 @@
-
-
 <div align="center">
 
-## 📚 SELF-LEARNING WORKFLOW
+# Self-learning workflow
 
-**Student Exploration → Curriculum Context → AI Assistance → Learning**
+How a student explores a topic and learns it, from curriculum context to AI help.
 
 </div>
-
----
 
 ## Overview
 
 The self-learning path allows students to independently explore concepts in their preferred 
 regional language, grounded in curriculum with AI-powered explanations and optional content generation.
 
-**Target Users**: Underserved learners, limited resource access, regional language preference  
-**Complexity**: Low (student-driven, exploratory)  
-**Key Innovation**: Curriculum-grounded + multilingual
-
----
+Target Users: Underserved learners, limited resource access, regional language preference  
+Complexity: Low (student-driven, exploratory)  
+Key Innovation: Curriculum-grounded + multilingual
 
 ## Complete Workflow
 
-```mermaid
-graph TD
-    Login["1. Student Login"]
-    Context["2. Set Learning Context"]
-    Language["3. Choose Language"]
-    Topic["4. Select Topic"]
-    Explore["5. Explore Concept"]
-    
-    Curriculum["Curriculum Agent<br/>Get context"]
-    Vector["Vector Retrieval<br/>Find sources"]
-    Explain["Content Agent<br/>Generate explanation"]
-    Display["Display to Student"]
-    
-    Question["6. Ask Question<br/>(Optional)"]
-    Generate["7. Generate Learning Format<br/>Quiz/Notes/Slides"]
-    
-    Login --> Context
-    Context --> Language
-    Language --> Topic
-    Topic --> Explore
-    
-    Explore --> Curriculum
-    Curriculum --> Vector
-    Vector --> Explain
-    Explain --> Display
-    
-    Display --> Question
-    Display --> Generate
-    
-    Question --> Curriculum
-    Generate --> Content["Content Agent"]
-    Content --> Display
-```
-
----
+<p align="center"><img src="diagrams/self-learning-flow.svg" alt="The student logs in, sets class and language, and picks a topic. A chain of agents explains it. The student can ask a question, which returns to the first agent, or ask for a quiz, notes or slides." width="100%"></p>
 
 ## Step-by-Step: Student Experience
 
-### Step️ 1: Login & Learning Context Setup
+### Step 1: Login & Learning Context Setup
 
-**Student sees:**
-```
-┌─────────────────────────────────────┐
-│ Welcome to Mosaic Learning!         │
-├─────────────────────────────────────┤
-│ Let's set up your learning context  │
-│                                     │
-│ Grade:        [ Select Grade   ▼]   │
-│ Subject:      [ Select Subject ▼]   │
-│ Language:     [ Select         ▼]   │
-├─────────────────────────────────────┤
-│         [Continue]                  │
-└─────────────────────────────────────┘
-```
+Student sees:
+- A welcome screen: "Welcome to Mosaic Learning! Let's set up your learning context"
+- Three drop-down menus: grade, subject and language
+- A Continue button
 
-**What happens:**
+What happens:
 - Context (grade, subject, language) saved to the database
 - Used for all subsequent interactions
 - Can change anytime in settings
 
-**Duration:** 2-3 minutes (once)
-
----
+Duration: 2-3 minutes (once)
 
 ### Step 2: Choose Learning Language
 
-**Student sees:**
-```
-┌─────────────────────────────────────┐
-│ How would you like to learn?        │
-├─────────────────────────────────────┤
-│ ○ English                           │
-│ ○ हिन्दी (Hindi)                       │
-│ ○ ಕನ್ನಡ (Kannada)                    │
-│ ○ తెలుగు (Telugu)                    │
-│ ○ தமிழ் (Tamil)                     │
-├─────────────────────────────────────┤
-│ Selected: [Hindi ✓]                │
-│                                     │
-│ You can change this anytime in      │
-│ the top menu.                       │
-└─────────────────────────────────────┘
-```
+Student sees:
+- The question "How would you like to learn?"
+- Five choices, each in its own script: English, Hindi, Kannada, Telugu and Tamil
+- The chosen language, with a note that it can be changed in the top menu
 
-**What happens:**
+What happens:
 - Language preference saved
 - All content generation will be in selected language
 - Can switch between languages easily
 
-**Key Feature:** Not just translation—content generation is language-aware
-
----
+Key Feature: Not just translation—content generation is language-aware
 
 ### Step 3: Select Topic to Learn
 
-**Student sees:**
+Student sees:
 
-```
-Search by Topic: [search_box]
-
-Popular Topics (Class 7 Science):
-├─ 📘 Photosynthesis
-├─ 📘 Nutrition in Plants
-├─ 📘 Respiration in Organisms
-└─ 📘 Weather and Climate
-
-OR Browse by Chapter:
-Nutrition in Plants
-├─ 📌 Photosynthesis
-├─ 📌 Modes of nutrition
-└─ 📌 Chlorophyll
-```
+- A search box labelled "Search by topic"
+- Popular topics for Class 7 Science: Photosynthesis, Nutrition in Plants, Respiration in Organisms, and Weather and Climate
+- A way to browse by chapter, where a chapter such as Nutrition in Plants lists its topics: Photosynthesis, Modes of nutrition and Chlorophyll
 
 *(Illustrative. Real chapters and topics come from the NCERT edition that is ingested into the graph.)*
 
-**What happens:**
+What happens:
 - Backend queries curriculum graph
 - Shows relevant topics for student's grade and subject
 - No fake/irrelevant content
 
-**Duration:** 30 seconds - 2 minutes
-
----
+Duration: 30 seconds - 2 minutes
 
 ### Step 4: Explore & Learn Concept
 
-**Student clicks: "Photosynthesis"**
-
-**System does (backend):**
-1. **Curriculum Agent** queries graph:
+Student clicks: "Photosynthesis"
+System does (backend):
+1. Curriculum Agent queries graph:
    - What is photosynthesis?
    - Prerequisites (What must I know first?)
    - Related concepts (What connects to this?)
    - Cross-subject links (Physics/Chemistry connections)
 
-2. **Vector Retrieval** finds source material:
+2. Vector Retrieval finds source material:
    - NCERT textbook passages on photosynthesis
    - Examples relevant to Class 7 level
    - Explanations in selected language
 
-3. **Content Agent** generates:
+3. Content Agent generates:
    - Clear explanation in student's language
    - Examples with familiar concepts
    - Simple visuals/analogies
 
-**Student sees:**
+Student sees:
 
-```
-┌──────────────────────────────────────────┐
-│ 🎓 Photosynthesis                        │
-│ Class 7 • Science • Nutrition in Plants  │
-├──────────────────────────────────────────┤
-│                                          │
-│ What is Photosynthesis?                  │
-│ ───────────────────────                  │
-│                                          │
-│ Photosynthesis is the process by which   │
-│ plants use sunlight to make their own    │
-│ food. It happens in the green leaves of  │
-│ plants...  [Read in हिन्दी]                 │
-│                                          │
-│ 💭 Key Points:                           │
-│ • Requires sunlight, water, CO₂          │
-│ • Produces glucose (food) + oxygen       │
-│ • Happens in chloroplasts (green parts)  │
-│                                          │
-│ ▶️ Related Concepts:                     │
-│ ├─ Plant Cells (prerequisite)            │
-│ ├─ Chlorophyll (required knowledge)      │
-│ ├─ Respiration (opposite process)        │
-│ └─ Energy Transfer (physics link)        │
-│                                          │
-│ 📖 Source Material:                      │
-│ NCERT Class 7 Science, chapter and page  │
-│ (reference only; no passage text shown)  │
-│                                          │
-├──────────────────────────────────────────┤
-│ [ Ask a Question ] [ Generate Resources] │
-└──────────────────────────────────────────┘
-```
+- The concept title, Photosynthesis, with its curriculum context: Class 7, Science, Nutrition in Plants
+- A short explanation in the student's language, with a button to read it in Hindi
+- Key points: it needs sunlight, water and carbon dioxide; it produces glucose (food) and oxygen; it happens in chloroplasts, the green parts of the plant
+- Related concepts: Plant Cells (a prerequisite), Chlorophyll (required knowledge), Respiration (the opposite process) and Energy Transfer (a link to physics)
+- The source material, as a reference only: NCERT Class 7 Science, chapter and page, with no passage text shown
+- Two buttons: Ask a question and Generate resources
 
-**Key Features:**
+Key Features:
 - Curriculum context visible ("Class 7 • Science")
 - Related concepts clickable (explore connections)
 - Source material cited (transparency)
 - Language displayed clearly
 - Multiple interaction options
 
-**Duration:** 5-15 minutes (student-paced)
-
----
+Duration: 5-15 minutes (student-paced)
 
 ### Step 5: Ask Questions (Optional)
 
-**Student can:**
-```
-Question: "Why do plants need sunlight?"
+Student can:
+The student asks, "Why do plants need sunlight?" The system then:
 
-System:
-1. Understands current context
-   (photosynthesis, Class 7, Hindi, etc.)
-2. Queries curriculum graph (related concepts)
-3. Retrieves source material (textbook passages)
-4. Generates answer grounded in context
-5. Shows sources used
-```
+1. Understands the current context (photosynthesis, Class 7, Hindi and so on).
+2. Queries the curriculum graph for related concepts.
+3. Retrieves source material (textbook passages).
+4. Generates an answer grounded in that context.
+5. Shows the sources used.
 
-**Student sees:**
-```
-Q: Why do plants need sunlight?
+Student sees:
+- The question and an answer in the student's language and level
+- Related concepts: Energy, Light reactions and Chlorophyll
+- The sources used: NCERT Class 7 Science
 
-A: Plants need sunlight because...
-[Answer in student's language and level]
-
-Related: Energy, Light Reactions, Chlorophyll
-Sources: NCERT Class 7 Science
-```
-
-**Follow-ups and history:**
+Follow-ups and history:
 - Questions are multi-turn: Backend sends the last 6 turns with each question
 - Conversations are saved so the student can return to them, and can delete any of them
-- A chat started inside a class is shared with that class's teacher by default (read-only, anonymised as e.g. "Student 7"). The student can switch a chat to **private** at any time, and private chats are never visible to teachers
+- A chat started inside a class is shared with that class's teacher by default (read-only, anonymised as e.g. "Student 7"). The student can switch a chat to private at any time, and private chats are never visible to teachers
 
-**If the question is outside the loaded curriculum:**
+If the question is outside the loaded curriculum:
 - The system says so and suggests nearby topics instead of guessing
 - The student can choose "Answer anyway from general knowledge", which is flagged as not grounded
 
-**What's Special:**
+What's Special:
 - Not a generic ChatGPT response
 - Grounded in curriculum and sources
 - Aware of student's level and language
 - Related concepts automatically surfaced
 
----
-
 ### Step 6: Generate Learning Resources (Optional)
 
-**Student sees options:**
-```
-Generate learning resources for this topic:
+Student sees options:
+The student chooses what to generate for the topic:
 
-□ 📝 Study Notes
-  Short summary with key points
+- Study notes: a short summary with key points
+- Quiz questions: practice questions with answers
+- Slide outline: a slide-by-slide summary
+- Explanation: an extended explanation with examples
 
-□ ❓ Quiz Questions  
-  Practice questions with answers
+The student then presses Generate, for example Generate notes.
 
-□ 🎨 Slide Outline
-  Slide-by-slide summary
+Student clicks "Generate Notes":
 
-□ 📚 Explanation
-  Extended explanation with examples
+System generates: Study notes in selected language, grounded in curriculum. The result is saved privately for the student, labelled AI-generated (not teacher-reviewed). If the Review Agent could not pass it, it is shown with a "may contain errors" warning and a Regenerate button
 
-[ Generate Notes ]
-```
-
-**Student clicks "Generate Notes":**
-
-System generates: Study notes in selected language, grounded in curriculum. The result is saved **privately** for the student, labelled AI-generated (not teacher-reviewed). If the Review Agent could not pass it, it is shown with a "may contain errors" warning and a Regenerate button
-
-**Key principle:**
+Key principle:
 > Additional content is generated intentionally by the learner, 
 > rather than being forced into every learning experience.
 
----
-
 ### Step 7: Continue Exploring
 
-**Student can:**
-- 🔄 Click "Related Concepts" to explore connections
-- ❓ Ask follow-up questions
-- 📝 Generate additional resources
-- 📚 Move to next concept in chapter
-- 🔍 Search different topics
-
----
+Student can:
+- Click "Related Concepts" to explore connections
+- Ask follow-up questions
+- Generate additional resources
+- Move to next concept in chapter
+- Search different topics
 
 ## Learning Pathways (Examples)
 
 ### Self-Guided Exploration
-```
-Student interested in photosynthesis
-    ↓
-Explores: Photosynthesis (Class 7 Science)
-    ↓
-Sees prerequisite: "Plant Cells"
-    ↓
-Clicks: Plant Cells → learns
-    ↓
-Back to: Photosynthesis (now understands better)
-    ↓
-Sees related: Respiration (in animals)
-    ↓
-Explores: Cellular Respiration (Biology)
-    ↓
-Self-directed learning through connections
-```
+1. Student interested in photosynthesis
+2. Explores: Photosynthesis (Class 7 Science)
+3. Sees prerequisite: "Plant Cells"
+4. Clicks: Plant Cells → learns
+5. Back to: Photosynthesis (now understands better)
+6. Sees related: Respiration (in animals)
+7. Explores: Cellular Respiration (Biology)
+8. Self-directed learning through connections
 
 ### Need-Based Search
-```
-Student confused: "What's chlorophyll?"
-    ↓
-Search: Chlorophyll
-    ↓
-Gets explanation with:
-  - Definition and role
-  - How it relates to photosynthesis
-  - Why it's green
-  - Related concepts
-    ↓
-Ask: "Does animal have chlorophyll?"
-    ↓
-System explains: Only plants/algae
-    ↓
-Learns
-```
+1. Student confused: "What's chlorophyll?"
+2. Search: Chlorophyll
+3. Gets explanation with:
+   - Definition and role
+   - How it relates to photosynthesis
+   - Why it's green
+   - Related concepts
+4. Ask: "Does animal have chlorophyll?"
+5. System explains: Only plants/algae
+6. Learns
 
 ### Assessment Prep
-```
-Student: "Exam next week on photosynthesis"
-    ↓
-Generates: Study notes + Practice quiz
-    ↓
-Reviews with AI assistant
-    ↓
-Asks clarifying questions
-    ↓
-Generates: Slide outline and summaries
-    ↓
-Ready for exam
-```
-
----
+1. Student: "Exam next week on photosynthesis"
+2. Generates: Study notes + Practice quiz
+3. Reviews with AI assistant
+4. Asks clarifying questions
+5. Generates: Slide outline and summaries
+6. Ready for exam
 
 ## Key Features
 
 | Feature | Benefit |
 |---------|---------|
-| **Curriculum-grounded** | Content is relevant and appropriate |
-| **Prerequisite awareness** | Student knows what to learn first |
-| **Connection-oriented** | Sees how concepts relate |
-| **Multilingual** | Learns in comfortable language |
-| **Source visibility** | Knows where information comes from |
-| **Optional generation** | Can request deeper resources |
-| **Self-paced** | No time pressure, explore as needed |
-| **Accessible** | Designed for low-resource learners (needs an internet connection) |
-
----
+| Curriculum-grounded | Content is relevant and appropriate |
+| Prerequisite awareness | Student knows what to learn first |
+| Connection-oriented | Sees how concepts relate |
+| Multilingual | Learns in comfortable language |
+| Source visibility | Knows where information comes from |
+| Optional generation | Can request deeper resources |
+| Self-paced | No time pressure, explore as needed |
+| Accessible | Designed for low-resource learners (needs an internet connection) |
 
 ## Badges & Status Indicators
 
 As student learns, they see:
 
 ```
-✅ Photosynthesis (Completed)
+Photosynthesis (completed)
 ○ Respiration (In Progress)
 ○ Nutrition in Plants (Not Started)
-🔗 Cross-Subject: Energy Transfer (Suggested)
+ Cross-Subject: Energy Transfer (Suggested)
 ```
 
 (Post-MVP)
-
----
 
 ## Impact for Underserved Learners
 
@@ -396,31 +231,27 @@ As student learns, they see:
 - Expensive or unavailable tutoring
 
 ### Mosaic Solution
-- ✅ Free quality learning in regional language
-- ✅ Curriculum-aligned (not random content)
-- ✅ Connected to prerequisites and broader knowledge
-- ✅ Always available (24/7, no tutoring costs)
-
----
+- Free quality learning in regional language
+- Curriculum-aligned (not random content)
+- Connected to prerequisites and broader knowledge
+- Always available (24/7, no tutoring costs)
 
 <div align="center">
 
-**The result:**
+The result:
 Students explore, understand connections, 
 and learn independently in their preferred language.
 
-**Time to learn a concept:**
+Time to learn a concept:
 Typically 5-20 minutes depending on depth.
 
-**Empowerment:**
+Empowerment:
 Learners see how knowledge fits together.
 
 </div>
 
----
-
 <div align="center">
 
-See also: **TEACHER-ASSISTED-WORKFLOW.md** for classroom integration path
+See also: TEACHER-ASSISTED-WORKFLOW.md for classroom integration path
 
 </div>

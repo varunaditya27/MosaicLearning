@@ -1,8 +1,8 @@
 <div align="center">
 
-# BACKEND API SERVICE
+# Backend API
 
-**FastAPI Server • User Interactions • Orchestration**
+The primary HTTP interface: users, content, jobs and the teacher's review.
 
 </div>
 
@@ -12,58 +12,37 @@ The Backend API Service is the primary HTTP interface for the Mosaic platform. I
 user authentication, content management, job orchestration, and coordinates between frontend, 
 AI Service, and Transcription Service.
 
----
-
 ## Purpose
 
-**Who uses it?** Frontend application and internal services  
-**What it does?** User management, content storage and versioning, job orchestration, teacher review workflow  
-**Why separate?** Clear separation between user-facing API and AI processing  
-
----
+Who uses it? Frontend application and internal services  
+What it does? User management, content storage and versioning, job orchestration, teacher review workflow  
+Why separate? Clear separation between user-facing API and AI processing  
 
 ## Architecture
 
-```mermaid
-graph LR
-    FE["Frontend<br/>Next.js"]
-    BE["Backend API<br/>FastAPI"]
-    
-    AI["AI Service"]
-    TR["Transcription Service"]
-    
-    PG["PostgreSQL"]
-    
-    FE -->|HTTP + SSE| BE
-    BE -->|HTTP| AI
-    BE -->|HTTP| TR
-    
-    BE -->|Read/Write| PG
-```
+<p align="center"><img src="diagrams/backend-api.svg" alt="The frontend calls the backend over HTTP and server-sent events. The backend calls the AI service and the transcription service, and reads and writes PostgreSQL." width="100%"></p>
 
-Backend does **not** access Neo4j or ChromaDB. All curriculum queries go through the AI service.
+Backend does not access Neo4j or ChromaDB. All curriculum queries go through the AI service.
 
-**Responsibilities:**
-- ✅ User authentication (JWT in httpOnly cookies; same-origin via the Next.js proxy)
-- ✅ Learning context management
-- ✅ Content storage and versioning
-- ✅ Job orchestration (Postgres `jobs` table + in-process tasks), SSE streaming, cancellation, idempotency
-- ✅ Teacher review workflow
-- ✅ Curriculum queries (proxied to AI service)
-- ✅ Class management (class codes)
-- ✅ Student Q&A conversations (history, class/private visibility)
-- ✅ Content approval and publishing
-- ✅ Integration with AI Service
-- ✅ Integration with Transcription Service
-
----
+Responsibilities
+- User authentication (JWT in httpOnly cookies; same-origin via the Next.js proxy)
+- Learning context management
+- Content storage and versioning
+- Job orchestration (Postgres `jobs` table + in-process tasks), SSE streaming, cancellation, idempotency
+- Teacher review workflow
+- Curriculum queries (proxied to AI service)
+- Class management (class codes)
+- Student Q&A conversations (history, class/private visibility)
+- Content approval and publishing
+- Integration with AI Service
+- Integration with Transcription Service
 
 ## API Summary
 
 > `contracts/openapi/backend.yaml` is the authority (53 operations). This is a map of it. Conventions and
 > decisions: `contracts/README.md`, `contracts/DECISIONS.md`.
 
-**Cross-cutting:** cookie auth (`mosaic_session`), `X-Requested-With: mosaic` on every state-changing request,
+Cross-cutting: cookie auth (`mosaic_session`), `X-Requested-With: mosaic` on every state-changing request,
 cursor pagination `{items, next_cursor}`, `Idempotency-Key` on job-creating POSTs, errors as problem+json with a stable `code`.
 
 ### Auth and account
@@ -159,8 +138,6 @@ Backend sends the AI service the last 6 messages. Chats started in a class are s
 GET /api/v1/health
 ```
 
----
-
 ## Quick Start
 
 ### Local Setup
@@ -184,11 +161,9 @@ docker-compose up backend
 # Runs on http://localhost:8000 (the only service compose publishes besides the frontend)
 ```
 
----
-
 ## Database Schema
 
-**Key Tables:**
+Key Tables
 
 | Table | Purpose |
 |-------|---------|
@@ -207,13 +182,11 @@ docker-compose up backend
 | `classes` | Teacher classes with join codes |
 | `class_members` | Student membership in classes |
 
-**Versioning Pattern:** All content changes create new versions. Teachers can see full history.
+Versioning Pattern: All content changes create new versions. Teachers can see full history.
 
 The file layout of `backend/` is in `docs/DIRECTORY-STRUCTURE.md` Section 4.
 
 Full column-level schema is owned by Member A and will live next to the Alembic migrations (`backend/`).
-
----
 
 ## Key Patterns
 
@@ -242,22 +215,18 @@ Full column-level schema is owned by Member A and will live next to the Alembic 
 3. AI Service queries Neo4j/ChromaDB and generates a grounded response
 4. Backend maps the AI service's stage events to its own SSE progress events and stores the result
 
----
-
 ## Technology Stack
 
-- **Framework**: FastAPI
-- **Language**: Python 3.11+
-- **ORM**: SQLAlchemy
-- **Database**: PostgreSQL
-- **Server**: Uvicorn
-- **Async**: Native FastAPI async/await
-
----
+- Framework: FastAPI
+- Language: Python 3.11+
+- ORM: SQLAlchemy
+- Database: PostgreSQL
+- Server: Uvicorn
+- Async: Native FastAPI async/await
 
 ## Development Setup
 
-**Environment Variables:**
+Environment Variables
 ```
 DATABASE_URL=postgresql://...
 STORAGE_PATH=/storage
@@ -268,28 +237,26 @@ JWT_ALGORITHM=HS256
 JWT_EXPIRATION_HOURS=24
 ```
 
-**Database Initialization:**
+Database Initialization
 ```bash
 alembic upgrade head
 ```
 
-**Running Tests:**
+Running Tests
 ```bash
 pytest
 ```
 
----
-
 ## Deployment
 
-**Docker:**
+Docker
 ```dockerfile
 FROM python:3.11-slim
 # ... build steps ...
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-**Environment** (docker-compose.yml):
+Environment (docker-compose.yml):
 ```yaml
 backend:
   environment:
@@ -297,8 +264,6 @@ backend:
     STORAGE_PATH: /storage
     AI_SERVICE_URL: http://ai-service:8001
 ```
-
----
 
 ## Integration Points
 
@@ -316,11 +281,9 @@ backend:
 - All user, content, and review data
 - Full versioning and audit trail
 
----
-
 ## For Backend Developers
 
-**Phase 1:**
+Phase 1
 - [ ] FastAPI project scaffold
 - [ ] PostgreSQL schema + migrations
 - [ ] User/auth endpoints
@@ -328,14 +291,14 @@ backend:
 - [ ] Class + join-code endpoints
 - [ ] Database connection pooling
 
-**Phase 2 :**
+Phase 2 
 - [ ] Content generation job endpoints
 - [ ] Job queue logic
 - [ ] SSE streaming setup
 - [ ] Calls to AI Service
 - [ ] Calls to Transcription Service
 
-**Phase 3 :**
+Phase 3 
 - [ ] Student conversations + visibility rules (class / private)
 - [ ] Lecture lifecycle (edit transcript, process, delete)
 - [ ] Teacher review endpoints
@@ -343,14 +306,12 @@ backend:
 - [ ] Publishing logic (class visibility)
 - [ ] Curriculum proxy to AI service (search, browse, context)
 
----
-
 <div align="center">
 
-## 📖 API Reference
+## API Reference
 
-**Interactive docs:** http://localhost:8000/docs (Swagger)
+Interactive docs: http://localhost:8000/docs (Swagger)
 
-**System context:** See `ARCHITECTURE.md`
+System context: See `ARCHITECTURE.md`
 
 </div>

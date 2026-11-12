@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="architecture-title architecture-desc">
+<title id="architecture-title">The Mosaic Learning services</title>
+<desc id="architecture-desc">The frontend talks to the backend. The backend calls the AI service and the transcription service and keeps its data in PostgreSQL. The AI service reads concepts from Neo4j and passages from ChromaDB.</desc>
+<defs><marker id="architecture-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#0d172f"/></marker></defs>
+<rect width="960" height="620" fill="#fbfbf5"/>
+<path d="M480 112 L480 184" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<path d="M600 220 L720 220" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<path d="M440 256 L440 284 Q440 292 432 292 L288 292 Q280 292 280 300 L280 328" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<path d="M520 256 L520 284 Q520 292 528 292 L672 292 Q680 292 680 300 L680 328" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<path d="M240 400 L240 428 Q240 436 232 436 L148 436 Q140 436 140 444 L140 472" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<path d="M320 400 L320 428 Q320 436 328 436 L392 436 Q400 436 400 444 L400 472" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<rect x="503" y="138" width="86" height="20" rx="3" fill="#fbfbf5"/>
+<text x="546" y="152" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">REST + SSE</text>
+<rect x="610" y="188" width="100" height="20" rx="3" fill="#fbfbf5"/>
+<text x="660" y="202" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">READ / WRITE</text>
+<rect x="338" y="260" width="44" height="20" rx="3" fill="#fbfbf5"/>
+<text x="360" y="274" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">REST</text>
+<rect x="578" y="260" width="44" height="20" rx="3" fill="#fbfbf5"/>
+<text x="600" y="274" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">REST</text>
+<rect x="164.5" y="404" width="51" height="20" rx="3" fill="#fbfbf5"/>
+<text x="190" y="418" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">QUERY</text>
+<rect x="324" y="404" width="72" height="20" rx="3" fill="#fbfbf5"/>
+<text x="360" y="418" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">RETRIEVE</text>
+<rect x="360" y="40" width="240" height="72" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="480" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Frontend</text>
+<text x="480" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Next.js</text>
+<rect x="360" y="184" width="240" height="72" rx="8" fill="#cfdcf7" stroke="#d9453f" stroke-width="3"/>
+<text x="480" y="212" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Backend API</text>
+<text x="480" y="230" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">FastAPI</text>
+<rect x="720" y="184" width="200" height="72" rx="8" fill="#fff2b3" stroke="#0d172f" stroke-width="1.5"/>
+<text x="820" y="212" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">PostgreSQL</text>
+<text x="820" y="230" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">users, classes, jobs</text>
+<rect x="160" y="328" width="240" height="72" rx="8" fill="#cfdcf7" stroke="#0d172f" stroke-width="1.5"/>
+<text x="280" y="356" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">AI service</text>
+<text x="280" y="374" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">FastAPI, agents and retrieval</text>
+<rect x="560" y="328" width="240" height="72" rx="8" fill="#cfdcf7" stroke="#0d172f" stroke-width="1.5"/>
+<text x="680" y="356" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Transcription service</text>
+<text x="680" y="374" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">FastAPI, speech to text</text>
+<rect x="40" y="472" width="200" height="72" rx="8" fill="#fff2b3" stroke="#0d172f" stroke-width="1.5"/>
+<text x="140" y="500" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Neo4j</text>
+<text x="140" y="518" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">curriculum concepts</text>
+<rect x="300" y="472" width="200" height="72" rx="8" fill="#fff2b3" stroke="#0d172f" stroke-width="1.5"/>
+<text x="400" y="500" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">ChromaDB</text>
+<text x="400" y="518" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">source passages</text>
+<line x1="40" y1="564" x2="920" y2="564" stroke="#c9cfdb"/>
+<rect x="40" y="574" width="16" height="16" rx="4" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="64" y="587" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Person or screen</text>
+<rect x="208" y="574" width="16" height="16" rx="4" fill="#cfdcf7" stroke="#0d172f" stroke-width="1.5"/>
+<text x="232" y="587" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Service</text>
+<rect x="313" y="574" width="16" height="16" rx="4" fill="#fff2b3" stroke="#0d172f" stroke-width="1.5"/>
+<text x="337" y="587" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Data store</text>
+<rect x="439" y="574" width="16" height="16" rx="4" fill="none" stroke="#d9453f" stroke-width="3"/>
+<text x="463" y="587" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">The service this page is about</text>
+</svg>

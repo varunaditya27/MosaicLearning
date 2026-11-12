@@ -1,7 +1,13 @@
-# RETRIEVAL INTERFACE (Member B <-> Member C)
+<div align="center">
+
+# Retrieval interface
+
+The only seam between the agents (Member B) and the data layer (Member C), inside the AI service.
+
+</div>
 
 The only seam between the agents (Member B) and the data layer (Member C), both inside the AI
-service. Agents **never** touch Neo4j or ChromaDB. Member C is the only code that does.
+service. Agents never touch Neo4j or ChromaDB. Member C is the only code that does.
 
 Frozen with the other contracts at the end of Phase 0. Python 3.11+, `async def` throughout.
 
@@ -79,24 +85,24 @@ class Retriever(Protocol):
 
 ## Rules
 
-1. **Empty means no match.** Both `find_concepts` and `passages` return `[]` when nothing is
+1. Empty means no match. Both `find_concepts` and `passages` return `[]` when nothing is
    relevant. The retriever applies its own relevance threshold, so anything it returns counts as
    relevant. Agents decide `grounded: false`, `declined: true` and the transcript-only fallback from
    an empty result, never from a score they interpret themselves.
-2. **Order and bounds.** Results are sorted by `score` descending and never exceed `k`.
-3. **Passage text never leaves the AI service.** `Passage.text` feeds prompts only. Only citation
+2. Order and bounds. Results are sorted by `score` descending and never exceed `k`.
+3. Passage text never leaves the AI service. `Passage.text` feeds prompts only. Only citation
    references (`source_id`, `title`, `chapter`, `page_range`, `chunk_id`) appear in API responses.
-4. **Multilingual input.** Queries arrive in `en`, `hi`, `kn`, `te` or `ta`. Source text is mostly
+4. Multilingual input. Queries arrive in `en`, `hi`, `kn`, `te` or `ta`. Source text is mostly
    English. Member C chooses the multilingual embedding model in Phase 1.
-5. **Errors.** Raise `ConceptNotFound` or `RetrievalError`. Never return partial data on failure.
-6. **No side effects.** The interface is read-only. Ingestion is a separate offline job owned by C.
-7. **Stable ids.** Concept ids are slugs that survive re-ingestion of the graph.
+5. Errors. Raise `ConceptNotFound` or `RetrievalError`. Never return partial data on failure.
+6. No side effects. The interface is read-only. Ingestion is a separate offline job owned by C.
+7. Stable ids. Concept ids are slugs that survive re-ingestion of the graph.
 
 ## Implementations
 
 | Class | Owner | Phase | Notes |
 |-------|-------|-------|-------|
-| `FixtureRetriever` | C | early Phase 1 | Hand-written data for **one** chapter (photosynthesis, Class 7 Science). Lets B build and test every agent. No Neo4j or ChromaDB needed |
+| `FixtureRetriever` | C | early Phase 1 | Hand-written data for one chapter (photosynthesis, Class 7 Science). Lets B build and test every agent. No Neo4j or ChromaDB needed |
 | `Neo4jChromaRetriever` | C | Phase 2 | The real implementation, behind the same interface. B changes nothing |
 
 Agents receive a `Retriever` by constructor injection (`CurriculumAgent(retriever)`), so swapping
