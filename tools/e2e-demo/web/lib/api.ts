@@ -195,7 +195,8 @@ export function problemMessage(p: Problem): string {
     case "network":
       return "Cannot reach the demo bridge. Is it running on port 8090?";
     case "upstream_unavailable":
-      return "An upstream service is not reachable or still loading. Check that it is running.";
+      // Prefer the service's own explanation (e.g. "The LLM provider kept failing; try again later.").
+      return p.detail ?? "An upstream service is not reachable or still loading. Check that it is running.";
     case "payload_too_large":
       return p.detail ?? "That is too large.";
     case "unsupported_media_type":

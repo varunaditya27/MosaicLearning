@@ -50,6 +50,20 @@ cd content-engine
 .venv/bin/uvicorn app.main:app --port 8000
 ```
 
+On macOS the engine needs Pango for the slide PDFs (`brew install pango cairo`). If it then fails with
+"cannot load library 'libgobject-2.0-0'", Python is not finding Homebrew's libraries. Start it with:
+
+```bash
+DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib .venv/bin/uvicorn app.main:app --port 8000
+```
+
+`LLM_PROVIDER=mock` gives canned content without an API key. It is enough to check the wiring, but the text
+will not match your lecture. The animation and narrated-video formats also need manim, whose `pycairo`
+build needs `brew install pkg-config`. Narrated video also needs the Kokoro voice files in
+`content-engine/models/`, which is git-ignored. The download commands are in `content-engine/README.md`, and
+the checksums are pinned in `content-engine/Dockerfile`. When they are found, the engine's `/api/v1/health`
+shows `"kokoro_files": true`.
+
 **3. Bridge:**
 
 ```bash
