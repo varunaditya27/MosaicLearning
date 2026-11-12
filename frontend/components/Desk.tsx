@@ -156,7 +156,6 @@ export function Desk() {
           </Link>
           <p className="byline">See how it all fits together.</p>
         </div>
-        <div className="container"><hr className="rule--double" /></div>
       </header>
 
       <main className="container layout">

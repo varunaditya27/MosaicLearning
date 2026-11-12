@@ -79,7 +79,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
         <label htmlFor={`${uid}-transcript`}>Lecture transcript</label>
         <textarea
           id={`${uid}-transcript`}
-          rows={5}
+          rows={4}
           value={transcript}
           disabled={busy}
           onChange={(e) => setTranscript(e.target.value)}
@@ -128,13 +128,12 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
           />
           {message("subject")}
         </div>
-      </div>
-
-      <div className="field">
-        <label htmlFor={`${uid}-language`}>Language</label>
-        <select id={`${uid}-language`} value={language} disabled={busy} onChange={(e) => changeLanguage(e.target.value as Language)}>
-          {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-        </select>
+        <div className="field">
+          <label htmlFor={`${uid}-language`}>Language</label>
+          <select id={`${uid}-language`} value={language} disabled={busy} onChange={(e) => changeLanguage(e.target.value as Language)}>
+            {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
+        </div>
       </div>
 
       <fieldset className="field choices" id={`${uid}-formats`} tabIndex={-1} disabled={busy}>
