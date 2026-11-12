@@ -1,0 +1,172 @@
+from __future__ import annotations
+
+import asyncio
+import copy
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import config, jobs
+from app.generate.models import ScenePlan
+from app.jobs import JobManager
+from app.llm.mock import MockClient, _REPLIES
+from app.render.tts import Narrator
+from app.schemas import JobRequest
+from tests.conftest import Scripted
+
+BODY = {"transcript_text": "A fictional lecture about water.", "grade": 6, "subject": "science",
+        "output_language": "en", "formats": ["notes", "quiz"]}
+
+
+async def fake_render(plan: ScenePlan, narrator, work: Path, settings, on_stage) -> dict:
+    work.mkdir(parents=True, exist_ok=True)
+    out = {"scenes": [{"heading": s.heading, "narration": s.narration} for s in plan.scenes],
+           "duration_seconds": 1.0, "animation": work / "animation.mp4"}
+    out["animation"].write_bytes(b"x")
+    if narrator:
+        out["narrated_video"] = work / "narrated_video.mp4"
+        out["narrated_video"].write_bytes(b"y")
+    return out
+
+
+@pytest.fixture
+def client(monkeypatch, tmp_path):
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("MAX_TRANSCRIPT_CHARS", "500")
+    config.get_settings.cache_clear()
+    monkeypatch.setattr(jobs, "render_video", fake_render)
+    monkeypatch.setattr(Narrator, "missing_files", lambda self: [])
+    from app.main import create_app
+    with TestClient(create_app()) as c:
+        yield c
+    config.get_settings.cache_clear()
+
+
+def wait(client, job_id, timeout=10):
+    end = time.time() + timeout
+    while time.time() < end:
+        view = client.get(f"/api/v1/jobs/{job_id}").json()
+        if view["status"] in ("completed", "failed", "cancelled"):
+            return view
+        time.sleep(0.05)
+    raise AssertionError("job did not finish")
+
+
+def test_health(client):
+    r = client.get("/api/v1/health")
+    assert r.status_code == 200 and r.json()["llm_provider"] == "mock"
+
+
+def test_happy_path_keeps_requested_order(client):
+    r = client.post("/api/v1/jobs", json={**BODY, "formats": ["quiz", "slides", "notes", "explanation"]})
+    assert r.status_code == 202 and r.headers["location"].endswith(r.json()["job_id"])
+    view = wait(client, r.json()["job_id"])
+    assert view["status"] == "completed"
+    mats = view["result"]["materials"]
+    assert [m["format"] for m in mats] == ["quiz", "slides", "notes", "explanation"]
+    assert all(m["grounded"] is False and m["citations"] == [] and m["concept_ids"] == [] for m in mats)
+    assert set(mats[0]["review"]) == {"passed", "scores", "issues", "attempts"}
+
+
+def test_video_formats_and_file_download(client):
+    r = client.post("/api/v1/jobs", json={**BODY, "formats": ["animation", "narrated_video"]})
+    jid = r.json()["job_id"]
+    view = wait(client, jid)
+    assert view["status"] == "completed"
+    urls = [m["body"]["video_url"] for m in view["result"]["materials"]]
+    assert urls == [f"/api/v1/jobs/{jid}/files/animation.mp4", f"/api/v1/jobs/{jid}/files/narrated_video.mp4"]
+    assert client.get(urls[1]).content == b"y"
+    assert client.get(f"/api/v1/jobs/{jid}/files/..%2Fsecret").status_code == 404
+    assert client.get(f"/api/v1/jobs/{jid}/files/other.mp4").status_code == 404
+
+
+@pytest.mark.parametrize("patch,field", [
+    ({"grade": 13}, "/grade"), ({"subject": "Bad Subject"}, "/subject"), ({"formats": []}, "/formats"),
+    ({"formats": ["notes", "notes"]}, "/"), ({"transcript_text": "   "}, "/"), ({"extra": 1}, "/extra"),
+    ({"output_language": "hi", "formats": ["animation"]}, "/"), ({"formats": ["poem"]}, "/formats/0"),
+])
+def test_bad_requests_are_400_problem_json(client, patch, field):
+    r = client.post("/api/v1/jobs", json={**BODY, **patch})
+    assert r.status_code == 400 and r.headers["content-type"].startswith("application/problem+json")
+    body = r.json()
+    assert body["code"] == "validation_failed" and body["retryable"] is False
+    assert field in [e["field"] for e in body["errors"]]
+    assert "fictional lecture" not in r.text  # the transcript is never echoed back
+
+
+def test_malformed_json_is_400(client):
+    r = client.post("/api/v1/jobs", content=b"{nope", headers={"content-type": "application/json"})
+    assert r.status_code == 400 and r.json()["code"] == "validation_failed"
+
+
+def test_oversize_transcript_is_413(client):
+    r = client.post("/api/v1/jobs", json={**BODY, "transcript_text": "x" * 501})
+    assert r.status_code == 413 and r.json()["code"] == "payload_too_large"
+
+
+def test_unknown_job_and_route_are_404_problems(client):
+    for url in ("/api/v1/jobs/nope", "/api/v1/nothing"):
+        r = client.get(url)
+        assert r.status_code == 404 and r.json()["code"] == "not_found"
+
+
+def test_delete_discards_a_finished_job(client):
+    jid = client.post("/api/v1/jobs", json=BODY).json()["job_id"]
+    wait(client, jid)
+    assert client.delete(f"/api/v1/jobs/{jid}").status_code == 204
+    assert client.get(f"/api/v1/jobs/{jid}").status_code == 404
+
+
+async def test_cancel_before_the_task_starts(settings):
+    mgr = JobManager(settings, Scripted(), Narrator(Path("x"), Path("y"), "af_heart", 1.0))
+    await mgr.start()
+    job = mgr.submit(JobRequest(**BODY))
+    mgr.cancel_or_discard(job.id)  # no await in between: the task has not run yet
+    await asyncio.sleep(0.1)
+    assert job.status == "cancelled" and job.error["code"] == "job_cancelled"
+    await mgr.stop()
+
+
+async def test_cancel_while_running_stops_llm_work(settings):
+    class Hang(Scripted):
+        async def _complete(self, *a):
+            self.calls.append("x")
+            await asyncio.sleep(60)
+
+    llm = Hang()
+    mgr = JobManager(settings, llm, Narrator(Path("x"), Path("y"), "af_heart", 1.0))
+    await mgr.start()
+    job = mgr.submit(JobRequest(**BODY))
+    await asyncio.sleep(0.1)
+    assert job.status == "running"
+    mgr.cancel_or_discard(job.id)
+    await asyncio.sleep(0.1)
+    assert job.status == "cancelled" and job.task.done()
+    await mgr.stop()
+
+
+async def test_llm_failure_becomes_a_failed_job_with_problem(settings):
+    mgr = JobManager(settings, Scripted(["{}"] * 20, max_retries=1), Narrator(Path("x"), Path("y"), "a", 1.0))
+    await mgr.start()
+    job = mgr.submit(JobRequest(**{**BODY, "formats": ["notes"]}))
+    await job.task
+    assert job.status == "failed" and job.error["code"] == "generation_failed" and job.error["retryable"]
+    assert "transcript" not in str(job.error).lower()
+    await mgr.stop()
+
+
+async def test_unexpected_crash_is_internal_error_without_details(settings):
+    class Boom(MockClient):
+        async def _complete(self, *a):
+            raise KeyError("secret transcript text")
+
+    mgr = JobManager(settings, Boom(), Narrator(Path("x"), Path("y"), "a", 1.0))
+    await mgr.start()
+    job = mgr.submit(JobRequest(**{**BODY, "formats": ["notes"]}))
+    await job.task
+    assert job.error["code"] in ("internal_error", "generation_failed")
+    assert "secret transcript" not in str(job.error)
+    await mgr.stop()
