@@ -32,9 +32,9 @@ a:active { color: var(--color-ink); }
 .byline, .meta { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); line-height: 1.4; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); column-gap: var(--gap-columns); padding-block: var(--space-md) var(--space-2xl); align-items: start; }
-.desk { background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-lg); }
+.desk { background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: calc(var(--space-lg) + var(--space-xs)); }
 /* On wide, tall windows the form stays under the masthead while the results scroll. In a shorter window it scrolls with the page, so it never needs a scrollbar of its own. */
-@media (min-width: 60.01rem) and (min-height: 52rem) { .desk { position: sticky; top: calc(var(--masthead-h) + var(--space-md)); } }
+@media (min-width: 60.01rem) and (min-height: 60rem) { .desk { position: sticky; top: calc(var(--masthead-h) + var(--space-md)); } }
 .desk > h1 { font-size: var(--text-xl); }
 .desk > * + * { margin-top: var(--space-md); }
 .desk .form { margin-top: var(--space-lg); }
@@ -42,7 +42,7 @@ a:active { color: var(--color-ink); }
 .edition > h2 { font-size: var(--text-section); }
 @media (max-width: 60rem) { .layout { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); } }
 
-.form { display: grid; gap: var(--space-md); }
+.form { display: grid; gap: var(--space-lg); }
 .field { display: grid; gap: var(--space-xs); border: 0; padding: 0; margin: 0; min-width: 0; }
 .field > label, legend { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); padding: 0; }
 .field-pair { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.4fr) minmax(0, 1.2fr); gap: var(--space-sm); }
