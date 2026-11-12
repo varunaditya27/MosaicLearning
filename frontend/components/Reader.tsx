@@ -4,6 +4,13 @@ import { Markdown } from "./Markdown";
 
 function ReviewPanel({ review }: { review: Review }) {
   const tries = `${review.attempts} ${review.attempts === 1 ? "try" : "tries"}`;
+  const issues = review.issues.length > 0 && (
+    <ul className="issues">
+      {review.issues.map((issue, i) => (
+        <li key={i}><strong>{CRITERIA[issue.criterion]}.</strong> {issue.message}</li>
+      ))}
+    </ul>
+  );
   return (
     <section className={`well review${review.passed ? "" : " review--flagged"}`} aria-label="Automatic check">
       <p className="review-line">
@@ -11,15 +18,10 @@ function ReviewPanel({ review }: { review: Review }) {
           ? "Passed the automatic check."
           : `Did not pass the automatic check after ${tries}. Read it carefully before using it.`}
       </p>
-      {review.issues.length > 0 && (
-        <ul className="issues">
-          {review.issues.map((issue, i) => (
-            <li key={i}><strong>{CRITERIA[issue.criterion]}.</strong> {issue.message}</li>
-          ))}
-        </ul>
-      )}
+      {!review.passed && issues}
       <details>
-        <summary>Scores</summary>
+        <summary>{review.passed && review.issues.length > 0 ? "Notes and scores" : "Scores"}</summary>
+        {review.passed && issues}
         <table className="scores">
           <thead><tr><th scope="col">Criterion</th><th scope="col" className="num">Score</th></tr></thead>
           <tbody>
@@ -102,6 +104,7 @@ function Content({ m }: { m: Material }) {
           <video className="video" key={m.body.video_url} controls preload="metadata" playsInline poster={m.body.poster_url} src={m.body.video_url}>
             Your browser cannot play this video. Use the download link below.
           </video>
+          {m.format === "animation" && <p className="meta">This video has no sound. The narrated video has the voice.</p>}
           <p><a href={m.body.video_url} download>Download the MP4</a></p>
           <h3 className="script-head">{m.format === "narrated_video" ? "Narration script" : "Text shown on screen"}</h3>
           <ol className="script">

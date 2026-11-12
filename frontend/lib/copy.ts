@@ -5,8 +5,8 @@ export const FORMATS: { id: Format; label: string; hint: string; video: boolean 
   { id: "quiz", label: "Quiz", hint: "", video: false },
   { id: "slides", label: "Slides", hint: "", video: false },
   { id: "explanation", label: "Explanation", hint: "Plain-language summary", video: false },
-  { id: "animation", label: "Animation", hint: "Silent video", video: true },
-  { id: "narrated_video", label: "Narrated video", hint: "Video with a voice", video: true },
+  { id: "animation", label: "Silent animation", hint: "No voice-over", video: true },
+  { id: "narrated_video", label: "Narrated video", hint: "With a voice-over", video: true },
 ];
 
 export const LABEL: Record<Format, string> = Object.fromEntries(FORMATS.map((f) => [f.id, f.label])) as Record<Format, string>;

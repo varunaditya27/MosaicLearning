@@ -12,7 +12,7 @@ function fact(m: Material): string {
     case "notes": return count(m.body.sections.length, "section", "sections");
     case "quiz": return count(m.body.questions.length, "question", "questions");
     case "slides": return count(m.body.slides.length, "slide", "slides");
-    default: return `${Math.round(m.body.duration_seconds)} seconds, ${count(m.body.scenes.length, "scene", "scenes")}`;
+    default: return `${Math.round(m.body.duration_seconds)} seconds, ${m.format === "narrated_video" ? "with voice" : "no sound"}`;
   }
 }
 
