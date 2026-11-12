@@ -51,15 +51,20 @@ Set `LLM_PROVIDER` in `.env` to `gemini`, `groq` or `mock`. There is no default 
 
 Both providers are asked for schema-constrained JSON, and every reply is validated again with pydantic. Invalid replies are retried with the error fed back; rate limits and 5xx errors are retried with backoff (`Retry-After` is honoured). Wrong keys and model names fail at once with a message that names the setting to fix.
 
-Recommended: `gemini` with `GEMINI_MODEL=gemini-3.1-flash-lite`.
+Recommended: `gemini` with `GEMINI_MODEL=gemini-3.6-flash`. Every Gemini flash model on the tested key has the same limits (1,048,576 input tokens, 65,536 output tokens), so the choice is about quality and reliability, not context size.
 
-| Measured on 12 Nov 2026, 527-word fictional classroom conversation, all six outputs | Time | Notes |
+| Video plan for 3 fictional lectures, measured 12 Nov 2026 | Time per plan | Notes |
 |---|---|---|
-| Gemini `gemini-3.1-flash-lite` | 63 to 72 s | every output passed review on the first try |
-| Groq `openai/gpt-oss-120b`, free plan | 193 s | 11 waits on rate limits; richer quiz, stricter review |
+| `gemini-3.6-flash` | 26 to 36 s | all 3 valid, at most 1 retry, fullest narration (291 to 419 words), chose subject scenes every time |
+| `gemini-3.5-flash-lite` | 9 to 15 s | all 3 valid, terse narration |
+| `gemini-3.1-flash-lite` | 13 to 179 s | all 3 valid, one plan needed 14 retries |
+| `gemini-3.5-flash` | 61 s, 174 s, one timeout | unreliable on this key |
+| `gemini-3.7-flash`, `gemini-3.8-flash` | not usable | 503 (high demand) or timeout when tested |
+
+Pro and 4.x models returned 429 (quota) on the tested key and the 2.5 models returned 404 (retired for new users). Availability changes: re-check with the model list call before switching.
 
 - Groq's free plan allows 8,000 tokens per minute and 200,000 per day for this model ([Groq rate limits](https://console.groq.com/docs/rate-limits)), so it suits short transcripts and occasional use. Set `LLM_CONCURRENCY=1` on that plan.
-- Gemini limits are per project and are not published for these models; check [AI Studio](https://aistudio.google.com/rate-limit). On the tested key the 2.5 models returned 404, the Pro and 4.x models returned 429, and 3.7, 3.8 and 3.5 flash returned 503 or timed out. Pick the model from your own key's list.
+- Gemini limits are per project and are not published for these models; check [AI Studio](https://aistudio.google.com/rate-limit). Pick the model from your own key's list.
 - Transcripts longer than `DIGEST_ABOVE_CHARS` (12,000) are first condensed once into key points, and every later call uses those points. On a 5,100 character test this cut the text by 60% and kept every fact.
 
 ## Run with Docker (recommended)
