@@ -1,0 +1,171 @@
+"use client";
+
+import { useId, useRef, useState } from "react";
+import type { ApiError, Format, Health, JobRequest, Language } from "@/lib/api";
+import { FORMATS, LANGUAGES, errorMessage, slugify } from "@/lib/copy";
+
+const MAX_FILE_BYTES = 2_000_000;
+const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
+
+interface Props {
+  health: Health | null;
+  busy: boolean;
+  selected: Format[];
+  onSelect: (formats: Format[]) => void;
+  onSubmit: (request: JobRequest) => void;
+  serverError: ApiError | null;
+}
+
+export function RequestForm({ health, busy, selected, onSelect, onSubmit, serverError }: Props) {
+  const uid = useId();
+  const [transcript, setTranscript] = useState("");
+  const [grade, setGrade] = useState(6);
+  const [subject, setSubject] = useState("");
+  const [language, setLanguage] = useState<Language>("en");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const maxChars = health?.max_transcript_chars ?? 100_000;
+  const videoBlocked = language !== "en";
+  const narratorMissing = health !== null && !health.kokoro_files;
+  const isBlocked = (id: Format) =>
+    (id === "animation" || id === "narrated_video") && (videoBlocked || (id === "narrated_video" && narratorMissing));
+  const effective = selected.filter((f) => !isBlocked(f));
+
+  function changeLanguage(next: Language) {
+    setLanguage(next);
+    if (next !== "en") onSelect(selected.filter((f) => f !== "animation" && f !== "narrated_video"));
+  }
+
+  function toggle(id: Format, on: boolean) {
+    onSelect(FORMATS.map((f) => f.id).filter((f) => (f === id ? on : selected.includes(f))));
+  }
+
+  async function loadFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      setErrors((e) => ({ ...e, transcript: "That file is too large. Use a plain text file under 2 MB." }));
+      return;
+    }
+    const text = (await file.text()).trim();
+    setTranscript(text);
+    setErrors((e) => ({ ...e, transcript: "" }));
+  }
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const found: Record<string, string> = {};
+    if (!transcript.trim()) found.transcript = "Paste or load a transcript first.";
+    else if (transcript.length > maxChars) found.transcript = `The transcript is over the ${maxChars.toLocaleString("en-US")} character limit.`;
+    const slug = slugify(subject);
+    if (!slug) found.subject = "Enter the subject, for example science.";
+    if (effective.length === 0) found.formats = "Choose at least one item to create.";
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) {
+      document.getElementById(`${uid}-${first}`)?.focus();
+      return;
+    }
+    onSubmit({ transcript_text: transcript, grade, subject: slug, output_language: language, formats: effective });
+  }
+
+  const err = (key: string) => (errors[key] ? { "aria-invalid": true, "aria-describedby": `${uid}-${key}-err` } : {});
+  const message = (key: string) =>
+    errors[key] ? <p className="field-error" id={`${uid}-${key}-err`}>{errors[key]}</p> : null;
+
+  return (
+    <form className="form" onSubmit={submit} noValidate>
+      <div className="field">
+        <label htmlFor={`${uid}-transcript`}>Lecture transcript</label>
+        <textarea
+          id={`${uid}-transcript`}
+          rows={7}
+          value={transcript}
+          disabled={busy}
+          onChange={(e) => setTranscript(e.target.value)}
+          {...err("transcript")}
+        />
+        {message("transcript")}
+        <div className="field-row">
+          <span className="meta num">
+            {transcript.length.toLocaleString("en-US")} of {maxChars.toLocaleString("en-US")} characters
+          </span>
+          <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => fileInput.current?.click()}>
+            Upload text file
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".txt,text/plain"
+            className="visually-hidden"
+            tabIndex={-1}
+            aria-label="Transcript text file"
+            onChange={(e) => {
+              void loadFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="field-pair">
+        <div className="field">
+          <label htmlFor={`${uid}-grade`}>Grade</label>
+          <select id={`${uid}-grade`} value={grade} disabled={busy} onChange={(e) => setGrade(Number(e.target.value))}>
+            {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`${uid}-subject`}>Subject</label>
+          <input
+            id={`${uid}-subject`}
+            type="text"
+            value={subject}
+            disabled={busy}
+            placeholder="Science"
+            onChange={(e) => setSubject(e.target.value)}
+            {...err("subject")}
+          />
+          {message("subject")}
+        </div>
+      </div>
+
+      <div className="field">
+        <label htmlFor={`${uid}-language`}>Language</label>
+        <select id={`${uid}-language`} value={language} disabled={busy} onChange={(e) => changeLanguage(e.target.value as Language)}>
+          {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+        </select>
+      </div>
+
+      <fieldset className="field choices" id={`${uid}-formats`} tabIndex={-1} disabled={busy}>
+        <legend>Create</legend>
+        {FORMATS.map((f) => {
+          const blocked = isBlocked(f.id);
+          return (
+            <label key={f.id} className="choice">
+              <input
+                type="checkbox"
+                checked={selected.includes(f.id) && !blocked}
+                disabled={blocked}
+                onChange={(e) => toggle(f.id, e.target.checked)}
+              />
+              <span className="choice-text">
+                <span className="choice-name">{f.label}</span>
+                {f.hint && <span className="meta">{f.hint}</span>}
+              </span>
+            </label>
+          );
+        })}
+        {videoBlocked && <p className="meta">Video is English only.</p>}
+        {!videoBlocked && narratorMissing && <p className="meta">Narration is not set up on the server.</p>}
+        {message("formats")}
+      </fieldset>
+
+      {serverError && <p className="field-error" role="alert">{errorMessage(serverError)}</p>}
+
+      <button type="submit" className="btn btn--primary" disabled={busy}>
+        {busy ? "Working" : "Create"}
+      </button>
+    </form>
+  );
+}
