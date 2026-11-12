@@ -10,7 +10,7 @@ from app.jobs import JobManager
 from app.schemas import JobRequest
 
 router = APIRouter(prefix="/api/v1")
-_FILES = {"animation.mp4", "narrated_video.mp4"}
+_FILES = {"animation.mp4": "video/mp4", "narrated_video.mp4": "video/mp4", "poster.jpg": "image/jpeg"}
 
 
 def _manager(request: Request) -> JobManager:
@@ -22,7 +22,8 @@ async def health(request: Request) -> dict:
     m = _manager(request)
     return {"status": "ok", "llm_provider": m.settings.llm_provider,
             "ffmpeg": shutil.which("ffmpeg") is not None,
-            "kokoro_files": not m.narrator.missing_files()}
+            "kokoro_files": not m.narrator.missing_files(),
+            "max_transcript_chars": m.settings.max_transcript_chars}
 
 
 @router.post("/jobs", status_code=202)
@@ -50,4 +51,4 @@ async def get_file(job_id: str, name: str, request: Request) -> FileResponse:
     path = m.root / job.id / name
     if name not in _FILES or job.status != "completed" or not path.is_file():
         raise AppError(404, "not_found", "File not found")
-    return FileResponse(path, media_type="video/mp4")
+    return FileResponse(path, media_type=_FILES[name])

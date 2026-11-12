@@ -140,7 +140,8 @@ class JobManager:
                     else:
                         body = {"title": plan[0].title, "scenes": video["scenes"],
                                 "duration_seconds": video["duration_seconds"],
-                                "video_url": f"/api/v1/jobs/{job.id}/files/{fmt}.mp4"}
+                                "video_url": f"/api/v1/jobs/{job.id}/files/{fmt}.mp4",
+                                "poster_url": f"/api/v1/jobs/{job.id}/files/poster.jpg"}
                         materials.append(material(fmt, req.output_language, body, plan[1]))
                 job.result = {"materials": materials}
                 job.set(status="completed", stage="done")

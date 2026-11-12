@@ -20,7 +20,7 @@ A standalone FastAPI service that turns a lecture transcript into notes, a quiz,
 
 Each material carries a `review` block (scores, issues, attempts). A second LLM call scores every draft; if a score is below `REVIEW_PASS_SCORE` the draft is regenerated with the reviewer's issues, up to `MAX_REVIEW_ATTEMPTS`. After the last attempt the best draft is returned with `review.passed=false`.
 
-Video files are served from `GET /api/v1/jobs/{id}/files/{animation|narrated_video}.mp4` (supports Range requests). `DELETE /api/v1/jobs/{id}` cancels a running job or discards a finished one.
+Video files are served from `GET /api/v1/jobs/{id}/files/{animation|narrated_video}.mp4` and a `poster.jpg` frame (supports Range requests). `DELETE /api/v1/jobs/{id}` cancels a running job or discards a finished one.
 
 ## How the video is made
 
@@ -66,7 +66,7 @@ RUN_E2E=1 .venv/bin/python -m pytest -q       # adds one real Kokoro + Manim + f
 
 This app is standalone, so it does not edit `contracts/`. Where it differs:
 
-- `formats` also accepts `animation` and `narrated_video`; their `body` is `{title, scenes, duration_seconds, video_url}`.
+- `formats` also accepts `animation` and `narrated_video`; their `body` is `{title, scenes, duration_seconds, video_url, poster_url}`.
 - It is asynchronous (job id and polling) instead of an NDJSON stream.
 - There is no curriculum retrieval, so every material has `grounded=false`, empty `concept_ids` and `citations`.
 - `curriculum_alignment` is scored as fit to the stated grade and subject.

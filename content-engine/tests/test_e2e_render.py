@@ -28,6 +28,7 @@ async def test_real_render_is_in_sync(settings, tmp_path):
 
     result = await render_video(plan, narrator, tmp_path, settings, stage)
     assert result["animation"].stat().st_size > 10_000
+    assert result["poster"].read_bytes()[:3] == b"\xff\xd8\xff"  # a real JPEG
     video = probe(result["narrated_video"], "stream=duration")  # video then audio stream
     assert len(video) == 2 and abs(video[0] - video[1]) < 0.1
     assert abs(result["duration_seconds"] - video[0]) < 0.2

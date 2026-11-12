@@ -25,6 +25,8 @@ async def fake_render(plan: ScenePlan, narrator, work: Path, settings, on_stage)
     out = {"scenes": [{"heading": s.heading, "narration": s.narration} for s in plan.scenes],
            "duration_seconds": 1.0, "animation": work / "animation.mp4"}
     out["animation"].write_bytes(b"x")
+    out["poster"] = work / "poster.jpg"
+    out["poster"].write_bytes(b"p")
     if narrator:
         out["narrated_video"] = work / "narrated_video.mp4"
         out["narrated_video"].write_bytes(b"y")
@@ -58,6 +60,7 @@ def wait(client, job_id, timeout=10):
 def test_health(client):
     r = client.get("/api/v1/health")
     assert r.status_code == 200 and r.json()["llm_provider"] == "mock"
+    assert r.json()["max_transcript_chars"] == 500
 
 
 def test_happy_path_keeps_requested_order(client):
@@ -79,6 +82,10 @@ def test_video_formats_and_file_download(client):
     urls = [m["body"]["video_url"] for m in view["result"]["materials"]]
     assert urls == [f"/api/v1/jobs/{jid}/files/animation.mp4", f"/api/v1/jobs/{jid}/files/narrated_video.mp4"]
     assert client.get(urls[1]).content == b"y"
+    posters = {m["body"]["poster_url"] for m in view["result"]["materials"]}
+    assert posters == {f"/api/v1/jobs/{jid}/files/poster.jpg"}
+    poster = client.get(posters.pop())
+    assert poster.content == b"p" and poster.headers["content-type"] == "image/jpeg"
     assert client.get(f"/api/v1/jobs/{jid}/files/..%2Fsecret").status_code == 404
     assert client.get(f"/api/v1/jobs/{jid}/files/other.mp4").status_code == 404
 

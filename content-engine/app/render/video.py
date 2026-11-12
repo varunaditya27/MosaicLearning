@@ -90,7 +90,7 @@ async def _concat(parts: list[Path], out: Path) -> None:
 
 async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, settings: Settings,
                        on_stage) -> dict:
-    """Render the plan to work/animation.mp4 (silent) and, if a narrator is given, work/narrated_video.mp4.
+    """Render the plan to work/animation.mp4 (silent), work/poster.jpg and, if a narrator is given, work/narrated_video.mp4.
 
     Each scene lasts as long as its narration, so picture and voice stay in sync by construction.
     """
@@ -126,6 +126,10 @@ async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, s
     animation = work / "animation.mp4"
     await _concat(silent, animation)
     result["animation"] = animation
+    poster = work / "poster.jpg"  # first scene once fully drawn, just before its fade-out
+    await _ffmpeg(["-ss", f"{max(0.5, holds[0] - 0.6):.2f}", "-i", str(animation), "-frames:v", "1",
+                   "-update", "1", "-q:v", "3", str(poster)])
+    result["poster"] = poster
     result["duration_seconds"] = round(await _duration(animation), 2)
     if narrator:
         voiced: list[Path] = []
