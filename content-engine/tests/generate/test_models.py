@@ -220,7 +220,6 @@ def test_each_subject_scene_is_accepted(scene):
     {"kind": "circuit", "circuit": "parallel", "labels": ["Battery"]},
     {"kind": "wave", "wave": "longitudinal", "marks": ["crest"]},                                                   # only transverse waves have crests
     {"kind": "graph", "graph": "line", "a": 0.0, "b": 1.0, "points": []},                                          # a flat line is not a line graph
-    {"kind": "graph", "graph": "parabola", "a": 1.0, "b": 0.0, "points": [9.0]},                                   # x outside the drawn range
     {"kind": "rays", "rays": "reflection", "angle": 40, "marks": ["focus"]},                                       # no focus on a mirror
     {"kind": "solid", "solid": "cylinder", "labels": ["3 cm"], "caption": ""},                                      # a cylinder needs two measurements
     {"kind": "probability", "stage1": [{"name": "a", "chance": "1/2"}, {"name": "b", "chance": "1/3"}], "stage2": []},  # does not add up to 1
@@ -230,6 +229,19 @@ def test_each_subject_scene_is_accepted(scene):
 def test_each_subject_scene_rejects_what_cannot_be_repaired(scene):
     with pytest.raises(ValidationError):
         ScenePlan.model_validate(scene_at(1, scene))
+
+
+@pytest.mark.parametrize(("graph", "points", "expected"), [
+    ("line", [-6, -5, 5, 6], [-5, 5]),
+    ("parabola", [-5, -4, 4, 9], [-4, 4]),
+    ("sine", [-7, -6.5, 6.5, 7], [-6.5, 6.5]),
+    ("exponential", [-4, -3, 4, 5], [-3, 4]),
+    ("parabola", [9], []),
+    ("line", [-5, -2, 0, 2, 5], [-5, -2, 0]),
+])
+def test_graph_discards_out_of_range_and_extra_points(graph, points, expected):
+    scene = {"kind": "graph", "graph": graph, "a": 1.0, "b": 0.0, "points": points}
+    assert ScenePlan.model_validate(scene_at(1, scene)).scenes[1].points == expected
 
 
 def test_subject_scenes_repair_what_is_safe_to_repair():

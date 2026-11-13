@@ -8,7 +8,7 @@ from app.llm.base import Draft
 
 
 class SceneBase(Draft):
-    heading: str = Field(description="Scene title, at most 50 characters")
+    heading: str = Field(description="Title, up to 50 characters")
     narration: str = Field(description="What the narrator says, 1 to 4 plain sentences, 60 to 450 characters. It "
                                        "explains what the picture shows and must not repeat the words on screen")
 
