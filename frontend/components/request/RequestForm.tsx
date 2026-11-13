@@ -14,11 +14,17 @@ interface Props {
   onSelect: (formats: Format[]) => void;
   onSubmit: (request: JobRequest) => void;
   serverError: ApiError | null;
+  transcript: string;
+  onTranscriptChange: (text: string) => void;
+  lectureSelected: boolean;
+  onSaveTranscript: () => void;
+  savingTranscript: boolean;
+  transcriptMessage: string | null;
 }
 
-export function RequestForm({ health, busy, selected, onSelect, onSubmit, serverError }: Props) {
+export function RequestForm({ health, busy, selected, onSelect, onSubmit, serverError, transcript, onTranscriptChange,
+  lectureSelected, onSaveTranscript, savingTranscript, transcriptMessage }: Props) {
   const uid = useId();
-  const [transcript, setTranscript] = useState("");
   const [grade, setGrade] = useState(6);
   const [subject, setSubject] = useState("");
   const [language, setLanguage] = useState<Language>("en");
@@ -48,7 +54,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
       return;
     }
     const text = (await file.text()).trim();
-    setTranscript(text);
+    onTranscriptChange(text);
     setErrors((e) => ({ ...e, transcript: "" }));
   }
 
@@ -82,7 +88,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
           rows={8}
           value={transcript}
           disabled={busy}
-          onChange={(e) => setTranscript(e.target.value)}
+          onChange={(e) => onTranscriptChange(e.target.value)}
           {...err("transcript")}
         />
         {message("transcript")}
@@ -90,6 +96,8 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
           <span className="meta num">
             {transcript.length.toLocaleString("en-US")} of {maxChars.toLocaleString("en-US")} characters
           </span>
+          {lectureSelected && <button type="button" className="btn btn--secondary" disabled={busy || savingTranscript || !transcript.trim()}
+            onClick={onSaveTranscript}>{savingTranscript ? "Saving" : "Save transcript"}</button>}
           <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => fileInput.current?.click()}>
             Upload text file
           </button>
@@ -106,6 +114,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
             }}
           />
         </div>
+        {transcriptMessage && <p className="meta" role="status">{transcriptMessage}</p>}
       </div>
 
       <div className="field-pair">

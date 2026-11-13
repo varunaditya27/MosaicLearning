@@ -31,7 +31,7 @@ export function Edition({ run, selected }: { run: JobRunner; selected: Format[] 
       {!pollError && job?.status === "failed" && (
         <Notice message={job.error ? errorMessage(job.error) : "This could not be completed."}>
           {job.error?.retryable && run.lastRequest && (
-            <button type="button" className="btn btn--primary" disabled={run.submitting} onClick={() => void run.start(run.lastRequest!)}>
+            <button type="button" className="btn btn--primary" disabled={run.submitting} onClick={() => void run.start(run.lastRequest!, run.lastLecture)}>
               Try again
             </button>
           )}
@@ -47,6 +47,7 @@ export function Edition({ run, selected }: { run: JobRunner; selected: Format[] 
 
       {!pollError && current && (
         <>
+          {job?.results_save_failed && <Notice message="These results could not be saved with the recording. Download any files you need before leaving." />}
           <Board materials={materials} selected={current.format} onSelect={run.choose} />
           <Reader material={current} />
           <div className="actions edition-actions">

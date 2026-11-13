@@ -6,6 +6,7 @@ const engine = process.env.CONTENT_ENGINE_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   output: "standalone", // a small self-contained server for the Docker image
+  experimental: { proxyClientMaxBodySize: 202 * 1024 * 1024 },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${engine}/api/:path*` }];
   },

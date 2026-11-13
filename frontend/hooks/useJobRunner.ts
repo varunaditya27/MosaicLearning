@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  ApiError, createJob, deleteJob, getHealth, getJob,
+  ApiError, createJob, createLectureJob, deleteJob, getHealth, getJob, saveLectureTranscript,
   type Format, type Health, type Job, type JobRequest, type Problem,
 } from "@/lib/api";
 import { setUrl, urlParam } from "@/lib/url";
@@ -28,6 +28,7 @@ export function useJobRunner() {
   const [cancelling, setCancelling] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [lastRequest, setLastRequest] = useState<JobRequest | null>(null);
+  const [lastLecture, setLastLecture] = useState<string | null>(null);
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -68,22 +69,35 @@ export function useJobRunner() {
     };
   }, [jobId, pollKey]);
 
-  async function start(request: JobRequest) {
+  async function start(request: JobRequest, lectureId: string | null = null) {
     setSubmitting(true);
     setSubmitError(null);
     setLastRequest(request);
+    setLastLecture(lectureId);
     try {
-      const created = await createJob(request);
+      if (lectureId) await saveLectureTranscript(lectureId, request.transcript_text);
+      const created = lectureId ? await createLectureJob(lectureId, request) : await createJob(request);
       setJob(created);
       setJobId(created.job_id);
       setTab(null);
       setPollError(null);
       setUrl(created.job_id, null);
+      return created;
     } catch (e) {
       setSubmitError(asApiError(e));
+      return null;
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function resume(id: string) {
+    setJob(null);
+    setJobId(id);
+    setTab(null);
+    setPollError(null);
+    setUrl(id, null);
+    setPollKey((k) => k + 1);
   }
 
   function reset() {
@@ -134,8 +148,8 @@ export function useJobRunner() {
   const current = materials.find((m) => m.format === tab) ?? materials[0];
 
   return {
-    health, job, running, materials, current, submitting, submitError, pollError, cancelling, confirmDiscard, lastRequest,
-    setConfirmDiscard, start, reset, cancel, discard, choose, checkAgain,
+    health, job, running, materials, current, submitting, submitError, pollError, cancelling, confirmDiscard, lastRequest, lastLecture,
+    setConfirmDiscard, start, resume, reset, cancel, discard, choose, checkAgain,
   };
 }
 

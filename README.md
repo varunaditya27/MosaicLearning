@@ -65,9 +65,9 @@ The frontend talks only to the backend. The backend owns users, classes, jobs an
 
 ## Status
 
-Built and working now: the content engine and the web app. Paste a transcript at `/studio`, choose the outputs, and download the notes, quiz, slides (also as a PDF) and video. This covers the generation step of the teacher path, without accounts or review.
+Built now: the standalone web app, content engine and transcription service. At `/studio`, upload a recording or paste a transcript, review and edit the text, then choose notes, a quiz, slides, an explanation or video. Recordings, transcripts and lecture-linked results remain on this computer until deleted. Speaker labels are optional estimates. This standalone flow has no accounts, classes, curriculum retrieval or teacher publishing and is bound to localhost in Docker.
 
-Designed in full, not built yet: the backend (accounts, classes, jobs, review and publishing), the AI service (the agents, the curriculum map and textbook search), and the transcription service. Their interfaces are written down first in `contracts/`, so five people can build in parallel.
+Designed, not built yet: the planned backend (accounts, classes, review and publishing) and AI service (the agents, curriculum map and textbook search). Their future interfaces are described in `contracts/`; the current standalone flow uses the content engine's own API.
 
 The plan has five phases, each finished when its exit checks are met, not on a date:
 
@@ -81,15 +81,14 @@ The detail, and who owns each unit, is in [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT
 
 ### Run it
 
-To run the content engine and the web app:
+To run the web app and both services, configure the existing `content-engine/.env` for your chosen language-model provider. To use speaker detection or the Indian-language model, accept the model terms and put `HF_TOKEN` in a separate repository-root `.env` (never commit either file):
 
 ```bash
-cp content-engine/.env.example content-engine/.env   # add your Gemini API key
 mkdir -p exports
 docker compose up -d --build
 ```
 
-Then open `http://localhost:3100`.
+Then open `http://localhost:3100`. Audio stays local; creating materials can send the transcript to the configured AI provider. Use fictional recordings while the privacy and consent review remains open.
 
 The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`](AGENTS.md). Gemini is the language model for now, replacing Groq; the decision is in [`contracts/DECISIONS.md`](contracts/DECISIONS.md).
 

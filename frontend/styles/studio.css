@@ -1,11 +1,30 @@
 /* The tool's two columns: the request on the left, the results on the right. */
 .layout { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); column-gap: var(--gap-columns); padding-block: var(--space-md) var(--space-2xl); align-items: start; }
 .desk { background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: calc(var(--space-lg) + var(--space-xs)); }
-/* On wide, tall windows the form stays under the masthead while the results scroll. In a shorter window it scrolls with the page, so it never needs a scrollbar of its own. */
-@media (min-width: 60.01rem) and (min-height: 60rem) { .desk { position: sticky; top: calc(var(--masthead-h) + var(--space-md)); } }
+/* The recording controls make the form taller; pin it only when it fits comfortably. */
+@media (min-width: 60.01rem) and (min-height: 110rem) { .desk:not(:has(.lecture-input__status)) { position: sticky; top: calc(var(--masthead-h) + var(--space-md)); } }
 .desk > h1 { font-size: var(--text-xl); }
 .desk > * + * { margin-top: var(--space-md); }
 .desk .form { margin-top: var(--space-lg); }
+.lecture-input { display: grid; gap: var(--space-sm); padding: var(--space-md); border: 1.5px solid var(--color-muted); border-radius: var(--radius-stock); background: var(--color-paper-2); }
+.lecture-input__heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+.lecture-input__heading h2 { font-size: var(--text-sm); }
+.lecture-input__tile { width: 1.5rem; height: 1.5rem; border-radius: 7px; background: var(--color-accent); flex: none; }
+.lecture-input__upload { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-sm); }
+.lecture-input__speakers { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); }
+.lecture-input__speakers input { width: 1.1rem; height: 1.1rem; accent-color: var(--color-accent); }
+.lecture-input__status { display: grid; gap: var(--space-xs); border-top: 1px solid var(--color-muted); padding-top: var(--space-sm); }
+.lecture-input__status progress { width: 100%; accent-color: var(--color-accent); }
+.lecture-input__segments summary { cursor: pointer; font-weight: 600; font-size: var(--text-sm); }
+.lecture-input__segments ol { display: grid; gap: var(--space-xs); max-height: 14rem; overflow-y: auto; margin-block: var(--space-xs); padding: 0; list-style: none; }
+.lecture-input__segments li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-xs); font-size: var(--text-sm); }
+.lecture-confidence summary { cursor: pointer; font-size: var(--text-sm); font-weight: 600; }
+.lecture-confidence__chart { display: flex; align-items: end; gap: 4px; height: 6rem; margin-block: var(--space-xs); }
+.lecture-confidence__chart button { display: flex; align-items: end; flex: 1; height: 100%; min-width: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.lecture-confidence__chart button span { width: 100%; border-radius: 5px 5px 0 0; background: color-mix(in oklab, var(--color-accent) 55%, var(--color-card)); }
+.lecture-confidence__chart button[aria-pressed="true"] span, .lecture-confidence__chart button:hover span { background: var(--color-accent); }
+.lecture-confidence__chart button:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+@media (max-width: 30rem) { .lecture-input__upload { grid-template-columns: 1fr; } }
 .edition > * + * { margin-top: var(--space-md); }
 .edition > h2 { font-size: var(--text-section); }
 @media (max-width: 60rem) { .layout { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); } }

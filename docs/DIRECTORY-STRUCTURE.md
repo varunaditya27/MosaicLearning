@@ -8,7 +8,7 @@ Where every file goes: one layout, followed by everyone. Status: draft.
 
 The layout is derived from `docs/TEAM-SPLIT.md` (ownership) and the decisions in `contracts/DECISIONS.md`. Each owner reviews their own unit's section before it is binding. Tool and library choices that are not decided yet are marked as owner decides. If a rule here is wrong, say so; do not work around it (see `AGENTS.md`).
 
-Three units are planned and not created yet (`backend/`, `ai-service/` and `transcription-service/`). Two things exist today and sit beside them: `content-engine/`, a standalone service that generates study material and the explainer video, and the web app in `frontend/`. Their layouts are in `content-engine/README.md` and `frontend/README.md`.
+The planned `backend/` and `ai-service/` are not created yet. The current standalone flow consists of `content-engine/`, `transcription-service/` and the web app in `frontend/`; their layouts and current behavior are documented in their service READMEs and `docs/TRANSCRIPTION-SERVICE.md`.
 
 ## 1. Principles
 

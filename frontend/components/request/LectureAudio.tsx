@@ -1,0 +1,233 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ApiError, deleteLecture, getLecture, getLectureTranscript, getTranscriptionHealth, listLectures, uploadLecture,
+  type Language, type Lecture, type LectureTranscript,
+} from "@/lib/api";
+import { LANGUAGES } from "@/lib/copy";
+import { urlParam } from "@/lib/url";
+import { TranscriptConfidence } from "./TranscriptConfidence";
+
+interface Props {
+  disabled: boolean;
+  canChange: () => boolean;
+  onSelect: (lecture: Lecture | null) => void;
+  onUpdate: (lecture: Lecture) => void;
+  onReady: (lecture: Lecture, transcript: LectureTranscript) => void;
+  onViewJob: (jobId: string) => void;
+  refreshKey: number;
+  onUploadingChange: (uploading: boolean) => void;
+  onLoadingChange: (loading: boolean) => void;
+  currentJobId: string | null;
+}
+
+function message(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.code === "unsupported_media_type") return "Choose an mp3, m4a, wav, ogg, flac, or webm file.";
+    if (error.code === "payload_too_large") return "The audio file must be under 200 MB.";
+    return error.problem.detail || "Could not complete this request. Try again.";
+  }
+  return "Could not reach the service. Check that it is running.";
+}
+
+export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady, onViewJob, refreshKey, onUploadingChange, onLoadingChange, currentJobId }: Props) {
+  const [items, setItems] = useState<Lecture[]>([]);
+  const [selected, setSelected] = useState(() => urlParam("lecture") ?? "");
+  const [lecture, setLecture] = useState<Lecture | null>(null);
+  const [original, setOriginal] = useState<LectureTranscript["original"]>(null);
+  const [language, setLanguage] = useState<Language>("en");
+  const [title, setTitle] = useState("");
+  const [engine, setEngine] = useState("");
+  const [detectSpeakers, setDetectSpeakers] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [connected, setConnected] = useState<boolean | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const noisySegments = new Map(original?.metadata.noisy_segments?.map((item) => [item.segment_id, item.severity]) ?? []);
+
+  const refresh = useCallback(async () => {
+    try { setItems((await listLectures()).items); }
+    catch (e) { setError(message(e)); }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listLectures(controller.signal).then((result) => setItems(result.items), (e) => {
+      if (!controller.signal.aborted) setError(message(e));
+    });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const check = () => getTranscriptionHealth(controller.signal).then(
+      (health) => setConnected(health.available),
+      () => { if (!controller.signal.aborted) setConnected(false); },
+    );
+    void check();
+    const timer = setInterval(check, 30000);
+    return () => { controller.abort(); clearInterval(timer); };
+  }, []);
+
+  useEffect(() => {
+    if (!selected) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poll = async () => {
+      try {
+        const current = await getLecture(selected, controller.signal);
+        if (controller.signal.aborted) return;
+        setLecture(current);
+        onUpdate(current);
+        if (current.status === "transcribing") {
+          timer = setTimeout(poll, 1500);
+        } else if (current.status === "transcribed") {
+          onLoadingChange(true);
+          const transcript = await getLectureTranscript(selected, controller.signal);
+          if (controller.signal.aborted) return;
+          setOriginal(transcript.original);
+          onReady(current, transcript);
+          void refresh();
+        } else {
+          onLoadingChange(false);
+          void refresh();
+        }
+      } catch (e) {
+        if (!controller.signal.aborted) { setError(message(e)); onLoadingChange(false); }
+      }
+    };
+    void poll();
+    return () => { controller.abort(); if (timer) clearTimeout(timer); };
+  }, [selected, onUpdate, onReady, onLoadingChange, refresh, refreshKey]);
+
+  function select(id: string) {
+    const next = items.find((item) => item.id === id) ?? null;
+    if (!canChange()) return;
+    onSelect(next);
+    setError(null);
+    setConfirmDelete(false);
+    setCopied(false);
+    setOriginal(null);
+    setLecture(next);
+    setSelected(id);
+  }
+
+  async function upload(file: File) {
+    if (file.size > 200 * 1024 * 1024) { setError("The audio file must be under 200 MB."); return; }
+    setUploading(true);
+    onUploadingChange(true);
+    setError(null);
+    try {
+      const created = await uploadLecture(file, language, detectSpeakers, title.trim(), engine);
+      setItems((current) => [created, ...current]);
+      setLecture(created);
+      setOriginal(null);
+      setCopied(false);
+      onSelect(created);
+      setSelected(created.id);
+      setTitle("");
+    } catch (e) { setError(message(e)); }
+    finally { setUploading(false); onUploadingChange(false); }
+  }
+
+  async function remove() {
+    if (!lecture) return;
+    setDeleting(true);
+    try {
+      await deleteLecture(lecture.id);
+      setItems((current) => current.filter((item) => item.id !== lecture.id));
+      setSelected("");
+      setLecture(null);
+      setOriginal(null);
+      setConfirmDelete(false);
+      onSelect(null);
+    } catch (e) { setError(message(e)); }
+    finally { setDeleting(false); }
+  }
+
+  return (
+    <section className="lecture-input" aria-labelledby="audio-title">
+      <div className="lecture-input__heading">
+        <div><h2 id="audio-title">Start with a recording</h2><p className="meta">Or paste a transcript below.</p></div>
+        <span className="lecture-input__tile" aria-hidden="true" />
+      </div>
+      {connected !== null && <p className="meta" role="status">Transcription service {connected ? "connected" : "unavailable"}.</p>}
+      <div className="field">
+        <label htmlFor="lecture-choice">Saved recordings</label>
+        <select id="lecture-choice" value={selected} disabled={disabled || uploading} onChange={(e) => select(e.target.value)}>
+          <option value="">No recording selected</option>
+          {items.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+        </select>
+      </div>
+      <div className="lecture-input__upload">
+        <div className="field"><label htmlFor="audio-language">Spoken language</label>
+          <select id="audio-language" value={language} disabled={disabled || uploading}
+            onChange={(e) => setLanguage(e.target.value as Language)}>
+            {LANGUAGES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </div>
+        <button type="button" className="btn btn--secondary" disabled={disabled || uploading}
+          onClick={() => { if (canChange()) fileInput.current?.click(); }}>
+          {uploading ? "Uploading" : "Upload audio"}
+        </button>
+        <input ref={fileInput} type="file" accept=".mp3,.m4a,.wav,.ogg,.flac,.webm,audio/*" className="visually-hidden"
+          tabIndex={-1} aria-label="Upload lecture audio" onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void upload(file);
+          }} />
+      </div>
+      <div className="field"><label htmlFor="recording-title">Recording title <span className="meta">(optional)</span></label>
+        <input id="recording-title" type="text" maxLength={120} value={title} disabled={disabled || uploading}
+          placeholder="Use the file name" onChange={(e) => setTitle(e.target.value)} />
+      </div>
+      <label className="lecture-input__speakers"><input type="checkbox" checked={detectSpeakers} disabled={disabled || uploading}
+        onChange={(e) => setDetectSpeakers(e.target.checked)} /> Detect speaker turns <span className="meta">(requires model access)</span></label>
+      {language !== "en" && <details><summary>Advanced transcription settings</summary>
+        <div className="field"><label htmlFor="audio-engine">Engine override</label>
+          <select id="audio-engine" value={engine} disabled={disabled || uploading} onChange={(e) => setEngine(e.target.value)}>
+            <option value="">Default</option>
+            <option value="indic-conformer">IndicConformer</option>
+            <option value="indic-whisper" disabled>IndicWhisper (not available yet)</option>
+            <option value="audiox-south" disabled>AudioX-South (not available yet)</option>
+          </select>
+        </div>
+      </details>}
+      <p className="meta">Up to 200 MB and 90 minutes. Audio and transcripts are saved on this computer until deleted. Creating materials may send the transcript to your configured AI provider.</p>
+      {lecture && <div className="lecture-input__status" aria-live="polite">
+        <div className="field-row"><strong>{lecture.title}</strong><span className="meta">{lecture.status === "transcribing" ? "Transcribing" : lecture.status === "transcribed" ? "Ready to review" : "Transcription failed"}</span></div>
+        {lecture.status === "transcribing" && <><progress max={100} value={lecture.progress} aria-label="Transcription progress" />
+          <p className="meta">{lecture.message || `${lecture.progress}% complete`}</p></>}
+        {lecture.status === "failed" && <p className="field-error">{lecture.error?.detail || "The audio could not be transcribed. You can paste a transcript below."}</p>}
+        {lecture.status === "transcribed" && <p className="meta">Quality: {lecture.quality_flag ?? "unknown"}{lecture.overall_confidence != null && ` · confidence ${Math.round(lecture.overall_confidence * 100)}%`}{lecture.speakers_detected != null && ` · ${lecture.speakers_detected} speakers`}</p>}
+        {lecture.results_save_failed && <p className="field-error">The results could not be saved with this recording. Download what you need while they are open.</p>}
+        {original && <TranscriptConfidence segments={original.transcription.segments} />}
+        {original?.transcription.segments.length ? <details className="lecture-input__segments">
+          <summary>Original timed segments</summary>
+          <p className="meta">Speaker labels are estimates and may be wrong. Edits below do not change these original segments.</p>
+          <ol>{original.transcription.segments.map((segment) => <li key={segment.id}>
+            <span className="meta num">{Math.floor(segment.start_time_ms / 60000)}:{String(Math.floor(segment.start_time_ms / 1000) % 60).padStart(2, "0")}{segment.speaker ? ` · ${segment.speaker}` : ""}</span>
+            <span>{segment.text}{noisySegments.has(segment.id) && <span className="meta"> · {noisySegments.get(segment.id)} noise flag</span>}</span>
+          </li>)}</ol>
+        </details> : null}
+        <div className="actions">
+          {(currentJobId || lecture.generation_job_id) && <button type="button" className="btn btn--secondary" disabled={disabled}
+            onClick={() => onViewJob((currentJobId || lecture.generation_job_id)!)}>View last results</button>}
+          <button type="button" className="btn btn--secondary" onClick={() => {
+            if (!navigator.clipboard) { setError("Could not copy the link."); return; }
+            void navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => setError("Could not copy the link."));
+          }}>{copied ? "Link copied" : "Copy link"}</button>
+          {confirmDelete ? <><span className="meta">Delete recording, transcript, and saved results?</span>
+            <button type="button" className="btn btn--secondary" disabled={disabled || deleting} onClick={() => void remove()}>Delete</button>
+            <button type="button" className="btn btn--secondary" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep</button></>
+            : <button type="button" className="btn btn--secondary" disabled={disabled} onClick={() => setConfirmDelete(true)}>Delete recording</button>}
+        </div>
+      </div>}
+      {error && <p className="field-error" role="alert">{error}</p>}
+    </section>
+  );
+}
