@@ -16,6 +16,7 @@ from app.render.video.tts import Narrator
 from app.api.routes import router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logging.getLogger("phonemizer").setLevel(logging.ERROR)  # warns on every line where the voice splits words differently
 PROBLEM = "application/problem+json"
 
 

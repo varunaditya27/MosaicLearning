@@ -118,12 +118,14 @@ class Graph(SceneBase):
 
     kind: Literal["graph"]
     graph: Literal["line", "parabola", "sine", "exponential"]
-    a: float
-    b: float
-    points: list[float] = Field(description="0 to 3 values of x to mark on the curve, inside its range")
+    a: float = Field(description="Steepness, not 0, between -20 and 20")
+    b: float = Field(description="Shift up or down, between -20 and 20")
+    points: list[float] = Field(description="0 to 3 values of x to mark on the curve. Allowed x: line -5 to 5, "
+                                            "parabola -4 to 4, sine -6.5 to 6.5, exponential -3 to 4")
 
     def repair(self) -> None:
-        self.points = self.points[:3]
+        lo, hi = GRAPH_DOMAIN[self.graph]
+        self.points = [x for x in self.points if lo <= x <= hi][:3]
 
     def check(self, where: str) -> None:
         if abs(self.a) > 20 or abs(self.b) > 20 or self.a == 0:
