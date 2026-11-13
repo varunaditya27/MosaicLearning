@@ -152,16 +152,20 @@ class IndicConformerEngine:
         if self._model is not None:  # Supplied at construction (tests).
             return
         model_dir = self._settings.indic_conformer_dir
-        if not (model_dir / "assets" / "encoder.onnx").is_file():
-            # Real files under local_dir: onnxruntime refuses external weights reached through the
-            # Hugging Face cache's symlinks ("External data path escapes model directory").
-            from huggingface_hub import snapshot_download
+        if (model_dir / "assets" / "encoder.onnx").is_file():
+            try:
+                self._model = OnnxConformer(model_dir, self._settings.cpu_threads)
+                return
+            except Exception as exc:
+                log.warning("Could not load existing IndicConformer files (%s); checking the download", type(exc).__name__)
+        # Real files under local_dir: onnxruntime refuses external weights reached through cache symlinks.
+        from huggingface_hub import snapshot_download
 
-            token = self._settings.hf_token.get_secret_value() if self._settings.hf_token else None
-            log.info("downloading %s into the model directory", REPO_ID)
-            snapshot_download(
-                REPO_ID, revision=REVISION, local_dir=model_dir, ignore_patterns=IGNORE_PATTERNS, token=token
-            )
+        token = self._settings.hf_token.get_secret_value() if self._settings.hf_token else None
+        log.info("downloading %s into the model directory", REPO_ID)
+        snapshot_download(
+            REPO_ID, revision=REVISION, local_dir=model_dir, ignore_patterns=IGNORE_PATTERNS, token=token
+        )
         self._model = OnnxConformer(model_dir, self._settings.cpu_threads)
 
     def transcribe(

@@ -136,6 +136,32 @@ def test_engine_rejects_unsupported_language(wav):
         engine_with(FakeModel([]), []).transcribe(wav, "kn", 8.0, lambda f, m: None, threading.Event())
 
 
+def test_incomplete_existing_model_resumes_download(tmp_path, monkeypatch):
+    import huggingface_hub
+    from app.engines import indic_conformer
+
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    (assets / "encoder.onnx").write_bytes(b"encoder")
+    calls = []
+    model = object()
+
+    def load_model(_path, _threads):
+        if not (assets / "ctc_decoder.onnx").exists():
+            raise FileNotFoundError("missing decoder")
+        return model
+
+    def download(*_args, **_kwargs):
+        calls.append(True)
+        (assets / "ctc_decoder.onnx").write_bytes(b"decoder")
+
+    monkeypatch.setattr(indic_conformer, "OnnxConformer", load_model)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", download)
+    engine = IndicConformerEngine(Settings(indic_conformer_dir=tmp_path))
+    engine.load()
+    assert calls == [True] and engine._model is model
+
+
 # --- through the API -----------------------------------------------------------------------------
 def test_indic_request_runs_indic_conformer(make_client):
     model = FakeModel([[1, 2, BLANK_ID, 3]])

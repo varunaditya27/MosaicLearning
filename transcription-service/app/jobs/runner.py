@@ -73,7 +73,7 @@ class Runner:
             self._store.fail(job, exc.to_problem())
             return
         except Exception as exc:  # noqa: BLE001 - never let one job kill the worker
-            log.exception("job %s crashed: %s", job.job_id, type(exc).__name__)
+            log.error("job %s crashed: %s", job.job_id, type(exc).__name__)
             self._store.fail(job, TranscriptionFailed("Unexpected error while transcribing.").to_problem())
             return
         if job.cancel.is_set():

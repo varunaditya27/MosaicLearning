@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 # ffmpeg decodes every accepted format (mp3, m4a, wav, ogg, flac, webm).
 RUN apt-get update \

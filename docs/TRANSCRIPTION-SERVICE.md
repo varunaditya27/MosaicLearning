@@ -234,7 +234,7 @@ Model 2: Indian Language Transcription
 ### Local Setup
 ```bash
 cd transcription-service
-python3.11 -m venv .venv   # 3.11+; tested on 3.12
+python3.12 -m venv .venv   # the pinned NumPy version requires 3.12+
 .venv/bin/pip install -r requirements-dev.txt
 
 # Set environment
@@ -251,15 +251,14 @@ export HF_TOKEN=...   # pyannote models are gated on Hugging Face (accept the mo
 ```
 
 ### Docker
-Not in `docker-compose.yml` yet (Member A adds it; see Deployment). When added, it is internal only:
-compose does not publish port 8002 to the host.
+Compose includes the service on its internal network and does not publish port 8002 to the host.
 
 ## Processing Details
 
 ### Audio Storage
-- Input Path: `/storage/lectures/{teacher_id}/{lecture_id}.{ext}` (shared volume, written by Backend)
+- Input Path: `/storage/lectures/{teacher_id}/{lecture_id}.{ext}` (shared volume; the current standalone content engine writes to the `local` folder)
 - Temp Processing: Service reads from input path
-- Output: Transcript returned over HTTP; Backend stores it in PostgreSQL
+- Output: Transcript returned over HTTP; the current standalone content engine saves it with the recording.
 
 ### ASR Processing
 ```python
@@ -278,7 +277,7 @@ IndicConformer (`app/engines/indic_conformer.py`, built; the other two Indic eng
   TorchScript preprocessor, ONNX encoder, ONNX CTC decoder, greedy, with the language's vocabulary mask.
 - Model files live in `INDIC_CONFORMER_DIR` and are downloaded there on first load if missing. They must be
   real files: onnxruntime 1.31 refuses the model's external weights when reached through the Hugging Face
-  cache's symlinks.
+  cache's symlinks. If an interrupted download left an incomplete model, the next load retries the download.
 - Audio is cut at Silero VAD speech regions (bundled with faster-whisper) into chunks of at most
   `INDIC_CHUNK_MAX_SECONDS` (10). Long inputs silently lose words: in a spike on synthetic Hindi, a single
   30 s pass dropped most of seconds 4-15, and the character error rate was 3.0% with 10 s chunks against
@@ -394,14 +393,13 @@ INDIC_CONFORMER_DIR=<folder> .venv/bin/python -m pytest -m slow tests/engines/te
 
 ## Deployment
 
-Docker: `transcription-service/Dockerfile` (python:3.11-slim + ffmpeg, CPU-only torch wheels). Not built or run yet.
+Docker: `transcription-service/Dockerfile` (python:3.12-slim + ffmpeg, CPU-only torch wheels). The pinned
+NumPy version requires Python 3.12 or newer.
 
-What compose needs (Member A owns `docker-compose.yml`, which does not have this service yet; this is the request, not the file):
-- shared volume mounted at `/storage`, read-only for this service
-- a container-local volume for `JOB_DIR` and one for the model cache (Hugging Face downloads), plus one
-  for `/var/lib/transcription/models` (IndicConformer, about 2.4 GB) so it is not downloaded on every start
-- `HF_TOKEN` from `.env`; optional `WHISPER_MODEL`, `INDIC_ENGINE`, `PRELOAD`, `MAX_QUEUE`
-- port 8002 on the internal network only, never published
+Compose mounts `lecture-audio` read-only at `/storage` and persists IndicConformer files in
+`transcription-models` and downloaded Hugging Face models in `transcription-model-cache`. It passes
+`HF_TOKEN` from the Compose environment. Job snapshots remain container-local, and port 8002 is
+internal only. The content engine writes uploads to the shared `lecture-audio` volume.
 
 ## For Audio Engineers / ML Team
 

@@ -1,15 +1,35 @@
 name: mosaic
 
 services:
+  transcription-service:
+    build: ./transcription-service
+    image: mosaic-transcription-service:local
+    environment:
+      HF_TOKEN:
+    depends_on:
+      engine:
+        condition: service_started
+    volumes:
+      - lecture-audio:/storage:ro
+      - transcription-models:/var/lib/transcription/models
+      - transcription-model-cache:/root/.cache/huggingface
+    restart: unless-stopped
+    expose: ["8002"]
+
   engine:
     build: ./content-engine
     image: mosaic-content-engine:local
     env_file: ./content-engine/.env
     environment:
       EXPORT_DIR: /app/exports
+      STORAGE_PATH: /storage
+      LECTURE_DIR: /app/lectures
+      TRANSCRIPTION_SERVICE_URL: http://transcription-service:8002
     volumes:
       # Finished videos are kept here on your machine. The z flag lets SELinux hosts (Fedora, RHEL) write to it.
       - ./exports:/app/exports:z
+      - lecture-audio:/storage
+      - lecture-records:/app/lectures
     tmpfs:
       - /app/data:size=2g,uid=1000,gid=1000
       # exec: the voice engine unpacks a shared library into /tmp and loads it from there.
@@ -33,13 +53,19 @@ services:
       engine:
         condition: service_healthy
     ports:
-      - "${FRONTEND_PORT:-3100}:3000"
+      - "127.0.0.1:${FRONTEND_PORT:-3100}:3000"
     tmpfs:
       - /tmp
       - /app/.next/cache:uid=1001,gid=1001
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 512m
+    mem_limit: 1g
     pids_limit: 128
     restart: unless-stopped
+
+volumes:
+  lecture-audio:
+  lecture-records:
+  transcription-models:
+  transcription-model-cache:
