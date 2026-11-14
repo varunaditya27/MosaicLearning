@@ -2,7 +2,7 @@
 
 # Mosaic web
 
-The standalone studio: upload a recording or paste a transcript, review it, choose what to create, and read the results.
+The web app: the studio (upload a recording or paste a transcript, choose what to create, read the results), a recording library, and sign-in with teacher and student screens.
 
 </div>
 
@@ -10,15 +10,30 @@ The standalone studio: upload a recording or paste a transcript, review it, choo
 
 The easiest way is Docker from the repository root: `docker compose up -d --build` (see `../content-engine/README.md`).
 
-To run it directly instead, start the content engine first (default `http://127.0.0.1:8000`), then:
+To run it directly instead, start the content engine (default `http://127.0.0.1:8000`) and the backend (default `http://127.0.0.1:8010`, see `../docs/DEV-CREDENTIALS.md`), then:
 
 ```bash
 npm install
-cp .env.example .env.local   # only if the engine is not on the default address
+cp .env.example .env.local   # only if either service is not on its default address
 npm run dev -- --port 3100
 ```
 
-The browser only talks to this app. Requests to `/api/*` are forwarded to `CONTENT_ENGINE_URL` by a rewrite in `next.config.ts`, so no CORS setup is needed.
+The browser only talks to this app, so no CORS setup is needed. Rewrites in `next.config.ts` forward `/api/v1/{auth,users,classes,content,teacher}/*` to `BACKEND_URL` and every other `/api/*` request to `CONTENT_ENGINE_URL`.
+
+## Pages
+
+| Address | Who | What |
+|---|---|---|
+| `/` | everyone | the landing page |
+| `/studio` | everyone | the tool: request form, results, quiz, slides, print |
+| `/lectures` | everyone | recordings as cards with status; open one in the studio |
+| `/login`, `/register` | everyone | accounts (teacher or student) |
+| `/teacher`, `/teacher/classes/[id]` | teachers | classes, join codes, members, shared material |
+| `/teacher/reviews`, `/teacher/reviews/[id]` | teachers | the review queue; read, approve and share, stop sharing |
+| `/student`, `/student/classes/[id]` | students | join with a code, a class's shared material |
+| `/student/materials/[id]` | students | read a material; take a quiz and check the answers |
+
+The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are in `../docs/DEV-CREDENTIALS.md`.
 
 ## What it does
 
@@ -26,11 +41,12 @@ The browser only talks to this app. Requests to `/api/*` are forwarded to `CONTE
 - Uploads recordings for transcription, shows quality and estimated speaker labels, and lets you edit and save the transcript. Saved recordings and their generated results can be reopened or deleted.
 - Keeps the job id and open tab in the URL. Standalone jobs expire after 24 hours; results linked to a saved recording persist until deleted.
 - Shows the automatic check for every result and marks the ones that did not pass.
+- Keeps the session in httpOnly cookies the page cannot read. State-changing backend calls carry the `X-Requested-With: mosaic` header; the types enforce it.
 - Renders the model's Markdown as plain text structure only. Images, links and HTML are dropped.
 
 ## Notes
 
-- Styling is plain CSS in `app/`: `tokens.css` (colours, fonts, spacing), `base.css`, `globals.css`. The look is a light-only custom theme (Lexend and Figtree). Each kind of material has one colour that follows it everywhere: yellow for reading (notes, explanation), coral for practice (quiz), blue for slides, mint for video. The generated videos use the same colours.
-- Types in `lib/api.ts` are written by hand to match the engine's responses. Change them together.
+- Styling is plain CSS in `styles/`, imported by `app/globals.css`: `tokens.css` (colours, fonts, spacing), `base.css`, then one file per area (`quiz.css`, `library.css`, `portal.css`, `print.css`, ...). The look is a light-only custom theme (Lexend and Figtree). Each kind of material has one colour that follows it everywhere: yellow for reading (notes, explanation), coral for practice (quiz), blue for slides, mint for video. The generated videos use the same colours.
+- Types for the content engine in `lib/api/engine.ts` are written by hand to match its responses. Types for the backend are generated: run `npm run api` after the contract changes. The generated file is committed because the Docker build cannot see `../contracts`.
 - If `npm run build` fails in `/_global-error` with a `useContext` error, check that `NODE_ENV` is not set to `development` in your shell.
 - The Next.js proxy buffers uploads. Its experimental body-size setting allows a 200 MiB recording plus multipart overhead; large uploads need sufficient frontend memory.

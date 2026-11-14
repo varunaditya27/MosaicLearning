@@ -78,6 +78,10 @@ The terms used across the docs, in plain words. Where a term names a tool or a s
 | Next.js | The framework the web app is written with. [nextjs.org](https://nextjs.org) |
 | PostgreSQL | The main database for users, classes, jobs and content. Only the backend uses it. [postgresql.org](https://www.postgresql.org) |
 | Migration | A versioned script that changes the database layout. |
+| ORM | A library that lets code read and write database rows as ordinary objects. The backend uses SQLAlchemy. [sqlalchemy.org](https://www.sqlalchemy.org) |
+| Alembic | The tool that writes and runs SQLAlchemy migrations. [alembic.sqlalchemy.org](https://alembic.sqlalchemy.org) |
+| Seed data | Invented starting data loaded into a development database so the screens have something to show. |
+| Typed client | Code that calls an API with its request and reply shapes checked by the compiler. Ours is generated from the OpenAPI file with openapi-typescript and openapi-fetch. [openapi-ts.dev](https://openapi-ts.dev) |
 | Cookie (httpOnly) | A small value the browser stores and sends back. `httpOnly` means page scripts cannot read it, which keeps login tokens out of reach. |
 | CSRF header | A required request header (`X-Requested-With: mosaic`) that stops other websites from making a logged-in browser send changes. |
 | Trunk-based | A way of working with short-lived branches merged quickly into `main`. |

@@ -12,6 +12,32 @@ The Backend API Service is the primary HTTP interface for the Mosaic platform. I
 user authentication, content management, job orchestration, and coordinates between frontend, 
 AI Service, and Transcription Service.
 
+## Current state
+
+A first slice is built in `backend/` and matches `contracts/openapi/backend.yaml` for these endpoints: health;
+register, login, logout, refresh and `users/me` (get and delete); create, list and join classes, rotate a code, list and
+remove members, list a class's materials; get one content item; list and get teacher reviews, approve a review,
+unpublish a material. Everything else in the contract (context, curriculum, generate, jobs, lectures, conversations,
+content lists and versions) is not built.
+
+Requesting changes (`POST /teacher/reviews/{id}/reject`) is also not built: it starts a regeneration job, which needs
+the job runner and the AI service client. The review screen shows the button disabled.
+
+Content and reviews cannot be created through the API yet, because they come from generation jobs. The development seed
+inserts three example materials so the review and student screens have something to show. Decisions taken while
+building it:
+
+| Topic | Choice |
+|---|---|
+| Sessions | Two signed cookies, no server-side session table: `mosaic_session` (1 hour) and `mosaic_refresh` (7 days, sent only to the refresh path). Signing out clears the cookies but does not revoke a stolen one before it expires. The frontend renews a session only when a page loads |
+| Passwords | Argon2 hashes. An unknown email costs the same time as a wrong password, and both give the same message |
+| Database access | Synchronous SQLAlchemy sessions, one per request; plain `def` endpoints run in FastAPI's thread pool |
+| Cursors | Opaque base64 of the last id. Ids are ULIDs, so they sort by creation time and serve as the sort key |
+| Not-the-owner answers | A class that does not exist is 404; a class that exists but is not yours is 403 |
+| Email check | Reserved top-level names such as `.test` are rejected, so the demo accounts use `example.com` |
+
+Run it, and the fixed development passwords, are in [`DEV-CREDENTIALS.md`](DEV-CREDENTIALS.md).
+
 ## Purpose
 
 Who uses it? Frontend application and internal services  
@@ -226,25 +252,19 @@ Full column-level schema is owned by Member A and will live next to the Alembic 
 
 ## Development Setup
 
-Environment Variables
-```
-DATABASE_URL=postgresql://...
-STORAGE_PATH=/storage
-AI_SERVICE_URL=http://localhost:8001
-TRANSCRIPTION_SERVICE_URL=http://localhost:8002
-SECRET_KEY=dev-secret-key
-JWT_ALGORITHM=HS256
-JWT_EXPIRATION_HOURS=24
-```
+Settings are read from the environment or `backend/.env` (`app/config.py`): `DATABASE_URL`, `SECRET_KEY`,
+`SESSION_MINUTES`, `REFRESH_DAYS`, `COOKIE_SECURE`. The defaults suit local development and are listed in
+[`DEV-CREDENTIALS.md`](DEV-CREDENTIALS.md). The AI and transcription service addresses will be added with their clients.
 
 Database Initialization
 ```bash
 alembic upgrade head
+python -m app.seed   # development only
 ```
 
 Running Tests
 ```bash
-pytest
+python -m pytest   # needs the compose db service running
 ```
 
 ## Deployment

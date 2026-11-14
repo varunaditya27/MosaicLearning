@@ -48,8 +48,8 @@ This structure gives the team four things:
 - Framework: Next.js 16 (App Router, created with `create-next-app` defaults; layout in `docs/DIRECTORY-STRUCTURE.md`)
 - Language: TypeScript
 - UI Library: React 19
-- Styling: Tailwind CSS (scaffold default)
-- HTTP Client: Typed client generated from `/contracts` (OpenAPI)
+- Styling: plain CSS design system in `frontend/styles/` (tokens, tile colours, motion)
+- HTTP Client: typed client for the backend, with types generated from `/contracts` (openapi-typescript, openapi-fetch)
 - Streaming: SSE (Server-Sent Events) for real-time progress
 
 ### Backend Services

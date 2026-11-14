@@ -86,41 +86,37 @@ Root-level rules:
 
 ## 4. `backend/` (Member A)
 
-FastAPI, SQLAlchemy, Alembic.
+FastAPI, SQLAlchemy 2.1, Alembic, PostgreSQL 16. Laid out like `transcription-service/`: an app factory, one settings
+module, one errors module, and one router module per resource. It has its own virtual environment, `backend/.venv`.
 
 | Path | What it holds |
 |---|---|
-| `backend/Dockerfile` | the image build |
-| `backend/requirements.txt` | runtime dependencies, exact versions |
-| `backend/alembic.ini` | Alembic settings |
-| `backend/alembic/env.py` | Alembic environment |
+| `backend/Dockerfile` | the image build; runs the migrations, then one uvicorn worker |
+| `backend/requirements.txt`, `requirements-dev.txt` | runtime and test dependencies, exact versions |
+| `backend/alembic.ini`, `backend/alembic/env.py` | Alembic settings; the environment reads the same database URL as the app |
 | `backend/alembic/versions/` | one migration per schema change, never edited after merge |
-| `backend/app/main.py` | app factory, router mounting, exception handlers (400, problem+json) |
-| `backend/app/config.py` | the single settings module |
-| `backend/app/api/deps.py` | shared dependencies (current user, role guards, db session) |
-| `backend/app/api/v1/` | one router module per resource |
-| `backend/app/api/v1/{health.py, auth.py, users.py, context.py, classes.py, curriculum.py}` |  |
-| `backend/app/api/v1/{generate.py, jobs.py, content.py, lectures.py, teacher.py, conversations.py}` |  |
-| `backend/app/api/v1/__init__.py` | assembles the /api/v1 router |
-| `backend/app/core/` | cross-cutting plumbing, no business rules |
-| `backend/app/core/security.py` | cookies, sessions, CSRF header check |
-| `backend/app/core/errors.py` | problem+json, error codes, handlers |
-| `backend/app/core/idempotency.py` | Idempotency-Key handling |
-| `backend/app/core/pagination.py` | cursor pagination |
-| `backend/app/core/ids.py` | prefixed opaque id generation |
-| `backend/app/models/` | SQLAlchemy models, one module per aggregate |
-| `backend/app/schemas/` | Pydantic request/response models that mirror backend.yaml exactly |
-| `backend/app/services/` | business logic: classes, publishing, reviews, chat visibility, lectures |
-| `backend/app/jobs/` | job runner, job state, mapping AI events to Backend SSE events |
-| `backend/app/clients/` | httpx clients: ai_service.py, transcription_service.py |
-| `backend/app/storage/` | shared audio volume: save, delete, path building |
-| `backend/tests/unit/` | pure logic, no network or database |
-| `backend/tests/integration/` | database and HTTP; AI and Transcription replaced by test doubles built from contracts/fixtures |
+| `backend/app/main.py` | app factory (`create_app`), database lifetime, router mounting |
+| `backend/app/config.py` | the single settings module (database URL, secret key, cookie lifetimes) |
+| `backend/app/errors.py` | problem+json, the 400 override for validation errors, handlers |
+| `backend/app/db.py` | engine, session factory, the per-request session |
+| `backend/app/deps.py` | shared dependencies: CSRF header check, current user, role guards |
+| `backend/app/security.py` | password hashing and signed session and refresh tokens |
+| `backend/app/ids.py` | prefixed opaque id generation (`usr_`, `cls_`, ...) |
+| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py` |
+| `backend/app/schemas/` | Pydantic request and response models that mirror `backend.yaml` |
+| `backend/app/services/` | business logic: `classes.py`, `content.py`, `pagination.py` |
+| `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `teacher` |
+| `backend/app/api/v1/__init__.py` | assembles the `/api/v1` router and applies the CSRF check to every route |
+| `backend/app/seed.py` | development seed: two demo accounts, one class, three example materials |
+| `backend/tests/` | integration tests against a real PostgreSQL in a throwaway database |
+
+Not built yet, and so not in the table: context, curriculum, generate, jobs, lectures and conversations routers, the job
+runner, the clients for the AI and transcription services, and the audio storage module. They are added beside the
+modules above when their work starts.
 
 Rules:
-- Only Backend touches PostgreSQL. Only `clients/` calls the AI and Transcription services.
-- Routers import `services/` and `schemas/`; `services/` import `models/`, `clients/`, `storage/`; nothing
-  in `services/` imports `api/`.
+- Only the backend touches PostgreSQL.
+- Routers import `services/` and `schemas/`; `services/` import `models/`; nothing in `services/` imports `api/`.
 - One uvicorn worker in the MVP (`contracts/DECISIONS.md` 4.1). Entry point: `app.main:app`.
 
 ## 5. `ai-service/` (Members B + C)
@@ -194,59 +190,54 @@ Rules:
 
 ## 7. `frontend/` (Member E)
 
-Built on the official Next.js 16 scaffold. Create it with `npx create-next-app@latest frontend` and
-accept the recommended defaults (TypeScript, ESLint, Tailwind CSS, App Router, Turbopack, import alias
-`@/*`, no `src/` directory). Node 20.9 or newer. Checked against the Next.js docs, version 16.3.8. Record the
-exact `next` and `react` versions in `package.json` after scaffolding.
+Next.js 16 with the App Router, React 19 and TypeScript. Styling is plain CSS in `styles/`, not Tailwind: the design is a
+hand-built system (tokens, tile colours, raised buttons, motion) that the whole app shares. Node 20.9 or newer.
 
-Files the scaffold generates stay where it puts them, with the names it gives them. Everything we add
-sits beside them, using Next.js's own "store project files outside of `app`" strategy, so `app/` stays
-purely for routing.
+Files the scaffold generated stay where it put them, with the names it gave them. Everything we add sits beside them,
+using Next.js's own "store project files outside of `app`" strategy, so `app/` stays purely for routing.
 
 | Path | What it holds |
 |---|---|
-| `frontend/{AGENTS.md, CLAUDE.md}` | generated by the scaffold; keep them (rules below) |
-| `frontend/{package.json, tsconfig.json, eslint.config.mjs, next.config.*, next-env.d.ts}` | scaffold files |
-| `frontend/.gitignore` | the scaffold's own |
-| `frontend/Dockerfile` | ours |
-| `frontend/public/` | static assets (scaffold) |
-| `frontend/proxy.ts` | only if a request-level proxy is needed (Next 16 name for middleware) |
-| `frontend/app/` | ROUTING ONLY: layout, page, loading, error, not-found, route files |
-| `frontend/app/{layout.tsx, page.tsx, globals.css, ...}` | scaffold files, edited in place |
-| `frontend/app/(auth)/` | login, register |
-| `frontend/app/(student)/` | context, topics, concepts, chats, my content, my classes |
-| `frontend/app/(teacher)/` | lectures, reviews, classes, student chats |
-| `frontend/features/` | one directory per product area; owns its components, hooks, state |
-| `frontend/features/{auth/, context/, curriculum/, generation/, conversations/}` |  |
-| `frontend/features/{lectures/, review/, classes/}` |  |
-| `frontend/components/ui/` | design-system primitives, no product knowledge |
-| `frontend/components/shared/` | cross-feature composites |
-| `frontend/lib/api/generated/` | generated from contracts/openapi/backend.yaml. NEVER edited by hand |
-| `frontend/lib/api/client.ts` | the one wrapper: base URL, CSRF header, Idempotency-Key, error mapping |
-| `frontend/lib/sse.ts` | EventSource with credentials, snapshot handling |
-| `frontend/lib/errors.ts` | maps problem+json `code` to UI behaviour |
-| `frontend/tests/` | ours; the test framework is *(owner decides)* |
+| `frontend/{AGENTS.md, CLAUDE.md}` | generated by the scaffold; keep them |
+| `frontend/{package.json, tsconfig.json, eslint.config.mjs, next.config.ts}` | scaffold files, edited in place |
+| `frontend/Dockerfile` | ours; build arguments `CONTENT_ENGINE_URL` and `BACKEND_URL` |
+| `frontend/public/` | static assets |
+| `frontend/app/` | ROUTING ONLY: layout, page, error, not-found, route files, `globals.css` |
+| `frontend/app/{page.tsx, studio/, lectures/}` | the landing page and the standalone tool, which talks to the content engine |
+| `frontend/app/(auth)/{login, register}/` | sign-in and sign-up |
+| `frontend/app/(teacher)/teacher/` | classes, class detail, review queue, review detail |
+| `frontend/app/(student)/student/` | joined classes, class detail, material reader |
+| `frontend/app/(*)/layout.tsx` | wraps the group in `SessionProvider`; teacher and student groups also add `Gate` |
+| `frontend/features/` | one directory per product area; owns its components and hooks |
+| `frontend/features/{landing/, studio/, lectures/}` | the landing page; the studio (request form, results, job runner, quiz, slides); the recording library and audio input |
+| `frontend/features/{auth/, classes/, review/, materials/}` | session and gate; teacher and student class screens; review queue and decision; the student reader and the contract-to-reader adapter |
+| `frontend/components/ui/` | primitives with no product knowledge: `Button`, `Notice`, `Markdown` |
+| `frontend/components/{brand/, layout/}` | the mark and wordmark; `Masthead`, `AppNav` |
+| `frontend/hooks/` | hooks shared by more than one feature: `useAsync` |
+| `frontend/lib/api/engine.ts` | hand-written client and types for the content engine (the dev studio) |
+| `frontend/lib/api/client.ts` | the one typed client for the backend: `backend`, `call`, `CSRF` |
+| `frontend/lib/api/generated/backend.d.ts` | generated from `contracts/openapi/backend.yaml` by `npm run api`; NEVER edited by hand |
+| `frontend/lib/{copy.ts, url.ts}` | user-facing wording and error messages; address-bar helpers |
+| `frontend/styles/` | plain CSS, one file per concern, all built on `tokens.css`; `app/globals.css` imports them |
+| `frontend/tests/` | `node --test` |
 
 Rules:
-- Do not relocate or rename scaffold files. Add around them. `@/` is the import alias and points at the
-  project root.
-- `app/` holds routing files only. Route groups `(auth)`, `(student)`, `(teacher)` organise routes without
-  changing URLs. Page-specific helpers may sit in a private `_folder` inside the route segment; anything
-  reused goes to `features/`, `components/` or `lib/`.
-- Pages in `app/` compose `features/`; `features/` use `components/` and `lib/`; nothing in `lib/` imports
-  `features/`.
-- No hand-written API types. Types come from `lib/api/generated/`. The generator tool is *(owner
-  decides)*, and so is whether `generated/` is committed or built.
-- The `/api/*` proxy to the Backend is a `rewrites` entry in `next.config.*`. Calls from the browser go only
-  to `/api/*` on the same origin, never to ports 8001 or 8002.
+- Do not relocate or rename scaffold files. Add around them. `@/` is the import alias and points at the project root.
+- `app/` holds routing files only. Pages compose `features/`; `features/` use `components/`, `hooks/` and `lib/`;
+  features do not import each other (shared code moves to `components/`, `hooks/` or `lib/`); nothing in `lib/`
+  imports `features/`. The one exception: the review and student screens render the studio's `Reader`.
+- Backend types come from `lib/api/generated/`. It is committed, because the Docker build context is `frontend/` and
+  cannot see `contracts/`. Run `npm run api` after any change to `backend.yaml`.
+- Every state-changing backend call passes `params: { header: CSRF }`. The contract makes the header required, so the
+  compiler rejects a call that leaves it out.
+- The browser calls only `/api/*` on its own address. `next.config.ts` forwards `/api/v1/{auth,users,classes,content,teacher}/*`
+  to the backend and everything else under `/api/*` to the content engine, which still serves jobs, lectures and health
+  for the studio. Never call ports 8001 or 8002.
 - Next.js 16 renamed `middleware.ts` to `proxy.ts`. Do not create `middleware.ts`.
-- `next build` no longer runs the linter. Run the scaffold's lint script before every PR (`AGENTS.md` 7).
+- `next build` no longer runs the linter. Run `npm run lint` before every PR.
+- If `next build` fails in `/_global-error` with a `useContext` error, `NODE_ENV` is set to `development` in the shell.
 - Verify framework behaviour against the docs bundled with the installed `next` package
   (`node_modules/next/dist/docs/`), not from memory of older versions.
-- The scaffold's `AGENTS.md` and `CLAUDE.md` give Next.js-specific guidance. Keep them. The repository-root
-  `AGENTS.md` wins wherever the two differ; Member E reports any conflict to the group.
-- Styling is Tailwind CSS from the scaffold. The component library and package manager are *(owner decides)*;
-  commit exactly one lockfile.
 
 ## 8. Layering and import rules (all Python services)
 

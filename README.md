@@ -65,9 +65,11 @@ The frontend talks only to the backend. The backend owns users, classes, jobs an
 
 ## Status
 
-Built now: the standalone web app, content engine and transcription service. At `/studio`, upload a recording or paste a transcript, review and edit the text, then choose notes, a quiz, slides, an explanation or video. Recordings, transcripts and lecture-linked results remain on this computer until deleted. Speaker labels are optional estimates. This standalone flow has no accounts, classes, curriculum retrieval or teacher publishing and is bound to localhost in Docker.
+Built now: the standalone web app, content engine and transcription service. At `/studio`, upload a recording or paste a transcript, review and edit the text, then choose notes, a quiz, slides, an explanation or video. Recordings, transcripts and lecture-linked results remain on this computer until deleted. Speaker labels are optional estimates. This standalone flow has no curriculum retrieval and is bound to localhost in Docker.
 
-Designed, not built yet: the planned backend (accounts, classes, review and publishing) and AI service (the agents, curriculum map and textbook search). Their future interfaces are described in `contracts/`; the current standalone flow uses the content engine's own API.
+Also built, as a first slice of the backend on PostgreSQL: sign-up and sign-in, classes with join codes, the teacher's review queue (approve, share, stop sharing) and the student's reader with an interactive quiz. The studio still uses the content engine's own API; the new screens use the backend, and the two are not yet connected, so material made in the studio does not reach the review queue. Demo accounts are in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md).
+
+Designed, not built yet: the rest of the backend (jobs, lectures through the backend, chat, requesting changes) and the AI service (the agents, curriculum map and textbook search). Their future interfaces are described in `contracts/`.
 
 The plan has five phases, each finished when its exit checks are met, not on a date:
 
@@ -88,7 +90,7 @@ mkdir -p exports
 docker compose up -d --build
 ```
 
-Then open `http://localhost:3100`. Audio stays local; creating materials can send the transcript to the configured AI provider. Use fictional recordings while the privacy and consent review remains open.
+Then open `http://localhost:3100`. To try sign-in, create the demo accounts once with `cd backend && .venv/bin/python -m app.seed` (setup in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md)). Audio stays local; creating materials can send the transcript to the configured AI provider. Use fictional recordings while the privacy and consent review remains open.
 
 The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`](AGENTS.md). Gemini is the language model for now, replacing Groq; the decision is in [`contracts/DECISIONS.md`](contracts/DECISIONS.md).
 
@@ -104,6 +106,7 @@ The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`
 | [`docs/SELF-LEARNING-WORKFLOW.md`](docs/SELF-LEARNING-WORKFLOW.md) | How a student explores and learns a topic |
 | [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md) | Who owns what, the phases, and where to start by role |
 | [`docs/DIRECTORY-STRUCTURE.md`](docs/DIRECTORY-STRUCTURE.md) | Where every file goes |
+| [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md) | The fixed development passwords, demo accounts and how to run the backend |
 | [`docs/glossary.md`](docs/glossary.md) | Every term used in the docs, in plain words |
 | [`AGENTS.md`](AGENTS.md) | The rules for every contributor and every AI coding agent |
 | [`contracts/README.md`](contracts/README.md), [`contracts/DECISIONS.md`](contracts/DECISIONS.md) | The API conventions, and every decision with its reason |
