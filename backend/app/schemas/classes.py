@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import Field
+from typing import Annotated
+
+from pydantic import Field, StringConstraints
 
 from app.schemas.base import Format, Request, Response
 
@@ -11,7 +13,7 @@ CLASS_ID = r"^cls_[A-Za-z0-9]+$"
 
 
 class CreateClassRequest(Request):
-    name: str = Field(min_length=1, max_length=80)
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
     grade: int = Field(ge=1, le=12)
     subject: str = Field(pattern=SLUG, max_length=120)
 

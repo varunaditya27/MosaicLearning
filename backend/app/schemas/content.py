@@ -49,6 +49,10 @@ class ReviewOut(Response):
     created_at: datetime
 
 
+class ReviewList(Response):
+    items: list[ReviewOut]
+
+
 class ReviewDetailOut(Response):
     review: ReviewOut
     version: ContentVersionOut

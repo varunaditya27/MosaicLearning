@@ -18,6 +18,8 @@ class Content(Base):
     format: Mapped[str] = mapped_column(String(20))
     title: Mapped[str] = mapped_column(String(200))
     lecture_id: Mapped[str | None] = mapped_column(String(40))
+    # What the material was generated from (transcript, grade, subject, language, job id); needed to regenerate it.
+    source: Mapped[dict | None] = mapped_column(JSONB)
     latest_version_number: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[datetime] = created_at()
 

@@ -16,9 +16,15 @@ from app.models import Class, ClassMember, Content, ContentVersion, PublishedMat
 from app.security import hash_password
 
 PASSWORD = "mosaic123"
-TEACHER_EMAIL = "teacher@example.com"
-STUDENT_EMAIL = "student@example.com"
+TEACHER_EMAIL = "teacher@mosaic.test"
+STUDENT_EMAIL = "student@mosaic.test"
 JOIN_CODE = "K7M2QX"
+
+# An invented lecture, so "ask for changes" has something to regenerate from.
+SOURCE = {"transcript_text": "Today we learn how plants make their own food. Plants take in sunlight, water and air. "
+          "They use the sunlight as energy to turn water and carbon dioxide into food. Animals cannot do this, so animals "
+          "eat plants or eat other animals. (Invented example lecture.)",
+          "grade": 7, "subject": "science", "output_language": "en"}
 
 SCORES = {k: 0.9 for k in ("curriculum_alignment", "factual_accuracy", "completeness", "age_appropriateness", "clarity", "language_quality")}
 
@@ -40,9 +46,12 @@ QUIZ = {"questions": [
      "explanation": "Plants make their own food instead of eating."},
     {"type": "short_answer", "prompt": "Name one thing a plant takes in from the air.", "answer": "Carbon dioxide",
      "explanation": "Plants take in carbon dioxide through tiny holes in their leaves."}]}
-SLIDES = {"slides": [
-    {"title": "Plants make food", "bullets": ["They use sunlight", "They use water", "They use air"]},
-    {"title": "Why it matters", "bullets": ["Animals depend on plants", "Plants give us oxygen"], "speaker_notes": "Ask for examples."}]}
+SLIDES = {"deck_title": "Example slides: plants and food", "slides": [
+    {"title": "Plants make food", "bullets": ["They use sunlight", "They use water", "They use air"],
+     "explanation": "Plants make their own food, so they do not need to eat.", "example": "", "question": "", "answer": ""},
+    {"title": "Why it matters", "bullets": ["Animals depend on plants", "Plants give us oxygen"], "explanation": "",
+     "example": "A cow eats grass, and grass made that food from sunlight.",
+     "question": "Why do animals depend on plants?", "answer": "Plants make the food that animals eat."}]}
 
 
 def seed(db: Session) -> bool:
@@ -62,7 +71,7 @@ def seed(db: Session) -> bool:
         ("quiz", "Example quiz: plants and food", QUIZ, True, True),
         ("slides", "Example slides: plants and food", SLIDES, False, False),
     ):
-        content = Content(id=new_id("cnt"), owner_id=teacher.id, origin="lecture_derived", format=format, title=title)
+        content = Content(id=new_id("cnt"), owner_id=teacher.id, origin="lecture_derived", format=format, title=title, source=SOURCE)
         version = ContentVersion(id=new_id("ver"), content_id=content.id, version_number=1, source="generated",
                                  status="approved" if published else "generated", material=material(format, body, passed=passed))
         db.add(content)

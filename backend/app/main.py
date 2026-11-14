@@ -6,26 +6,32 @@ import contextlib
 import logging
 from collections.abc import AsyncIterator
 
+import httpx
 from fastapi import FastAPI
 
 from app.api.v1 import router
+from app.clients.engine import EngineClient
 from app.config import Settings, get_settings
 from app.db import make_sessionmaker
 from app.errors import install_handlers
+from app.services.revisions import recover
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, engine_transport: httpx.BaseTransport | None = None) -> FastAPI:
     settings = settings or get_settings()
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine, sessions = make_sessionmaker(settings.database_url)
-        app.state.settings, app.state.sessions = settings, sessions
+        generation = EngineClient(settings.engine_url, engine_transport)
+        app.state.settings, app.state.sessions, app.state.engine = settings, sessions, generation
+        recover(sessions)
         try:
             yield
         finally:
+            generation.close()
             engine.dispose()
 
     app = FastAPI(title="Mosaic Backend", version="1.0.0-draft", lifespan=lifespan)

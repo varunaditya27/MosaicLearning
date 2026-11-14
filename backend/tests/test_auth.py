@@ -46,3 +46,14 @@ def test_refresh_issues_new_cookies_and_delete_me_removes_the_account(client):
     assert client.post("/api/v1/auth/refresh").status_code == 204
     assert client.delete("/api/v1/users/me").status_code == 204
     assert client.post("/api/v1/auth/login", json={"email": "teacher@example.com", "password": "mosaic123"}).status_code == 401
+
+
+def test_reserved_test_domain_is_accepted_so_the_demo_accounts_work(client):
+    assert register(client, "teacher", "teacher@mosaic.test")["email"] == "teacher@mosaic.test"
+
+
+def test_a_name_of_only_spaces_is_refused_and_names_are_trimmed(client):
+    blank = client.post("/api/v1/auth/register", json={"email": "a@example.com", "password": "mosaic123", "display_name": "   ", "role": "student"})
+    assert blank.status_code == 400 and blank.json()["errors"][0]["field"] == "/display_name"
+    ok = client.post("/api/v1/auth/register", json={"email": "b@example.com", "password": "mosaic123", "display_name": "  Asha  ", "role": "student"})
+    assert ok.json()["display_name"] == "Asha"

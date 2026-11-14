@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://mosaic:mosaic@127.0.0.1:5440/mosaic"
     secret_key: SecretStr = SecretStr("mosaic-development-secret-key-do-not-use-in-production")
 
+    # The generation service. Until the AI service exists, this is the content engine (contracts/DECISIONS.md P21).
+    engine_url: str = "http://127.0.0.1:8000"
+    job_poll_seconds: float = 2.0
+    job_timeout_seconds: float = 900.0
+
     session_minutes: int = 60
     refresh_days: int = 7
     # The contract asks for Secure cookies. Browsers accept them on localhost over plain http.

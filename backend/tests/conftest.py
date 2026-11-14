@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import time
+
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
@@ -30,10 +34,56 @@ def database_url() -> str:
     return url
 
 
+class FakeEngine:
+    """Stands in for the content engine: finished jobs are added by the test; a revision job finishes at once."""
+
+    def __init__(self) -> None:
+        self.jobs: dict[str, dict] = {}
+        self.revision_requests: list[dict] = []
+        self.down = False
+        self.revision_fails = False
+
+    def add_job(self, job_id: str, materials: list[dict], status: str = "completed") -> None:
+        self.jobs[job_id] = {"job_id": job_id, "status": status, "stage": "done", "formats": [m["format"] for m in materials],
+                             **({"result": {"materials": materials}} if status == "completed" else {})}
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        if self.down:
+            raise httpx.ConnectError("the engine is down")
+        if request.method == "POST":
+            body = json.loads(request.content)
+            self.revision_requests.append(body)
+            job_id = f"rev{len(self.revision_requests)}"
+            if self.revision_fails:
+                self.jobs[job_id] = {"job_id": job_id, "status": "failed", "stage": "writing", "formats": body["formats"],
+                                     "error": {"type": "about:blank", "title": "Generation failed", "status": 502,
+                                               "code": "generation_failed", "retryable": True}}
+            else:
+                from app.seed import NOTES, material
+                self.add_job(job_id, [material(body["formats"][0], {**NOTES, "title": "Revised: " + body["revision"]["feedback"]})])
+            return httpx.Response(202, json={"job_id": job_id, "status": "queued"})
+        job = self.jobs.get(request.url.path.rsplit("/", 1)[-1])
+        return httpx.Response(200, json=job) if job else httpx.Response(404, json={"code": "not_found"})
+
+
 @pytest.fixture
-def client(database_url: str):
-    settings = Settings(database_url=database_url, cookie_secure=False)  # TestClient talks plain http
-    with TestClient(create_app(settings), headers=CSRF) as c:
+def engine() -> FakeEngine:
+    return FakeEngine()
+
+
+def wait_for_job(c: TestClient, job_id: str) -> dict:
+    for _ in range(300):
+        job = c.get(f"/api/v1/jobs/{job_id}/status").json()
+        if job["status"] in ("completed", "failed"):
+            return job
+        time.sleep(0.02)
+    raise AssertionError("the job did not finish")
+
+
+@pytest.fixture
+def client(database_url: str, engine: FakeEngine):
+    settings = Settings(database_url=database_url, cookie_secure=False, job_poll_seconds=0.01)  # TestClient talks plain http
+    with TestClient(create_app(settings, httpx.MockTransport(engine.handler)), headers=CSRF) as c:
         yield c
         engine = create_engine(database_url)
         with engine.begin() as conn:

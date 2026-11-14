@@ -21,6 +21,8 @@ TITLES: dict[str, str] = {
     "forbidden": "Forbidden",
     "not_found": "Not found",
     "conflict": "Conflict",
+    "idempotency_conflict": "Idempotency conflict",
+    "upstream_unavailable": "Upstream unavailable",
     "internal_error": "Internal error",
 }
 
@@ -30,9 +32,10 @@ def problem(
     code: str,
     detail: str | None = None,
     *,
+    retryable: bool = False,
     errors: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    body: dict[str, Any] = {"type": "about:blank", "title": TITLES[code], "status": status, "code": code, "retryable": False}
+    body: dict[str, Any] = {"type": "about:blank", "title": TITLES[code], "status": status, "code": code, "retryable": retryable}
     if detail:
         body["detail"] = detail
     if errors:

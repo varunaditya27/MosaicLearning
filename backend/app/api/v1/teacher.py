@@ -1,19 +1,25 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi import Response as HttpResponse
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.deps import teacher_only
+from app.clients.engine import EngineClient
+from app.deps import get_engine, teacher_only
 from app.errors import ProblemError
 from app.models import Class, Content, ContentVersion, PublishedMaterial, Review, User
 from app.models.base import now
 from app.schemas.base import Page, ReviewStatus
-from app.schemas.content import ClassIdsRequest, ReviewDetailOut, ReviewOut
+from app.schemas.content import ClassIdsRequest, ReviewDetailOut, ReviewList, ReviewOut
+from app.schemas.submissions import JobOut, RejectRequest, SubmitMaterialsRequest
 from app.services.content import review_out, version_out
 from app.services.pagination import paginate
+from app.services.revisions import job_out, request_changes
+from app.services.submissions import submit
 
 router = APIRouter(prefix="/teacher", tags=["teacher"])
 EXCLUDE = {"response_model_exclude_unset": True}
@@ -87,3 +93,19 @@ def unpublish(content_id: str, body: ClassIdsRequest, teacher: User = Depends(te
         PublishedMaterial.content_id == content_id, PublishedMaterial.class_id.in_(body.class_ids)))
     db.commit()
     return HttpResponse(status_code=204)
+
+
+@router.post("/reviews/{review_id}/reject", response_model=JobOut, status_code=202, **EXCLUDE)
+def reject_review(review_id: str, body: RejectRequest, request: Request, idempotency_key: UUID = Header(alias="Idempotency-Key"),
+                  teacher: User = Depends(teacher_only), db: Session = Depends(get_db),
+                  engine: EngineClient = Depends(get_engine)) -> JobOut:
+    review = _owned_review(db, review_id, teacher)
+    job = request_changes(db, review, body.feedback.strip(), str(idempotency_key), request.app.state.sessions, engine,
+                          request.app.state.settings)
+    return job_out(job)
+
+
+@router.post("/submissions", response_model=ReviewList, status_code=201, **EXCLUDE)
+def submit_materials(body: SubmitMaterialsRequest, teacher: User = Depends(teacher_only), db: Session = Depends(get_db),
+                     engine: EngineClient = Depends(get_engine)) -> ReviewList:
+    return ReviewList(items=submit(db, teacher, body, engine))
