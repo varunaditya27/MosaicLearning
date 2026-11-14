@@ -18,23 +18,34 @@ A first slice is built in `backend/` and matches `contracts/openapi/backend.yaml
 register, login, logout, refresh and `users/me` (get and delete); create, list and join classes, rotate a code, list and
 remove members, list a class's materials; get one content item; list and get teacher reviews, approve a review,
 unpublish a material. Everything else in the contract (context, curriculum, generate, jobs, lectures, conversations,
-content lists and versions) is not built.
+content lists and versions, job list, stream and cancel) is not built.
 
-Requesting changes (`POST /teacher/reviews/{id}/reject`) is also not built: it starts a regeneration job, which needs
-the job runner and the AI service client. The review screen shows the button disabled.
+Also built, on top of the first slice: `POST /teacher/submissions` (finished studio output enters the review queue),
+`POST /teacher/reviews/{id}/reject` (ask for changes, which starts a revision job) and `GET /jobs/{id}/status` and
+`/result`. Until the AI service exists, the backend uses the content engine as its generation service
+(`app/clients/engine.py`).
 
-Content and reviews cannot be created through the API yet, because they come from generation jobs. The development seed
-inserts three example materials so the review and student screens have something to show. Decisions taken while
-building it:
+How material gets in. A teacher generates in the studio, then presses "Send to my review queue". The frontend sends
+only the job id and the source (transcript, grade, subject, language); the backend fetches the materials from the engine
+itself, keeps the text ones (videos are skipped), and creates content, a first version and a `pending` review for each.
+The source is stored with the content.
+
+How changes work. "Ask for changes" marks the review `changes_requested` and starts a revision job in a thread of the
+backend process. The thread asks the engine to regenerate that one material with the previous version and the feedback,
+then stores a new version (`source: revised`, with the feedback) and a new `pending` review. If the job fails, the review
+returns to `pending` and the job carries the error, so the teacher can ask again. On restart, jobs still running are
+failed as retryable. The development seed inserts three example materials, with a short invented source, so the
+screens have something to show. Decisions taken while building it:
 
 | Topic | Choice |
 |---|---|
-| Sessions | Two signed cookies, no server-side session table: `mosaic_session` (1 hour) and `mosaic_refresh` (7 days, sent only to the refresh path). Signing out clears the cookies but does not revoke a stolen one before it expires. The frontend renews a session only when a page loads |
+| Sessions | Two signed cookies, no server-side session table: `mosaic_session` (1 hour) and `mosaic_refresh` (7 days, sent only to the refresh path). The frontend renews an expired session once and retries the call, and sends the person to sign in if that fails. Signing out clears the cookies but does not revoke a stolen one before it expires |
 | Passwords | Argon2 hashes. An unknown email costs the same time as a wrong password, and both give the same message |
 | Database access | Synchronous SQLAlchemy sessions, one per request; plain `def` endpoints run in FastAPI's thread pool |
 | Cursors | Opaque base64 of the last id. Ids are ULIDs, so they sort by creation time and serve as the sort key |
 | Not-the-owner answers | A class that does not exist is 404; a class that exists but is not yours is 403 |
-| Email check | Reserved top-level names such as `.test` are rejected, so the demo accounts use `example.com` |
+| Email check | Reserved names such as `.test` are allowed (`email_validator.TEST_ENVIRONMENT`), so the demo accounts can end in `.test` |
+| Slides | The contract's slides body is the studio's shape (`deck_title`, and per slide `title`, `bullets`, `explanation`, `example`, `question`, `answer`). A slides PDF link from the engine is dropped when stored, because it points at temporary files |
 
 Run it, and the fixed development passwords, are in [`DEV-CREDENTIALS.md`](DEV-CREDENTIALS.md).
 
@@ -253,7 +264,7 @@ Full column-level schema is owned by Member A and will live next to the Alembic 
 ## Development Setup
 
 Settings are read from the environment or `backend/.env` (`app/config.py`): `DATABASE_URL`, `SECRET_KEY`,
-`SESSION_MINUTES`, `REFRESH_DAYS`, `COOKIE_SECURE`. The defaults suit local development and are listed in
+`SESSION_MINUTES`, `REFRESH_DAYS`, `COOKIE_SECURE`, `ENGINE_URL`, `JOB_POLL_SECONDS`, `JOB_TIMEOUT_SECONDS`. The defaults suit local development and are listed in
 [`DEV-CREDENTIALS.md`](DEV-CREDENTIALS.md). The AI and transcription service addresses will be added with their clients.
 
 Database Initialization

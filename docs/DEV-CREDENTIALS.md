@@ -33,7 +33,11 @@ Open a database shell: `docker compose exec db psql -U mosaic -d mosaic`.
 |---|---|---|
 | `DATABASE_URL` | the connection string above | where the backend stores data |
 | `SECRET_KEY` | a fixed development value | signs the session cookies; anyone who knows it can forge a login |
+| `ENGINE_URL` | `http://127.0.0.1:8000` (compose sets `http://engine:8000`) | the generation service the backend calls: the content engine |
 | `COOKIE_SECURE` | `true` | the contract asks for Secure cookies. Browsers accept them on `localhost` and `127.0.0.1` over plain http; set `false` for a browser that does not (Safari) |
+
+The seeded materials carry a short invented lecture, so "Ask for changes" works on them and calls the real language
+model. It needs the content engine running with its model key.
 
 Docker Compose passes these to the backend with the defaults above, so no `.env` is needed. To change one, set it in
 the root `.env` (see `.env.example`).
@@ -44,11 +48,11 @@ Created by the seed script. All of this data is invented example data, not curri
 
 | Role | Email | Password | What it has |
 |---|---|---|---|
-| Teacher | `teacher@example.com` | `mosaic123` | the class "Class 7A Science (example)", join code `K7M2QX`, three example materials (two waiting for review, one already shared) |
-| Student | `student@example.com` | `mosaic123` | a member of that class |
+| Teacher | `teacher@mosaic.test` | `mosaic123` | the class "Class 7A Science (example)", join code `K7M2QX`, three example materials (two waiting for review, one already shared) |
+| Student | `student@mosaic.test` | `mosaic123` | a member of that class |
 
-The emails use `example.com`, a domain reserved for examples, so they can never belong to a real person. (A `.test`
-address would be tidier, but the backend's email check rejects reserved top-level names such as `.test`.)
+The emails end in `.test`, a name reserved for testing, so they can never belong to a real person. The backend's
+email check normally rejects reserved names, so `app/schemas/auth.py` switches that check to allow them.
 
 Create them with the stack running: `cd backend && .venv/bin/python -m app.seed`. It does nothing if the teacher
 already exists. To start over, remove the database volume: `docker compose down -v` (this also deletes saved recordings).

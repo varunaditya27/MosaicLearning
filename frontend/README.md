@@ -18,20 +18,22 @@ cp .env.example .env.local   # only if either service is not on its default addr
 npm run dev -- --port 3100
 ```
 
-The browser only talks to this app, so no CORS setup is needed. Rewrites in `next.config.ts` forward `/api/v1/{auth,users,classes,content,teacher}/*` to `BACKEND_URL` and every other `/api/*` request to `CONTENT_ENGINE_URL`.
+`proxy.ts` reads `BACKEND_URL` at runtime to ask the backend who is signed in. The browser only talks to this app, so no CORS setup is needed. Rewrites in `next.config.ts` forward `/api/v1/{auth,users,classes,content,teacher}/*` and `/api/v1/jobs/:id/{status,result}` to `BACKEND_URL` and every other `/api/*` request to `CONTENT_ENGINE_URL`.
 
 ## Pages
 
 | Address | Who | What |
 |---|---|---|
 | `/` | everyone | the landing page |
-| `/studio` | everyone | the tool: request form, results, quiz, slides, print |
-| `/lectures` | everyone | recordings as cards with status; open one in the studio |
-| `/login`, `/register` | everyone | accounts (teacher or student) |
+| `/studio` | teachers | the tool: request form, results, quiz, slides, print. Finished material can be sent to the review queue |
+| `/lectures` | teachers | recordings as cards with status; open one in the studio |
+| `/login`, `/register` | everyone | sign in or create an account. Teacher and Student tabs, a show-password button, messages under the field that needs fixing, and a panel that explains what the app does for each |
 | `/teacher`, `/teacher/classes/[id]` | teachers | classes, join codes, members, shared material |
-| `/teacher/reviews`, `/teacher/reviews/[id]` | teachers | the review queue; read, approve and share, stop sharing |
+| `/teacher/reviews`, `/teacher/reviews/[id]` | teachers | the review queue; read, approve and share, stop sharing, ask for changes (a new version is made from your feedback) |
 | `/student`, `/student/classes/[id]` | students | join with a code, a class's shared material |
 | `/student/materials/[id]` | students | read a material; take a quiz and check the answers |
+
+Who can open what is decided once, in `proxy.ts` (using `lib/access.mjs`), before a page is drawn or a request reaches the content engine. Signed-out visitors are sent to sign in and, after signing in, back to where they were going; students are sent to their own area; requests to the studio's services get a 401 or 403. `Gate` repeats the check in the browser for pages that are already open.
 
 The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are in `../docs/DEV-CREDENTIALS.md`.
 
@@ -41,7 +43,7 @@ The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are 
 - Uploads recordings for transcription, shows quality and estimated speaker labels, and lets you edit and save the transcript. Saved recordings and their generated results can be reopened or deleted.
 - Keeps the job id and open tab in the URL. Standalone jobs expire after 24 hours; results linked to a saved recording persist until deleted.
 - Shows the automatic check for every result and marks the ones that did not pass.
-- Keeps the session in httpOnly cookies the page cannot read. State-changing backend calls carry the `X-Requested-With: mosaic` header; the types enforce it.
+- Keeps the session in httpOnly cookies the page cannot read; an expired session is renewed once and the call retried. State-changing backend calls carry the `X-Requested-With: mosaic` header; the types enforce it.
 - Renders the model's Markdown as plain text structure only. Images, links and HTML are dropped.
 
 ## Notes

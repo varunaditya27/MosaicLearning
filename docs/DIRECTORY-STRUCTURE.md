@@ -102,16 +102,17 @@ module, one errors module, and one router module per resource. It has its own vi
 | `backend/app/deps.py` | shared dependencies: CSRF header check, current user, role guards |
 | `backend/app/security.py` | password hashing and signed session and refresh tokens |
 | `backend/app/ids.py` | prefixed opaque id generation (`usr_`, `cls_`, ...) |
-| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py` |
+| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py`, `job.py` |
 | `backend/app/schemas/` | Pydantic request and response models that mirror `backend.yaml` |
-| `backend/app/services/` | business logic: `classes.py`, `content.py`, `pagination.py` |
-| `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `teacher` |
+| `backend/app/clients/` | httpx clients to other services: `engine.py` (the generation service; the content engine until the AI service exists) |
+| `backend/app/services/` | business logic: `classes.py`, `content.py`, `materials.py`, `submissions.py`, `revisions.py` (the revision job and its thread), `pagination.py` |
+| `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `jobs`, `teacher` |
 | `backend/app/api/v1/__init__.py` | assembles the `/api/v1` router and applies the CSRF check to every route |
 | `backend/app/seed.py` | development seed: two demo accounts, one class, three example materials |
 | `backend/tests/` | integration tests against a real PostgreSQL in a throwaway database |
 
-Not built yet, and so not in the table: context, curriculum, generate, jobs, lectures and conversations routers, the job
-runner, the clients for the AI and transcription services, and the audio storage module. They are added beside the
+Not built yet, and so not in the table: context, curriculum, generate, lectures and conversations routers, the job
+list, stream and cancel routes, the clients for the AI and transcription services, and the audio storage module. They are added beside the
 modules above when their work starts.
 
 Rules:
@@ -203,21 +204,25 @@ using Next.js's own "store project files outside of `app`" strategy, so `app/` s
 | `frontend/Dockerfile` | ours; build arguments `CONTENT_ENGINE_URL` and `BACKEND_URL` |
 | `frontend/public/` | static assets |
 | `frontend/app/` | ROUTING ONLY: layout, page, error, not-found, route files, `globals.css` |
-| `frontend/app/{page.tsx, studio/, lectures/}` | the landing page and the standalone tool, which talks to the content engine |
+| `frontend/app/page.tsx` | the landing page |
 | `frontend/app/(auth)/{login, register}/` | sign-in and sign-up |
-| `frontend/app/(teacher)/teacher/` | classes, class detail, review queue, review detail |
+| `frontend/app/(teacher)/{teacher/, studio/, lectures/}` | classes, class detail, review queue and detail; the studio and the recording library, which talk to the content engine. Teachers only |
 | `frontend/app/(student)/student/` | joined classes, class detail, material reader |
 | `frontend/app/(*)/layout.tsx` | wraps the group in `SessionProvider`; teacher and student groups also add `Gate` |
 | `frontend/features/` | one directory per product area; owns its components and hooks |
 | `frontend/features/{landing/, studio/, lectures/}` | the landing page; the studio (request form, results, job runner, quiz, slides); the recording library and audio input |
-| `frontend/features/{auth/, classes/, review/, materials/}` | session and gate; teacher and student class screens; review queue and decision; the student reader and the contract-to-reader adapter |
+| `frontend/features/{auth/, classes/, review/, materials/}` | session, the sign-in and sign-up page, the page guard; teacher and student class screens; review queue, decision and ask-for-changes; the student reader and the contract-to-reader adapter |
+| `frontend/features/studio/SendToReview.tsx` | the studio's "Send to my review queue" button for a signed-in teacher |
 | `frontend/components/ui/` | primitives with no product knowledge: `Button`, `Notice`, `Markdown` |
-| `frontend/components/{brand/, layout/}` | the mark and wordmark; `Masthead`, `AppNav` |
+| `frontend/components/{brand/, layout/}` | the mark and wordmark; `Masthead` |
 | `frontend/hooks/` | hooks shared by more than one feature: `useAsync` |
 | `frontend/lib/api/engine.ts` | hand-written client and types for the content engine (the dev studio) |
 | `frontend/lib/api/client.ts` | the one typed client for the backend: `backend`, `call`, `CSRF` |
 | `frontend/lib/api/generated/backend.d.ts` | generated from `contracts/openapi/backend.yaml` by `npm run api`; NEVER edited by hand |
 | `frontend/lib/{copy.ts, url.ts}` | user-facing wording and error messages; address-bar helpers |
+| `frontend/lib/access.mjs` | who may open which address (the rules `proxy.ts` applies); tested in `tests/access.test.mjs` |
+| `frontend/lib/api/renew.ts` | renews an expired session once and retries; used by both clients |
+| `frontend/proxy.ts` | the door: before any studio, teacher or student page, and before any request to the content engine, it asks the backend who is signed in and applies `lib/access.mjs` |
 | `frontend/styles/` | plain CSS, one file per concern, all built on `tokens.css`; `app/globals.css` imports them |
 | `frontend/tests/` | `node --test` |
 
@@ -225,15 +230,19 @@ Rules:
 - Do not relocate or rename scaffold files. Add around them. `@/` is the import alias and points at the project root.
 - `app/` holds routing files only. Pages compose `features/`; `features/` use `components/`, `hooks/` and `lib/`;
   features do not import each other (shared code moves to `components/`, `hooks/` or `lib/`); nothing in `lib/`
-  imports `features/`. The one exception: the review and student screens render the studio's `Reader`.
+  imports `features/`. Two exceptions: the review and student screens render the studio's `Reader`, and any feature may use `features/auth`
+  (the session).
 - Backend types come from `lib/api/generated/`. It is committed, because the Docker build context is `frontend/` and
   cannot see `contracts/`. Run `npm run api` after any change to `backend.yaml`.
 - Every state-changing backend call passes `params: { header: CSRF }`. The contract makes the header required, so the
   compiler rejects a call that leaves it out.
-- The browser calls only `/api/*` on its own address. `next.config.ts` forwards `/api/v1/{auth,users,classes,content,teacher}/*`
-  to the backend and everything else under `/api/*` to the content engine, which still serves jobs, lectures and health
-  for the studio. Never call ports 8001 or 8002.
-- Next.js 16 renamed `middleware.ts` to `proxy.ts`. Do not create `middleware.ts`.
+- The browser calls only `/api/*` on its own address. `next.config.ts` forwards `/api/v1/{auth,users,classes,content,teacher}/*` and
+  `/api/v1/jobs/:id/{status,result}` to the backend and everything else under `/api/*` to the content engine, which still
+  serves the studio's jobs, lectures and health. Never call ports 8001 or 8002.
+- Next.js 16 renamed `middleware.ts` to `proxy.ts`. Do not create `middleware.ts`. `proxy.ts` is the first line of
+  defence and `Gate` the second: the studio and everything behind it (`/api/v1/jobs`, `/api/v1/lectures`,
+  `/api/v1/health`) is for signed-in teachers only. The content engine has no login of its own, so a new route to it
+  must be added to `lib/access.mjs` and the `proxy.ts` matcher, with a test.
 - `next build` no longer runs the linter. Run `npm run lint` before every PR.
 - If `next build` fails in `/_global-error` with a `useContext` error, `NODE_ENV` is set to `development` in the shell.
 - Verify framework behaviour against the docs bundled with the installed `next` package

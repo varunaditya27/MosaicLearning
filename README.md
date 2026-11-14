@@ -67,9 +67,9 @@ The frontend talks only to the backend. The backend owns users, classes, jobs an
 
 Built now: the standalone web app, content engine and transcription service. At `/studio`, upload a recording or paste a transcript, review and edit the text, then choose notes, a quiz, slides, an explanation or video. Recordings, transcripts and lecture-linked results remain on this computer until deleted. Speaker labels are optional estimates. This standalone flow has no curriculum retrieval and is bound to localhost in Docker.
 
-Also built, as a first slice of the backend on PostgreSQL: sign-up and sign-in, classes with join codes, the teacher's review queue (approve, share, stop sharing) and the student's reader with an interactive quiz. The studio still uses the content engine's own API; the new screens use the backend, and the two are not yet connected, so material made in the studio does not reach the review queue. Demo accounts are in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md).
+Also built, as a first slice of the backend on PostgreSQL: sign-up and sign-in, classes with join codes, the teacher's review queue (approve, share, stop sharing) and the student's reader with an interactive quiz. A teacher can press "Send to my review queue" on finished studio material, read it in the queue, approve it, or ask for changes (the engine regenerates it from the feedback and a new version arrives for review). The studio itself still talks to the content engine; the backend uses the engine to fetch and regenerate material. Demo accounts are in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md).
 
-Designed, not built yet: the rest of the backend (jobs, lectures through the backend, chat, requesting changes) and the AI service (the agents, curriculum map and textbook search). Their future interfaces are described in `contracts/`.
+Designed, not built yet: the rest of the backend (lectures through the backend, chat, job streaming and cancel) and the AI service (the agents, curriculum map and textbook search). Their future interfaces are described in `contracts/`.
 
 The plan has five phases, each finished when its exit checks are met, not on a date:
 

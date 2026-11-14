@@ -48,7 +48,8 @@ without the group knowing.
 | AI Agents | B (Aniket) | `ai-service/app/generate/`, `ai-service/app/agents/`, `ai-service/app/prompts/`, `ai-service/app/llm/` | `docs/AI-SERVICE.md` (agent parts) | `openapi/ai-service.yaml` (`/generate/*`) |
 | Data + RAG | C (Varun) | `ai-service/app/retrieval/`, `ai-service/app/curriculum/`, `data/` | `docs/AI-SERVICE.md` (retrieval parts) | `openapi/ai-service.yaml` (`/curriculum/*`), `retrieval-interface.md` |
 | Transcription | D (Anushka) | `transcription-service/` | `docs/TRANSCRIPTION-SERVICE.md` | `openapi/transcription.yaml` |
-| Frontend | E (Vishruth) | `frontend/` | (none yet) | consumes `openapi/backend.yaml` |
+| Frontend | E (Vishruth) | `frontend/` | `frontend/README.md` | consumes `openapi/backend.yaml` |
+| Content engine (dev) | the group | `content-engine/` | `content-engine/README.md` | its own `/api/v1/jobs` and `/api/v1/lectures`, which are not in `contracts/` |
 
 - **Everything else is not yours**, including the other four units' directories and the shared files:
   `contracts/`, `docker-compose.yml`, `.env.example`, `CODEOWNERS`, `README.md`, `ARCHITECTURE.md`,
@@ -97,14 +98,20 @@ If something you need is missing, **stop and ask** (Section 5). Do not fill the 
 - The AI service and Transcription service are **internal**: no authentication, never published to the
   host or the internet by compose. Do not add auth, ports or public routes to them.
 - The AI service keeps **no state**: no job table, no database, no files of its own beyond ChromaDB.
+- **Until the AI service exists, the Backend uses the content engine as its generation service**: to fetch a
+  finished studio job (`POST /teacher/submissions`) and to regenerate a material from a teacher's feedback
+  (`revision`). The call is isolated in `backend/app/clients/engine.py`, so swapping in the AI service changes one
+  module (`contracts/DECISIONS.md` P20, P21). The content engine is internal like the other services and is never
+  published to the host.
 - **Passage text never leaves the AI service.** API responses carry citation references only.
 - Audio lives on the shared volume `/storage/lectures/{teacher_id}/{lecture_id}.{ext}`. Backend writes and
   deletes it; Transcription only reads it. Transcription never deletes audio.
 
 ### 3.4 Technology is fixed
 FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.26 (LTS), ChromaDB 0.4+, Gemini (decision 3.15 in
-`contracts/DECISIONS.md`; the recommended model is **`gemini-3.6-flash`**), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, Tailwind CSS,
-Docker Compose, pip.
+`contracts/DECISIONS.md`; the recommended model is **`gemini-3.6-flash`**), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, plain CSS
+(a hand-built design system in `frontend/styles/`; **not** Tailwind), openapi-typescript and openapi-fetch for the
+Backend client, Docker Compose, pip.
 
 - Adding a library **inside your own unit** is fine if it does not replace or duplicate a choice above.
 - Adding or replacing infrastructure (Redis, a queue, another database, a new container, a different LLM
@@ -137,6 +144,12 @@ Each section lists what is non-obvious. The full detail is in the contract and y
 - Jobs: Postgres `jobs` table + in-process tasks. On restart, mark running jobs `failed` with
   `retryable: true`. `Idempotency-Key` on job-creating POSTs (24 h). Run **exactly one** uvicorn worker
   (in-process tasks and cancel must share a process); more workers is a cross-cutting change.
+- Revision jobs ("ask for changes") run in a thread of the Backend process, call the generation service, and
+  create a new version and a new `pending` review. If one fails, the review returns to `pending` so the teacher
+  can ask again. `Idempotency-Key` is required on `POST /teacher/reviews/{id}/reject`.
+- Sessions are two signed cookies with no server-side table. The frontend renews an expired session once and
+  retries. Signing out clears the cookies but does not revoke them before they expire; a stolen cookie is not
+  recoverable until then. Decide before launch whether that is acceptable.
 - SSE is Backend-defined (`snapshot`, `stage`, `retrying`, `completed`, `failed`, `cancelled`), never AI
   events passed through. Reconnect = new `snapshot`, no replay.
 - Backend sends the AI service the **last 6 messages** of a chat and an explicit `output_language`.
@@ -177,8 +190,15 @@ Each section lists what is non-obvious. The full detail is in the contract and y
 - Speaker labels are a heuristic hint; the contract says so. Do not present them as certain.
 
 ### Member E: Frontend
-- **Generate the API client from `contracts/openapi/backend.yaml`.** Never hand-write request or response
-  types, paths or enums.
+- **Generate the Backend client types from `contracts/openapi/backend.yaml`** (`npm run api`, committed). Never
+  hand-write Backend request or response types, paths or enums. The one hand-written client is
+  `lib/api/engine.ts` for the content engine (the standalone studio), which is not in `contracts/`.
+- The studio, the recording library and every request behind them (`/api/v1/jobs`, `/api/v1/lectures`,
+  `/api/v1/health`, which go to the content engine) are for signed-in teachers only. `proxy.ts` enforces it using
+  `lib/access.mjs` (tested); a new route to the engine must be added to both. Pages also use `Gate`. The content
+  engine itself has no login, so it must never be published to the host.
+- Every state-changing Backend call passes `params: { header: CSRF }`; the contract makes the header required, so
+  the compiler enforces it. Styling is plain CSS on the tokens in `styles/tokens.css`; do not add Tailwind.
 - Cookies only: **no tokens in JavaScript, `localStorage` or `sessionStorage`**. Send
   `X-Requested-With: mosaic` on every state-changing request. Use `EventSource` with `withCredentials`.
 - Send a fresh UUID `Idempotency-Key` per user action on every job-creating POST; reuse it only for a retry
