@@ -1,0 +1,33 @@
+/* Sign-in and sign-up: the form beside a panel that shows what the app does for the chosen kind of person. */
+.auth { display: grid; place-items: center; min-height: calc(100vh - var(--masthead-h)); padding-block: var(--space-xl); }
+.auth-layout { width: min(100%, 62rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: var(--radius-card); box-shadow: var(--shadow-card); background: var(--color-card); overflow: hidden; animation: auth-in 520ms var(--ease-out) both; }
+@media (max-width: 56rem) { .auth-layout { grid-template-columns: minmax(0, 1fr); } .auth-card { order: -1; } }
+
+.auth-panel { display: grid; align-content: start; gap: var(--space-lg); padding: var(--space-xl); background: color-mix(in oklab, var(--kind) 20%, var(--color-paper)); transition: background-color var(--dur-long) var(--ease-out); }
+.auth-panel h2 { font-size: var(--text-2xl); line-height: 1.15; animation: auth-rise 420ms var(--ease-out) both; }
+.auth-art { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.auth-tile { display: grid; align-content: end; min-height: 5.5rem; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-tile); background: var(--kind); color: var(--kind-ink); box-shadow: 0 5px 0 0 var(--kind-edge); font: 700 var(--text-md)/1 var(--font-display); animation: auth-pop 640ms var(--ease-spring) both; animation-delay: calc(var(--i) * 90ms + 120ms); }
+.auth-tile:nth-child(odd) { rotate: -1.2deg; }
+.auth-tile:nth-child(even) { rotate: 1.2deg; }
+.auth-steps { display: grid; gap: var(--space-md); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.auth-steps li { position: relative; display: grid; gap: var(--space-3xs); padding-left: 3rem; counter-increment: step; animation: auth-rise 460ms var(--ease-out) both; animation-delay: calc(var(--i) * 110ms + 200ms); }
+.auth-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 10px; background: var(--color-ink); color: var(--color-paper); font: 700 var(--text-sm)/1 var(--font-display); }
+.auth-steps strong { font-family: var(--font-display); }
+.auth-steps span { color: var(--color-ink-2); }
+
+.auth-card { display: grid; align-content: start; gap: var(--space-lg); padding: var(--space-xl); }
+.auth-card h1 { font-size: var(--text-2xl); }
+.auth-lead { margin-top: var(--space-2xs); color: var(--color-muted); }
+.auth-tabs { justify-self: stretch; }
+.auth-tabs button { flex: 1; }
+.auth-note { font-weight: 500; animation: auth-rise 360ms var(--ease-out) both; }
+.btn--wide { width: 100%; }
+
+.password-field { position: relative; }
+.password-field input { padding-right: 5.5rem; }
+.show-password { position: absolute; right: var(--space-2xs); top: 50%; translate: 0 -50%; min-height: 2.5rem; padding-inline: var(--space-sm); border: 0; border-radius: var(--radius-stock); background: transparent; color: var(--color-accent); font: 600 var(--text-sm)/1 var(--font-display); cursor: pointer; }
+.show-password:hover { background: var(--color-paper-2); }
+
+@keyframes auth-in { from { opacity: 0; translate: 0 1rem; } }
+@keyframes auth-rise { from { opacity: 0; translate: 0 0.6rem; } }
+@keyframes auth-pop { from { opacity: 0; scale: 0.88; translate: 0 0.8rem; } }

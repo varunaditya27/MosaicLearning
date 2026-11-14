@@ -23,6 +23,9 @@ RUN npm run build
 FROM ${NODE_IMAGE} AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+# proxy.ts reads the backend address when the server starts, to check who is signed in.
+ARG BACKEND_URL=http://backend:8000
+ENV BACKEND_URL=${BACKEND_URL}
 RUN addgroup -g 1001 -S web && adduser -S -u 1001 -G web web
 # The standalone folder holds the server and only the packages it needs; static files are copied beside it.
 COPY --from=builder --chown=web:web /app/.next/standalone ./

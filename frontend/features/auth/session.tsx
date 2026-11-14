@@ -2,13 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { backend, call, CSRF, type Schemas } from "@/lib/api/client";
-import { ApiError } from "@/lib/api/engine";
 
 export type User = Schemas["User"];
 type Status = "loading" | "signed-out" | "signed-in";
 interface Session {
   user: User | null;
   status: Status;
+  /** True once the person has chosen to sign out, so screens do not treat it as an expired session. */
+  leaving: boolean;
   login(email: string, password: string): Promise<User>;
   register(input: Schemas["RegisterRequest"]): Promise<User>;
   logout(): Promise<void>;
@@ -28,6 +29,7 @@ export function useSession(): Session {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<Status>("loading");
+  const [leaving, setLeaving] = useState(false);
 
   const settle = useCallback((next: User | null) => {
     setUser(next);
@@ -37,26 +39,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let live = true;
-    (async () => {
-      try {
-        return await call(backend.GET("/api/v1/users/me"));
-      } catch (e) {
-        if (!(e instanceof ApiError) || e.code !== "unauthenticated") throw e;
-        // shortcut: the session is renewed only when a page loads, not mid-use; upgrade to a retry in the client if sessions feel short
-        await call(backend.POST("/api/v1/auth/refresh", { params: { header: CSRF } }));
-        return await call(backend.GET("/api/v1/users/me"));
-      }
-    })().then((u) => live && settle(u), () => live && settle(null));
+    // The client renews an expired session by itself, so a plain call is enough.
+    call(backend.GET("/api/v1/users/me")).then((u) => live && settle(u), () => live && settle(null));
     return () => { live = false; };
   }, [settle]);
 
   const value = useMemo<Session>(() => ({
     user,
     status,
+    leaving,
     login: async (email, password) => settle(await call(backend.POST("/api/v1/auth/login", { params: { header: CSRF }, body: { email, password } })))!,
     register: async (input) => settle(await call(backend.POST("/api/v1/auth/register", { params: { header: CSRF }, body: input })))!,
-    logout: async () => { await call(backend.POST("/api/v1/auth/logout", { params: { header: CSRF } })); settle(null); },
-  }), [user, status, settle]);
+    logout: async () => { setLeaving(true); await call(backend.POST("/api/v1/auth/logout", { params: { header: CSRF } })); settle(null); },
+  }), [user, status, leaving, settle]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

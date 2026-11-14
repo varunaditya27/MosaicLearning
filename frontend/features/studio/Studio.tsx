@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { Masthead } from "@/components/layout/Masthead";
-import { AppNav } from "@/components/layout/AppNav";
 import { LectureAudio } from "@/features/lectures/LectureAudio";
 import { RequestForm } from "./RequestForm";
 import { Edition } from "./Edition";
@@ -55,7 +53,7 @@ export function Studio() {
       const result = await saveLectureTranscript(lecture.id, transcript);
       edited.current = false;
       setSavedText(result.effective_text);
-      setTranscriptMessage("Transcript saved.");
+      setTranscriptMessage("Text saved.");
       setLoadingLecture(true);
       setLectureRefresh((key) => key + 1);
     } catch (e) {
@@ -67,12 +65,11 @@ export function Studio() {
 
   return (
     <>
-      <Masthead byline="See how it all fits together."><AppNav /></Masthead>
       <main className="container layout">
         <section className="desk" aria-labelledby="desk-title">
           <h1 id="desk-title">Turn a lecture into study material</h1>
           <LectureAudio disabled={busy} canChange={() => !transcript.trim() || transcript === savedText ||
-            window.confirm("Discard unsaved transcript changes?")} onSelect={selectLecture} onUpdate={updateLecture}
+            window.confirm("Discard your unsaved changes to the lecture text?")} onSelect={selectLecture} onUpdate={updateLecture}
             onReady={ready} onViewJob={run.resume} refreshKey={lectureRefresh} onUploadingChange={setUploading} onLoadingChange={setLoadingLecture}
             currentJobId={run.lastLecture === lecture?.id ? run.job?.job_id ?? null : null} />
           <RequestForm
