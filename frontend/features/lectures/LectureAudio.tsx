@@ -9,6 +9,8 @@ import { LANGUAGES } from "@/lib/copy";
 import { urlParam } from "@/lib/url";
 import { TranscriptConfidence } from "./TranscriptConfidence";
 
+const QUALITY = { good: "clear", fair: "fair", poor: "poor" } as const;
+
 interface Props {
   disabled: boolean;
   canChange: () => boolean;
@@ -152,10 +154,10 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
   return (
     <section className="lecture-input" aria-labelledby="audio-title">
       <div className="lecture-input__heading">
-        <div><h2 id="audio-title">Start with a recording</h2><p className="meta">Or paste a transcript below.</p></div>
+        <div><h2 id="audio-title">Start with a recording</h2><p className="meta">Or paste the lecture text below.</p></div>
         <span className="lecture-input__tile" aria-hidden="true" />
       </div>
-      {connected !== null && <p className="meta" role="status">Transcription service {connected ? "connected" : "unavailable"}.</p>}
+      {connected !== null && <p className="meta" role="status">{connected ? "Turning audio into text is ready." : "Turning audio into text is not available right now. You can still paste the lecture text."}</p>}
       <div className="field">
         <label htmlFor="lecture-choice">Saved recordings</label>
         <select id="lecture-choice" value={selected} disabled={disabled || uploading} onChange={(e) => select(e.target.value)}>
@@ -172,7 +174,7 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
         </div>
         <button type="button" className="btn btn--secondary" disabled={disabled || uploading}
           onClick={() => { if (canChange()) fileInput.current?.click(); }}>
-          {uploading ? "Uploading" : "Upload audio"}
+          {uploading ? "Uploading…" : "Upload audio"}
         </button>
         <input ref={fileInput} type="file" accept=".mp3,.m4a,.wav,.ogg,.flac,.webm,audio/*" className="visually-hidden"
           tabIndex={-1} aria-label="Upload lecture audio" onChange={(e) => {
@@ -186,42 +188,40 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
           placeholder="Use the file name" onChange={(e) => setTitle(e.target.value)} />
       </div>
       <label className="lecture-input__speakers"><input type="checkbox" checked={detectSpeakers} disabled={disabled || uploading}
-        onChange={(e) => setDetectSpeakers(e.target.checked)} /> Detect speaker turns <span className="meta">(requires model access)</span></label>
-      {language !== "en" && <details><summary>Advanced transcription settings</summary>
-        <div className="field"><label htmlFor="audio-engine">Engine override</label>
+        onChange={(e) => setDetectSpeakers(e.target.checked)} /> Tell speakers apart <span className="meta">(needs extra setup; can be wrong)</span></label>
+      {language !== "en" && <details><summary>More options</summary>
+        <div className="field"><label htmlFor="audio-engine">Speech tool</label>
           <select id="audio-engine" value={engine} disabled={disabled || uploading} onChange={(e) => setEngine(e.target.value)}>
             <option value="">Default</option>
-            <option value="indic-conformer">IndicConformer</option>
-            <option value="indic-whisper" disabled>IndicWhisper (not available yet)</option>
-            <option value="audiox-south" disabled>AudioX-South (not available yet)</option>
+            <option value="indic-conformer">Indian-language tool</option>
           </select>
         </div>
       </details>}
-      <p className="meta">Up to 200 MB and 90 minutes. Audio and transcripts are saved on this computer until deleted. Creating materials may send the transcript to your configured AI provider.</p>
+      <p className="meta">Recordings can be up to 90 minutes and 200 MB. Your recording and its text stay on this computer until you delete them. When you press Create, the text is sent to the AI service that writes your material.</p>
       {lecture && <div className="lecture-input__status" aria-live="polite">
-        <div className="field-row"><strong>{lecture.title}</strong><span className="meta">{lecture.status === "transcribing" ? "Transcribing" : lecture.status === "transcribed" ? "Ready to review" : "Transcription failed"}</span></div>
+        <div className="field-row"><strong>{lecture.title}</strong><span className="meta">{lecture.status === "transcribing" ? "Turning it into text" : lecture.status === "transcribed" ? "Ready to read" : "Could not be turned into text"}</span></div>
         {lecture.status === "transcribing" && <><progress max={100} value={lecture.progress} aria-label="Transcription progress" />
-          <p className="meta">{lecture.message || `${lecture.progress}% complete`}</p></>}
-        {lecture.status === "failed" && <p className="field-error">{lecture.error?.detail || "The audio could not be transcribed. You can paste a transcript below."}</p>}
-        {lecture.status === "transcribed" && <p className="meta">Quality: {lecture.quality_flag ?? "unknown"}{lecture.overall_confidence != null && ` · confidence ${Math.round(lecture.overall_confidence * 100)}%`}{lecture.speakers_detected != null && ` · ${lecture.speakers_detected} speakers`}</p>}
-        {lecture.results_save_failed && <p className="field-error">The results could not be saved with this recording. Download what you need while they are open.</p>}
+          <p className="meta">{lecture.progress}% done</p></>}
+        {lecture.status === "failed" && <p className="field-error">The audio could not be turned into text. You can paste the lecture text below instead.</p>}
+        {lecture.status === "transcribed" && <p className="meta">Sound quality: {lecture.quality_flag ? QUALITY[lecture.quality_flag] : "unknown"}{lecture.overall_confidence != null && ` · ${Math.round(lecture.overall_confidence * 100)}% sure of the words`}{lecture.speakers_detected != null && ` · ${lecture.speakers_detected} ${lecture.speakers_detected === 1 ? "speaker" : "speakers"} heard`}</p>}
+        {lecture.results_save_failed && <p className="field-error">We could not save these results with the recording. Save or print what you need before you leave.</p>}
         {original && <TranscriptConfidence segments={original.transcription.segments} />}
         {original?.transcription.segments.length ? <details className="lecture-input__segments">
-          <summary>Original timed segments</summary>
-          <p className="meta">Speaker labels are estimates and may be wrong. Edits below do not change these original segments.</p>
+          <summary>Original text, with times</summary>
+          <p className="meta">Who is speaking is a guess and may be wrong. Your edits below do not change this original.</p>
           <ol>{original.transcription.segments.map((segment) => <li key={segment.id}>
             <span className="meta num">{Math.floor(segment.start_time_ms / 60000)}:{String(Math.floor(segment.start_time_ms / 1000) % 60).padStart(2, "0")}{segment.speaker ? ` · ${segment.speaker}` : ""}</span>
-            <span>{segment.text}{noisySegments.has(segment.id) && <span className="meta"> · {noisySegments.get(segment.id)} noise flag</span>}</span>
+            <span>{segment.text}{noisySegments.has(segment.id) && <span className="meta"> · background noise</span>}</span>
           </li>)}</ol>
         </details> : null}
         <div className="actions">
           {(currentJobId || lecture.generation_job_id) && <button type="button" className="btn btn--secondary" disabled={disabled}
             onClick={() => onViewJob((currentJobId || lecture.generation_job_id)!)}>View last results</button>}
           <button type="button" className="btn btn--secondary" onClick={() => {
-            if (!navigator.clipboard) { setError("Could not copy the link."); return; }
-            void navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => setError("Could not copy the link."));
+            if (!navigator.clipboard) { setError("We could not copy the link."); return; }
+            void navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => setError("We could not copy the link."));
           }}>{copied ? "Link copied" : "Copy link"}</button>
-          {confirmDelete ? <><span className="meta">Delete recording, transcript, and saved results?</span>
+          {confirmDelete ? <><span className="meta">Delete the recording, its text and its saved results?</span>
             <button type="button" className="btn btn--secondary" disabled={disabled || deleting} onClick={() => void remove()}>Delete</button>
             <button type="button" className="btn btn--secondary" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep</button></>
             : <button type="button" className="btn btn--secondary" disabled={disabled} onClick={() => setConfirmDelete(true)}>Delete recording</button>}

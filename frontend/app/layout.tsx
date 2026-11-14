@@ -8,7 +8,7 @@ const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: 
 
 export const metadata: Metadata = {
   title: { default: "Mosaic Learning", template: "%s | Mosaic Learning" },
-  description: "Turn a lecture transcript into notes, a quiz, slides and a narrated animation.",
+  description: "Turn a lecture into notes, a quiz, slides and videos.",
 };
 
 export const viewport: Viewport = { colorScheme: "light" };

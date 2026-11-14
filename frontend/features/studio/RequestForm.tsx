@@ -61,11 +61,11 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const found: Record<string, string> = {};
-    if (!transcript.trim()) found.transcript = "Paste or load a transcript first.";
-    else if (transcript.length > maxChars) found.transcript = `The transcript is over the ${maxChars.toLocaleString("en-US")} character limit.`;
+    if (!transcript.trim()) found.transcript = "Add the lecture text first: paste it, or load a text file.";
+    else if (transcript.length > maxChars) found.transcript = `The lecture text is too long. The limit is ${maxChars.toLocaleString("en-US")} characters.`;
     const slug = slugify(subject);
     if (!slug) found.subject = "Enter the subject, for example science.";
-    if (effective.length === 0) found.formats = "Choose at least one item to create.";
+    if (effective.length === 0) found.formats = "Choose at least one thing to create.";
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
@@ -82,7 +82,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
   return (
     <form className="form" onSubmit={submit} noValidate>
       <div className="field">
-        <label htmlFor={`${uid}-transcript`}>Lecture transcript</label>
+        <label htmlFor={`${uid}-transcript`}>Lecture text</label>
         <textarea
           id={`${uid}-transcript`}
           rows={8}
@@ -97,7 +97,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
             {transcript.length.toLocaleString("en-US")} of {maxChars.toLocaleString("en-US")} characters
           </span>
           {lectureSelected && <button type="button" className="btn btn--secondary" disabled={busy || savingTranscript || !transcript.trim()}
-            onClick={onSaveTranscript}>{savingTranscript ? "Saving" : "Save transcript"}</button>}
+            onClick={onSaveTranscript}>{savingTranscript ? "Saving…" : "Save text"}</button>}
           <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => fileInput.current?.click()}>
             Upload text file
           </button>
@@ -107,7 +107,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
             accept=".txt,text/plain"
             className="visually-hidden"
             tabIndex={-1}
-            aria-label="Transcript text file"
+            aria-label="Choose a text file"
             onChange={(e) => {
               void loadFile(e.target.files?.[0]);
               e.target.value = "";
@@ -131,7 +131,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
             type="text"
             value={subject}
             disabled={busy}
-            placeholder="Science"
+            placeholder="For example, science"
             onChange={(e) => setSubject(e.target.value)}
             {...err("subject")}
           />
@@ -146,7 +146,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
       </div>
 
       <fieldset className="field choices" id={`${uid}-formats`} tabIndex={-1} disabled={busy}>
-        <legend>Create</legend>
+        <legend>What to create</legend>
         {FORMATS.map((f) => {
           const blocked = isBlocked(f.id);
           return (
@@ -165,15 +165,15 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
             </label>
           );
         })}
-        {videoBlocked && <p className="meta">Video is English only.</p>}
-        {!videoBlocked && narratorMissing && <p className="meta">Narration is not set up on the server.</p>}
+        {videoBlocked && <p className="meta">Videos are in English only for now.</p>}
+        {!videoBlocked && narratorMissing && <p className="meta">Videos with a voice are not available right now.</p>}
         {message("formats")}
       </fieldset>
 
       {serverError && <p className="field-error" role="alert">{errorMessage(serverError)}</p>}
 
       <button type="submit" className="btn btn--primary" disabled={busy}>
-        {busy ? "Working" : "Create"}
+        {busy ? "Working…" : "Create material"}
       </button>
     </form>
   );

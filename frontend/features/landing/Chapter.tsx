@@ -1,9 +1,9 @@
 import { Mosaic } from "./Mosaic";
 
 const STEPS = [
-  { title: "Paste the lecture", line: "Type it in or upload the transcript of any class." },
-  { title: "Choose what you need", line: "Notes, a quiz, slides, a silent animation or a narrated video." },
-  { title: "Study from checked material", line: "A second pass scores every draft before it reaches you." },
+  { title: "Paste the lecture", line: "Paste the text of any class, or upload a recording." },
+  { title: "Choose what you need", line: "Notes, a quiz, slides, or a short video with or without a voice." },
+  { title: "Study from checked material", line: "A second look checks every draft before it reaches you." },
 ];
 
 /** The page's one scroll story: the lecture breaks into four tiles as you scroll. Without scroll-linked animation it is a plain list and a finished mosaic. */
@@ -12,7 +12,7 @@ export function Chapter() {
     <section className="lp-chapter" aria-labelledby="chapter-title">
       <div className="container lp-chapter__pin">
         <div className="lp-chapter__copy">
-          <h2 id="chapter-title" className="lp-title" data-reveal>From transcript to study set</h2>
+          <h2 id="chapter-title" className="lp-title" data-reveal>From lecture to study set</h2>
           <ol className="lp-steps">
             {STEPS.map((s, i) => (
               <li key={s.title}>

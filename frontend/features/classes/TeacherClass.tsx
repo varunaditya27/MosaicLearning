@@ -8,7 +8,7 @@ import { FORMAT, shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
-import { portalMessage } from "@/lib/copy";
+import { portalMessage, subjectLabel } from "@/lib/copy";
 import { JoinCode } from "./JoinCode";
 
 /** A button that asks "sure?" in place before doing something that cannot be undone. */
@@ -49,12 +49,12 @@ export function TeacherClass({ classId }: { classId: string }) {
         <div>
           <p className="meta"><Link href="/teacher">Classes</Link> / {cls.name}</p>
           <h1>{cls.name}</h1>
-          <div className="lib-facts"><span className="chip kind-present">Grade {cls.grade}</span><span className="chip chip--plain">{cls.subject}</span></div>
+          <div className="lib-facts"><span className="chip kind-present">Grade {cls.grade}</span><span className="chip chip--plain">{subjectLabel(cls.subject)}</span></div>
         </div>
         {cls.join_code && (
           <div className="stack">
             <JoinCode code={cls.join_code} />
-            <Confirm label="New code" question="The old code stops working. Replace it?"
+            <Confirm label="Make a new code" question="The old code will stop working. Make a new one?"
               onConfirm={act(() => call(backend.POST("/api/v1/classes/{class_id}/rotate-code", { params: { path: { class_id: classId }, header: CSRF } })), classes.reload)} />
           </div>
         )}
@@ -63,14 +63,14 @@ export function TeacherClass({ classId }: { classId: string }) {
 
       <section aria-labelledby="mat-title" className="panel">
         <h2 id="mat-title">Shared with this class</h2>
-        {materials.data?.items.length === 0 && <p className="meta">Nothing yet. Approve a material in <Link href="/teacher/reviews">Reviews</Link> to share it.</p>}
+        {materials.data?.items.length === 0 && <p className="meta">Nothing is shared yet. Approve a material in <Link href="/teacher/reviews">Reviews</Link> to share it.</p>}
         <ul className="rows">
           {materials.data?.items.map((m) => (
             <li key={m.content_id} className={`row kind-${FORMAT[m.format].kind}`}>
               <span className="chip">{FORMAT[m.format].label}</span>
               <span className="row-title">{m.title}</span>
               <span className="meta">{shortDate(m.published_at)}</span>
-              <Confirm label="Unpublish" question="Students lose access now. Continue?"
+              <Confirm label="Stop sharing" question="Students will no longer see it. Stop sharing?"
                 onConfirm={act(() => call(backend.POST("/api/v1/teacher/materials/{content_id}/unpublish", { params: { path: { content_id: m.content_id }, header: CSRF }, body: { class_ids: [classId] } })), reloadAll)} />
             </li>
           ))}
@@ -79,7 +79,7 @@ export function TeacherClass({ classId }: { classId: string }) {
 
       <section aria-labelledby="mem-title" className="panel">
         <h2 id="mem-title">Students <span className="meta num">({cls.member_count})</span></h2>
-        {members.data?.items.length === 0 && <p className="meta">No one has joined yet. Give them the join code above.</p>}
+        {members.data?.items.length === 0 && <p className="meta">No one has joined yet. Give students the join code above.</p>}
         <ul className="rows">
           {members.data?.items.map((m) => (
             <li key={m.user_id} className="row">

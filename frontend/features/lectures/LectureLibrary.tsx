@@ -9,9 +9,9 @@ import { errorMessage, formatClock, LANGUAGES } from "@/lib/copy";
 
 const REFRESH_MS = 4000;
 const STATUS: Record<Lecture["status"], { label: string; kind: string }> = {
-  transcribing: { label: "Transcribing", kind: "kind-watch" },
-  transcribed: { label: "Ready", kind: "kind-present" },
-  failed: { label: "Failed", kind: "kind-practice" },
+  transcribing: { label: "Turning it into text", kind: "kind-watch" },
+  transcribed: { label: "Ready to read", kind: "kind-present" },
+  failed: { label: "Needs attention", kind: "kind-practice" },
 };
 const QUALITY = { good: "Clear audio", fair: "Fair audio", poor: "Poor audio" } as const;
 
@@ -45,7 +45,7 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
       <h2>{lecture.title}</h2>
       <p className="meta">{new Date(lecture.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>
       {lecture.status === "transcribing" && (
-        <div className="lib-bar" role="progressbar" aria-label="Transcription progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lecture.progress * 100)}>
+        <div className="lib-bar" role="progressbar" aria-label="Progress turning the recording into text" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lecture.progress * 100)}>
           <span style={{ width: `${Math.round(lecture.progress * 100)}%` }} />
         </div>
       )}
@@ -99,7 +99,7 @@ export function LectureLibrary() {
       <div className="page-head">
         <div>
           <h1>Lectures</h1>
-          <p>Your recordings and where each one stands.</p>
+          <p>Your recordings, and what is happening with each one.</p>
         </div>
         <Link className="btn btn--primary" href="/studio">New recording</Link>
       </div>
@@ -111,7 +111,7 @@ export function LectureLibrary() {
       )}
 
       {!error && items === null && (
-        <div className="lib-grid" aria-busy="true" aria-label="Loading recordings">
+        <div className="lib-grid" aria-busy="true" aria-label="Loading your recordings">
           {[0, 1, 2].map((i) => <div key={i} className="skeleton" />)}
         </div>
       )}
@@ -119,7 +119,7 @@ export function LectureLibrary() {
       {items && items.length === 0 && (
         <section className="lib-empty kind-present" aria-labelledby="empty-title">
           <h2 id="empty-title">No recordings yet</h2>
-          <p>Upload a lecture in the studio. It appears here while it is transcribed, and stays until you delete it.</p>
+          <p>Upload a lecture recording in the studio. It shows up here while it is turned into text, and stays until you delete it.</p>
           <Link className="btn btn--kind" href="/studio">Upload a lecture</Link>
         </section>
       )}

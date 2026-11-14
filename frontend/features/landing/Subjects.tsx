@@ -12,7 +12,7 @@ export function Subjects() {
       <div className="container">
         <div className="lp-subjects__head" data-reveal>
           <h2 id="subjects-title" className="lp-title">Pictures made for each subject</h2>
-          <p className="lp-lead">27 picture types, each a template the AI fills in, never code it writes.</p>
+          <p className="lp-lead">27 kinds of pictures, each made from a ready-made design so it comes out clean every time.</p>
         </div>
         <div className="lp-subjects__grid">
           {SUBJECTS.map((s, i) => (

@@ -22,14 +22,14 @@ export function Progress({ job, cancelling, onCancel }: { job: Job; cancelling: 
         {steps.map((s, i) => (
           <li key={s.label} className={i === current ? "is-current" : undefined} aria-current={i === current ? "step" : undefined}>
             <span>{s.label}</span>
-            <span className="meta">{i < current ? "Done" : i === current ? "In progress" : "Waiting"}</span>
+            <span className="meta">{i < current ? "Done" : i === current ? "Working" : "Waiting"}</span>
           </li>
         ))}
       </ol>
       <div className="field-row">
-        <span className="meta num">Elapsed {formatClock((now - started) / 1000)}</span>
+        <span className="meta num">Time so far {formatClock((now - started) / 1000)}</span>
         <button type="button" className="btn btn--secondary" disabled={cancelling} onClick={onCancel}>
-          {cancelling ? "Cancelling" : "Cancel"}
+          {cancelling ? "Cancelling…" : "Cancel"}
         </button>
       </div>
     </div>

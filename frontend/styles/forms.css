@@ -6,7 +6,7 @@
 .field-pair select { padding-inline: var(--space-sm); }
 .field-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .field-error { color: var(--color-error); font-size: var(--text-sm); font-weight: 600; }
-input[type="text"], select, textarea {
+input[type="text"], input[type="password"], input[type="email"], select, textarea {
   width: 100%; min-height: 3rem; padding: var(--space-xs) var(--space-md);
   border: 1.5px solid var(--color-muted); border-radius: var(--radius-stock);
   background: var(--color-card); color: var(--color-ink);

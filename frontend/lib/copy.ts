@@ -4,9 +4,9 @@ export const FORMATS: { id: Format; label: string; hint: string; video: boolean 
   { id: "notes", label: "Notes", hint: "", video: false },
   { id: "quiz", label: "Quiz", hint: "", video: false },
   { id: "slides", label: "Slides", hint: "", video: false },
-  { id: "explanation", label: "Explanation", hint: "Plain-language summary", video: false },
-  { id: "animation", label: "Silent animation", hint: "No voice-over", video: true },
-  { id: "narrated_video", label: "Narrated video", hint: "With a voice-over", video: true },
+  { id: "explanation", label: "Explanation", hint: "A short, simple summary", video: false },
+  { id: "animation", label: "Video, no voice", hint: "Pictures and words only", video: true },
+  { id: "narrated_video", label: "Video with voice", hint: "A narrator explains it", video: true },
 ];
 
 export type Kind = "read" | "practice" | "present" | "watch";
@@ -27,43 +27,67 @@ export const LANGUAGES: { id: Language; label: string }[] = [
 ];
 
 export const CRITERIA: Record<Criterion, string> = {
-  curriculum_alignment: "Fit to grade and subject",
-  factual_accuracy: "Factual accuracy",
-  completeness: "Completeness",
-  age_appropriateness: "Age appropriateness",
-  clarity: "Clarity",
-  language_quality: "Language quality",
+  curriculum_alignment: "Fits the grade and subject",
+  factual_accuracy: "Facts are correct",
+  completeness: "Covers the lesson",
+  age_appropriateness: "Right for the age",
+  clarity: "Easy to follow",
+  language_quality: "Writing quality",
 };
 
 export interface Step { stages: string[]; label: string }
 
 export function stepsFor(formats: Format[]): Step[] {
-  const steps: Step[] = [{ stages: ["queued", "starting", "condensing", "writing", "typesetting"], label: "Writing and checking the text" }];
+  const steps: Step[] = [{ stages: ["queued", "starting", "condensing", "writing", "typesetting"], label: "Writing and checking your material" }];
   if (formats.some((f) => f === "animation" || f === "narrated_video")) {
     steps.push(
-      { stages: ["narrating", "planning_timing"], label: "Timing the scenes" },
-      { stages: ["rendering"], label: "Rendering the scenes" },
-      { stages: ["assembling"], label: "Joining the video" },
+      { stages: ["narrating", "planning_timing"], label: "Planning the video" },
+      { stages: ["rendering"], label: "Drawing the scenes" },
+      { stages: ["assembling"], label: "Putting the video together" },
     );
   }
   return steps;
 }
 
+/** What to tell the person when a field of a form was refused, in words about their task rather than the field's name. */
+const FIELD_HELP: Record<string, string> = {
+  "/email": "Enter a valid email address.",
+  "/password": "Use a password with at least 8 characters.",
+  "/display_name": "Enter your name.",
+  "/name": "Enter a class name, up to 80 characters.",
+  "/subject": "Enter a subject, such as science.",
+  "/grade": "Choose a grade from 1 to 12.",
+  "/code": "A class code is 6 letters and numbers.",
+  "/feedback": "Write what should change, in up to 2,000 characters.",
+  "/transcript_text": "Add the lecture text first.",
+  "/formats": "Choose at least one thing to create.",
+  "/class_ids": "Choose at least one class.",
+};
+
+function fieldHelp(p: Problem): string {
+  const lines = (p.errors ?? []).map((e) => FIELD_HELP[e.field] ?? "Check the details and try again.");
+  return lines.length ? [...new Set(lines)].join(" ") : "Check the details and try again.";
+}
+
+/** The refused fields of a form, each with its own message, keyed by field name (for showing it under that field). */
+export function fieldMessages(error: ApiError | Problem): Record<string, string> {
+  const p = "problem" in error ? error.problem : error;
+  return Object.fromEntries((p.errors ?? []).map((e) => [e.field.replace(/^\//, ""), FIELD_HELP[e.field] ?? "Check this and try again."]));
+}
+
+/** Messages for the studio. */
 export function errorMessage(error: ApiError | Problem): string {
   const p = "problem" in error ? error.problem : error;
   switch (p.code) {
-    case "validation_failed":
-      return p.errors?.length
-        ? p.errors.map((e) => e.message).join(" ")
-        : "The service did not accept that request.";
-    case "payload_too_large": return "The transcript is too long. Shorten it and try again.";
-    case "rate_limited": return `Too many jobs right now. Try again in ${p.retry_after_seconds ?? 60} seconds.`;
-    case "upstream_unavailable": return "The AI service is not available. Check its settings and try again.";
-    case "generation_failed": return "This could not be completed.";
+    case "validation_failed": return fieldHelp(p);
+    case "payload_too_large": return "The lecture text is too long. Shorten it and try again.";
+    case "rate_limited": return `A lot of people are using this right now. Please try again in ${p.retry_after_seconds ?? 60} seconds.`;
+    case "upstream_unavailable": return "The writing assistant is not available right now. Please try again in a moment.";
+    case "generation_failed": return "We could not finish making this. Please try again.";
     case "job_cancelled": return "Cancelled. Nothing was kept.";
-    case "not_found": return "These results no longer exist. They are kept for 24 hours.";
-    case "network": return "Could not reach the service. Check that it is running.";
-    default: return "Something went wrong.";
+    case "not_found": return "These results are no longer saved. Results are kept for 24 hours.";
+    case "network": return "We could not connect. Check your internet connection and try again.";
+    default: return "Something went wrong. Please try again.";
   }
 }
 
@@ -72,14 +96,21 @@ export function portalMessage(error: ApiError | Problem, own: Partial<Record<str
   const p = "problem" in error ? error.problem : error;
   if (own[p.code]) return own[p.code]!;
   switch (p.code) {
-    case "validation_failed": return p.errors?.length ? p.errors.map((e) => e.message).join(" ") : "Check the details and try again.";
-    case "unauthenticated": return "Sign in to continue.";
-    case "forbidden": return "You cannot do that with this account.";
-    case "not_found": return "That could not be found. It may have been removed.";
-    case "conflict": return "That has already been done.";
-    case "network": return "Could not reach the service. Check that it is running.";
-    default: return "Something went wrong.";
+    case "validation_failed": return fieldHelp(p);
+    case "unauthenticated": return "Please sign in to continue.";
+    case "forbidden": return "This account cannot do that.";
+    case "not_found": return "We could not find that. It may have been removed.";
+    case "conflict": return "That was already done.";
+    case "upstream_unavailable": return "The writing assistant is not available right now. Please try again in a moment.";
+    case "network": return "We could not connect. Check your internet connection and try again.";
+    default: return "Something went wrong. Please try again.";
   }
+}
+
+/** A subject as the person would write it: "social-science" becomes "Social science". */
+export function subjectLabel(slug: string): string {
+  const words = slug.replace(/-/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function slugify(text: string): string {

@@ -14,6 +14,7 @@ export default function Page() {
   return (
     <>
       <Masthead>
+        <nav className="masthead-nav" aria-label="Account"><Link href="/login">Sign in</Link></nav>
         <Link className="btn btn--primary btn--small" href="/studio">Try it now</Link>
       </Masthead>
       <main>

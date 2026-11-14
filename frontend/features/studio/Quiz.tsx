@@ -37,9 +37,9 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
               <>
                 <label className="visually-hidden" htmlFor={`quiz-${i}`}>Your answer</label>
                 <textarea id={`quiz-${i}`} rows={2} value={typed[i] ?? ""} disabled={done}
-                  placeholder="Write your answer, then check it against the model answer."
+                  placeholder="Write your answer, then compare it with the sample answer."
                   onChange={(e) => setTyped({ ...typed, [i]: e.target.value })} />
-                {done && <p className="quiz-model"><strong>Model answer:</strong> {q.answer}</p>}
+                {done && <p className="quiz-model"><strong>Sample answer:</strong> {q.answer}</p>}
               </>
             ) : (
               <fieldset className="quiz-options" disabled={done}>

@@ -12,7 +12,7 @@ function fact(m: Material): string {
     case "notes": return count(m.body.sections.length, "section", "sections");
     case "quiz": return count(m.body.questions.length, "question", "questions");
     case "slides": return count(m.body.slides.length, "slide", "slides");
-    default: return `${Math.round(m.body.duration_seconds)} seconds, ${m.format === "narrated_video" ? "with voice" : "no sound"}`;
+    default: return `${Math.round(m.body.duration_seconds)} seconds, ${m.format === "narrated_video" ? "with a voice" : "no sound"}`;
   }
 }
 
@@ -39,7 +39,7 @@ export function Board({ materials, selected, onSelect }: { materials: Material[]
   }
 
   return (
-    <div className="board" role="tablist" aria-label="Outputs">
+    <div className="board" role="tablist" aria-label="Your materials">
       {materials.map((m, i) => (
         <button
           key={m.format}
@@ -56,7 +56,7 @@ export function Board({ materials, selected, onSelect }: { materials: Material[]
         >
           <span className="tile-name">{LABEL[m.format]}</span>
           <span className="tile-fact">{fact(m)}</span>
-          {!m.review.passed && <span className="tile-review is-flagged">Needs checking</span>}
+          {!m.review.passed && <span className="tile-review is-flagged">Read carefully</span>}
         </button>
       ))}
     </div>

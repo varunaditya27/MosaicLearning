@@ -15,18 +15,18 @@ function ReviewPanel({ review }: { review: Review }) {
     </ul>
   );
   return (
-    <section className={`well review${review.passed ? "" : " review--flagged"}`} aria-label="Automatic check">
+    <section className={`well review${review.passed ? "" : " review--flagged"}`} aria-label="Quick check">
       <p className="review-line">
         {review.passed
-          ? "Passed the automatic check."
-          : `Did not pass the automatic check after ${tries}. Read it carefully before using it.`}
+          ? "Passed our quick check."
+          : `This did not pass our quick check after ${tries}, so it may contain mistakes. Read it carefully before you use it.`}
       </p>
       {!review.passed && issues}
       <details>
-        <summary>{review.passed && review.issues.length > 0 ? "Notes and scores" : "Scores"}</summary>
+        <summary>{review.passed && review.issues.length > 0 ? "Notes and scores" : "How it was checked"}</summary>
         {review.passed && issues}
         <table className="scores">
-          <thead><tr><th scope="col">Criterion</th><th scope="col" className="num">Score</th></tr></thead>
+          <thead><tr><th scope="col">What we checked</th><th scope="col" className="num">Score (0 to 1)</th></tr></thead>
           <tbody>
             {(Object.keys(CRITERIA) as (keyof typeof CRITERIA)[]).map((c) => (
               <tr key={c}><th scope="row">{CRITERIA[c]}</th><td className="num agate">{review.scores[c].toFixed(2)}</td></tr>
@@ -66,7 +66,7 @@ function Content({ m }: { m: Material }) {
           <h2>{m.body.deck_title}</h2>
           {m.body.pdf_url && (
             <p>
-              <a className="btn btn--secondary" href={m.body.pdf_url} download={`${m.body.deck_title}.pdf`}>Download PDF</a>
+              <a className="btn btn--secondary" href={m.body.pdf_url} download={`${m.body.deck_title}.pdf`}>Download as PDF</a>
             </p>
           )}
           <SlideDeck slides={m.body.slides} />
@@ -79,9 +79,9 @@ function Content({ m }: { m: Material }) {
           <video className="video" key={m.body.video_url} controls preload="metadata" playsInline poster={m.body.poster_url} src={m.body.video_url}>
             Your browser cannot play this video. Use the download link below.
           </video>
-          {m.format === "animation" && <p className="meta">This video has no sound. The narrated video has the voice.</p>}
-          <p><a href={m.body.video_url} download>Download the MP4</a></p>
-          <h3 className="script-head">{m.format === "narrated_video" ? "Narration script" : "Text shown on screen"}</h3>
+          {m.format === "animation" && <p className="meta">This video has no sound. Choose &ldquo;Video with voice&rdquo; to hear a narrator.</p>}
+          <p><a href={m.body.video_url} download>Download the video</a></p>
+          <h3 className="script-head">{m.format === "narrated_video" ? "What the narrator says" : "Words shown on screen"}</h3>
           <ol className="script">
             {m.body.scenes.map((s, i) => (
               <li key={i}><strong>{s.heading}.</strong> {s.narration}</li>
@@ -95,8 +95,8 @@ function Content({ m }: { m: Material }) {
 export type ReaderMode = "studio" | "review" | "published";
 
 const NOTE: Record<ReaderMode, string> = {
-  studio: "AI-generated, not teacher-reviewed.",
-  review: "AI-generated. It is not shared until you approve it.",
+  studio: "Made by AI. Not yet checked by a teacher.",
+  review: "Made by AI. Your students cannot see it until you approve it.",
   published: "Approved by your teacher.",
 };
 

@@ -7,7 +7,7 @@ import { Notice } from "@/components/ui/Notice";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
-import { portalMessage } from "@/lib/copy";
+import { portalMessage, subjectLabel } from "@/lib/copy";
 
 export function StudentClasses() {
   const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
@@ -39,7 +39,7 @@ export function StudentClasses() {
         </div>
       </div>
 
-      <form className="inline-form well" onSubmit={join}>
+      <form className="inline-form well" onSubmit={join} noValidate>
         <div className="field">
           <label htmlFor="code">Join a class with a code</label>
           <input id="code" name="code" type="text" required maxLength={6} autoComplete="off" spellCheck={false} className="code-input" placeholder="K7M2QX" />
@@ -60,7 +60,7 @@ export function StudentClasses() {
         <ul className="lib-grid">
           {classes.data.items.map((c, i) => (
             <li key={c.id} className="lib-card kind-practice" style={{ "--i": i } as React.CSSProperties}>
-              <div className="lib-facts"><span className="chip">Grade {c.grade}</span><span className="chip chip--plain">{c.subject}</span></div>
+              <div className="lib-facts"><span className="chip">Grade {c.grade}</span><span className="chip chip--plain">{subjectLabel(c.subject)}</span></div>
               <h2>{c.name}</h2>
               <div className="actions"><Link className="btn btn--kind btn--small" href={`/student/classes/${c.id}`}>Open</Link></div>
             </li>

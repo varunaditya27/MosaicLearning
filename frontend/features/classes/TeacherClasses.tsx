@@ -7,7 +7,7 @@ import { Notice } from "@/components/ui/Notice";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
-import { portalMessage, slugify } from "@/lib/copy";
+import { portalMessage, slugify, subjectLabel } from "@/lib/copy";
 import { JoinCode } from "./JoinCode";
 
 const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -37,7 +37,7 @@ function NewClass({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <form className="inline-form well" onSubmit={submit}>
+    <form className="inline-form well" onSubmit={submit} noValidate>
       <div className="field">
         <label htmlFor="class-name">Class name</label>
         <input id="class-name" name="name" type="text" required maxLength={80} placeholder="Class 7A Science" />
@@ -68,6 +68,7 @@ export function TeacherClasses() {
           <h1>Your classes</h1>
           <p>Share a join code with your students. They can study what you approve.</p>
         </div>
+        <Link className="btn btn--primary" href="/studio">Create material</Link>
       </div>
 
       {waiting > 0 && (
@@ -93,7 +94,7 @@ export function TeacherClasses() {
             <li key={c.id} className="lib-card kind-present" style={{ "--i": i } as React.CSSProperties}>
               <div className="lib-facts">
                 <span className="chip">Grade {c.grade}</span>
-                <span className="chip chip--plain">{c.subject}</span>
+                <span className="chip chip--plain">{subjectLabel(c.subject)}</span>
                 <span className="chip chip--plain num">{c.member_count} {c.member_count === 1 ? "student" : "students"}</span>
               </div>
               <h2>{c.name}</h2>

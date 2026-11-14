@@ -7,10 +7,10 @@ export function Hero() {
       <div className="container lp-hero__grid">
         <div className="lp-hero__copy">
           <h1 id="hero-title" className="lp-display">One lecture, four ways to learn.</h1>
-          <p className="lp-lead">Notes, a quiz, slides and a narrated video from one transcript.</p>
+          <p className="lp-lead">Notes, a quiz, slides and a narrated video from one lecture.</p>
           <div className="actions">
             <Link className="btn btn--primary btn--large" href="/studio">Try it now</Link>
-            <a className="btn btn--secondary btn--large" href="#reel">Watch the reel</a>
+            <a className="btn btn--secondary btn--large" href="#reel">Watch the videos</a>
           </div>
         </div>
         <div className="lp-hero__art">

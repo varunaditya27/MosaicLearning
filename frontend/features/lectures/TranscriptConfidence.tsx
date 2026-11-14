@@ -13,16 +13,16 @@ export function TranscriptConfidence({ segments }: { segments: Segment[] }) {
   if (!bins.length) return null;
   const selected = active === null ? null : bins[active];
   return <details className="lecture-confidence">
-    <summary>Recognition confidence over time</summary>
-    <p className="meta">A model estimate, not a guarantee that the words are correct.</p>
-    <div className="lecture-confidence__chart" aria-label="Recognition confidence by time">
+    <summary>How sure the computer was, over time</summary>
+    <p className="meta">This is the computer&rsquo;s own guess. Some words may still be wrong, so read the text before you use it.</p>
+    <div className="lecture-confidence__chart" aria-label="How sure the computer was, over time">
       {bins.map((bin, index) => <button type="button" key={index}
-        aria-label={`${timestamp(bin.start)} to ${timestamp(bin.end)}: ${bin.count ? `${Math.round(bin.confidence * 100)}% confidence, ${bin.count} segments` : "no segments"}`}
+        aria-label={`${timestamp(bin.start)} to ${timestamp(bin.end)}: ${bin.count ? `${Math.round(bin.confidence * 100)}% sure, ${bin.count} parts` : "nothing said"}`}
         aria-pressed={active === index} onClick={() => setActive(index)}>
         <span style={{ height: `${bin.count ? Math.max(8, bin.confidence * 100) : 4}%` }} />
       </button>)}
     </div>
-    {selected && <p className="meta" role="status">{timestamp(selected.start)}–{timestamp(selected.end)} · {selected.count} segments
-      {selected.count > 0 && ` · ${Math.round(selected.confidence * 100)}% confidence · ${Math.round(selected.teacherShare * 100)}% labelled teacher`}</p>}
+    {selected && <p className="meta" role="status">{timestamp(selected.start)}–{timestamp(selected.end)} · {selected.count} {selected.count === 1 ? "part" : "parts"}
+      {selected.count > 0 && ` · ${Math.round(selected.confidence * 100)}% sure · ${Math.round(selected.teacherShare * 100)}% of it from the teacher`}</p>}
   </details>;
 }

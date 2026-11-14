@@ -10,7 +10,7 @@ import { FORMAT, shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
-import { portalMessage } from "@/lib/copy";
+import { portalMessage, subjectLabel } from "@/lib/copy";
 
 export function StudentClass({ classId }: { classId: string }) {
   const { user } = useSession();
@@ -40,7 +40,7 @@ export function StudentClass({ classId }: { classId: string }) {
         <div>
           <p className="meta"><Link href="/student">My classes</Link> / {cls.name}</p>
           <h1>{cls.name}</h1>
-          <div className="lib-facts"><span className="chip kind-practice">Grade {cls.grade}</span><span className="chip chip--plain">{cls.subject}</span></div>
+          <div className="lib-facts"><span className="chip kind-practice">Grade {cls.grade}</span><span className="chip chip--plain">{subjectLabel(cls.subject)}</span></div>
         </div>
         {leaving ? (
           <span className="actions">
