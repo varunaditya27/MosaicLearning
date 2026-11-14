@@ -13,6 +13,9 @@ ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
 # Where the content engine is reachable from this container. Next.js bakes it into the proxy rule at build time.
 ARG CONTENT_ENGINE_URL=http://engine:8000
 ENV CONTENT_ENGINE_URL=${CONTENT_ENGINE_URL}
+# Where the backend (accounts, classes, review) is reachable from this container.
+ARG BACKEND_URL=http://backend:8000
+ENV BACKEND_URL=${BACKEND_URL}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

@@ -1,6 +1,25 @@
 name: mosaic
 
 services:
+  db:
+    image: postgres:16-alpine
+    # Development credentials only. They are listed in docs/DEV-CREDENTIALS.md.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mosaic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mosaic}
+      POSTGRES_DB: ${POSTGRES_DB:-mosaic}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Published on this machine only, so tools and the backend's tests can reach it.
+    ports:
+      - "127.0.0.1:${DB_PORT:-5440}:5432"
+    restart: unless-stopped
+
   transcription-service:
     build: ./transcription-service
     image: mosaic-transcription-service:local
@@ -15,6 +34,28 @@ services:
       - transcription-model-cache:/root/.cache/huggingface
     restart: unless-stopped
     expose: ["8002"]
+
+  backend:
+    build: ./backend
+    image: mosaic-backend:local
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-mosaic}:${POSTGRES_PASSWORD:-mosaic}@db:5432/${POSTGRES_DB:-mosaic}
+      SECRET_KEY: ${SECRET_KEY:-mosaic-development-secret-key-do-not-use-in-production}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health').status == 200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+    expose: ["8000"]
 
   engine:
     build: ./content-engine
@@ -48,9 +89,12 @@ services:
       context: ./frontend
       args:
         CONTENT_ENGINE_URL: http://engine:8000
+        BACKEND_URL: http://backend:8000
     image: mosaic-frontend:local
     depends_on:
       engine:
+        condition: service_healthy
+      backend:
         condition: service_healthy
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3100}:3000"
@@ -65,6 +109,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  postgres-data:
   lecture-audio:
   lecture-records:
   transcription-models:

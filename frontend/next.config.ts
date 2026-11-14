@@ -1,14 +1,19 @@
 import type { NextConfig } from "next";
 
-// The browser only talks to this origin; /api/* is proxied to the content engine so no CORS is needed.
-// The address is read when the app is built, so the Docker image takes it as a build argument.
+// The browser only talks to this origin, so no CORS is needed. /api/* goes to one of two services:
+// accounts, classes, content and teacher review to the backend; everything else (jobs, lectures, health) to the content engine.
+// The addresses are read when the app is built, so the Docker image takes them as build arguments.
 const engine = process.env.CONTENT_ENGINE_URL ?? "http://127.0.0.1:8000";
+const backend = process.env.BACKEND_URL ?? "http://127.0.0.1:8010";
 
 const nextConfig: NextConfig = {
   output: "standalone", // a small self-contained server for the Docker image
   experimental: { proxyClientMaxBodySize: 202 * 1024 * 1024 },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${engine}/api/:path*` }];
+    return [
+      { source: "/api/v1/:area(auth|users|classes|content|teacher)/:path*", destination: `${backend}/api/v1/:area/:path*` },
+      { source: "/api/:path*", destination: `${engine}/api/:path*` },
+    ];
   },
 };
 
