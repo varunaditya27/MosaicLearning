@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
-import type { Slide } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import type { Slide } from "@/lib/api/engine";
+import { Button } from "@/components/ui/Button";
 
 export function SlideDeck({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
   const card = useRef<HTMLDivElement>(null);
+  const deck = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
   const slide = slides[index];
   const go = (to: number) => {
     setIndex(Math.min(slides.length - 1, Math.max(0, to)));
@@ -13,6 +16,17 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     card.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   };
+
+  useEffect(() => {
+    const sync = () => setFull(document.fullscreenElement === deck.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  function toggleFull() {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void deck.current?.requestFullscreen();
+  }
 
   function key(event: React.KeyboardEvent) {
     if (event.key === "ArrowRight") go(index + 1);
@@ -51,7 +65,7 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
   const columns = points ? [points, boxes] : [boxes.slice(0, 1), boxes.slice(1)];
 
   return (
-    <div className="deck kind-present" role="region" aria-label="Slides" tabIndex={0} onKeyDown={key}>
+    <div className="deck kind-present" role="region" aria-label="Slides" tabIndex={0} onKeyDown={key} ref={deck}>
       <div className="deck-card" aria-live="polite" ref={card}>
         <div className="deck-inner">
           <h3 className="slide-title">{slide.title}</h3>
@@ -64,7 +78,7 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
         </div>
       </div>
       <div className="deck-nav">
-        <button type="button" className="btn btn--secondary" disabled={index === 0} onClick={() => go(index - 1)}>Previous</button>
+        <Button disabled={index === 0} onClick={() => go(index - 1)}>Previous</Button>
         <div className="deck-progress">
           {slides.map((s, i) => (
             <button
@@ -77,8 +91,20 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
             />
           ))}
         </div>
-        <button type="button" className="btn btn--kind" disabled={index === slides.length - 1} onClick={() => go(index + 1)}>Next</button>
+        <Button variant="kind" disabled={index === slides.length - 1} onClick={() => go(index + 1)}>Next</Button>
+        <Button small onClick={toggleFull} aria-pressed={full}>{full ? "Exit full screen" : "Full screen"}</Button>
       </div>
+      <ol className="deck-print">
+        {slides.map((s, i) => (
+          <li key={i}>
+            <h3>{s.title}</h3>
+            {s.bullets.length > 0 && <ul>{s.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>}
+            {s.explanation && <p>{s.explanation}</p>}
+            {s.example && <p><strong>Example:</strong> {s.example}</p>}
+            {s.question && <p><strong>Check yourself:</strong> {s.question} <em>{s.answer}</em></p>}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

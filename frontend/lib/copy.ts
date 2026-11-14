@@ -1,4 +1,4 @@
-import type { ApiError, Criterion, Format, Language, Problem } from "./api";
+import type { ApiError, Criterion, Format, Language, Problem } from "./api/engine";
 
 export const FORMATS: { id: Format; label: string; hint: string; video: boolean }[] = [
   { id: "notes", label: "Notes", hint: "", video: false },
@@ -62,6 +62,21 @@ export function errorMessage(error: ApiError | Problem): string {
     case "generation_failed": return "This could not be completed.";
     case "job_cancelled": return "Cancelled. Nothing was kept.";
     case "not_found": return "These results no longer exist. They are kept for 24 hours.";
+    case "network": return "Could not reach the service. Check that it is running.";
+    default: return "Something went wrong.";
+  }
+}
+
+/** Messages for the account, class and review screens. Screens that know more pass their own for a code. */
+export function portalMessage(error: ApiError | Problem, own: Partial<Record<string, string>> = {}): string {
+  const p = "problem" in error ? error.problem : error;
+  if (own[p.code]) return own[p.code]!;
+  switch (p.code) {
+    case "validation_failed": return p.errors?.length ? p.errors.map((e) => e.message).join(" ") : "Check the details and try again.";
+    case "unauthenticated": return "Sign in to continue.";
+    case "forbidden": return "You cannot do that with this account.";
+    case "not_found": return "That could not be found. It may have been removed.";
+    case "conflict": return "That has already been done.";
     case "network": return "Could not reach the service. Check that it is running.";
     default: return "Something went wrong.";
   }

@@ -107,6 +107,9 @@ export class ApiError extends Error {
   get code() { return this.problem.code; }
 }
 
+const unexpectedProblem: Problem = { title: "Unexpected error", status: 0, code: "internal_error", retryable: false };
+export const asApiError = (e: unknown) => (e instanceof ApiError ? e : new ApiError(unexpectedProblem));
+
 const networkProblem: Problem = {
   title: "Network error", status: 0, code: "network", retryable: true,
 };

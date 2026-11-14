@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { asApiError, deleteLecture, listLectures, type ApiError, type Lecture } from "@/lib/api/engine";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { errorMessage, formatClock, LANGUAGES } from "@/lib/copy";
+
+const REFRESH_MS = 4000;
+const STATUS: Record<Lecture["status"], { label: string; kind: string }> = {
+  transcribing: { label: "Transcribing", kind: "kind-watch" },
+  transcribed: { label: "Ready", kind: "kind-present" },
+  failed: { label: "Failed", kind: "kind-practice" },
+};
+const QUALITY = { good: "Clear audio", fair: "Fair audio", poor: "Poor audio" } as const;
+
+function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; onDeleted: (id: string) => void }) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const status = STATUS[lecture.status];
+  const language = LANGUAGES.find((l) => l.id === lecture.language)?.label ?? lecture.language;
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteLecture(lecture.id);
+      onDeleted(lecture.id);
+    } catch (e) {
+      setError(asApiError(e));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className={`lib-card ${status.kind}`} style={{ "--i": index } as React.CSSProperties}>
+      <div className="lib-facts">
+        <span className={`chip${lecture.status === "transcribing" ? " chip--live" : ""}`}>{status.label}</span>
+        <span className="chip chip--plain">{language}</span>
+        {lecture.duration_seconds !== null && <span className="chip chip--plain num">{formatClock(lecture.duration_seconds)}</span>}
+        {lecture.quality_flag && <span className="chip chip--plain">{QUALITY[lecture.quality_flag]}</span>}
+      </div>
+      <h2>{lecture.title}</h2>
+      <p className="meta">{new Date(lecture.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>
+      {lecture.status === "transcribing" && (
+        <div className="lib-bar" role="progressbar" aria-label="Transcription progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lecture.progress * 100)}>
+          <span style={{ width: `${Math.round(lecture.progress * 100)}%` }} />
+        </div>
+      )}
+      {lecture.status === "failed" && lecture.error && <p className="meta">{errorMessage(lecture.error)}</p>}
+      {error && <p className="field-error" role="alert">{errorMessage(error)}</p>}
+      <div className="actions">
+        {confirming ? (
+          <>
+            <span className="meta">Delete this recording?</span>
+            <Button variant="primary" small disabled={busy} onClick={() => void remove()}>Delete</Button>
+            <Button small disabled={busy} onClick={() => setConfirming(false)}>Keep it</Button>
+          </>
+        ) : (
+          <>
+            {lecture.status === "transcribed" && <Link className="btn btn--kind btn--small" href={`/studio?lecture=${encodeURIComponent(lecture.id)}`}>Open in studio</Link>}
+            <Button small onClick={() => setConfirming(true)}>Delete</Button>
+          </>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** Every recording as a card: its state, length and quality, with a way into the studio. */
+export function LectureLibrary() {
+  const [items, setItems] = useState<Lecture[] | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+
+  const load = useCallback((signal?: AbortSignal) => {
+    listLectures(signal).then(
+      (r) => { setItems(r.items); setError(null); },
+      (e) => { if (!(e instanceof DOMException && e.name === "AbortError")) setError(asApiError(e)); },
+    );
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  const working = items?.some((l) => l.status === "transcribing") ?? false;
+  useEffect(() => {
+    if (!working) return;
+    const timer = setInterval(() => load(), REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [working, load]);
+
+  return (
+    <main className="container page">
+      <div className="page-head">
+        <div>
+          <h1>Lectures</h1>
+          <p>Your recordings and where each one stands.</p>
+        </div>
+        <Link className="btn btn--primary" href="/studio">New recording</Link>
+      </div>
+
+      {error && (
+        <Notice message={errorMessage(error)}>
+          <Button onClick={() => load()}>Try again</Button>
+        </Notice>
+      )}
+
+      {!error && items === null && (
+        <div className="lib-grid" aria-busy="true" aria-label="Loading recordings">
+          {[0, 1, 2].map((i) => <div key={i} className="skeleton" />)}
+        </div>
+      )}
+
+      {items && items.length === 0 && (
+        <section className="lib-empty kind-present" aria-labelledby="empty-title">
+          <h2 id="empty-title">No recordings yet</h2>
+          <p>Upload a lecture in the studio. It appears here while it is transcribed, and stays until you delete it.</p>
+          <Link className="btn btn--kind" href="/studio">Upload a lecture</Link>
+        </section>
+      )}
+
+      {items && items.length > 0 && (
+        <ul className="lib-grid">
+          {items.map((l, i) => <Card key={l.id} lecture={l} index={i} onDeleted={(id) => setItems((cur) => cur && cur.filter((x) => x.id !== id))} />)}
+        </ul>
+      )}
+    </main>
+  );
+}

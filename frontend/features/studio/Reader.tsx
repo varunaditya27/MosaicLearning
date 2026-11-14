@@ -1,7 +1,9 @@
-import type { Material, QuizQuestion, Review } from "@/lib/api";
+import type { Material, Review } from "@/lib/api/engine";
 import { CRITERIA, KIND } from "@/lib/copy";
-import { Markdown } from "@/components/results/Markdown";
-import { SlideDeck } from "@/components/results/SlideDeck";
+import { Markdown } from "@/components/ui/Markdown";
+import { Button } from "@/components/ui/Button";
+import { Quiz } from "./Quiz";
+import { SlideDeck } from "./SlideDeck";
 
 function ReviewPanel({ review }: { review: Review }) {
   const tries = `${review.attempts} ${review.attempts === 1 ? "try" : "tries"}`;
@@ -36,23 +38,6 @@ function ReviewPanel({ review }: { review: Review }) {
   );
 }
 
-function Answer({ q }: { q: QuizQuestion }) {
-  if (q.type === "mcq") {
-    return (
-      <ol className="options" type="A">
-        {q.options.map((o, i) => (
-          <li key={i}>
-            {o}
-            {i === q.answer_index && <strong> (correct)</strong>}
-          </li>
-        ))}
-      </ol>
-    );
-  }
-  if (q.type === "true_false") return <p><strong className="correct">Answer: {q.answer ? "True" : "False"}.</strong></p>;
-  return <p><strong className="correct">Model answer:</strong> {q.answer}</p>;
-}
-
 function Content({ m }: { m: Material }) {
   switch (m.format) {
     case "explanation":
@@ -72,15 +57,7 @@ function Content({ m }: { m: Material }) {
       return (
         <>
           <h2>Quiz</h2>
-          <ol className="questions">
-            {m.body.questions.map((q, i) => (
-              <li key={i} className="block">
-                <p className="question">{q.prompt}</p>
-                <Answer q={q} />
-                <p className="meta">{q.explanation}</p>
-              </li>
-            ))}
-          </ol>
+          <Quiz key={m.body.questions[0]?.prompt} questions={m.body.questions} />
         </>
       );
     case "slides":
@@ -115,14 +92,31 @@ function Content({ m }: { m: Material }) {
   }
 }
 
-export function Reader({ material }: { material: Material }) {
+export type ReaderMode = "studio" | "review" | "published";
+
+const NOTE: Record<ReaderMode, string> = {
+  studio: "AI-generated, not teacher-reviewed.",
+  review: "AI-generated. It is not shared until you approve it.",
+  published: "Approved by your teacher.",
+};
+
+/** `studio` is a tab panel of the results board. `review` and `published` stand alone; students (`published`) do not see the automatic check. */
+export function Reader({ material, mode = "studio" }: { material: Material; mode?: ReaderMode }) {
+  const panel = mode === "studio"
+    ? { id: "reader", role: "tabpanel", "aria-labelledby": `tab-${material.format}` }
+    : { role: "region", "aria-label": "Material" };
   return (
-    <div id="reader" role="tabpanel" aria-labelledby={`tab-${material.format}`} tabIndex={0} className={`reader kind-${KIND[material.format]}`}>
-      <ReviewPanel review={material.review} />
+    <div {...panel} tabIndex={0} className={`reader kind-${KIND[material.format]}`}>
+      {mode !== "published" && <ReviewPanel review={material.review} />}
       <div lang={material.output_language} className={`reader-body${["animation", "narrated_video", "slides"].includes(material.format) ? " reader-body--wide" : ""}`}>
         <Content m={material} />
       </div>
-      <p className="meta">AI-generated, not teacher-reviewed.</p>
+      <div className="actions reader-actions no-print">
+        {!["animation", "narrated_video"].includes(material.format) && (
+          <Button variant="secondary" small onClick={() => window.print()}>Print or save as PDF</Button>
+        )}
+        <p className="meta">{NOTE[mode]}</p>
+      </div>
     </div>
   );
 }

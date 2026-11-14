@@ -2,16 +2,15 @@
 
 import { useEffect, useState } from "react";
 import {
-  ApiError, createJob, createLectureJob, deleteJob, getHealth, getJob, saveLectureTranscript,
+  ApiError, asApiError, createJob, createLectureJob, deleteJob, getHealth, getJob, saveLectureTranscript,
   type Format, type Health, type Job, type JobRequest, type Problem,
-} from "@/lib/api";
+} from "@/lib/api/engine";
 import { setUrl, urlParam } from "@/lib/url";
 
 const POLL_MS = 1500;
 const MAX_POLL_FAILURES = 3;
 const unexpected: Problem = { title: "Unexpected error", status: 0, code: "internal_error", retryable: false };
 
-export const asApiError = (e: unknown) => (e instanceof ApiError ? e : new ApiError(unexpected));
 export const cancelledProblem: Problem = { ...unexpected, code: "job_cancelled" };
 
 /** Everything about one request at a time: starting it, polling it, cancelling it and reading its results. */

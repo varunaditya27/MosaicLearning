@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { confidenceBins } from "../lib/confidence.mjs";
+import { confidenceBins } from "../features/lectures/confidence.mjs";
 
 test("confidence bins handle empty, short and longer recordings", () => {
   assert.deepEqual(confidenceBins([]), []);

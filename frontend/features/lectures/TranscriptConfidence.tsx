@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { confidenceBins } from "@/lib/confidence.mjs";
-import type { LectureTranscript } from "@/lib/api";
+import { confidenceBins } from "./confidence.mjs";
+import type { LectureTranscript } from "@/lib/api/engine";
 
 type Segment = NonNullable<LectureTranscript["original"]>["transcription"]["segments"][number];
 const timestamp = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;

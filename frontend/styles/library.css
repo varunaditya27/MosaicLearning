@@ -1,0 +1,31 @@
+/* The lectures page: a grid of recording cards, with loading and empty states. */
+.page { padding-block: var(--space-lg) var(--space-2xl); display: grid; gap: var(--space-lg); }
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-md); }
+.page-head h1 { font-size: var(--text-2xl); }
+.page-head p { margin-top: var(--space-2xs); color: var(--color-muted); }
+.masthead-nav { display: flex; gap: var(--space-md); font-weight: 600; font-family: var(--font-display); }
+.masthead-nav a { color: var(--color-ink); text-decoration: none; padding-block: var(--space-xs); border-bottom: 3px solid transparent; transition: border-color var(--dur-short) var(--ease-out); }
+.masthead-nav a:hover, .masthead-nav a[aria-current="page"] { border-bottom-color: var(--color-accent); }
+
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--space-md); list-style: none; margin: 0; padding: 0; }
+.lib-card { display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-lg); background: var(--color-card); border-radius: var(--radius-card); border-top: 10px solid var(--kind); box-shadow: var(--shadow-card); animation: lib-in 480ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); transition: translate var(--dur-short) var(--ease-snap), box-shadow var(--dur-short) var(--ease-snap); }
+.lib-card:hover { translate: 0 -3px; }
+.lib-card h2 { font-size: var(--text-lg); line-height: 1.2; }
+.lib-facts { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.chip { display: inline-flex; align-items: center; padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--kind); color: var(--kind-ink); font-size: var(--text-sm); font-weight: 600; }
+.chip--plain { background: var(--color-paper-2); color: var(--color-ink-2); }
+.chip--live::before { content: ""; width: 0.55rem; height: 0.55rem; margin-right: var(--space-xs); border-radius: 50%; background: currentColor; animation: lib-pulse 1.2s ease-in-out infinite; }
+.lib-bar { height: 0.5rem; border-radius: var(--radius-pill); background: var(--color-paper-3); overflow: hidden; }
+.lib-bar > span { display: block; height: 100%; background: var(--kind-edge); transition: width var(--dur-long) var(--ease-out); }
+.lib-card .actions { margin-top: var(--space-xs); }
+a.btn { text-decoration: none; }
+
+.lib-empty { display: grid; justify-items: start; gap: var(--space-md); padding: var(--space-xl); border-radius: var(--radius-card); background: var(--color-paper-2); box-shadow: inset 0 0 0 2px var(--color-rule); }
+.lib-empty h2 { font-size: var(--text-xl); }
+
+.skeleton { position: relative; overflow: hidden; min-height: 11rem; border-radius: var(--radius-card); background: var(--color-paper-2); }
+.skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--color-card) 80%, transparent) 50%, transparent 70%); translate: -100% 0; animation: lib-shimmer 1.4s var(--ease-in-out) infinite; }
+
+@keyframes lib-in { from { opacity: 0; translate: 0 1rem; } }
+@keyframes lib-pulse { 50% { opacity: 0.3; } }
+@keyframes lib-shimmer { to { translate: 100% 0; } }

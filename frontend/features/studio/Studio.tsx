@@ -2,11 +2,12 @@
 
 import { useCallback, useRef, useState } from "react";
 import { Masthead } from "@/components/layout/Masthead";
-import { LectureAudio } from "@/components/request/LectureAudio";
-import { RequestForm } from "@/components/request/RequestForm";
-import { Edition } from "@/components/results/Edition";
-import { asApiError, useJobRunner } from "@/hooks/useJobRunner";
-import { saveLectureTranscript, type Format, type Lecture, type LectureTranscript } from "@/lib/api";
+import { AppNav } from "@/components/layout/AppNav";
+import { LectureAudio } from "@/features/lectures/LectureAudio";
+import { RequestForm } from "./RequestForm";
+import { Edition } from "./Edition";
+import { useJobRunner } from "./useJobRunner";
+import { asApiError, saveLectureTranscript, type Format, type Lecture, type LectureTranscript } from "@/lib/api/engine";
 import { errorMessage } from "@/lib/copy";
 import { setLectureUrl } from "@/lib/url";
 
@@ -66,7 +67,7 @@ export function Studio() {
 
   return (
     <>
-      <Masthead byline="See how it all fits together." />
+      <Masthead byline="See how it all fits together."><AppNav /></Masthead>
       <main className="container layout">
         <section className="desk" aria-labelledby="desk-title">
           <h1 id="desk-title">Turn a lecture into study material</h1>

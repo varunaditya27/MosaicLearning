@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Job } from "@/lib/api";
+import type { Job } from "@/lib/api/engine";
 import { formatClock, stepsFor } from "@/lib/copy";
 
 export function Progress({ job, cancelling, onCancel }: { job: Job; cancelling: boolean; onCancel: () => void }) {

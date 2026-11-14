@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import type { ApiError, Format, Health, JobRequest, Language } from "@/lib/api";
+import type { ApiError, Format, Health, JobRequest, Language } from "@/lib/api/engine";
 import { FORMATS, KIND, LANGUAGES, errorMessage, slugify } from "@/lib/copy";
 
 const MAX_FILE_BYTES = 2_000_000;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError, deleteLecture, getLecture, getLectureTranscript, getTranscriptionHealth, listLectures, uploadLecture,
   type Language, type Lecture, type LectureTranscript,
-} from "@/lib/api";
+} from "@/lib/api/engine";
 import { LANGUAGES } from "@/lib/copy";
 import { urlParam } from "@/lib/url";
 import { TranscriptConfidence } from "./TranscriptConfidence";

@@ -1,0 +1,15 @@
+/* Print and save-as-PDF: only the open material, no page chrome. */
+.deck-print { display: none; }
+.reader-actions { padding-top: var(--space-xs); }
+.deck:fullscreen { align-content: center; padding: var(--space-lg); background: var(--color-paper); }
+.deck:fullscreen .deck-card { width: min(100%, calc((100vh - 9rem) * 16 / 9)); margin-inline: auto; }
+@media print {
+  .masthead, .desk, .board, .progress, .edition > h2, .edition-actions, .no-print, .deck, .review, .quiz-bar, .notice { display: none !important; }
+  .layout { display: block; padding: 0; }
+  body { background: #fff; }
+  .reader { box-shadow: none; border-top: 0; padding: 0; }
+  .reader-body, .reader-body--wide { max-width: none; }
+  .deck-print { display: block; margin: 0; padding: 0; list-style: none; }
+  .deck-print > li { break-inside: avoid; padding-block: 1rem; border-top: 1px solid #ccc; }
+  .block, .quiz-q { break-inside: avoid; }
+}

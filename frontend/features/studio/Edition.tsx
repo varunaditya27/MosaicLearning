@@ -1,10 +1,10 @@
 "use client";
 
-import type { Format } from "@/lib/api";
+import type { Format } from "@/lib/api/engine";
 import { errorMessage } from "@/lib/copy";
-import { cancelledProblem, type JobRunner } from "@/hooks/useJobRunner";
+import { cancelledProblem, type JobRunner } from "./useJobRunner";
 import { Board, GhostBoard } from "./Board";
-import { Notice } from "./Notice";
+import { Notice } from "@/components/ui/Notice";
 import { Progress } from "./Progress";
 import { Reader } from "./Reader";
 

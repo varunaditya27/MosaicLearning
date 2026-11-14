@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Studio } from "@/components/studio/Studio";
+import { Studio } from "@/features/studio/Studio";
 
 export const metadata: Metadata = { title: "Studio" };
 

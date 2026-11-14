@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import type { Format, Material } from "@/lib/api";
+import type { Format, Material } from "@/lib/api/engine";
 import { KIND, LABEL } from "@/lib/copy";
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
