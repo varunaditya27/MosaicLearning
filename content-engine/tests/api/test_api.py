@@ -248,3 +248,15 @@ async def test_unexpected_crash_is_internal_error_without_details(settings):
     assert job.error["code"] in ("internal_error", "generation_failed")
     assert "secret transcript" not in str(job.error)
     await mgr.stop()
+
+
+def test_a_revision_needs_exactly_one_text_format():
+    from pydantic import ValidationError
+
+    revision = {"previous_body": {"title": "t", "sections": []}, "feedback": "Shorter."}
+    assert JobRequest(**{**BODY, "formats": ["notes"], "revision": revision}).revision.feedback == "Shorter."
+    for formats in (["notes", "quiz"], ["animation"]):
+        with pytest.raises(ValidationError):
+            JobRequest(**{**BODY, "formats": formats, "revision": revision})
+    with pytest.raises(ValidationError):
+        JobRequest(**{**BODY, "formats": ["notes"], "revision": {**revision, "feedback": ""}})

@@ -18,7 +18,7 @@ TEXT_FORMATS: dict[str, type[Draft]] = {
 
 
 async def generate_reviewed(llm: LLMClient, settings: Settings, *, fmt: str, model: type[D], transcript: str,
-                            grade: int, subject: str, language: str) -> tuple[D, dict]:
+                            grade: int, subject: str, language: str, revision=None) -> tuple[D, dict]:
     """Generate, have a second LLM call score it, and retry with the reviewer's issues as feedback.
 
     `passed` is computed here from the scores, never taken from the model. After the last attempt the
@@ -28,7 +28,7 @@ async def generate_reviewed(llm: LLMClient, settings: Settings, *, fmt: str, mod
     best: tuple[float, D, dict] | None = None
     for attempt in range(1, settings.max_review_attempts + 1):
         draft = await llm.generate_json(
-            SYSTEM, build_prompt(fmt, transcript, grade, subject, language, feedback), model)
+            SYSTEM, build_prompt(fmt, transcript, grade, subject, language, feedback, revision=revision), model)
         body = draft.body() if hasattr(draft, "body") else draft.model_dump()
         review = await llm.generate_json(
             REVIEW_SYSTEM, review_prompt(fmt, transcript, grade, subject, language, json.dumps(body)),
@@ -57,13 +57,13 @@ def material(fmt: str, language: str, body: dict, review: dict) -> dict:
 
 async def generate_all(llm: LLMClient, settings: Settings, *, transcript: str, grade: int, subject: str,
                        language: str, text_formats: list[str], want_plan: bool,
-                       on_stage: Callable[[str], Awaitable[None]]) -> tuple[dict[str, dict], tuple[ScenePlan, dict] | None]:
+                       on_stage: Callable[[str], Awaitable[None]], revision=None) -> tuple[dict[str, dict], tuple[ScenePlan, dict] | None]:
     gate = asyncio.Semaphore(settings.llm_concurrency)  # stay gentle with free-tier rate limits
 
     async def run(fmt: str, model: type[Draft]):
         async with gate:
             return await generate_reviewed(llm, settings, fmt=fmt, model=model, transcript=transcript,
-                                           grade=grade, subject=subject, language=language)
+                                           grade=grade, subject=subject, language=language, revision=revision)
 
     if len(transcript) > settings.digest_above_chars:
         await on_stage("condensing")

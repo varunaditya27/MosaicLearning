@@ -43,7 +43,7 @@ async def produce(job: Job, *, settings: Settings, llm: LLMClient, narrator: Nar
     text_formats = [f for f in req.formats if f in TEXT_FORMATS]
     want_video = any(f in VIDEO_FORMATS for f in req.formats)
     texts, plan = await generate_all(llm, settings, transcript=req.transcript_text, grade=req.grade, subject=req.subject,
-                                     language=req.output_language, text_formats=text_formats, want_plan=want_video, on_stage=stage)
+                                     language=req.output_language, text_formats=text_formats, want_plan=want_video, on_stage=stage, revision=req.revision)
     files: dict[str, Path] = {}
     if "slides" in texts and (pdf := await _slides_pdf(job, texts, folder, stage)):
         files["slides"] = pdf

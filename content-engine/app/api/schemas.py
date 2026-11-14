@@ -10,6 +10,15 @@ VIDEO_FORMATS = ("animation", "narrated_video")  # additions to the contract's f
 Format = Literal["explanation", "notes", "quiz", "slides", "animation", "narrated_video"]
 
 
+class Revision(BaseModel):
+    """A teacher's change request: the version to improve and what to change (contract: revision {previous_body, feedback})."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    previous_body: dict
+    feedback: str = Field(min_length=1, max_length=2000)
+
+
 class JobRequest(BaseModel):
     """Same fields as contracts LectureMaterialsRequest; `formats` also accepts the two video formats."""
 
@@ -20,6 +29,7 @@ class JobRequest(BaseModel):
     subject: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=120)
     output_language: Literal["en", "hi", "kn", "te", "ta"]
     formats: list[Format] = Field(min_length=1, max_length=6)
+    revision: Revision | None = None
 
     @model_validator(mode="after")
     def _check(self) -> "JobRequest":
@@ -29,4 +39,6 @@ class JobRequest(BaseModel):
             raise ValueError("formats must be unique")
         if self.output_language != "en" and any(f in VIDEO_FORMATS for f in self.formats):
             raise ValueError("animation and narrated_video are English-only for now (output_language must be en)")
+        if self.revision and (len(self.formats) != 1 or self.formats[0] not in TEXT_FORMATS):
+            raise ValueError("a revision regenerates exactly one text material")
         return self

@@ -146,8 +146,8 @@ This app is standalone, so it does not edit `contracts/`. Where it differs:
 - It is asynchronous (job id and polling) instead of an NDJSON stream.
 - There is no curriculum retrieval, so every material has `grounded=false`, empty `concept_ids` and `citations`.
 - `curriculum_alignment` is scored as fit to the stated grade and subject.
-- No `revision` block and no `question_count` yet.
-- `slides` is a self-study deck, not teacher slides: its body adds `deck_title`, `explanation`, `example`, `question`, `answer` and `pdf_url`, and has no `speaker_notes`.
+- `revision {previous_body, feedback}` is accepted on a job with exactly one text format: the previous version and the teacher's feedback are put in every generation attempt. There is no `question_count` yet.
+- `slides` is a self-study deck, not teacher slides: its body adds `deck_title`, `explanation`, `example`, `question`, `answer` and `pdf_url`, and has no `speaker_notes`. The contract's slides body is now this shape (`contracts/DECISIONS.md` P19).
 
 ## Limits and not yet verified
 

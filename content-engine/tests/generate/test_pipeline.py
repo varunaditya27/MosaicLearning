@@ -109,3 +109,22 @@ async def test_failure_in_one_format_cancels_the_others(settings):
             text_formats=["explanation", "quiz"], want_plan=False, on_stage=stage), 5)
     await asyncio.sleep(0.05)
     assert [t for t in asyncio.all_tasks() if t is not asyncio.current_task()] == []  # nothing left running
+
+
+async def test_a_revision_puts_the_teachers_feedback_and_previous_version_in_every_attempt(settings):
+    from app.api.schemas import Revision
+
+    llm = Scripted([TEXT, review(0.2, "too vague"), TEXT, review(0.9)])
+    prompts: list[str] = []
+    original = llm._complete
+
+    async def spy(system, prompt, schema, name):
+        prompts.append(prompt)
+        return await original(system, prompt, schema, name)
+
+    llm._complete = spy
+    revision = Revision(previous_body={"title": "Old title", "sections": []}, feedback="Add a section on water.")
+    await generate_reviewed(llm, settings, fmt="notes", model=TextDraft, transcript="t", grade=6,
+                            subject="science", language="en", revision=revision)
+    for generation in (prompts[0], prompts[2]):
+        assert "Add a section on water." in generation and "Old title" in generation
