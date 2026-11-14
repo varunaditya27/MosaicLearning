@@ -159,21 +159,26 @@
       }
     },
     "slides_body": {
+      "description": "A self-study deck: a student can learn from it without a teacher. The shape the studio generates. Text fields are plain text; an empty string means the slide has no such part. `question` and `answer` are both filled or both empty.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["slides"],
+      "required": ["deck_title", "slides"],
       "properties": {
+        "deck_title": { "type": "string", "minLength": 1, "maxLength": 70 },
         "slides": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["title", "bullets"],
+            "required": ["title", "bullets", "explanation", "example", "question", "answer"],
             "properties": {
-              "title": { "type": "string" },
-              "bullets": { "type": "array", "items": { "type": "string" } },
-              "speaker_notes": { "type": "string" }
+              "title": { "type": "string", "minLength": 1, "maxLength": 50 },
+              "bullets": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 90 } },
+              "explanation": { "type": "string", "maxLength": 260 },
+              "example": { "type": "string", "maxLength": 320 },
+              "question": { "type": "string", "maxLength": 200 },
+              "answer": { "type": "string", "maxLength": 200 }
             }
           }
         }

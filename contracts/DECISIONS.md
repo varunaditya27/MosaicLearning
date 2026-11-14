@@ -121,3 +121,6 @@ Each filled a gap the earlier decisions left open. The project owner reviewed an
 | P16 | `search`, `browse` and `subjects` are bounded lookups, so they are exempt from cursor pagination | specs |
 | P17 | A declined Q&A answer is a normal material (`declined: true`); asking again with `allow_ungrounded` is a new user message | specs |
 | P18 | No timeout numbers beyond those above are fixed in the contract; Backend picks them in configuration | n/a |
+| P19 | The slides body is the shape the studio generates: `deck_title` and, per slide, `title`, `bullets`, `explanation`, `example`, `question`, `answer` (empty string when absent). `speaker_notes` is removed | schemas |
+| P20 | Added `POST /teacher/submissions`: finished studio output enters the teacher's review queue. The Backend fetches the materials from the generation service by job id, so a client cannot forge the AI review result | backend.yaml |
+| P21 | Until the AI service exists, the Backend uses the content engine as its generation service. A revision is a content-engine job with `revision {previous_body, feedback}`. If a revision job fails, the review returns to `pending` with the feedback kept, so the teacher can ask again | backend.yaml |

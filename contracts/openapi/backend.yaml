@@ -1376,6 +1376,58 @@ paths:
           $ref: '#/components/responses/Problem409'
         '500':
           $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/submissions:
+    post:
+      tags:
+      - teacher
+      operationId: submitMaterials
+      summary: Send finished studio material to the review queue
+      description: |-
+        Teacher only. `job_id` names a **completed** generation job. The Backend fetches that job's text materials
+        (`explanation`, `notes`, `quiz`, `slides`) from the generation service itself, so the AI review result that
+        reaches the teacher cannot be edited by the client. Videos are skipped. For each material it stores content
+        (origin `lecture_derived`), a first version and a `pending` review, and returns the reviews.
+
+        `source` is kept with the content so a later "ask for changes" can regenerate it from the same transcript.
+        409 `conflict` unless the job is completed; 404 `not_found` for an unknown job; 503 `upstream_unavailable`
+        if the generation service cannot be reached.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitMaterialsRequest'
+      responses:
+        '201':
+          description: One pending review per submitted material, in the job's format order.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+                required:
+                - items
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
+        '503':
+          $ref: '#/components/responses/Problem503'
   /api/v1/teacher/reviews:
     get:
       tags:
@@ -2803,6 +2855,38 @@ components:
       - review
       - version
       - published_class_ids
+    SubmitMaterialsRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        job_id:
+          type: string
+          pattern: ^[A-Za-z0-9_-]+$
+          maxLength: 64
+          description: The generation job that produced the material.
+        source:
+          type: object
+          additionalProperties: false
+          description: What the material was generated from. Kept so changes can be requested later.
+          properties:
+            transcript_text:
+              type: string
+              minLength: 1
+              maxLength: 200000
+            grade:
+              $ref: '#/components/schemas/Grade'
+            subject:
+              $ref: '#/components/schemas/Slug'
+            output_language:
+              $ref: '#/components/schemas/Language'
+          required:
+          - transcript_text
+          - grade
+          - subject
+          - output_language
+      required:
+      - job_id
+      - source
     CreateConversationRequest:
       type: object
       additionalProperties: false
