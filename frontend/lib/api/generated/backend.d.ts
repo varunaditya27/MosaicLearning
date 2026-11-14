@@ -708,6 +708,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teacher/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send finished studio material to the review queue
+         * @description Teacher only. `job_id` names a **completed** generation job. The Backend fetches that job's text materials
+         *     (`explanation`, `notes`, `quiz`, `slides`) from the generation service itself, so the AI review result that
+         *     reaches the teacher cannot be edited by the client. Videos are skipped. For each material it stores content
+         *     (origin `lecture_derived`), a first version and a `pending` review, and returns the reviews.
+         *
+         *     `source` is kept with the content so a later "ask for changes" can regenerate it from the same transcript.
+         *     409 `conflict` unless the job is completed; 404 `not_found` for an unknown job; 503 `upstream_unavailable`
+         *     if the generation service cannot be reached.
+         */
+        post: operations["submitMaterials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teacher/reviews": {
         parameters: {
             query?: never;
@@ -1158,6 +1185,17 @@ export interface components {
             version: components["schemas"]["ContentVersion"];
             published_class_ids: string[];
         };
+        SubmitMaterialsRequest: {
+            /** @description The generation job that produced the material. */
+            job_id: string;
+            /** @description What the material was generated from. Kept so changes can be requested later. */
+            source: {
+                transcript_text: string;
+                grade: components["schemas"]["Grade"];
+                subject: components["schemas"]["Slug"];
+                output_language: components["schemas"]["Language"];
+            };
+        };
         CreateConversationRequest: {
             grade: components["schemas"]["Grade"];
             subject: components["schemas"]["Slug"];
@@ -1352,11 +1390,16 @@ export interface components {
                 explanation: string;
             })[];
         };
+        /** @description A self-study deck: a student can learn from it without a teacher. The shape the studio generates. Text fields are plain text; an empty string means the slide has no such part. `question` and `answer` are both filled or both empty. */
         slides_body: {
+            deck_title: string;
             slides: {
                 title: string;
                 bullets: string[];
-                speaker_notes?: string;
+                explanation: string;
+                example: string;
+                question: string;
+                answer: string;
             }[];
         };
         /** @description declined=true means nothing relevant was retrieved and no answer was given; answer_md is then absent and suggested_concept_ids lists nearby concepts. */
@@ -2728,6 +2771,42 @@ export interface operations {
             404: components["responses"]["Problem404"];
             409: components["responses"]["Problem409"];
             500: components["responses"]["Problem500"];
+        };
+    };
+    submitMaterials: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description CSRF guard. Required on every state-changing request (POST, PUT, PATCH, DELETE), including login and register. Missing or wrong is 403 `forbidden`. */
+                "X-Requested-With": components["parameters"]["Csrf"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitMaterialsRequest"];
+            };
+        };
+        responses: {
+            /** @description One pending review per submitted material, in the job's format order. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Review"][];
+                    };
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            500: components["responses"]["Problem500"];
+            503: components["responses"]["Problem503"];
         };
     };
     listReviews: {

@@ -11,12 +11,12 @@ import { portalMessage } from "@/lib/copy";
 
 type Status = Schemas["ReviewStatus"];
 const TABS: { id: Status | "all"; label: string }[] = [
-  { id: "pending", label: "Waiting" },
+  { id: "pending", label: "Waiting for you" },
   { id: "approved", label: "Approved" },
-  { id: "changes_requested", label: "Changes asked" },
+  { id: "changes_requested", label: "Changes asked for" },
   { id: "all", label: "All" },
 ];
-const STATUS_LABEL: Record<Status, string> = { pending: "Waiting for you", approved: "Approved", changes_requested: "Changes asked" };
+const STATUS_LABEL: Record<Status, string> = { pending: "Waiting for you", approved: "Approved", changes_requested: "Changes asked for" };
 
 function ReviewList({ status }: { status: Status | "all" }) {
   const reviews = useAsync(() => call(backend.GET("/api/v1/teacher/reviews", { params: { query: { limit: 100, ...(status === "all" ? {} : { status }) } } })));
@@ -36,7 +36,7 @@ function ReviewList({ status }: { status: Status | "all" }) {
         <li key={r.id} className={`row kind-${FORMAT[r.format].kind}`}>
           <span className="chip">{FORMAT[r.format].label}</span>
           <span className="row-title">{r.title}</span>
-          {!r.ai_review_passed && <span className="chip chip--warn">Failed the automatic check</span>}
+          {!r.ai_review_passed && <span className="chip chip--warn">Read carefully</span>}
           <span className="meta">{STATUS_LABEL[r.status]} · {shortDate(r.created_at)}</span>
           <Link className="btn btn--secondary btn--small" href={`/teacher/reviews/${r.id}`}>{r.status === "pending" ? "Review" : "Open"}</Link>
         </li>

@@ -1,3 +1,5 @@
+import { renewAndRetry } from "./renew";
+
 export type Format = "explanation" | "notes" | "quiz" | "slides" | "animation" | "narrated_video";
 export type Criterion =
   | "curriculum_alignment" | "factual_accuracy" | "completeness"
@@ -117,12 +119,13 @@ const networkProblem: Problem = {
 async function request<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, {
+    const send = () => fetch(path, {
       ...init,
       body: init?.json === undefined ? init?.body : JSON.stringify(init.json),
       headers: init?.json === undefined ? init?.headers : { "content-type": "application/json" },
       cache: "no-store",
     });
+    res = await renewAndRetry(await send(), send);
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ApiError(networkProblem);

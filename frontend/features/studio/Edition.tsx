@@ -7,6 +7,7 @@ import { Board, GhostBoard } from "./Board";
 import { Notice } from "@/components/ui/Notice";
 import { Progress } from "./Progress";
 import { Reader } from "./Reader";
+import { SendToReview } from "./SendToReview";
 
 /** The results column: the empty board, progress, any problem, and the finished material. */
 export function Edition({ run, selected }: { run: JobRunner; selected: Format[] }) {
@@ -15,7 +16,12 @@ export function Edition({ run, selected }: { run: JobRunner; selected: Format[] 
     <section className="edition" aria-labelledby="edition-title">
       <h2 id="edition-title">Results</h2>
 
-      {!job && !pollError && <GhostBoard formats={selected} />}
+      {!job && !pollError && (
+        <>
+          <GhostBoard formats={selected} />
+          <p className="meta">Add your lecture text on the left, choose what you want, and press Create. Your material appears here.</p>
+        </>
+      )}
 
       {running && job && <Progress job={job} cancelling={run.cancelling} onCancel={run.cancel} />}
 
@@ -29,7 +35,7 @@ export function Edition({ run, selected }: { run: JobRunner; selected: Format[] 
       )}
 
       {!pollError && job?.status === "failed" && (
-        <Notice message={job.error ? errorMessage(job.error) : "This could not be completed."}>
+        <Notice message={job.error ? errorMessage(job.error) : "We could not finish this. Please try again."}>
           {job.error?.retryable && run.lastRequest && (
             <button type="button" className="btn btn--primary" disabled={run.submitting} onClick={() => void run.start(run.lastRequest!, run.lastLecture)}>
               Try again
@@ -47,9 +53,10 @@ export function Edition({ run, selected }: { run: JobRunner; selected: Format[] 
 
       {!pollError && current && (
         <>
-          {job?.results_save_failed && <Notice message="These results could not be saved with the recording. Download any files you need before leaving." />}
+          {job?.results_save_failed && <Notice message="We could not save these results with the recording. Save or print what you need before you leave." />}
           <Board materials={materials} selected={current.format} onSelect={run.choose} />
           <Reader material={current} />
+          {job && run.lastRequest && <SendToReview key={job.job_id} jobId={job.job_id} request={run.lastRequest} />}
           <div className="actions edition-actions">
             {run.confirmDiscard ? (
               <>

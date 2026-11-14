@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // The browser only talks to this origin, so no CORS is needed. /api/* goes to one of two services:
-// accounts, classes, content and teacher review to the backend; everything else (jobs, lectures, health) to the content engine.
+// accounts, classes, content, teacher review and revision jobs to the backend; everything else (studio jobs, lectures, health) to the content engine.
 // The addresses are read when the app is built, so the Docker image takes them as build arguments.
 const engine = process.env.CONTENT_ENGINE_URL ?? "http://127.0.0.1:8000";
 const backend = process.env.BACKEND_URL ?? "http://127.0.0.1:8010";
@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/api/v1/:area(auth|users|classes|content|teacher)/:path*", destination: `${backend}/api/v1/:area/:path*` },
+      // The engine's own job route is /jobs/:id; the backend's are /jobs/:id/status and /jobs/:id/result.
+      { source: "/api/v1/jobs/:id/:part(status|result)", destination: `${backend}/api/v1/jobs/:id/:part` },
       { source: "/api/:path*", destination: `${engine}/api/:path*` },
     ];
   },

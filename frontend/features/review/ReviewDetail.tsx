@@ -7,10 +7,11 @@ import { Notice } from "@/components/ui/Notice";
 import { FORMAT, shortDate } from "@/features/materials/format";
 import { toMaterial } from "@/features/materials/adapt";
 import { Reader } from "@/features/studio/Reader";
+import { AskForChanges } from "./AskForChanges";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
-import { portalMessage } from "@/lib/copy";
+import { portalMessage, subjectLabel } from "@/lib/copy";
 
 export function ReviewDetail({ reviewId }: { reviewId: string }) {
   const detail = useAsync(() => call(backend.GET("/api/v1/teacher/reviews/{review_id}", { params: { path: { review_id: reviewId } } })));
@@ -29,7 +30,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
   if (!detail.data) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   const { review, version, published_class_ids: published } = detail.data;
-  const material = toMaterial(version.material, review.title);
+  const material = toMaterial(version.material);
   const allClasses = classes.data?.items ?? [];
   const names = (ids: string[]) => ids.map((id) => allClasses.find((c) => c.id === id)?.name ?? "A class").join(", ");
 
@@ -48,9 +49,9 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
       </div>
 
       <section className="panel decision" aria-labelledby="decide-title">
-        <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : "Changes asked"}</h2>
+        <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : "Changes asked for"}</h2>
         {!review.ai_review_passed && review.status === "pending" && (
-          <p className="meta">This did not pass the automatic check. You can still approve it, but read it carefully first.</p>
+          <p className="meta">This did not pass our quick check, so it may contain mistakes. You can still share it, but read it carefully first.</p>
         )}
         {review.status === "pending" && (
           <>
@@ -61,20 +62,19 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
                   <input type="checkbox" checked={chosen.includes(c.id)}
                     onChange={(e) => setChosen(e.target.checked ? [...chosen, c.id] : chosen.filter((id) => id !== c.id))} />
                   <span className="swatch" aria-hidden="true" />
-                  <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade} · {c.subject}</span></span>
+                  <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade} · {subjectLabel(c.subject)}</span></span>
                 </label>
               ))}
             </div>
-            <div className="actions">
+            <div className="actions kind-present">
               <Button variant="kind" disabled={busy || chosen.length === 0}
                 onClick={() => void run(() => call(backend.POST("/api/v1/teacher/reviews/{review_id}/approve", { params: { path: { review_id: reviewId }, header: CSRF }, body: { class_ids: chosen } })))}>
                 Approve and share
               </Button>
-              <Button disabled title="Available when generation is connected to the backend">Ask for changes</Button>
             </div>
-            <p className="meta">Asking for changes needs the generation service connected to the backend, which is not done yet.</p>
           </>
         )}
+        {review.status !== "approved" && <AskForChanges reviewId={reviewId} status={review.status} onChanged={detail.reload} />}
         {review.status === "approved" && (
           <>
             <p>{published.length > 0 ? `Shared with ${names(published)}.` : "Approved, and not shared with any class right now."}</p>
@@ -89,10 +89,11 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
           </>
         )}
         {review.feedback && <p className="meta">Your feedback: {review.feedback}</p>}
+        {version.revision_feedback && <p className="meta">This version was made from your feedback: “{version.revision_feedback}”</p>}
         {error && <p className="field-error" role="alert">{portalMessage(error, { conflict: "This was already decided. Reload to see the latest." })}</p>}
       </section>
 
-      {material ? <Reader material={material} mode="review" /> : <Notice message="This kind of material cannot be shown here." alert={false} />}
+      {material ? <Reader material={material} mode="review" /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
     </main>
   );
 }

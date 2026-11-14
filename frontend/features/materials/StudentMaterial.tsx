@@ -22,7 +22,7 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
   }
   if (!item.data) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
-  const material = toMaterial(item.data.version.material, item.data.content.title);
+  const material = toMaterial(item.data.version.material);
   return (
     <main className="container page">
       <div className="page-head">
@@ -31,7 +31,7 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
           <h1>{item.data.content.title}</h1>
         </div>
       </div>
-      {material ? <Reader material={material} mode="published" /> : <Notice message="This kind of material cannot be shown here." alert={false} />}
+      {material ? <Reader material={material} mode="published" /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
     </main>
   );
 }
