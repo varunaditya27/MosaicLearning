@@ -1,0 +1,72 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { useAsync } from "@/hooks/useAsync";
+import { backend, call, CSRF } from "@/lib/api/client";
+import { asApiError, type ApiError } from "@/lib/api/engine";
+import { portalMessage } from "@/lib/copy";
+
+export function StudentClasses() {
+  const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
+  const [error, setError] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function join(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(true);
+    setError(null);
+    try {
+      await call(backend.POST("/api/v1/classes/join", { params: { header: CSRF }, body: { code: String(new FormData(form).get("code")).trim().toUpperCase() } }));
+      form.reset();
+      classes.reload();
+    } catch (e) {
+      setError(asApiError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="container page">
+      <div className="page-head">
+        <div>
+          <h1>My classes</h1>
+          <p>Study what your teachers share with you.</p>
+        </div>
+      </div>
+
+      <form className="inline-form well" onSubmit={join}>
+        <div className="field">
+          <label htmlFor="code">Join a class with a code</label>
+          <input id="code" name="code" type="text" required maxLength={6} autoComplete="off" spellCheck={false} className="code-input" placeholder="K7M2QX" />
+        </div>
+        <Button type="submit" variant="primary" disabled={busy}>Join</Button>
+        {error && <p className="field-error" role="alert">{portalMessage(error, { not_found: "That code does not match a class. Check it with your teacher.", validation_failed: "A code is 6 letters and numbers." })}</p>}
+      </form>
+
+      {classes.error && <Notice message={portalMessage(classes.error)}><Button onClick={classes.reload}>Try again</Button></Notice>}
+      {classes.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>}
+      {classes.data?.items.length === 0 && (
+        <section className="lib-empty kind-practice">
+          <h2>You have not joined a class</h2>
+          <p>Ask your teacher for the 6-character code and enter it above.</p>
+        </section>
+      )}
+      {classes.data && classes.data.items.length > 0 && (
+        <ul className="lib-grid">
+          {classes.data.items.map((c, i) => (
+            <li key={c.id} className="lib-card kind-practice" style={{ "--i": i } as React.CSSProperties}>
+              <div className="lib-facts"><span className="chip">Grade {c.grade}</span><span className="chip chip--plain">{c.subject}</span></div>
+              <h2>{c.name}</h2>
+              <div className="actions"><Link className="btn btn--kind btn--small" href={`/student/classes/${c.id}`}>Open</Link></div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,37 @@
+"use client";
+
+import Link from "next/link";
+import { Notice } from "@/components/ui/Notice";
+import { Reader } from "@/features/studio/Reader";
+import { useAsync } from "@/hooks/useAsync";
+import { backend, call } from "@/lib/api/client";
+import { portalMessage } from "@/lib/copy";
+import { toMaterial } from "./adapt";
+
+export function StudentMaterial({ contentId }: { contentId: string }) {
+  const item = useAsync(() => call(backend.GET("/api/v1/content/{content_id}", { params: { path: { content_id: contentId } } })));
+
+  if (item.error) {
+    return (
+      <main className="container page">
+        <Notice message={portalMessage(item.error, { not_found: "This material is no longer shared with you." })}>
+          <Link className="btn btn--secondary" href="/student">Back to my classes</Link>
+        </Notice>
+      </main>
+    );
+  }
+  if (!item.data) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
+
+  const material = toMaterial(item.data.version.material, item.data.content.title);
+  return (
+    <main className="container page">
+      <div className="page-head">
+        <div>
+          <p className="meta"><Link href="/student">My classes</Link> / {item.data.content.title}</p>
+          <h1>{item.data.content.title}</h1>
+        </div>
+      </div>
+      {material ? <Reader material={material} mode="published" /> : <Notice message="This kind of material cannot be shown here." alert={false} />}
+    </main>
+  );
+}

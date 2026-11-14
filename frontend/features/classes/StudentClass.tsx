@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { useSession } from "@/features/auth/session";
+import { FORMAT, shortDate } from "@/features/materials/format";
+import { useAsync } from "@/hooks/useAsync";
+import { backend, call, CSRF } from "@/lib/api/client";
+import { asApiError, type ApiError } from "@/lib/api/engine";
+import { portalMessage } from "@/lib/copy";
+
+export function StudentClass({ classId }: { classId: string }) {
+  const { user } = useSession();
+  const router = useRouter();
+  const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
+  const materials = useAsync(() => call(backend.GET("/api/v1/classes/{class_id}/materials", { params: { path: { class_id: classId }, query: { limit: 100 } } })));
+  const [leaving, setLeaving] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const cls = classes.data?.items.find((c) => c.id === classId);
+
+  async function leave() {
+    setError(null);
+    try {
+      await call(backend.DELETE("/api/v1/classes/{class_id}/members/{user_id}", { params: { path: { class_id: classId, user_id: user!.id }, header: CSRF } }));
+      router.replace("/student");
+    } catch (e) {
+      setError(asApiError(e));
+    }
+  }
+
+  if (materials.error) return <main className="container page"><Notice message={portalMessage(materials.error)}><Link className="btn btn--secondary" href="/student">Back</Link></Notice></main>;
+  if (!cls) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
+
+  return (
+    <main className="container page">
+      <div className="page-head">
+        <div>
+          <p className="meta"><Link href="/student">My classes</Link> / {cls.name}</p>
+          <h1>{cls.name}</h1>
+          <div className="lib-facts"><span className="chip kind-practice">Grade {cls.grade}</span><span className="chip chip--plain">{cls.subject}</span></div>
+        </div>
+        {leaving ? (
+          <span className="actions">
+            <span className="meta">Leave this class?</span>
+            <Button small variant="primary" onClick={() => void leave()}>Leave</Button>
+            <Button small onClick={() => setLeaving(false)}>Stay</Button>
+          </span>
+        ) : <Button small onClick={() => setLeaving(true)}>Leave class</Button>}
+      </div>
+      {error && <p className="field-error" role="alert">{portalMessage(error)}</p>}
+
+      {materials.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /></div>}
+      {materials.data?.items.length === 0 && (
+        <section className="lib-empty kind-read">
+          <h2>Nothing shared yet</h2>
+          <p>When your teacher shares notes, quizzes or slides, they appear here.</p>
+        </section>
+      )}
+      {materials.data && materials.data.items.length > 0 && (
+        <ul className="lib-grid">
+          {materials.data.items.map((m, i) => (
+            <li key={m.content_id} className={`lib-card kind-${FORMAT[m.format].kind}`} style={{ "--i": i } as React.CSSProperties}>
+              <div className="lib-facts"><span className="chip">{FORMAT[m.format].label}</span><span className="chip chip--plain">{shortDate(m.published_at)}</span></div>
+              <h2>{m.title}</h2>
+              <div className="actions"><Link className="btn btn--kind btn--small" href={`/student/materials/${m.content_id}`}>{m.format === "quiz" ? "Take the quiz" : "Read"}</Link></div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

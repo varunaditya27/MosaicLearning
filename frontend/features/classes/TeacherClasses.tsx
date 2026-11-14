@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { useAsync } from "@/hooks/useAsync";
+import { backend, call, CSRF } from "@/lib/api/client";
+import { asApiError, type ApiError } from "@/lib/api/engine";
+import { portalMessage, slugify } from "@/lib/copy";
+import { JoinCode } from "./JoinCode";
+
+const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
+
+function NewClass({ onCreated }: { onCreated: () => void }) {
+  const [error, setError] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setBusy(true);
+    setError(null);
+    try {
+      await call(backend.POST("/api/v1/classes", {
+        params: { header: CSRF },
+        body: { name: String(data.get("name")).trim(), grade: Number(data.get("grade")), subject: slugify(String(data.get("subject"))) },
+      }));
+      form.reset();
+      onCreated();
+    } catch (e) {
+      setError(asApiError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="inline-form well" onSubmit={submit}>
+      <div className="field">
+        <label htmlFor="class-name">Class name</label>
+        <input id="class-name" name="name" type="text" required maxLength={80} placeholder="Class 7A Science" />
+      </div>
+      <div className="field">
+        <label htmlFor="class-grade">Grade</label>
+        <select id="class-grade" name="grade" defaultValue="7">{GRADES.map((g) => <option key={g} value={g}>{g}</option>)}</select>
+      </div>
+      <div className="field">
+        <label htmlFor="class-subject">Subject</label>
+        <input id="class-subject" name="subject" type="text" required placeholder="science" />
+      </div>
+      <Button type="submit" variant="primary" disabled={busy}>Create class</Button>
+      {error && <p className="field-error" role="alert">{portalMessage(error)}</p>}
+    </form>
+  );
+}
+
+export function TeacherClasses() {
+  const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
+  const pending = useAsync(() => call(backend.GET("/api/v1/teacher/reviews", { params: { query: { status: "pending", limit: 100 } } })));
+  const waiting = pending.data?.items.length ?? 0;
+
+  return (
+    <main className="container page">
+      <div className="page-head">
+        <div>
+          <h1>Your classes</h1>
+          <p>Share a join code with your students. They can study what you approve.</p>
+        </div>
+      </div>
+
+      {waiting > 0 && (
+        <div className="well waiting kind-practice">
+          <p><strong>{waiting}</strong> {waiting === 1 ? "material is" : "materials are"} waiting for your review.</p>
+          <Link className="btn btn--kind btn--small" href="/teacher/reviews">Review now</Link>
+        </div>
+      )}
+
+      <NewClass onCreated={classes.reload} />
+
+      {classes.error && <Notice message={portalMessage(classes.error)}><Button onClick={classes.reload}>Try again</Button></Notice>}
+      {classes.loading && <div className="lib-grid" aria-busy="true">{[0, 1].map((i) => <div key={i} className="skeleton" />)}</div>}
+      {classes.data?.items.length === 0 && (
+        <section className="lib-empty kind-present">
+          <h2>No classes yet</h2>
+          <p>Create your first class above. You get a join code to give your students.</p>
+        </section>
+      )}
+      {classes.data && classes.data.items.length > 0 && (
+        <ul className="lib-grid">
+          {classes.data.items.map((c, i) => (
+            <li key={c.id} className="lib-card kind-present" style={{ "--i": i } as React.CSSProperties}>
+              <div className="lib-facts">
+                <span className="chip">Grade {c.grade}</span>
+                <span className="chip chip--plain">{c.subject}</span>
+                <span className="chip chip--plain num">{c.member_count} {c.member_count === 1 ? "student" : "students"}</span>
+              </div>
+              <h2>{c.name}</h2>
+              {c.join_code && <JoinCode code={c.join_code} />}
+              <div className="actions"><Link className="btn btn--kind btn--small" href={`/teacher/classes/${c.id}`}>Open class</Link></div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}
