@@ -31,7 +31,7 @@ npm run dev -- --port 3100
 | `/teacher`, `/teacher/classes/[id]` | teachers | classes, join codes, members, shared material |
 | `/teacher/reviews`, `/teacher/reviews/[id]` | teachers | the review queue; read, approve and share, stop sharing, ask for changes (a new version is made from your feedback) |
 | `/student`, `/student/classes/[id]` | students | join with a code, a class's shared material |
-| `/student/materials/[id]` | students | read a material; take a quiz and check the answers |
+| `/student/materials/[id]` | students | read a material; take a quiz and check the answers (each try is saved, and the teacher can see it) |
 
 Who can open what is decided once, in `proxy.ts` (using `lib/access.mjs`), before a page is drawn or a request reaches the content engine. Signed-out visitors are sent to sign in and, after signing in, back to where they were going; students are sent to their own area; requests to the studio's services get a 401 or 403. `Gate` repeats the check in the browser for pages that are already open.
 
@@ -48,7 +48,7 @@ The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are 
 
 ## Notes
 
-- Styling is plain CSS in `styles/`, imported by `app/globals.css`: `tokens.css` (colours, fonts, spacing), `base.css`, then one file per area (`quiz.css`, `library.css`, `portal.css`, `print.css`, ...). The look is a light-only custom theme (Lexend and Figtree). Each kind of material has one colour that follows it everywhere: yellow for reading (notes, explanation), coral for practice (quiz), blue for slides, mint for video. The generated videos use the same colours.
+- Styling is plain CSS in `styles/`, imported by `app/globals.css`: `tokens.css` (colours, fonts, spacing), `base.css`, then one file per area (`quiz.css`, `library.css`, `portal.css`, `print.css`, ...). The look is a light-only custom theme (Lexend and Figtree, with Noto Sans for Hindi, Kannada, Telugu and Tamil text). Each kind of material has one colour that follows it everywhere: yellow for reading (notes, explanation), coral for practice (quiz), blue for slides, mint for video. The generated videos use the same colours.
 - Types for the content engine in `lib/api/engine.ts` are written by hand to match its responses. Types for the backend are generated: run `npm run api` after the contract changes. The generated file is committed because the Docker build cannot see `../contracts`.
 - If `npm run build` fails in `/_global-error` with a `useContext` error, check that `NODE_ENV` is not set to `development` in your shell.
 - The Next.js proxy buffers uploads. Its experimental body-size setting allows a 200 MiB recording plus multipart overhead; large uploads need sufficient frontend memory.

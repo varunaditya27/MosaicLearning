@@ -102,11 +102,11 @@ module, one errors module, and one router module per resource. It has its own vi
 | `backend/app/deps.py` | shared dependencies: CSRF header check, current user, role guards |
 | `backend/app/security.py` | password hashing and signed session and refresh tokens |
 | `backend/app/ids.py` | prefixed opaque id generation (`usr_`, `cls_`, ...) |
-| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py`, `job.py` |
+| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py`, `quiz.py`, `job.py` |
 | `backend/app/schemas/` | Pydantic request and response models that mirror `backend.yaml` |
 | `backend/app/clients/` | httpx clients to other services: `engine.py` (the generation service; the content engine until the AI service exists) |
-| `backend/app/services/` | business logic: `classes.py`, `content.py`, `materials.py`, `submissions.py`, `revisions.py` (the revision job and its thread), `pagination.py` |
-| `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `jobs`, `teacher` |
+| `backend/app/services/` | business logic: `classes.py`, `content.py`, `materials.py` (slide PDFs), `submissions.py` (drafts, send, discard), `quiz.py` (quiz tries), `revisions.py` (the revision job and its thread), `pagination.py` |
+| `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `jobs`, `quiz`, `teacher` |
 | `backend/app/api/v1/__init__.py` | assembles the `/api/v1` router and applies the CSRF check to every route |
 | `backend/app/seed.py` | development seed: two demo accounts, one class, three example materials |
 | `backend/tests/` | integration tests against a real PostgreSQL in a throwaway database |
