@@ -6,7 +6,11 @@ import os
 from manim import (Create, DOWN, FadeIn, FadeOut, LEFT, Line, MovingCameraScene, ORIGIN, RIGHT, Restore, SurroundingRectangle,
                    Transform, UP, VGroup, config, rate_functions)
 
+from .presenter import Presenter, Timeline
 from .kit import BG, BLUE, FOCUS_KINDS, FOCUS_MARGIN, FOCUS_PAN, FOCUS_ZOOM, LEAD, POP_SECONDS, RELAX_SECONDS, STAY_LIT, dimmed, fit, heading
+
+
+PRESENTER_FRAME_WIDTH, PRESENTER_FRAME_CENTRE = 15.4, 1.5  # a wider frame leaves a strip on the right for the presenter; the lesson is drawn about 8% smaller
 
 
 class EngineScene(MovingCameraScene):
@@ -17,6 +21,12 @@ class EngineScene(MovingCameraScene):
         self.spec = spec
         s, hold = spec["scene"], spec["hold"]
         self.camera.background_color = BG
+        self.presenter = None
+        if "presenter" in spec:
+            self.camera.frame.set(width=PRESENTER_FRAME_WIDTH).move_to([PRESENTER_FRAME_CENTRE, 0, 0])
+            talk = spec["presenter"]
+            self.presenter = Presenter(Timeline(talk["words"], talk["speech_seconds"], spec["cues"]))
+            self.presenter.attach(self)
         self.finale = []  # animations played once every part is shown
         self.links = []  # (mobject, part, part): drawn once both of its parts are shown
         self.later = []  # functions run after everything is shown: they start motion that would fight the reveals
@@ -34,7 +44,7 @@ class EngineScene(MovingCameraScene):
         remaining = hold - 0.35 - self.time
         if remaining > 0.05:
             self.wait(remaining)
-        self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.35)
+        self.play(*[FadeOut(m) for m in self.mobjects if self.presenter is None or m is not self.presenter.mobject], run_time=0.35)
 
     def reveal(self, parts: list, kind: str) -> None:
         """Show each part when it is spoken: it pops in inside a ring while the earlier parts dim.
@@ -44,7 +54,7 @@ class EngineScene(MovingCameraScene):
         cues = self.spec["cues"]
         if len(parts) != len(cues):
             raise ValueError(f"{kind} drew {len(parts)} parts but there are {len(cues)} cues")
-        zoom = kind in FOCUS_KINDS
+        zoom = kind in FOCUS_KINDS and self.presenter is None  # the camera stays put while the presenter stands in her strip
         everything = VGroup(*self.mobjects, *[g for g, _ in parts], *[link[0] for link in self.links])
         lit: list = []
         ring = None

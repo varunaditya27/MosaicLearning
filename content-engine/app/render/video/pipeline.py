@@ -50,11 +50,14 @@ def _fallback(scene: SceneBase) -> Bullets:
 
 
 async def _render_scene(scene: SceneBase, hold: float, starts: list[float], index: int, work: Path,
-                        settings: Settings) -> Path:
-    name = f"scene{index}"
+                        settings: Settings, speech_seconds: float | None = None) -> Path:
+    """Render one scene. With `speech_seconds` the presenter is drawn and her mouth follows the words in `starts`."""
+    name = f"scene{index}" if speech_seconds is not None else f"plain{index}"
     spec = work / f"{name}.json"
-    spec.write_text(json.dumps({"scene": {**scene.model_dump(), "derived": derive(scene)}, "hold": hold,
-                            "cues": plan_cues(scene, starts, hold)}))
+    spec_data = {"scene": {**scene.model_dump(), "derived": derive(scene)}, "hold": hold, "cues": plan_cues(scene, starts, hold)}
+    if speech_seconds is not None:
+        spec_data["presenter"] = {"words": starts, "speech_seconds": speech_seconds}
+    spec.write_text(json.dumps(spec_data))
     media = work / f"media_{name}"
     cmd = [sys.executable, "-m", "manim", "render", str(SCENE_SCRIPT), "Explainer", "-r", "1280,720",
            "--fps", "30", "--media_dir", str(media), "-o", name, "--disable_caching", "-v", "ERROR"]
@@ -95,14 +98,17 @@ async def _concat(parts: list[Path], out: Path, normalise_audio: bool = False) -
 
 
 async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, settings: Settings,
-                       on_stage) -> dict:
+                       on_stage, plain_animation: bool = False) -> dict:
     """Render the plan to work/animation.mp4 (silent), work/poster.jpg and, if a narrator is given, work/narrated_video.mp4.
 
     Each scene lasts as long as its narration, so picture and voice stay in sync by construction.
+    A narrated video has the presenter in it. The silent animation is a by-product of that render, so when the caller
+    wants the animation as a product of its own (`plain_animation`) the scenes are rendered a second time without her.
     """
     work.mkdir(parents=True, exist_ok=True)
     holds: list[float] = []
     wavs: list[Path] = []
+    spoken: list[float] = []
     starts: list[list[float]] = []
     await on_stage("narrating" if narrator else "planning_timing")
     for i, scene in enumerate(plan.scenes):
@@ -111,31 +117,40 @@ async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, s
             speech = await narrator.synthesize(scene.narration, wav)
             wavs.append(wav)
             seconds, word_times = speech.seconds, speech.starts
+            spoken.append(seconds)
         else:
             seconds, word_times = len(scene.narration.split()) / 2.6, []  # about 155 words a minute
         starts.append(word_times)
         holds.append(max(3.0, seconds + _FADE_AND_PAUSE))
 
-    silent: list[Path] = []
-    await on_stage("rendering")
-    for i, scene in enumerate(plan.scenes):
-        try:
-            silent.append(await _render_scene(scene, holds[i], starts[i], i, work, settings))
-        except RuntimeError as first:
-            log.warning("scene %d failed (%s); retrying as plain bullets", i, str(first)[:200])
+    presenter = narrator is not None and settings.presenter_enabled
+
+    async def render_all(with_presenter: bool) -> list[Path]:
+        clips: list[Path] = []
+        for i, scene in enumerate(plan.scenes):
+            talk = spoken[i] if with_presenter else None
             try:
-                silent.append(await _render_scene(_fallback(scene), holds[i], starts[i], i, work, settings))
-            except RuntimeError as second:
-                raise AppError(502, "generation_failed", "Animation render failed",
-                               f"Scene {i + 1} could not be rendered.", retryable=True) from second
+                clips.append(await _render_scene(scene, holds[i], starts[i], i, work, settings, talk))
+            except RuntimeError as first:
+                log.warning("scene %d failed (%s); retrying as plain bullets", i, str(first)[:200])
+                try:
+                    clips.append(await _render_scene(_fallback(scene), holds[i], starts[i], i, work, settings, talk))
+                except RuntimeError as second:
+                    raise AppError(502, "generation_failed", "Animation render failed",
+                                   f"Scene {i + 1} could not be rendered.", retryable=True) from second
+        return clips
+
+    await on_stage("rendering")
+    silent = await render_all(presenter)
+    plain = await render_all(False) if presenter and plain_animation else silent
 
     await on_stage("assembling")
     result: dict = {"scenes": [{"heading": s.heading, "narration": s.narration} for s in plan.scenes]}
     animation = work / "animation.mp4"
-    await _concat(silent, animation)
+    await _concat(plain, animation)
     result["animation"] = animation
     poster = work / "poster.jpg"  # first scene once fully drawn, just before its fade-out
-    await _ffmpeg(["-ss", f"{max(0.5, holds[0] - 0.6):.2f}", "-i", str(animation), "-frames:v", "1",
+    await _ffmpeg(["-ss", f"{max(0.5, holds[0] - 0.6):.2f}", "-i", str(silent[0]), "-frames:v", "1",
                    "-update", "1", "-q:v", "3", str(poster)])
     result["poster"] = poster
     result["duration_seconds"] = round(await _duration(animation), 2)

@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     max_concurrent_jobs: int = 2
     job_ttl_hours: float = 24
     render_timeout_seconds: float = 180  # per scene
+    presenter_enabled: bool = True  # draw the mascot into narrated videos
 
     @field_validator("llm_provider", mode="before")
     @classmethod

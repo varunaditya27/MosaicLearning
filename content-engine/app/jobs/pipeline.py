@@ -49,7 +49,8 @@ async def produce(job: Job, *, settings: Settings, llm: LLMClient, narrator: Nar
         files["slides"] = pdf
     video = None
     if plan is not None:
-        video = await render_video(plan[0], narrator if "narrated_video" in req.formats else None, folder, settings, stage)
+        video = await render_video(plan[0], narrator if "narrated_video" in req.formats else None, folder, settings, stage,
+                                   plain_animation="animation" in req.formats)
         files.update({k: video[k] for k in ("animation", "narrated_video", "poster") if k in video})
     if files:
         await export_files(settings.export_dir, job, files)

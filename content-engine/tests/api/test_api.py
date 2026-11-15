@@ -21,7 +21,7 @@ BODY = {"transcript_text": "A fictional lecture about water.", "grade": 6, "subj
         "output_language": "en", "formats": ["notes", "quiz"]}
 
 
-async def fake_render(plan: ScenePlan, narrator, work: Path, settings, on_stage) -> dict:
+async def fake_render(plan: ScenePlan, narrator, work: Path, settings, on_stage, plain_animation: bool = False) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     out = {"scenes": [{"heading": s.heading, "narration": s.narration} for s in plan.scenes],
            "duration_seconds": 1.0, "animation": work / "animation.mp4"}
