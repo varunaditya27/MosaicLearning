@@ -24,7 +24,7 @@ npm run dev -- --port 3100
 
 | Address | Who | What |
 |---|---|---|
-| `/` | everyone | the landing page |
+| `/` | everyone | the landing page: a hero with four live tiles and a subject picker, a pinned scroll story, the same lecture in four languages, and real screens |
 | `/studio` | teachers | the tool: request form, results, quiz, slides, print. Finished material can be sent to the review queue |
 | `/lectures` | teachers | recordings as cards with status; open one in the studio |
 | `/login`, `/register` | everyone | sign in or create an account. Teacher and Student tabs, a show-password button, messages under the field that needs fixing, and a panel that explains what the app does for each |
@@ -52,3 +52,16 @@ The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are 
 - Types for the content engine in `lib/api/engine.ts` are written by hand to match its responses. Types for the backend are generated: run `npm run api` after the contract changes. The generated file is committed because the Docker build cannot see `../contracts`.
 - If `npm run build` fails in `/_global-error` with a `useContext` error, check that `NODE_ENV` is not set to `development` in your shell.
 - The Next.js proxy buffers uploads. Its experimental body-size setting allows a 200 MiB recording plus multipart overhead; large uploads need sufficient frontend memory.
+
+## The landing page
+
+The landing page shows real output of the content engine, not mock-ups. `features/landing/samples.ts` and `languages.ts` hold
+that output for four short invented lectures (biology, chemistry, physics, maths) and for the same lecture in Hindi, Kannada,
+Telugu and Tamil. The words are the engine's own and nothing was rewritten; they are not curriculum content. The hero's
+subject picker swaps the four tiles between subjects, and its quiz tile is answerable. `Story.tsx` is the one scroll story: it
+pins the page and lights four sentences of one lecture in turn, each sending its tile into place.
+
+Motion uses GSAP with ScrollTrigger and `@gsap/react` (`gsap` 3.15.1, `@gsap/react` 2.1.2, pinned; GSAP's standard "no charge"
+licence of 30 April 2025, which covers commercial use, can change, so check it before a release). All of it sits behind
+`gsap.matchMedia()`: with reduced motion, or below 60rem, nothing is pinned, nothing is hidden, and the story is a finished,
+readable layout. The pictures in `public/landing/` are the engine's own scenes, a cropped real screen of each role, and the reel.

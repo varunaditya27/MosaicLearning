@@ -7,7 +7,10 @@ export function Closing() {
       <Ribbon />
       <div className="container lp-close__inner" data-reveal>
         <h2 id="close-title" className="lp-display">Bring your next lecture.</h2>
-        <Link className="btn btn--paper btn--large" href="/studio">Try it now</Link>
+        <div className="actions">
+          <Link className="btn btn--paper btn--large" href="/studio">Try it now</Link>
+          <Link className="btn btn--ghost-light btn--large" href="/login">Sign in</Link>
+        </div>
       </div>
     </section>
   );

@@ -211,7 +211,7 @@ using Next.js's own "store project files outside of `app`" strategy, so `app/` s
 | `frontend/app/(student)/student/` | joined classes, class detail, material reader |
 | `frontend/app/(*)/layout.tsx` | wraps the group in `SessionProvider`; teacher and student groups also add `Gate` |
 | `frontend/features/` | one directory per product area; owns its components and hooks |
-| `frontend/features/{landing/, studio/, lectures/}` | the landing page; the studio (request form, results, job runner, quiz, slides); the recording library and audio input |
+| `frontend/features/{landing/, studio/, lectures/}` | the landing page (`Hero`, `Story`, `Tiles`, `samples.ts` and `languages.ts` of real engine output, `gsap.ts`); the studio (request form, results, job runner, quiz, slides); the recording library and audio input |
 | `frontend/features/{auth/, classes/, review/, materials/}` | session, the sign-in and sign-up page, the page guard; teacher and student class screens; review queue, decision and ask-for-changes; the student reader and the contract-to-reader adapter |
 | `frontend/features/studio/SendToReview.tsx` | the studio's "Send to my review queue" button for a signed-in teacher |
 | `frontend/components/ui/` | primitives with no product knowledge: `Button`, `Notice`, `Markdown` |
