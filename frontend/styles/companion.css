@@ -1,0 +1,10 @@
+.companion { display: inline-block; width: var(--companion-size, 9.5rem); flex: none; line-height: 0; }
+.companion__svg { display: block; width: 100%; height: auto; overflow: visible; }
+@media (max-width: 40rem) { .companion { width: min(var(--companion-size, 9.5rem), 6rem); } }
+.page-head__companion { --companion-size: 6rem; order: 2; margin-block: calc(var(--space-sm) * -1); }
+.quiz-bar__companion { --companion-size: 4.5rem; }
+.lp-hero__stack { position: relative; }
+.lp-hero__companion { --companion-size: 10rem; position: absolute; top: 0; right: 0; pointer-events: none; }
+@media (max-width: 70rem) { .lp-hero__companion { display: none; } }
+.companion__svg { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lp-hero__companion .companion__svg { cursor: default; }
