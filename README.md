@@ -108,6 +108,7 @@ The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`
 | [`docs/DIRECTORY-STRUCTURE.md`](docs/DIRECTORY-STRUCTURE.md) | Where every file goes |
 | [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md) | The fixed development passwords, the demo school and how to run the backend |
 | [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | The tokens, components, voice and accessibility rules of the web app |
+| [`docs/COMPANION.md`](docs/COMPANION.md) | The mascot: where it appears and how to replace it |
 | [`docs/glossary.md`](docs/glossary.md) | Every term used in the docs, in plain words |
 | [`AGENTS.md`](AGENTS.md) | The rules for every contributor and every AI coding agent |
 | [`contracts/README.md`](contracts/README.md), [`contracts/DECISIONS.md`](contracts/DECISIONS.md) | The API conventions, and every decision with its reason |
