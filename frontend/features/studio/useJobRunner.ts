@@ -5,6 +5,7 @@ import {
   ApiError, asApiError, createJob, createLectureJob, deleteJob, getHealth, getJob, saveLectureTranscript,
   type Format, type Health, type Job, type JobRequest, type Problem,
 } from "@/lib/api/engine";
+import { backend, call, CSRF } from "@/lib/api/client";
 import { setUrl, urlParam } from "@/lib/url";
 
 const POLL_MS = 1500;
@@ -12,6 +13,16 @@ const MAX_POLL_FAILURES = 3;
 const unexpected: Problem = { title: "Unexpected error", status: 0, code: "internal_error", retryable: false };
 
 export const cancelledProblem: Problem = { ...unexpected, code: "job_cancelled" };
+
+/** Delete the copy saved to the teacher's account, unless it was never saved or has already been sent for review. */
+async function forgetDrafts(jobId: string) {
+  try {
+    await call(backend.DELETE("/api/v1/teacher/submissions/{job_id}", { params: { path: { job_id: jobId }, header: CSRF } }));
+  } catch (e) {
+    const code = asApiError(e).code;
+    if (code !== "not_found" && code !== "conflict") throw e;
+  }
+}
 
 /** Everything about one request at a time: starting it, polling it, cancelling it and reading its results. */
 export function useJobRunner() {
@@ -124,6 +135,7 @@ export function useJobRunner() {
   async function discard() {
     if (!jobId) return;
     try {
+      await forgetDrafts(jobId);
       await deleteJob(jobId);
       reset();
     } catch (e) {

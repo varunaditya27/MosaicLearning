@@ -8,6 +8,7 @@ import { FORMAT, shortDate } from "@/features/materials/format";
 import { toMaterial } from "@/features/materials/adapt";
 import { Reader } from "@/features/studio/Reader";
 import { AskForChanges } from "./AskForChanges";
+import { QuizAnswers } from "./QuizAnswers";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
@@ -49,7 +50,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
       </div>
 
       <section className="panel decision" aria-labelledby="decide-title">
-        <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : "Changes asked for"}</h2>
+        <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : review.status === "draft" ? "Not sent for review yet" : "Changes asked for"}</h2>
         {!review.ai_review_passed && review.status === "pending" && (
           <p className="meta">This did not pass our quick check, so it may contain mistakes. You can still share it, but read it carefully first.</p>
         )}
@@ -93,6 +94,9 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
         {error && <p className="field-error" role="alert">{portalMessage(error, { conflict: "This was already decided. Reload to see the latest." })}</p>}
       </section>
 
+      {material?.format === "quiz" && review.status === "approved" && (
+        <QuizAnswers contentId={review.content_id} versionId={version.id} questions={material.body.questions} />
+      )}
       {material ? <Reader material={material} mode="review" /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
     </main>
   );

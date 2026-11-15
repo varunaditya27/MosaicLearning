@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { backend, call, CSRF } from "@/lib/api/client";
+import { backend, call, CSRF, type Schemas } from "@/lib/api/client";
 import { asApiError, type Problem } from "@/lib/api/engine";
 import { errorMessage, portalMessage } from "@/lib/copy";
 
@@ -13,7 +13,7 @@ const POLL_MS = 2000;
  * Ask for changes: the teacher writes feedback, the backend regenerates this one material with it, and a new version
  * arrives as a new review. The page can be left while it runs; the new review then appears in the queue.
  */
-export function AskForChanges({ reviewId, status, onChanged }: { reviewId: string; status: "pending" | "changes_requested" | "approved"; onChanged: () => void }) {
+export function AskForChanges({ reviewId, status, onChanged }: { reviewId: string; status: Schemas["ReviewStatus"]; onChanged: () => void }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [jobId, setJobId] = useState<string | null>(null);

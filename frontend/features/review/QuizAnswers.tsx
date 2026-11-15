@@ -1,0 +1,60 @@
+"use client";
+
+import { shortDate } from "@/features/materials/format";
+import { useAsync } from "@/hooks/useAsync";
+import { backend, call } from "@/lib/api/client";
+import type { QuizQuestion } from "@/lib/api/engine";
+import { portalMessage } from "@/lib/copy";
+
+const choiceOf = (q: QuizQuestion, pick: number | null) =>
+  pick === null ? "" : q.type === "mcq" ? q.options[pick] : q.type === "true_false" ? (pick === 1 ? "True" : "False") : "";
+
+/** What students answered, with their names. Students are told their teacher can see this. */
+export function QuizAnswers({ contentId, versionId, questions }: { contentId: string; versionId: string; questions: QuizQuestion[] }) {
+  const attempts = useAsync(() => call(backend.GET("/api/v1/teacher/materials/{content_id}/quiz-attempts", { params: { path: { content_id: contentId }, query: { limit: 100 } } })));
+
+  if (attempts.error) return <p className="field-error" role="alert">{portalMessage(attempts.error)}</p>;
+  if (!attempts.data) return <div className="skeleton" aria-busy="true" />;
+
+  const items = attempts.data.items;
+  return (
+    <section className="panel" aria-labelledby="answers-title">
+      <h2 id="answers-title">Student answers</h2>
+      {attempts.data.next_cursor && <p className="meta">Showing the latest {items.length} tries.</p>}
+      {items.length === 0 ? <p className="meta">No one has tried this quiz yet.</p> : (
+        <ul className="attempts">
+          {items.map((a) => {
+            const sameVersion = a.version_id === versionId;
+            return (
+              <li key={a.id}>
+                <details>
+                  <summary>
+                    <strong>{a.student.display_name}</strong> · <span className="num">{a.score}</span> of <span className="num">{a.total}</span> right
+                    <span className="meta"> · {shortDate(a.created_at)}</span>
+                  </summary>
+                  {!sameVersion ? <p className="meta">This try was on an earlier version of the quiz, so its questions are not shown here.</p> : (
+                    <ol>
+                      {a.answers.map((ans) => {
+                        const q = questions[ans.question_index];
+                        return (
+                          <li key={ans.question_index}>
+                            <p>{q.prompt}</p>
+                            <p className="meta">
+                              {ans.typed ?? choiceOf(q, ans.pick)}
+                              {ans.correct === true && " · right"}
+                              {ans.correct === false && " · not right"}
+                            </p>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

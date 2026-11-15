@@ -12,7 +12,7 @@ export function Trust() {
           <p className="lp-hand">Every page says so: made by AI, not yet checked by a teacher.</p>
         </div>
         <figure className="lp-review" data-reveal style={{ "--i": 1 } as React.CSSProperties}>
-          <Image src="/landing/product/review.jpg" alt="The quick check on a set of notes: passed, with one note about completeness and six scores" width={760} height={463} unoptimized loading="lazy" />
+          <Image src="/landing/product/review.jpg" alt="The quick check on a set of notes: passed, with one note that the homework task is missing, and six scores" width={600} height={489} unoptimized loading="lazy" />
         </figure>
       </div>
     </section>

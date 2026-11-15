@@ -53,6 +53,7 @@ export interface Job {
   stage: string;
   created_at: string;
   formats: Format[];
+  request?: Omit<JobRequest, "formats">;
   result?: { materials: Material[] };
   error?: Problem;
   results_save_failed?: boolean;

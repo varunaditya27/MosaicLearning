@@ -16,7 +16,7 @@ const TABS: { id: Status | "all"; label: string }[] = [
   { id: "changes_requested", label: "Changes asked for" },
   { id: "all", label: "All" },
 ];
-const STATUS_LABEL: Record<Status, string> = { pending: "Waiting for you", approved: "Approved", changes_requested: "Changes asked for" };
+const STATUS_LABEL: Record<Status, string> = { draft: "Not sent yet", pending: "Waiting for you", approved: "Approved", changes_requested: "Changes asked for" };
 
 function ReviewList({ status }: { status: Status | "all" }) {
   const reviews = useAsync(() => call(backend.GET("/api/v1/teacher/reviews", { params: { query: { limit: 100, ...(status === "all" ? {} : { status }) } } })));

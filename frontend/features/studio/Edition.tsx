@@ -56,7 +56,7 @@ export function Edition({ run, selected }: { run: JobRunner; selected: Format[] 
           {job?.results_save_failed && <Notice message="We could not save these results with the recording. Save or print what you need before you leave." />}
           <Board materials={materials} selected={current.format} onSelect={run.choose} />
           <Reader material={current} />
-          {job && run.lastRequest && <SendToReview key={job.job_id} jobId={job.job_id} request={run.lastRequest} />}
+          {job?.request && <SendToReview key={job.job_id} jobId={job.job_id} />}
           <div className="actions edition-actions">
             {run.confirmDiscard ? (
               <>

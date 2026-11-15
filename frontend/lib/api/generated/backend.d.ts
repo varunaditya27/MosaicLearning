@@ -579,6 +579,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content/{content_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The PDF of a slide deck
+         * @description The PDF kept with a `slides` material. It follows the same access rules as `getContent`: the owner gets the latest
+         *     version, or the one named by `version_id`; a student gets the pinned published version (`version_id` is not allowed:
+         *     403); anyone else gets 404. 404 also means the material is not a slide deck or has no PDF.
+         */
+        get: operations["getContentPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/{content_id}/quiz-attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's own tries at a quiz, newest first
+         * @description Student only. A student never sees anyone else's tries.
+         */
+        get: operations["listMyQuizAttempts"];
+        put?: never;
+        /**
+         * Save a student's try at a quiz
+         * @description Student only. The quiz must be shared with the student; the try is scored against the version the student was
+         *     given. The server works out `correct`, `score` and `total`; the client sends only what was picked or typed.
+         *     Multiple-choice and true or false questions are scored (`total` counts them all, answered or not); a typed
+         *     answer is saved but not scored (`correct` is null). Every try is kept. The student's teacher can read them
+         *     (`listClassQuizAttempts`), and the interface says so.
+         *
+         *     400 `validation_failed` for an answer that does not fit the quiz (no such question, answered twice, an option
+         *     that does not exist, typed text on a choice question, or a pick on a typed one). 404 `not_found` if the quiz is
+         *     not shared with the caller or is not a quiz. 403 for a teacher.
+         */
+        post: operations["saveQuizAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/materials/{content_id}/quiz-attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Students' tries at a quiz, with their names (owner)
+         * @description Teacher only, and only for their own quiz. Lists tries by students in the teacher's own classes, newest first, each
+         *     with the student's name and typed answers. 404 `not_found` for another teacher's quiz or a material that is not a
+         *     quiz. This exposes minors' answers to their teacher, so students are told (`saveQuizAttempt`).
+         */
+        get: operations["listClassQuizAttempts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/{content_id}/versions": {
         parameters: {
             query?: never;
@@ -718,18 +794,62 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Send finished studio material to the review queue
+         * Save finished studio material as drafts
          * @description Teacher only. `job_id` names a **completed** generation job. The Backend fetches that job's text materials
          *     (`explanation`, `notes`, `quiz`, `slides`) from the generation service itself, so the AI review result that
          *     reaches the teacher cannot be edited by the client. Videos are skipped. For each material it stores content
-         *     (origin `lecture_derived`), a first version and a `pending` review, and returns the reviews.
+         *     (origin `lecture_derived`), a first version and a `draft` review, and returns the reviews. A slide deck's PDF is
+         *     copied into the Backend's own storage (`getContentPdf`).
          *
-         *     `source` is kept with the content so a later "ask for changes" can regenerate it from the same transcript.
-         *     409 `conflict` unless the job is completed; 404 `not_found` for an unknown job; 503 `upstream_unavailable`
-         *     if the generation service cannot be reached.
+         *     What the material was generated from (transcript, grade, subject, language) is read from the job itself and kept
+         *     with the content, so a later "ask for changes" regenerates from the same transcript and the client cannot alter it.
+         *
+         *     Safe to repeat: if the job was already saved, the same reviews come back with 200 instead of 201.
+         *     409 `conflict` unless the job is completed, if it has no text material, or if the job does not report its source;
+         *     404 `not_found` for an unknown job; 503 `upstream_unavailable` if the generation service cannot be reached.
          */
         post: operations["submitMaterials"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/submissions/{job_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a job's drafts to the review queue
+         * @description Moves the job's `draft` reviews to `pending`. Repeating it changes nothing. 404 `not_found` if nothing was saved for that job, or it is not the caller's.
+         */
+        post: operations["sendSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/submissions/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a job's drafts
+         * @description Deletes the job's saved material and its PDFs. 409 `conflict` once any of it has been sent for review. 404 `not_found` if nothing was saved for that job, or it is not the caller's.
+         */
+        delete: operations["discardSubmission"];
         options?: never;
         head?: never;
         patch?: never;
@@ -956,8 +1076,11 @@ export interface components {
         ContentOrigin: "self_generated" | "lecture_derived";
         /** @enum {string} */
         JobStatus: "queued" | "running" | "completed" | "failed" | "cancelled";
-        /** @enum {string} */
-        ReviewStatus: "pending" | "approved" | "changes_requested";
+        /**
+         * @description `draft` is saved but not yet sent to the teacher's review queue. Lists leave drafts out unless `status=draft` is asked for.
+         * @enum {string}
+         */
+        ReviewStatus: "draft" | "pending" | "approved" | "changes_requested";
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -1188,12 +1311,40 @@ export interface components {
         SubmitMaterialsRequest: {
             /** @description The generation job that produced the material. */
             job_id: string;
-            /** @description What the material was generated from. Kept so changes can be requested later. */
-            source: {
-                transcript_text: string;
-                grade: components["schemas"]["Grade"];
-                subject: components["schemas"]["Slug"];
-                output_language: components["schemas"]["Language"];
+        };
+        QuizAnswerRequest: {
+            question_index: number;
+            /** @description The chosen option. For true or false, 1 is true and 0 is false. */
+            pick?: number;
+            /** @description The written answer to a short-answer question. */
+            typed?: string;
+        };
+        QuizAttemptRequest: {
+            answers: components["schemas"]["QuizAnswerRequest"][];
+        };
+        QuizAnswer: {
+            question_index: number;
+            pick: number | null;
+            typed: string | null;
+            /** @description Null for a typed answer, which is not scored. */
+            correct: boolean | null;
+        };
+        QuizAttempt: {
+            id: string;
+            content_id: string;
+            version_id: string;
+            score: number;
+            /** @description How many questions can be scored, which are the multiple-choice and true or false ones. */
+            total: number;
+            answers: components["schemas"]["QuizAnswer"][];
+            /** Format: date-time */
+            created_at: string;
+        };
+        TeacherQuizAttempt: components["schemas"]["QuizAttempt"] & {
+            class_id: string;
+            student: {
+                id: string;
+                display_name: string;
             };
         };
         CreateConversationRequest: {
@@ -1393,6 +1544,8 @@ export interface components {
         /** @description A self-study deck: a student can learn from it without a teacher. The shape the studio generates. Text fields are plain text; an empty string means the slide has no such part. `question` and `answer` are both filled or both empty. */
         slides_body: {
             deck_title: string;
+            /** @description Optional. A path to the deck as a PDF. In stored material it is `/api/v1/content/{content_id}/pdf` (`getContentPdf`); the generation service sets its own temporary path, which the Backend replaces. */
+            pdf_url?: string;
             slides: {
                 title: string;
                 bullets: string[];
@@ -2519,6 +2672,135 @@ export interface operations {
             500: components["responses"]["Problem500"];
         };
     };
+    getContentPdf: {
+        parameters: {
+            query?: {
+                version_id?: string;
+            };
+            header?: never;
+            path: {
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            500: components["responses"]["Problem500"];
+        };
+    };
+    listMyQuizAttempts: {
+        parameters: {
+            query?: {
+                /** @description Opaque; pass back `next_cursor`. */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of tries. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["QuizAttempt"][];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            500: components["responses"]["Problem500"];
+        };
+    };
+    saveQuizAttempt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description CSRF guard. Required on every state-changing request (POST, PUT, PATCH, DELETE), including login and register. Missing or wrong is 403 `forbidden`. */
+                "X-Requested-With": components["parameters"]["Csrf"];
+            };
+            path: {
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizAttemptRequest"];
+            };
+        };
+        responses: {
+            /** @description The saved try. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttempt"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            500: components["responses"]["Problem500"];
+        };
+    };
+    listClassQuizAttempts: {
+        parameters: {
+            query?: {
+                /** @description Opaque; pass back `next_cursor`. */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of tries. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["TeacherQuizAttempt"][];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            500: components["responses"]["Problem500"];
+        };
+    };
     listContentVersions: {
         parameters: {
             query?: {
@@ -2789,7 +3071,18 @@ export interface operations {
             };
         };
         responses: {
-            /** @description One pending review per submitted material, in the job's format order. */
+            /** @description The job was already saved. Its reviews, as they stand now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Review"][];
+                    };
+                };
+            };
+            /** @description One draft review per saved material, in the job's format order. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -2807,6 +3100,65 @@ export interface operations {
             409: components["responses"]["Problem409"];
             500: components["responses"]["Problem500"];
             503: components["responses"]["Problem503"];
+        };
+    };
+    sendSubmission: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description CSRF guard. Required on every state-changing request (POST, PUT, PATCH, DELETE), including login and register. Missing or wrong is 403 `forbidden`. */
+                "X-Requested-With": components["parameters"]["Csrf"];
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job's reviews, as they stand now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Review"][];
+                    };
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            500: components["responses"]["Problem500"];
+        };
+    };
+    discardSubmission: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description CSRF guard. Required on every state-changing request (POST, PUT, PATCH, DELETE), including login and register. Missing or wrong is 403 `forbidden`. */
+                "X-Requested-With": components["parameters"]["Csrf"];
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            500: components["responses"]["Problem500"];
         };
     };
     listReviews: {

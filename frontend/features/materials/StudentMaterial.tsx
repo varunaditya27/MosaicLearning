@@ -31,7 +31,7 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
           <h1>{item.data.content.title}</h1>
         </div>
       </div>
-      {material ? <Reader material={material} mode="published" /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
+      {material ? <Reader material={material} mode="published" contentId={contentId} /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
     </main>
   );
 }

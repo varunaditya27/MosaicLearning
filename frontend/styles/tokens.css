@@ -24,8 +24,8 @@
   --kind-present: oklch(52% 0.19 262); --kind-present-edge: oklch(40% 0.18 262);
   --kind-watch: oklch(84% 0.14 160); --kind-watch-edge: oklch(64% 0.14 160);
 
-  --font-display: var(--font-lexend), "Lexend", ui-rounded, ui-sans-serif, sans-serif;
-  --font-body: var(--font-figtree), "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-lexend), "Lexend", var(--font-hindi), var(--font-kannada), var(--font-telugu), var(--font-tamil), ui-rounded, ui-sans-serif, sans-serif;
+  --font-body: var(--font-figtree), "Figtree", var(--font-hindi), var(--font-kannada), var(--font-telugu), var(--font-tamil), ui-sans-serif, system-ui, sans-serif;
   --font-hand: var(--font-caveat), "Caveat", ui-rounded, cursive;
   --font-outlier: var(--font-body);
   --tracking-display: -0.02em; --display-weight: 700;
