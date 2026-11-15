@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
 import { Reader } from "@/features/studio/Reader";
 import { useAsync } from "@/hooks/useAsync";
@@ -14,9 +15,10 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
   if (item.error) {
     return (
       <main id="main" className="container page">
-        <Notice message={portalMessage(item.error, { not_found: "This material is no longer shared with you." })}>
-          <Link className="btn btn--secondary" href="/student">Back to my classes</Link>
-        </Notice>
+        <EmptyState mood="unsure" kind="read" role="alert" title="We could not open this material"
+          actions={<Link className="btn btn--secondary" href="/student">Back to my classes</Link>}>
+          {portalMessage(item.error, { not_found: "This material is no longer shared with you." })}
+        </EmptyState>
       </main>
     );
   }

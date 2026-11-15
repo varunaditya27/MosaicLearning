@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Companion } from "@/components/companion/Companion";
+import type { Mood } from "@/components/companion/types";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { useAsync } from "@/hooks/useAsync";
@@ -16,6 +18,14 @@ export function StudentClasses() {
   const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const [mood, setMood] = useState<Mood>("hello");
+
+  // A reaction to joining, or failing to, lasts a few seconds and then she settles.
+  useEffect(() => {
+    if (mood === "hello" || mood === "idle") return;
+    const timer = setTimeout(() => setMood("idle"), 3500);
+    return () => clearTimeout(timer);
+  }, [mood]);
 
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,8 +36,10 @@ export function StudentClasses() {
       await call(backend.POST("/api/v1/classes/join", { params: { header: CSRF }, body: { code: String(new FormData(form).get("code")).trim().toUpperCase() } }));
       form.reset();
       classes.reload();
+      setMood("celebrating");
     } catch (e) {
       setError(asApiError(e));
+      setMood("unsure");
     } finally {
       setBusy(false);
     }
@@ -40,6 +52,7 @@ export function StudentClasses() {
           <h1>My classes</h1>
           <p>Study what your teachers share with you.</p>
         </div>
+        {classes.data?.items.length !== 0 && <Companion mood={mood} className="page-head__companion" />}
       </div>
 
       <form className="inline-form well" onSubmit={join} noValidate>
@@ -54,7 +67,7 @@ export function StudentClasses() {
       {classes.error && <Notice message={portalMessage(classes.error)}><Button onClick={classes.reload}>Try again</Button></Notice>}
       {classes.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>}
       {classes.data?.items.length === 0 && (
-        <EmptyState art="mosaic" kind="practice" title="You have not joined a class">
+        <EmptyState mood="curious" kind="practice" title="You have not joined a class">
           Ask your teacher for the 6-character code and enter it above.
         </EmptyState>
       )}

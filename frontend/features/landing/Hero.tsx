@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { Companion } from "@/components/companion/Companion";
 import { gsap, useGSAP } from "./gsap";
 import { SAMPLES, SUBJECT_KEYS, type SubjectKey } from "./samples";
 import { NotesTile, QuizTile, SlideTile, VideoTile } from "./Tiles";
@@ -34,6 +35,7 @@ export function Hero() {
   return (
     <section ref={root} className="lp-hero" aria-labelledby="hero-title">
       <div className="container lp-hero__stack">
+        <Companion mood="hello" className="lp-hero__companion" />
         <h1 id="hero-title" className="lp-display">
           <span className="lp-line"><span className="lp-hero__line">One lecture.</span></span>
           <span className="lp-line"><span className="lp-hero__line">Four ways to learn.</span></span>

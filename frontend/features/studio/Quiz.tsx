@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { QuizQuestion } from "@/lib/api/engine";
 import { Glyph } from "@/components/brand/Glyph";
+import { Companion } from "@/components/companion/Companion";
 import { Button } from "@/components/ui/Button";
 import { shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
@@ -95,6 +96,9 @@ export function Quiz({ questions, contentId }: { questions: QuizQuestion[]; cont
       </ol>
 
       <div className="quiz-bar">
+        {mode === "checked" && contentId && scored.length > 0 && (
+          <Companion mood={right / scored.length >= 0.7 ? "celebrating" : "encouraging"} className="quiz-bar__companion" />
+        )}
         {mode === "checked" && scored.length > 0 && (
           <p className="quiz-score" role="status">
             You got <strong className="num">{right}</strong> of <strong className="num">{scored.length}</strong> right.

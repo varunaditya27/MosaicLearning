@@ -56,7 +56,7 @@ export function StudentClass({ classId }: { classId: string }) {
 
       {materials.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /></div>}
       {materials.data?.items.length === 0 && (
-        <EmptyState art="missing" kind="read" title="Nothing shared yet">
+        <EmptyState mood="curious" kind="read" title="Nothing shared yet">
           When your teacher shares notes, quizzes or slides, they appear here.
         </EmptyState>
       )}
