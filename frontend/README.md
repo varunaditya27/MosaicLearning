@@ -65,3 +65,7 @@ Motion uses GSAP with ScrollTrigger and `@gsap/react` (`gsap` 3.15.1, `@gsap/rea
 licence of 30 April 2025, which covers commercial use, can change, so check it before a release). All of it sits behind
 `gsap.matchMedia()`: with reduced motion, or below 60rem, nothing is pinned, nothing is hidden, and the story is a finished,
 readable layout. The pictures in `public/landing/` are the engine's own scenes, a cropped real screen of each role, and the reel.
+
+## Design system
+
+The tokens, components, voice and accessibility rules are in [`docs/DESIGN-SYSTEM.md`](../docs/DESIGN-SYSTEM.md). The icons are `components/brand/Glyph.tsx`, the drawn scenes for empty, finished and failed screens are `components/brand/Art.tsx`, and `components/ui/EmptyState.tsx` is the one component that uses them.

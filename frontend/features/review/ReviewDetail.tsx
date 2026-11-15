@@ -63,7 +63,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
                   <input type="checkbox" checked={chosen.includes(c.id)}
                     onChange={(e) => setChosen(e.target.checked ? [...chosen, c.id] : chosen.filter((id) => id !== c.id))} />
                   <span className="swatch" aria-hidden="true" />
-                  <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade} · {subjectLabel(c.subject)}</span></span>
+                  <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade}, {subjectLabel(c.subject)}</span></span>
                 </label>
               ))}
             </div>

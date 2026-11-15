@@ -6,6 +6,7 @@ import { asApiError, deleteLecture, listLectures, type ApiError, type Lecture } 
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { errorMessage, formatClock, LANGUAGES } from "@/lib/copy";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const REFRESH_MS = 4000;
 const STATUS: Record<Lecture["status"], { label: string; kind: string }> = {
@@ -45,7 +46,7 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
       <h2>{lecture.title}</h2>
       <p className="meta">{new Date(lecture.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>
       {lecture.status === "transcribing" && (
-        <div className="lib-bar" role="progressbar" aria-label="Progress turning the recording into text" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lecture.progress * 100)}>
+        <div className="lib-bar" role="progressbar" aria-label="Progress turning the lecture into text" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lecture.progress * 100)}>
           <span style={{ width: `${Math.round(lecture.progress * 100)}%` }} />
         </div>
       )}
@@ -54,7 +55,7 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
       <div className="actions">
         {confirming ? (
           <>
-            <span className="meta">Delete this recording?</span>
+            <span className="meta">Delete this lecture?</span>
             <Button variant="primary" small disabled={busy} onClick={() => void remove()}>Delete</Button>
             <Button small disabled={busy} onClick={() => setConfirming(false)}>Keep it</Button>
           </>
@@ -69,7 +70,7 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
   );
 }
 
-/** Every recording as a card: its state, length and quality, with a way into the studio. */
+/** Every lecture as a card: its state, length and quality, with a way into the studio. */
 export function LectureLibrary() {
   const [items, setItems] = useState<Lecture[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -99,9 +100,9 @@ export function LectureLibrary() {
       <div className="page-head">
         <div>
           <h1>Lectures</h1>
-          <p>Your recordings, and what is happening with each one.</p>
+          <p>Your lectures, and what is happening with each one.</p>
         </div>
-        <Link className="btn btn--primary" href="/studio">New recording</Link>
+        <Link className="btn btn--primary" href="/studio">New lecture</Link>
       </div>
 
       {error && (
@@ -111,17 +112,15 @@ export function LectureLibrary() {
       )}
 
       {!error && items === null && (
-        <div className="lib-grid" aria-busy="true" aria-label="Loading your recordings">
+        <div className="lib-grid" aria-busy="true" aria-label="Loading your lectures">
           {[0, 1, 2].map((i) => <div key={i} className="skeleton" />)}
         </div>
       )}
 
       {items && items.length === 0 && (
-        <section className="lib-empty kind-present" aria-labelledby="empty-title">
-          <h2 id="empty-title">No recordings yet</h2>
-          <p>Upload a lecture recording in the studio. It shows up here while it is turned into text, and stays until you delete it.</p>
-          <Link className="btn btn--kind" href="/studio">Upload a lecture</Link>
-        </section>
+        <EmptyState art="listening" kind="present" title="No lectures yet" actions={<Link className="btn btn--kind" href="/studio">Upload a lecture</Link>}>
+          Upload a lecture in the studio. It shows up here while it is turned into text, and stays until you delete it.
+        </EmptyState>
       )}
 
       {items && items.length > 0 && (

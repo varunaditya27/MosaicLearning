@@ -11,6 +11,8 @@ import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
+import { Glyph, glyphOf } from "@/components/brand/Glyph";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function StudentClass({ classId }: { classId: string }) {
   const { user } = useSession();
@@ -31,7 +33,7 @@ export function StudentClass({ classId }: { classId: string }) {
     }
   }
 
-  if (materials.error) return <main id="main" className="container page"><Notice message={portalMessage(materials.error)}><Link className="btn btn--secondary" href="/student">Back</Link></Notice></main>;
+  if (materials.error) return <main id="main" className="container page"><Notice message={portalMessage(materials.error)}><Link className="btn btn--secondary" href="/student">Back to my classes</Link></Notice></main>;
   if (!cls) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   return (
@@ -54,16 +56,15 @@ export function StudentClass({ classId }: { classId: string }) {
 
       {materials.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /></div>}
       {materials.data?.items.length === 0 && (
-        <section className="lib-empty kind-read">
-          <h2>Nothing shared yet</h2>
-          <p>When your teacher shares notes, quizzes or slides, they appear here.</p>
-        </section>
+        <EmptyState art="missing" kind="read" title="Nothing shared yet">
+          When your teacher shares notes, quizzes or slides, they appear here.
+        </EmptyState>
       )}
       {materials.data && materials.data.items.length > 0 && (
         <ul className="lib-grid">
           {materials.data.items.map((m, i) => (
             <li key={m.content_id} className={`lib-card lib-card--tile kind-${FORMAT[m.format].kind}`} style={{ "--i": i } as React.CSSProperties}>
-              <p className="lib-tile__label">{FORMAT[m.format].label}</p>
+              <p className="lib-tile__label"><Glyph name={glyphOf(m.format)} /> {FORMAT[m.format].label}</p>
               <h2>{m.title}</h2>
               <div className="lib-tile__foot">
                 <Link className="btn btn--paper btn--small" href={`/student/materials/${m.content_id}`}>{m.format === "quiz" ? "Take the quiz" : "Read"}</Link>

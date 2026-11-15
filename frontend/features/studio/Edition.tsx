@@ -53,7 +53,7 @@ export function Edition({ run, selected }: { run: JobRunner; selected: Format[] 
 
       {!pollError && current && (
         <>
-          {job?.results_save_failed && <Notice message="We could not save these results with the recording. Save or print what you need before you leave." />}
+          {job?.results_save_failed && <Notice message="We could not save these results with the lecture. Save or print what you need before you leave." />}
           <Board materials={materials} selected={current.format} onSelect={run.choose} />
           <Reader material={current} />
           {job?.request && <SendToReview key={job.job_id} jobId={job.job_id} />}

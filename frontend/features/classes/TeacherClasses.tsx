@@ -9,6 +9,7 @@ import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, slugify, subjectLabel } from "@/lib/copy";
 import { JoinCode } from "./JoinCode";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -109,10 +110,9 @@ export function TeacherClasses() {
       {classes.error && <Notice message={portalMessage(classes.error)}><Button onClick={classes.reload}>Try again</Button></Notice>}
       {classes.loading && <div className="lib-grid" aria-busy="true">{[0, 1].map((i) => <div key={i} className="skeleton" />)}</div>}
       {classes.data?.items.length === 0 && (
-        <section className="lib-empty kind-present">
-          <h2>No classes yet</h2>
-          <p>Create your first class above. You get a join code to give your students.</p>
-        </section>
+        <EmptyState art="mosaic" kind="present" title="No classes yet">
+          Create your first class above. You get a join code to give your students.
+        </EmptyState>
       )}
       {classes.data && classes.data.items.length > 0 && (
         <ul className="lib-grid">

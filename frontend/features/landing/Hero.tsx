@@ -42,7 +42,7 @@ export function Hero() {
           <div className="lp-hero__copy">
             <p className="lp-lead lp-hero__fade">Notes, a quiz, slides and a narrated video from one lecture, checked before you see them.</p>
             <fieldset className="lp-picker lp-hero__fade">
-              <legend className="lp-picker__legend">Pick a subject. Everything on the right is real output.</legend>
+              <legend className="lp-picker__legend">Pick a subject. Everything below is real output.</legend>
               {SUBJECT_KEYS.map((key) => (
                 <label key={key} className={`lp-pick kind-${PICK_KIND[key]}`}>
                   <input type="radio" name="subject" value={key} checked={subject === key} onChange={() => setSubject(key)} />
@@ -56,10 +56,10 @@ export function Hero() {
             </div>
           </div>
           <div className="lp-tiles">
-            <NotesTile notes={sample.notes} />
+            <NotesTile notes={sample.notes} compact />
             <QuizTile key={subject} quiz={sample.quiz} />
-            <VideoTile scene={sample.scene} />
-            <SlideTile slide={sample.slide} />
+            <VideoTile scene={sample.scene} compact />
+            <SlideTile slide={sample.slide} compact />
           </div>
         </div>
       </div>

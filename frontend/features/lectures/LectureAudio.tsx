@@ -1,5 +1,6 @@
 "use client";
 
+import { GlyphTile } from "@/components/brand/Glyph";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError, deleteLecture, getLecture, getLectureTranscript, getTranscriptionHealth, listLectures, uploadLecture,
@@ -154,16 +155,14 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
   return (
     <section className="lecture-input" aria-labelledby="audio-title">
       <div className="lecture-input__heading">
-        <div><h2 id="audio-title">Start with a recording</h2><p className="meta">Or paste the lecture text below.</p></div>
-        <span className="lecture-input__tile" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-        </span>
+        <div><h2 id="audio-title">Start with a lecture</h2><p className="meta">Or paste the lecture text below.</p></div>
+        <GlyphTile name="mic" kind="present" />
       </div>
       {connected !== null && <p className="meta" role="status">{connected ? "Turning audio into text is ready." : "Turning audio into text is not available right now. You can still paste the lecture text."}</p>}
       <div className="field">
-        <label htmlFor="lecture-choice">Saved recordings</label>
+        <label htmlFor="lecture-choice">Saved lectures</label>
         <select id="lecture-choice" value={selected} disabled={disabled || uploading} onChange={(e) => select(e.target.value)}>
-          <option value="">No recording selected</option>
+          <option value="">No lecture selected</option>
           {items.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
         </select>
       </div>
@@ -185,7 +184,7 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
             if (file) void upload(file);
           }} />
       </div>
-      <div className="field"><label htmlFor="recording-title">Recording title <span className="meta">(optional)</span></label>
+      <div className="field"><label htmlFor="recording-title">Lecture title <span className="meta">(optional)</span></label>
         <input id="recording-title" type="text" maxLength={120} value={title} disabled={disabled || uploading}
           placeholder="Use the file name" onChange={(e) => setTitle(e.target.value)} />
       </div>
@@ -199,21 +198,21 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
           </select>
         </div>
       </details>}
-      <p className="meta">Recordings can be up to 90 minutes and 200 MB. Your recording and its text stay on this computer until you delete them. When you press Create, the text is sent to the AI service that writes your material.</p>
+      <p className="meta">Lectures can be up to 90 minutes and 200 MB. Your lecture and its text stay on this computer until you delete them. When you press Create, the text is sent to the AI service that writes your material.</p>
       {lecture && <div className="lecture-input__status" aria-live="polite">
         <div className="field-row"><strong>{lecture.title}</strong><span className="meta">{lecture.status === "transcribing" ? "Turning it into text" : lecture.status === "transcribed" ? "Ready to read" : "Could not be turned into text"}</span></div>
         {lecture.status === "transcribing" && <><progress max={100} value={lecture.progress} aria-label="Transcription progress" />
           <p className="meta">{lecture.progress}% done</p></>}
         {lecture.status === "failed" && <p className="field-error">The audio could not be turned into text. You can paste the lecture text below instead.</p>}
-        {lecture.status === "transcribed" && <p className="meta">Sound quality: {lecture.quality_flag ? QUALITY[lecture.quality_flag] : "unknown"}{lecture.overall_confidence != null && ` · ${Math.round(lecture.overall_confidence * 100)}% sure of the words`}{lecture.speakers_detected != null && ` · ${lecture.speakers_detected} ${lecture.speakers_detected === 1 ? "speaker" : "speakers"} heard`}</p>}
-        {lecture.results_save_failed && <p className="field-error">We could not save these results with the recording. Save or print what you need before you leave.</p>}
+        {lecture.status === "transcribed" && <p className="meta">Sound quality: {lecture.quality_flag ? QUALITY[lecture.quality_flag] : "unknown"}{lecture.overall_confidence != null && `, ${Math.round(lecture.overall_confidence * 100)}% sure of the words`}{lecture.speakers_detected != null && `, ${lecture.speakers_detected} ${lecture.speakers_detected === 1 ? "speaker" : "speakers"} heard`}</p>}
+        {lecture.results_save_failed && <p className="field-error">We could not save these results with the lecture. Save or print what you need before you leave.</p>}
         {original && <TranscriptConfidence segments={original.transcription.segments} />}
         {original?.transcription.segments.length ? <details className="lecture-input__segments">
           <summary>Original text, with times</summary>
           <p className="meta">Who is speaking is a guess and may be wrong. Your edits below do not change this original.</p>
           <ol>{original.transcription.segments.map((segment) => <li key={segment.id}>
             <span className="meta num">{Math.floor(segment.start_time_ms / 60000)}:{String(Math.floor(segment.start_time_ms / 1000) % 60).padStart(2, "0")}{segment.speaker ? ` · ${segment.speaker}` : ""}</span>
-            <span>{segment.text}{noisySegments.has(segment.id) && <span className="meta"> · background noise</span>}</span>
+            <span>{segment.text}{noisySegments.has(segment.id) && <span className="meta"> (background noise)</span>}</span>
           </li>)}</ol>
         </details> : null}
         <div className="actions">
@@ -223,10 +222,10 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
             if (!navigator.clipboard) { setError("We could not copy the link."); return; }
             void navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => setError("We could not copy the link."));
           }}>{copied ? "Link copied" : "Copy link"}</button>
-          {confirmDelete ? <><span className="meta">Delete the recording, its text and its saved results?</span>
+          {confirmDelete ? <><span className="meta">Delete the lecture, its text and its saved results?</span>
             <button type="button" className="btn btn--secondary" disabled={disabled || deleting} onClick={() => void remove()}>Delete</button>
-            <button type="button" className="btn btn--secondary" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep</button></>
-            : <button type="button" className="btn btn--secondary" disabled={disabled} onClick={() => setConfirmDelete(true)}>Delete recording</button>}
+            <button type="button" className="btn btn--secondary" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep it</button></>
+            : <button type="button" className="btn btn--secondary" disabled={disabled} onClick={() => setConfirmDelete(true)}>Delete lecture</button>}
         </div>
       </div>}
       {error && <p className="field-error" role="alert">{error}</p>}

@@ -8,6 +8,7 @@ import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const KINDS = ["practice", "present", "watch", "read"] as const;
 
@@ -53,10 +54,9 @@ export function StudentClasses() {
       {classes.error && <Notice message={portalMessage(classes.error)}><Button onClick={classes.reload}>Try again</Button></Notice>}
       {classes.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>}
       {classes.data?.items.length === 0 && (
-        <section className="lib-empty kind-practice">
-          <h2>You have not joined a class</h2>
-          <p>Ask your teacher for the 6-character code and enter it above.</p>
-        </section>
+        <EmptyState art="mosaic" kind="practice" title="You have not joined a class">
+          Ask your teacher for the 6-character code and enter it above.
+        </EmptyState>
       )}
       {classes.data && classes.data.items.length > 0 && (
         <ul className="lib-grid">
@@ -65,7 +65,7 @@ export function StudentClasses() {
               <p className="lib-tile__label">Grade {c.grade} {subjectLabel(c.subject)}</p>
               <h2>{c.name}</h2>
               <div className="lib-tile__foot">
-                <Link className="btn btn--paper btn--small" href={`/student/classes/${c.id}`}>Open</Link>
+                <Link className="btn btn--paper btn--small" href={`/student/classes/${c.id}`}>Open class</Link>
               </div>
             </li>
           ))}

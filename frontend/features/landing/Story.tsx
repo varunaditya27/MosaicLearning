@@ -55,7 +55,7 @@ export function Story() {
       <div className="lp-story__pin">
         <div className="container lp-story__grid">
           <div className="lp-story__copy">
-            <h2 id="story-title" className="lp-title">From a lecture to a study set</h2>
+            <h2 id="story-title" className="lp-title">From a lecture to study material</h2>
             <div className="lp-paper">
               <p className="lp-paper__who">Class 8, Science</p>
               <p>

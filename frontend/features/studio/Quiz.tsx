@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { QuizQuestion } from "@/lib/api/engine";
+import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
@@ -81,8 +82,8 @@ export function Quiz({ questions, contentId }: { questions: QuizQuestion[]; cont
                         onChange={() => setPicks({ ...picks, [i]: j })} />
                       <span className="quiz-letter" aria-hidden="true">{q.type === "mcq" ? String.fromCharCode(65 + j) : label[0]}</span>
                       <span>{label}</span>
-                      {state === " is-correct" && <span className="quiz-mark">Correct answer</span>}
-                      {state === " is-wrong" && <span className="quiz-mark">Your answer</span>}
+                      {state === " is-correct" && <span className="quiz-mark"><Glyph name="check" /> Correct answer</span>}
+                      {state === " is-wrong" && <span className="quiz-mark"><Glyph name="cross" /> Your answer</span>}
                     </label>
                   );
                 })}

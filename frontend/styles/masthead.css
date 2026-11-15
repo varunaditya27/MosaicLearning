@@ -9,8 +9,9 @@
 .logo { width: 2.25rem; height: auto; aspect-ratio: 32 / 34; flex: none; }
 .logo-t1 { fill: var(--kind-read); } .logo-t2 { fill: var(--kind-practice); } .logo-t3 { fill: var(--kind-watch); } .logo-t4 { fill: var(--kind-present); }
 .logo-e1 { fill: var(--kind-read-edge); } .logo-e2 { fill: var(--kind-practice-edge); } .logo-e3 { fill: var(--kind-watch-edge); } .logo-e4 { fill: var(--kind-present-edge); }
-.wordmark { font-family: var(--font-display); font-weight: 500; font-size: var(--text-xl); letter-spacing: var(--tracking-display); line-height: 1; }
-.byline, .meta { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); line-height: 1.4; }
+.wordmark { font-family: var(--font-display); font-weight: var(--weight-body); font-size: var(--text-xl); letter-spacing: var(--tracking-display); line-height: 1; }
+.byline, .meta { font-size: var(--text-sm); font-weight: var(--weight-body); color: var(--color-muted); line-height: 1.4; }
 @media (max-width: 40rem) { .byline { display: none; } }
 .wordmark strong { font-weight: var(--display-weight); }
-@media (max-width: 40rem) { .wordmark { font-size: var(--text-lg); white-space: nowrap; } .masthead-end { gap: var(--space-sm); } }
+@media (max-width: 40rem) { .wordmark { font-size: var(--text-lg); white-space: nowrap; } .masthead-end { gap: var(--space-sm); } .masthead-end a, .masthead-end .btn { white-space: nowrap; } }
+@media (max-width: 30rem) { .wordmark { display: none; } }

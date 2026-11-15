@@ -2,17 +2,18 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { Glyph } from "@/components/brand/Glyph";
 import type { Sample } from "./samples";
 
 /** The four kinds of material as small, readable faces. They show real engine output; see samples.ts. */
-export function NotesTile({ notes }: { notes: Sample["notes"] }) {
+export function NotesTile({ notes, compact = false }: { notes: Sample["notes"]; compact?: boolean }) {
   return (
     <article className="tile kind-read" aria-label="Notes">
       <h3 className="tile__label">Notes</h3>
       <div className="tile__body tile__sheet">
         <p className="tile__title">{notes.title}</p>
         <ul>
-          {notes.points.map((p) => <li key={p.heading}><strong>{/[.?!]$/.test(p.heading) ? p.heading : `${p.heading}.`}</strong> {p.line}</li>)}
+          {notes.points.slice(0, compact ? 3 : undefined).map((p) => <li key={p.heading}><strong>{/[.?!]$/.test(p.heading) ? p.heading : `${p.heading}.`}</strong> {p.line}</li>)}
         </ul>
       </div>
     </article>
@@ -35,8 +36,8 @@ export function QuizTile({ quiz }: { quiz: Sample["quiz"] }) {
               <button key={option} type="button" className={`tile-option${state}`} disabled={done} onClick={() => setPicked(i)}>
                 <span className="tile-option__letter" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
                 <span>{option}</span>
-                {state === " is-correct" && <span className="tile-option__mark">Right</span>}
-                {state === " is-wrong" && <span className="tile-option__mark">Yours</span>}
+                {state === " is-correct" && <span className="tile-option__mark"><Glyph name="check" /><span className="visually-hidden">Correct answer</span></span>}
+                {state === " is-wrong" && <span className="tile-option__mark"><Glyph name="cross" /><span className="visually-hidden">Your answer</span></span>}
               </button>
             );
           })}
@@ -47,26 +48,26 @@ export function QuizTile({ quiz }: { quiz: Sample["quiz"] }) {
   );
 }
 
-export function SlideTile({ slide }: { slide: Sample["slide"] }) {
+export function SlideTile({ slide, compact = false }: { slide: Sample["slide"]; compact?: boolean }) {
   return (
     <article className="tile kind-present" aria-label="Slides">
       <h3 className="tile__label">Slides</h3>
       <div className="tile__body tile__sheet">
         <p className="tile__title">{slide.title}</p>
         <ul>{slide.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
-        <p className="tile__aside"><strong>In plain words.</strong> {slide.explanation}</p>
+        {!compact && <p className="tile__aside"><strong>In plain words.</strong> {slide.explanation}</p>}
       </div>
     </article>
   );
 }
 
-export function VideoTile({ scene }: { scene: Sample["scene"] }) {
+export function VideoTile({ scene, compact = false }: { scene: Sample["scene"]; compact?: boolean }) {
   return (
     <article className="tile kind-watch" aria-label="Video">
       <h3 className="tile__label">Video</h3>
       <div className="tile__body tile__scene">
         <Image src={scene.src} alt={scene.alt} width={1280} height={720} unoptimized />
-        <p className="tile__caption">{scene.caption}, drawn one part at a time with a narrator.</p>
+        {!compact && <p className="tile__caption">{scene.caption}, drawn one part at a time with a narrator.</p>}
       </div>
     </article>
   );

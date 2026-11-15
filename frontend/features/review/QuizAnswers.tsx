@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/brand/Glyph";
 import { shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call } from "@/lib/api/client";
@@ -49,8 +50,9 @@ export function QuizAnswers({ contentId, versionId, questions }: { contentId: st
               <li key={a.id}>
                 <details>
                   <summary>
-                    <strong>{a.student.display_name}</strong> · <span className="num">{a.score}</span> of <span className="num">{a.total}</span> right
-                    <span className="meta"> · {shortDate(a.created_at)}</span>
+                    <strong>{a.student.display_name}</strong>
+                    <span><span className="num">{a.score}</span> of <span className="num">{a.total}</span> right</span>
+                    <span className="meta">{shortDate(a.created_at)}</span>
                   </summary>
                   {!sameVersion ? <p className="meta">This try was on an earlier version of the quiz, so its questions are not shown here.</p> : (
                     <ol>
@@ -61,8 +63,8 @@ export function QuizAnswers({ contentId, versionId, questions }: { contentId: st
                             <p>{q.prompt}</p>
                             <p className="meta">
                               {ans.typed ?? choiceOf(q, ans.pick)}
-                              {ans.correct === true && " · right"}
-                              {ans.correct === false && " · not right"}
+                              {ans.correct === true && <span className="answer-mark answer-mark--right"><Glyph name="check" /> Correct</span>}
+                              {ans.correct === false && <span className="answer-mark answer-mark--wrong"><Glyph name="cross" /> Not correct</span>}
                             </p>
                           </li>
                         );
