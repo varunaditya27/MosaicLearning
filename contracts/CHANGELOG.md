@@ -9,3 +9,8 @@ One line per contract change after the freeze.
 One line per change after the freeze (`contracts-v1.0.0`), with the PR link. Format: `date - spec - change - PR`.
 
 No entries yet: the contracts are still `1.0.0-draft`. Draft changes made before the freeze: the slides body now uses the studio's shape (P19), and `POST /teacher/submissions` was added (P20). Decision 3.15 (Gemini replaces Groq) changes no endpoint, field or error code, so it needs no contract change.
+
+2026-11-15 - backend.yaml, generated-content.json - added `GET /content/{content_id}/pdf` and an optional `pdf_url` on the slides body (P22) - no PR (direct, requested by the project owner)
+2026-11-15 - backend.yaml - `submitMaterials` no longer takes `source`; it is read from the job (P23) - no PR (direct, requested by the project owner)
+2026-11-15 - backend.yaml - review status `draft`; `submitMaterials` is repeatable (200); added `sendSubmission` and `discardSubmission` (P24) - no PR (direct, requested by the project owner)
+2026-11-15 - backend.yaml - added `saveQuizAttempt`, `listMyQuizAttempts` and `listClassQuizAttempts` (P25) - no PR (direct, requested by the project owner)

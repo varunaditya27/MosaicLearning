@@ -8,7 +8,7 @@
 @container (max-width: 34rem) { .slide-grid { grid-template-columns: minmax(0, 1fr); } }
 .slide-grid:has(.slide-col:only-child) { grid-template-columns: minmax(0, 1fr); max-width: 70cqw; }
 .slide-col { display: grid; gap: 1.7cqw; align-content: start; }
-.slide-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2cqw; font-size: max(1rem, 2.19cqw); font-weight: 500; line-height: 1.35; }
+.slide-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2cqw; font-size: max(1rem, 2.19cqw); font-weight: var(--weight-body); line-height: 1.35; }
 .slide-points li { position: relative; padding-left: max(1.4rem, 2.5cqw); }
 .slide-points li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: max(0.6rem, 1.2cqw); height: max(0.6rem, 1.2cqw); border-radius: 25%; background: var(--kind); }
 .slide-box { border-radius: 1.7cqw; padding: 1.6cqw 2cqw; font-size: max(0.95rem, 1.875cqw); line-height: 1.45; }
@@ -19,13 +19,13 @@
 .slide-box details { margin-top: 0.8cqw; }
 .slide-box summary { min-height: 2.5rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
 .slide-answer { margin-top: 0.4cqw; font-weight: 600; }
-.slide-count { position: absolute; right: max(1rem, 5cqw); bottom: max(0.5rem, 2cqw); font-size: max(0.8rem, 1.25cqw); font-weight: 500; color: var(--color-muted); }
+.slide-count { position: absolute; right: max(1rem, 5cqw); bottom: max(0.5rem, 2cqw); font-size: max(0.8rem, 1.25cqw); font-weight: var(--weight-label); color: var(--color-muted); }
 /* The controls pin to the bottom of the screen while any part of the deck is visible. */
 .deck-nav { position: sticky; bottom: var(--space-md); z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-stock); background: var(--color-paper-2); box-shadow: var(--shadow-card); }
 .deck-card { scroll-margin-block: var(--space-md) 6rem; }
 .deck-progress { display: flex; flex-wrap: wrap; gap: var(--space-xs); justify-content: center; flex: 1 1 8rem; }
 /* On a phone the tiles would wrap the pinned bar into three rows; the slide counter in the card still shows where you are. */
 @media (max-width: 40rem) { .deck-progress { display: none; } }
-.deck-dot { width: 1.1rem; height: 1.1rem; padding: 0; border: 0; border-radius: 6px; background: color-mix(in oklab, var(--kind-present) 28%, var(--color-paper)); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.deck-dot { width: 1.1rem; height: 1.1rem; padding: 0; border: 0; border-radius: var(--radius-xs); background: color-mix(in oklab, var(--kind-present) 28%, var(--color-paper)); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 .deck-dot:hover { background: color-mix(in oklab, var(--kind-present) 60%, var(--color-paper)); }
 .deck-dot.is-current { background: var(--kind-present); box-shadow: 0 0 0 3px var(--color-ink); }

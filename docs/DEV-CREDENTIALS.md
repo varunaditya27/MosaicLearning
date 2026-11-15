@@ -44,18 +44,54 @@ the root `.env` (see `.env.example`).
 
 ## Demo accounts
 
-Created by the seed script. All of this data is invented example data, not curriculum content.
+Created by the seed scripts. All of this data is invented example data, not curriculum content. Every account uses the
+password `mosaic123`.
 
-| Role | Email | Password | What it has |
-|---|---|---|---|
-| Teacher | `teacher@mosaic.test` | `mosaic123` | the class "Class 7A Science (example)", join code `K7M2QX`, three example materials (two waiting for review, one already shared) |
-| Student | `student@mosaic.test` | `mosaic123` | a member of that class |
+| Role | Email | Name |
+|---|---|---|
+| Teacher | `teacher@mosaic.test` | Ms. Rao |
+| Teacher | `iyer@mosaic.test` | Mr. Iyer |
+| Teacher | `das@mosaic.test` | Ms. Das |
+| Student | `student@mosaic.test` | Asha |
+| Students | `student01@mosaic.test` to `student29@mosaic.test` | invented names |
 
 The emails end in `.test`, a name reserved for testing, so they can never belong to a real person. The backend's
 email check normally rejects reserved names, so `app/schemas/auth.py` switches that check to allow them.
 
-Create them with the stack running: `cd backend && .venv/bin/python -m app.seed`. It does nothing if the teacher
-already exists. To start over, remove the database volume: `docker compose down -v` (this also deletes saved recordings).
+The classes, with the students who belong to each. `student03` is in two classes of the same grade, as are `student06` and
+`student07`; `student29` has not joined any class, so you can see the empty screen.
+
+| Class | Teacher | Join code | Students |
+|---|---|---|---|
+| Class 7A Science (example) | Ms. Rao | `K7M2QX` | Asha, `student01` to `student05` |
+| Class 8A Science (example) | Ms. Rao | `R8H3TW` | `student06` to `student10` |
+| Class 6A Mathematics (example) | Mr. Iyer | `M6P4JC` | `student16` to `student20` |
+| Class 8B Mathematics (example) | Mr. Iyer | `Q9D5VN` | `student11` to `student15`, `student06`, `student07` |
+| Class 7B English (example) | Ms. Das | `B7F2XK` | `student21` to `student24`, `student03` |
+| Class 9A English (example) | Ms. Das | `T4W8ZH` | `student25` to `student28` |
+
+Each class has two example topics in four formats (notes, quiz, slides, explanation), except 7A, which has one new topic on top of
+the small seed's materials. In every class the first topic has its notes, quiz and slides approved and shared, and its
+explanation waiting for review. The second topic shows the other states a person can meet:
+
+- Ms. Rao, 8A: the notes had changes asked for, and a revised version is waiting, with a completed revision job. One slide
+  deck failed the automatic check.
+- Mr. Iyer, 6A: a request for changes whose job failed, so the quiz is back waiting for review with the feedback kept. The
+  first topic's quiz is shared with two classes (6A and 8B). In 8B the second topic is approved, but only its notes and
+  quiz are shared.
+- Ms. Das, 7B: the second topic's four materials are drafts, saved from the studio and not yet sent for review. In 9A the
+  second topic waits for review.
+- 79 quiz tries by the students of the classes a quiz is shared with, with different scores, several tries each and typed answers.
+
+Slide decks have no PDF (the seed does not call the generation service), and there are no student chats or recordings,
+because those are not in the backend database yet.
+
+Create all of it with the stack running: `docker compose exec backend python -m app.seed_demo`. It does nothing if the
+school is already there, and it builds on the small seed in `app/seed.py` (Ms. Rao, Asha and class 7A), which the tests use.
+To start over, run `docker compose exec backend python -m app.seed_demo --reset`. That deletes only the accounts ending in
+`@mosaic.test`, with their classes, materials, reviews, quiz tries and PDF files, then makes the school again. Real
+accounts are never touched. To wipe everything, remove the database volume: `docker compose down -v` (this also deletes
+saved recordings).
 
 ## Running the backend on your machine
 
@@ -65,7 +101,7 @@ cd backend
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/alembic upgrade head
-.venv/bin/python -m app.seed
+.venv/bin/python -m app.seed_demo
 .venv/bin/uvicorn app.main:app --port 8010
 .venv/bin/python -m pytest
 ```

@@ -16,6 +16,7 @@ from app.main import create_app
 from app.models import Base
 
 CSRF = {"X-Requested-With": "mosaic"}
+SOURCE = {"transcript_text": "An invented lecture about plants.", "grade": 7, "subject": "science", "output_language": "en"}
 TEST_DB = "mosaic_test"
 
 
@@ -39,12 +40,14 @@ class FakeEngine:
 
     def __init__(self) -> None:
         self.jobs: dict[str, dict] = {}
+        self.files: dict[str, bytes] = {}
         self.revision_requests: list[dict] = []
         self.down = False
         self.revision_fails = False
 
-    def add_job(self, job_id: str, materials: list[dict], status: str = "completed") -> None:
+    def add_job(self, job_id: str, materials: list[dict], status: str = "completed", request: dict | None = SOURCE) -> None:
         self.jobs[job_id] = {"job_id": job_id, "status": status, "stage": "done", "formats": [m["format"] for m in materials],
+                             **({"request": request} if request else {}),
                              **({"result": {"materials": materials}} if status == "completed" else {})}
 
     def handler(self, request: httpx.Request) -> httpx.Response:
@@ -62,6 +65,8 @@ class FakeEngine:
                 from app.seed import NOTES, material
                 self.add_job(job_id, [material(body["formats"][0], {**NOTES, "title": "Revised: " + body["revision"]["feedback"]})])
             return httpx.Response(202, json={"job_id": job_id, "status": "queued"})
+        if request.url.path in self.files:
+            return httpx.Response(200, content=self.files[request.url.path])
         job = self.jobs.get(request.url.path.rsplit("/", 1)[-1])
         return httpx.Response(200, json=job) if job else httpx.Response(404, json={"code": "not_found"})
 
@@ -81,8 +86,8 @@ def wait_for_job(c: TestClient, job_id: str) -> dict:
 
 
 @pytest.fixture
-def client(database_url: str, engine: FakeEngine):
-    settings = Settings(database_url=database_url, cookie_secure=False, job_poll_seconds=0.01)  # TestClient talks plain http
+def client(database_url: str, engine: FakeEngine, tmp_path):
+    settings = Settings(database_url=database_url, cookie_secure=False, job_poll_seconds=0.01, materials_dir=tmp_path)  # TestClient talks plain http
     with TestClient(create_app(settings, httpx.MockTransport(engine.handler)), headers=CSRF) as c:
         yield c
         engine = create_engine(database_url)

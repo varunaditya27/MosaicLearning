@@ -1070,6 +1070,191 @@ paths:
           $ref: '#/components/responses/Problem404'
         '500':
           $ref: '#/components/responses/Problem500'
+  /api/v1/content/{content_id}/pdf:
+    get:
+      tags:
+      - content
+      operationId: getContentPdf
+      summary: The PDF of a slide deck
+      description: |-
+        The PDF kept with a `slides` material. It follows the same access rules as `getContent`: the owner gets the latest
+        version, or the one named by `version_id`; a student gets the pinned published version (`version_id` is not allowed:
+        403); anyone else gets 404. 404 also means the material is not a slide deck or has no PDF.
+      parameters:
+      - name: content_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+      - name: version_id
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^ver_[A-Za-z0-9]+$
+          maxLength: 40
+      responses:
+        '200':
+          description: The PDF file.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/content/{content_id}/quiz-attempts:
+    post:
+      tags:
+      - quiz
+      operationId: saveQuizAttempt
+      summary: Save a student's try at a quiz
+      description: |-
+        Student only. The quiz must be shared with the student; the try is scored against the version the student was
+        given. The server works out `correct`, `score` and `total`; the client sends only what was picked or typed.
+        Multiple-choice and true or false questions are scored (`total` counts them all, answered or not); a typed
+        answer is saved but not scored (`correct` is null). Every try is kept. The student's teacher can read them
+        (`listClassQuizAttempts`), and the interface says so.
+
+        400 `validation_failed` for an answer that does not fit the quiz (no such question, answered twice, an option
+        that does not exist, typed text on a choice question, or a pick on a typed one). 404 `not_found` if the quiz is
+        not shared with the caller or is not a quiz. 403 for a teacher.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - name: content_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizAttemptRequest'
+      responses:
+        '201':
+          description: The saved try.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAttempt'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+    get:
+      tags:
+      - quiz
+      operationId: listMyQuizAttempts
+      summary: The caller's own tries at a quiz, newest first
+      description: Student only. A student never sees anyone else's tries.
+      parameters:
+      - name: content_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of tries.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuizAttempt'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/materials/{content_id}/quiz-attempts:
+    get:
+      tags:
+      - quiz
+      - teacher
+      operationId: listClassQuizAttempts
+      summary: Students' tries at a quiz, with their names (owner)
+      description: |-
+        Teacher only, and only for their own quiz. Lists tries by students in the teacher's own classes, newest first, each
+        with the student's name and typed answers. 404 `not_found` for another teacher's quiz or a material that is not a
+        quiz. This exposes minors' answers to their teacher, so students are told (`saveQuizAttempt`).
+      parameters:
+      - name: content_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of tries.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TeacherQuizAttempt'
+                  next_cursor:
+                    oneOf:
+                    - type: string
+                    - type: 'null'
+                required:
+                - items
+                - next_cursor
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+
   /api/v1/content/{content_id}/versions:
     get:
       tags:
@@ -1381,16 +1566,20 @@ paths:
       tags:
       - teacher
       operationId: submitMaterials
-      summary: Send finished studio material to the review queue
+      summary: Save finished studio material as drafts
       description: |-
         Teacher only. `job_id` names a **completed** generation job. The Backend fetches that job's text materials
         (`explanation`, `notes`, `quiz`, `slides`) from the generation service itself, so the AI review result that
         reaches the teacher cannot be edited by the client. Videos are skipped. For each material it stores content
-        (origin `lecture_derived`), a first version and a `pending` review, and returns the reviews.
+        (origin `lecture_derived`), a first version and a `draft` review, and returns the reviews. A slide deck's PDF is
+        copied into the Backend's own storage (`getContentPdf`).
 
-        `source` is kept with the content so a later "ask for changes" can regenerate it from the same transcript.
-        409 `conflict` unless the job is completed; 404 `not_found` for an unknown job; 503 `upstream_unavailable`
-        if the generation service cannot be reached.
+        What the material was generated from (transcript, grade, subject, language) is read from the job itself and kept
+        with the content, so a later "ask for changes" regenerates from the same transcript and the client cannot alter it.
+
+        Safe to repeat: if the job was already saved, the same reviews come back with 200 instead of 201.
+        409 `conflict` unless the job is completed, if it has no text material, or if the job does not report its source;
+        404 `not_found` for an unknown job; 503 `upstream_unavailable` if the generation service cannot be reached.
       parameters:
       - $ref: '#/components/parameters/Csrf'
       requestBody:
@@ -1400,8 +1589,22 @@ paths:
             schema:
               $ref: '#/components/schemas/SubmitMaterialsRequest'
       responses:
+        '200':
+          description: The job was already saved. Its reviews, as they stand now.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+                required:
+                - items
         '201':
-          description: One pending review per submitted material, in the job's format order.
+          description: One draft review per saved material, in the job's format order.
           content:
             application/json:
               schema:
@@ -1428,6 +1631,76 @@ paths:
           $ref: '#/components/responses/Problem500'
         '503':
           $ref: '#/components/responses/Problem503'
+  /api/v1/teacher/submissions/{job_id}/send:
+    post:
+      tags:
+      - teacher
+      operationId: sendSubmission
+      summary: Send a job's drafts to the review queue
+      description: Moves the job's `draft` reviews to `pending`. Repeating it changes nothing. 404 `not_found` if nothing
+        was saved for that job, or it is not the caller's.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9_-]+$
+          maxLength: 64
+      responses:
+        '200':
+          description: The job's reviews, as they stand now.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+                required:
+                - items
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '500':
+          $ref: '#/components/responses/Problem500'
+  /api/v1/teacher/submissions/{job_id}:
+    delete:
+      tags:
+      - teacher
+      operationId: discardSubmission
+      summary: Delete a job's drafts
+      description: Deletes the job's saved material and its PDFs. 409 `conflict` once any of it has been sent for review.
+        404 `not_found` if nothing was saved for that job, or it is not the caller's.
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9_-]+$
+          maxLength: 64
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '500':
+          $ref: '#/components/responses/Problem500'
   /api/v1/teacher/reviews:
     get:
       tags:
@@ -2169,7 +2442,9 @@ components:
       - cancelled
     ReviewStatus:
       type: string
+      description: "`draft` is saved but not yet sent to the teacher's review queue. Lists leave drafts out unless `status=draft` is asked for."
       enum:
+      - draft
       - pending
       - approved
       - changes_requested
@@ -2864,29 +3139,122 @@ components:
           pattern: ^[A-Za-z0-9_-]+$
           maxLength: 64
           description: The generation job that produced the material.
-        source:
-          type: object
-          additionalProperties: false
-          description: What the material was generated from. Kept so changes can be requested later.
-          properties:
-            transcript_text:
-              type: string
-              minLength: 1
-              maxLength: 200000
-            grade:
-              $ref: '#/components/schemas/Grade'
-            subject:
-              $ref: '#/components/schemas/Slug'
-            output_language:
-              $ref: '#/components/schemas/Language'
-          required:
-          - transcript_text
-          - grade
-          - subject
-          - output_language
       required:
       - job_id
-      - source
+    QuizAnswerRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        question_index:
+          type: integer
+          minimum: 0
+          maximum: 99
+        pick:
+          type: integer
+          minimum: 0
+          maximum: 5
+          description: The chosen option. For true or false, 1 is true and 0 is false.
+        typed:
+          type: string
+          maxLength: 1000
+          description: The written answer to a short-answer question.
+      required:
+      - question_index
+    QuizAttemptRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        answers:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/QuizAnswerRequest'
+      required:
+      - answers
+    QuizAnswer:
+      type: object
+      additionalProperties: false
+      properties:
+        question_index:
+          type: integer
+        pick:
+          oneOf:
+          - type: integer
+          - type: 'null'
+        typed:
+          oneOf:
+          - type: string
+          - type: 'null'
+        correct:
+          oneOf:
+          - type: boolean
+          - type: 'null'
+          description: Null for a typed answer, which is not scored.
+      required:
+      - question_index
+      - pick
+      - typed
+      - correct
+    QuizAttempt:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^qat_[A-Za-z0-9]+$
+          maxLength: 40
+        content_id:
+          type: string
+          pattern: ^cnt_[A-Za-z0-9]+$
+          maxLength: 40
+        version_id:
+          type: string
+          pattern: ^ver_[A-Za-z0-9]+$
+          maxLength: 40
+        score:
+          type: integer
+        total:
+          type: integer
+          description: How many questions can be scored, which are the multiple-choice and true or false ones.
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizAnswer'
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - content_id
+      - version_id
+      - score
+      - total
+      - answers
+      - created_at
+    TeacherQuizAttempt:
+      allOf:
+      - $ref: '#/components/schemas/QuizAttempt'
+      - type: object
+        properties:
+          class_id:
+            type: string
+            pattern: ^cls_[A-Za-z0-9]+$
+            maxLength: 40
+          student:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+              display_name:
+                type: string
+            required:
+            - id
+            - display_name
+        required:
+        - class_id
+        - student
     CreateConversationRequest:
       type: object
       additionalProperties: false

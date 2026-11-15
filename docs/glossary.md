@@ -80,6 +80,11 @@ The terms used across the docs, in plain words. Where a term names a tool or a s
 | Migration | A versioned script that changes the database layout. |
 | ORM | A library that lets code read and write database rows as ordinary objects. The backend uses SQLAlchemy. [sqlalchemy.org](https://www.sqlalchemy.org) |
 | Alembic | The tool that writes and runs SQLAlchemy migrations. [alembic.sqlalchemy.org](https://alembic.sqlalchemy.org) |
+| Draft | Material saved to a teacher's account when a studio job finishes, before they send it to the review queue. Students never see drafts. |
+| Quiz try | One go at a quiz by one student. Every try is saved, and the server works out the score. |
+| Material | What the product makes from a lecture: notes, a quiz, slides, an explanation or a video. |
+| Lecture | What a teacher uploads or pastes: the audio, or its text. The words they say are the lecture text. |
+| Glyph | A small drawn icon in the product's tile style. |
 | Seed data | Invented starting data loaded into a development database so the screens have something to show. |
 | Typed client | Code that calls an API with its request and reply shapes checked by the compiler. Ours is generated from the OpenAPI file with openapi-typescript and openapi-fetch. [openapi-ts.dev](https://openapi-ts.dev) |
 | Cookie (httpOnly) | A small value the browser stores and sends back. `httpOnly` means page scripts cannot read it, which keeps login tokens out of reach. |

@@ -65,7 +65,7 @@ export function Studio() {
 
   return (
     <>
-      <main className="container layout">
+      <main id="main" className="container layout">
         <section className="desk" aria-labelledby="desk-title">
           <h1 id="desk-title">Turn a lecture into study material</h1>
           <LectureAudio disabled={busy} canChange={() => !transcript.trim() || transcript === savedText ||

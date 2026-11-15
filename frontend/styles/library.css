@@ -20,8 +20,21 @@
 .lib-card .actions { margin-top: var(--space-xs); }
 a.btn { text-decoration: none; }
 
-.lib-empty { display: grid; justify-items: start; gap: var(--space-md); padding: var(--space-xl); border-radius: var(--radius-card); background: var(--color-paper-2); box-shadow: inset 0 0 0 2px var(--color-rule); }
-.lib-empty h2 { font-size: var(--text-xl); }
+.glyph { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.chip .glyph { width: 1rem; height: 1rem; margin-right: var(--space-2xs); }
+.lib-tile__label { display: flex; align-items: center; gap: var(--space-xs); }
+.lib-tile__label .glyph { width: 1.3rem; height: 1.3rem; }
+.glyph-tile { display: inline-grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-sm); background: var(--kind); color: var(--kind-ink); box-shadow: 0 var(--lift-1) 0 0 var(--kind-edge); }
+.glyph-tile--small { width: 1.75rem; height: 1.75rem; border-radius: var(--radius-xs); }
+.glyph-tile--small .glyph { width: 1rem; height: 1rem; }
+
+/* Empty, finished and failed screens: a drawn scene beside what happened and what to do. */
+.empty { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl); align-items: center; padding: var(--space-xl); border-radius: var(--radius-card); background: color-mix(in oklab, var(--kind) 20%, var(--color-paper)); box-shadow: 0 var(--lift-3) 0 0 color-mix(in oklab, var(--kind-edge) 70%, var(--color-paper)); }
+.empty__copy { display: grid; justify-items: start; gap: var(--space-md); }
+.empty h1, .empty h2 { font-size: var(--text-2xl); line-height: 1.1; }
+.art { width: 9.5rem; height: auto; flex: none; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) { .art > * { transform-box: fill-box; transform-origin: center; animation: art-in 560ms var(--ease-spring) both; } .art > :nth-child(2) { animation-delay: 70ms; } .art > :nth-child(3) { animation-delay: 140ms; } .art > :nth-child(4) { animation-delay: 210ms; } @keyframes art-in { from { opacity: 0; scale: 0.8; translate: 0 0.75rem; } } }
+@media (max-width: 40rem) { .empty { grid-template-columns: minmax(0, 1fr); } .art { width: 6rem; } }
 
 .skeleton { position: relative; overflow: hidden; min-height: 11rem; border-radius: var(--radius-card); background: var(--color-paper-2); }
 .skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--color-card) 80%, transparent) 50%, transparent 70%); translate: -100% 0; animation: lib-shimmer 1.4s var(--ease-in-out) infinite; }
@@ -29,3 +42,18 @@ a.btn { text-decoration: none; }
 @keyframes lib-in { from { opacity: 0; translate: 0 1rem; } }
 @keyframes lib-pulse { 50% { opacity: 0.3; } }
 @keyframes lib-shimmer { to { translate: 100% 0; } }
+
+/* The teacher's numbers: four tiles, one per kind of thing counted. */
+.stats { list-style: none; margin: 0 0 var(--space-lg); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+.stat { display: grid; gap: var(--space-2xs); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-tile); background: var(--kind); color: var(--kind-ink); box-shadow: 0 var(--lift-3) 0 0 var(--kind-edge); }
+.stat__value { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--display-m); line-height: 1; letter-spacing: -0.03em; }
+.stat__label { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .stat { animation: stat-in 520ms var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 70ms); } @keyframes stat-in { from { opacity: 0; translate: 0 0.75rem; scale: 0.95; } } }
+@media (max-width: 40rem) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* A card as a colour-coded tile: used where students pick what to study. */
+.lib-card--tile { align-content: space-between; min-height: 12rem; background: var(--kind); color: var(--kind-ink); border-top: 0; box-shadow: 0 var(--lift-3) 0 0 var(--kind-edge); }
+.lib-card--tile h2 { color: inherit; font-size: var(--text-xl); }
+.lib-tile__label { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); line-height: 1.1; letter-spacing: -0.01em; }
+.lib-tile__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.lib-card--tile .meta { color: inherit; opacity: 0.85; }

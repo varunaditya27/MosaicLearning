@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glyph, glyphOf } from "@/components/brand/Glyph";
 import type { Format, Material } from "@/lib/api/engine";
 import { KIND, LABEL } from "@/lib/copy";
 
@@ -18,7 +19,7 @@ function fact(m: Material): string {
 
 const isVideo = (f: Format) => f === "animation" || f === "narrated_video";
 
-/** The mosaic: one tile per output, grout is a one pixel rule. Tiles are tabs for the reader below. */
+/** The mosaic: one tile per output. Tiles are tabs for the reader below. */
 export function Board({ materials, selected, onSelect }: { materials: Material[]; selected: Format; onSelect: (f: Format) => void }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -54,7 +55,7 @@ export function Board({ materials, selected, onSelect }: { materials: Material[]
           onClick={() => onSelect(m.format)}
           onKeyDown={(e) => key(e, i)}
         >
-          <span className="tile-name">{LABEL[m.format]}</span>
+          <span className="tile-head"><Glyph name={glyphOf(m.format)} /><span className="tile-name">{LABEL[m.format]}</span></span>
           <span className="tile-fact">{fact(m)}</span>
           {!m.review.passed && <span className="tile-review is-flagged">Read carefully</span>}
         </button>
@@ -68,7 +69,7 @@ export function GhostBoard({ formats }: { formats: Format[] }) {
     <div className="board board--ghost" aria-hidden="true">
       {formats.map((f) => (
         <div key={f} className={`tile kind-${KIND[f]}${isVideo(f) ? " tile--wide" : ""}`}>
-          <span className="tile-name">{LABEL[f]}</span>
+          <span className="tile-head"><Glyph name={glyphOf(f)} /><span className="tile-name">{LABEL[f]}</span></span>
         </div>
       ))}
     </div>

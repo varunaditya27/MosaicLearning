@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from app.models import Content, ContentVersion, Review
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import ClassMember, Content, ContentVersion, PublishedMaterial, Review
 from app.schemas.content import ContentOut, ContentVersionOut, ReviewOut
 
 
@@ -24,3 +27,14 @@ def review_out(r: Review, c: Content) -> ReviewOut:
         extra["feedback"] = r.feedback
     return ReviewOut(id=r.id, status=r.status, content_id=r.content_id, version_id=r.version_id, format=c.format,
                      title=c.title, ai_review_passed=r.ai_review_passed, created_at=r.created_at, **extra)
+
+
+def pinned_for(db: Session, user_id: str, content_id: str) -> PublishedMaterial | None:
+    """The published version a student gets for a content item, through the newest of their classes it was shared with."""
+    return db.scalars(
+        select(PublishedMaterial)
+        .join(ClassMember, ClassMember.class_id == PublishedMaterial.class_id)
+        .where(PublishedMaterial.content_id == content_id, ClassMember.user_id == user_id)
+        .order_by(PublishedMaterial.published_at.desc())
+        .limit(1)
+    ).first()

@@ -18,7 +18,7 @@ export function Gate({ role, children }: { role: "teacher" | "student"; children
 
   if (!user || user.role !== role) {
     return (
-      <main className="container page" aria-busy="true" aria-label="Loading">
+      <main id="main" className="container page" aria-busy="true" aria-label="Loading">
         <div className="skeleton" />
       </main>
     );

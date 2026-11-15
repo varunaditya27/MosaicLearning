@@ -43,6 +43,10 @@ services:
       SECRET_KEY: ${SECRET_KEY:-mosaic-development-secret-key-do-not-use-in-production}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       ENGINE_URL: http://engine:8000
+      MATERIALS_DIR: /data/materials
+    volumes:
+      # Slide PDFs kept for students. Only the backend writes here; the engine's own files are temporary.
+      - material-files:/data/materials
     depends_on:
       db:
         condition: service_healthy
@@ -111,6 +115,7 @@ services:
 
 volumes:
   postgres-data:
+  material-files:
   lecture-audio:
   lecture-records:
   transcription-models:

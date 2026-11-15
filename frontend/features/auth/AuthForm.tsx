@@ -17,7 +17,7 @@ const SIDES: Record<Role, { kind: string; name: string; headline: string; signIn
     kind: "kind-present", name: "Teacher", headline: "Make study material from any lecture",
     signIn: "Sign in to make and review material.", signUp: "Make material from your lectures and share it with your classes.",
     steps: [
-      { title: "Add a lecture", text: "Paste the text, or upload a recording." },
+      { title: "Add a lecture", text: "Paste the text, or upload the audio." },
       { title: "We make the material", text: "Notes, a quiz, slides and videos." },
       { title: "You review and share", text: "Approve it, then share it with your classes." },
     ],
@@ -112,7 +112,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   return (
     <>
       <Masthead />
-      <main className="container auth">
+      <main id="main" className="container auth">
         <div className={`auth-layout ${side.kind}`}>
           <aside className="auth-panel" aria-labelledby="panel-title">
             <div className="auth-art" aria-hidden="true">

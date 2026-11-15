@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 Role = Literal["student", "teacher"]
 Format = Literal["explanation", "notes", "quiz", "slides", "answer"]
-ReviewStatus = Literal["pending", "approved", "changes_requested"]
+ReviewStatus = Literal["draft", "pending", "approved", "changes_requested"]
 
 
 class Request(BaseModel):

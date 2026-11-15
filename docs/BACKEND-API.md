@@ -20,15 +20,31 @@ remove members, list a class's materials; get one content item; list and get tea
 unpublish a material. Everything else in the contract (context, curriculum, generate, jobs, lectures, conversations,
 content lists and versions, job list, stream and cancel) is not built.
 
-Also built, on top of the first slice: `POST /teacher/submissions` (finished studio output enters the review queue),
+Also built, on top of the first slice: `POST /teacher/submissions` (finished studio output is saved as drafts), `.../send` and `DELETE` on the same path,
 `POST /teacher/reviews/{id}/reject` (ask for changes, which starts a revision job) and `GET /jobs/{id}/status` and
 `/result`. Until the AI service exists, the backend uses the content engine as its generation service
 (`app/clients/engine.py`).
 
-How material gets in. A teacher generates in the studio, then presses "Send to my review queue". The frontend sends
-only the job id and the source (transcript, grade, subject, language); the backend fetches the materials from the engine
-itself, keeps the text ones (videos are skipped), and creates content, a first version and a `pending` review for each.
-The source is stored with the content.
+How material gets in. A teacher generates in the studio. As soon as the job finishes, the studio calls
+`POST /teacher/submissions` with only the job id. The backend fetches the materials and what they were made from
+(transcript, grade, subject, language) from the engine itself, keeps the text ones (videos are skipped), and creates
+content, a first version and a `draft` review for each. Saving the same job again returns what was saved. Drafts are not
+in the review queue and students never see them. "Send to my review queue" calls `POST /teacher/submissions/{job_id}/send`,
+which makes them `pending`. "Delete results" calls `DELETE /teacher/submissions/{job_id}`, which removes the drafts while
+none has been sent. The source is stored with the content. The database allows one content item per teacher, job and format.
+
+Slide PDFs. The engine's PDF link is temporary. When a deck is saved or revised, the backend copies the PDF into its own
+volume (`MATERIALS_DIR`, the compose volume `material-files`) and `GET /content/{id}/pdf` serves it with the same access
+rules as `GET /content/{id}`. If the copy fails, the deck is kept without a PDF link.
+
+Quiz tries. When a student presses "Check answers" on a shared quiz, the page calls
+`POST /content/{id}/quiz-attempts` with what was picked or typed. The backend scores it against the version the student
+was given (multiple choice and true or false are scored; typed answers are saved, at most 1,000 characters, and not
+scored) and keeps every try. `GET` on the same path lists the student's own tries. The teacher who owns the quiz reads
+the tries of students in their own classes, with names and typed answers, from `GET /teacher/materials/{id}/quiz-attempts`
+(shown as "Student answers" on an approved quiz). The student screen says their teacher can see their answers. This
+exposes minors' answers to their teacher; it was chosen by the project owner and is not covered by the group's open
+privacy review.
 
 How changes work. "Ask for changes" marks the review `changes_requested` and starts a revision job in a thread of the
 backend process. The thread asks the engine to regenerate that one material with the previous version and the feedback,
@@ -270,7 +286,7 @@ Settings are read from the environment or `backend/.env` (`app/config.py`): `DAT
 Database Initialization
 ```bash
 alembic upgrade head
-python -m app.seed   # development only
+python -m app.seed_demo   # development only: an invented school (add --reset to start it again)
 ```
 
 Running Tests

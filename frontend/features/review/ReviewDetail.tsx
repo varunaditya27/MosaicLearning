@@ -8,6 +8,7 @@ import { FORMAT, shortDate } from "@/features/materials/format";
 import { toMaterial } from "@/features/materials/adapt";
 import { Reader } from "@/features/studio/Reader";
 import { AskForChanges } from "./AskForChanges";
+import { QuizAnswers } from "./QuizAnswers";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
@@ -26,8 +27,8 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
     try { await action(); detail.reload(); setChosen([]); } catch (e) { setError(asApiError(e)); } finally { setBusy(false); }
   }
 
-  if (detail.error) return <main className="container page"><Notice message={portalMessage(detail.error)}><Link className="btn btn--secondary" href="/teacher/reviews">Back to reviews</Link></Notice></main>;
-  if (!detail.data) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
+  if (detail.error) return <main id="main" className="container page"><Notice message={portalMessage(detail.error)}><Link className="btn btn--secondary" href="/teacher/reviews">Back to reviews</Link></Notice></main>;
+  if (!detail.data) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   const { review, version, published_class_ids: published } = detail.data;
   const material = toMaterial(version.material);
@@ -35,7 +36,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
   const names = (ids: string[]) => ids.map((id) => allClasses.find((c) => c.id === id)?.name ?? "A class").join(", ");
 
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <p className="meta"><Link href="/teacher/reviews">Reviews</Link> / {review.title}</p>
@@ -49,7 +50,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
       </div>
 
       <section className="panel decision" aria-labelledby="decide-title">
-        <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : "Changes asked for"}</h2>
+        <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : review.status === "draft" ? "Not sent for review yet" : "Changes asked for"}</h2>
         {!review.ai_review_passed && review.status === "pending" && (
           <p className="meta">This did not pass our quick check, so it may contain mistakes. You can still share it, but read it carefully first.</p>
         )}
@@ -62,7 +63,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
                   <input type="checkbox" checked={chosen.includes(c.id)}
                     onChange={(e) => setChosen(e.target.checked ? [...chosen, c.id] : chosen.filter((id) => id !== c.id))} />
                   <span className="swatch" aria-hidden="true" />
-                  <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade} · {subjectLabel(c.subject)}</span></span>
+                  <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade}, {subjectLabel(c.subject)}</span></span>
                 </label>
               ))}
             </div>
@@ -93,6 +94,9 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
         {error && <p className="field-error" role="alert">{portalMessage(error, { conflict: "This was already decided. Reload to see the latest." })}</p>}
       </section>
 
+      {material?.format === "quiz" && review.status === "approved" && (
+        <QuizAnswers contentId={review.content_id} versionId={version.id} questions={material.body.questions} />
+      )}
       {material ? <Reader material={material} mode="review" /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
     </main>
   );

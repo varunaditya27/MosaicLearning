@@ -9,6 +9,7 @@ import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, slugify, subjectLabel } from "@/lib/copy";
 import { JoinCode } from "./JoinCode";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -56,13 +57,35 @@ function NewClass({ onCreated }: { onCreated: () => void }) {
   );
 }
 
+/** The teacher's numbers at a glance. Each tile keeps the colour of what it counts. */
+function Stats({ classes, students, waiting, approved }: { classes: number; students: number; waiting: number; approved: number }) {
+  const tiles = [
+    { kind: "present", label: classes === 1 ? "Class" : "Classes", value: classes },
+    { kind: "watch", label: students === 1 ? "Student" : "Students", value: students },
+    { kind: "practice", label: "Waiting for review", value: waiting },
+    { kind: "read", label: "Approved", value: approved },
+  ];
+  return (
+    <ul className="stats" aria-label="At a glance">
+      {tiles.map((t, i) => (
+        <li key={t.label} className={`stat kind-${t.kind}`} style={{ "--i": i } as React.CSSProperties}>
+          <span className="stat__value num">{t.value}</span>
+          <span className="stat__label">{t.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function TeacherClasses() {
   const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
   const pending = useAsync(() => call(backend.GET("/api/v1/teacher/reviews", { params: { query: { status: "pending", limit: 100 } } })));
+  const approved = useAsync(() => call(backend.GET("/api/v1/teacher/reviews", { params: { query: { status: "approved", limit: 100 } } })));
   const waiting = pending.data?.items.length ?? 0;
+  const classItems = classes.data?.items ?? [];
 
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <h1>Your classes</h1>
@@ -70,6 +93,10 @@ export function TeacherClasses() {
         </div>
         <Link className="btn btn--primary" href="/studio">Create material</Link>
       </div>
+
+      {classes.data && pending.data && approved.data && classItems.length > 0 && (
+        <Stats classes={classItems.length} students={classItems.reduce((n, c) => n + c.member_count, 0)} waiting={waiting} approved={approved.data.items.length} />
+      )}
 
       {waiting > 0 && (
         <div className="well waiting kind-practice">
@@ -83,10 +110,9 @@ export function TeacherClasses() {
       {classes.error && <Notice message={portalMessage(classes.error)}><Button onClick={classes.reload}>Try again</Button></Notice>}
       {classes.loading && <div className="lib-grid" aria-busy="true">{[0, 1].map((i) => <div key={i} className="skeleton" />)}</div>}
       {classes.data?.items.length === 0 && (
-        <section className="lib-empty kind-present">
-          <h2>No classes yet</h2>
-          <p>Create your first class above. You get a join code to give your students.</p>
-        </section>
+        <EmptyState art="mosaic" kind="present" title="No classes yet">
+          Create your first class above. You get a join code to give your students.
+        </EmptyState>
       )}
       {classes.data && classes.data.items.length > 0 && (
         <ul className="lib-grid">

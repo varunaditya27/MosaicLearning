@@ -24,14 +24,14 @@ npm run dev -- --port 3100
 
 | Address | Who | What |
 |---|---|---|
-| `/` | everyone | the landing page |
+| `/` | everyone | the landing page: a hero with four live tiles and a subject picker, a pinned scroll story, the same lecture in four languages, and real screens |
 | `/studio` | teachers | the tool: request form, results, quiz, slides, print. Finished material can be sent to the review queue |
 | `/lectures` | teachers | recordings as cards with status; open one in the studio |
 | `/login`, `/register` | everyone | sign in or create an account. Teacher and Student tabs, a show-password button, messages under the field that needs fixing, and a panel that explains what the app does for each |
 | `/teacher`, `/teacher/classes/[id]` | teachers | classes, join codes, members, shared material |
 | `/teacher/reviews`, `/teacher/reviews/[id]` | teachers | the review queue; read, approve and share, stop sharing, ask for changes (a new version is made from your feedback) |
 | `/student`, `/student/classes/[id]` | students | join with a code, a class's shared material |
-| `/student/materials/[id]` | students | read a material; take a quiz and check the answers |
+| `/student/materials/[id]` | students | read a material; take a quiz and check the answers (each try is saved, and the teacher can see it) |
 
 Who can open what is decided once, in `proxy.ts` (using `lib/access.mjs`), before a page is drawn or a request reaches the content engine. Signed-out visitors are sent to sign in and, after signing in, back to where they were going; students are sent to their own area; requests to the studio's services get a 401 or 403. `Gate` repeats the check in the browser for pages that are already open.
 
@@ -48,7 +48,24 @@ The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are 
 
 ## Notes
 
-- Styling is plain CSS in `styles/`, imported by `app/globals.css`: `tokens.css` (colours, fonts, spacing), `base.css`, then one file per area (`quiz.css`, `library.css`, `portal.css`, `print.css`, ...). The look is a light-only custom theme (Lexend and Figtree). Each kind of material has one colour that follows it everywhere: yellow for reading (notes, explanation), coral for practice (quiz), blue for slides, mint for video. The generated videos use the same colours.
+- Styling is plain CSS in `styles/`, imported by `app/globals.css`: `tokens.css` (colours, fonts, spacing), `base.css`, then one file per area (`quiz.css`, `library.css`, `portal.css`, `print.css`, ...). The look is a light-only custom theme (Lexend and Figtree, with Noto Sans for Hindi, Kannada, Telugu and Tamil text). Each kind of material has one colour that follows it everywhere: yellow for reading (notes, explanation), coral for practice (quiz), blue for slides, mint for video. The generated videos use the same colours.
 - Types for the content engine in `lib/api/engine.ts` are written by hand to match its responses. Types for the backend are generated: run `npm run api` after the contract changes. The generated file is committed because the Docker build cannot see `../contracts`.
 - If `npm run build` fails in `/_global-error` with a `useContext` error, check that `NODE_ENV` is not set to `development` in your shell.
 - The Next.js proxy buffers uploads. Its experimental body-size setting allows a 200 MiB recording plus multipart overhead; large uploads need sufficient frontend memory.
+
+## The landing page
+
+The landing page shows real output of the content engine, not mock-ups. `features/landing/samples.ts` and `languages.ts` hold
+that output for four short invented lectures (biology, chemistry, physics, maths) and for the same lecture in Hindi, Kannada,
+Telugu and Tamil. The words are the engine's own and nothing was rewritten; they are not curriculum content. The hero's
+subject picker swaps the four tiles between subjects, and its quiz tile is answerable. `Story.tsx` is the one scroll story: it
+pins the page and lights four sentences of one lecture in turn, each sending its tile into place.
+
+Motion uses GSAP with ScrollTrigger and `@gsap/react` (`gsap` 3.15.1, `@gsap/react` 2.1.2, pinned; GSAP's standard "no charge"
+licence of 30 April 2025, which covers commercial use, can change, so check it before a release). All of it sits behind
+`gsap.matchMedia()`: with reduced motion, or below 60rem, nothing is pinned, nothing is hidden, and the story is a finished,
+readable layout. The pictures in `public/landing/` are the engine's own scenes, a cropped real screen of each role, and the reel.
+
+## Design system
+
+The tokens, components, voice and accessibility rules are in [`docs/DESIGN-SYSTEM.md`](../docs/DESIGN-SYSTEM.md). The icons are `components/brand/Glyph.tsx`, the drawn scenes for empty, finished and failed screens are `components/brand/Art.tsx`, and `components/ui/EmptyState.tsx` is the one component that uses them.

@@ -3,43 +3,63 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { backend, call, CSRF } from "@/lib/api/client";
-import { asApiError, type JobRequest } from "@/lib/api/engine";
+import { useAsync } from "@/hooks/useAsync";
+import { backend, call, CSRF, type Schemas } from "@/lib/api/client";
+import { asApiError } from "@/lib/api/engine";
 import { portalMessage } from "@/lib/copy";
 
-/** Put the finished text materials in the review queue. The backend fetches them by job id. */
-export function SendToReview({ jobId, request }: { jobId: string; request: JobRequest }) {
-  const [state, setState] = useState<"idle" | "sending" | { sent: number } | string>("idle");
+const MESSAGES = { upstream_unavailable: "The generation service could not be reached. Try again in a moment." };
+
+/**
+ * A finished job is saved to the teacher's account as soon as it appears, so a restart of the generation service cannot
+ * lose it. The button then puts the saved drafts in the review queue. Saving again is safe: the backend returns what it has.
+ */
+export function SendToReview({ jobId }: { jobId: string }) {
+  const saved = useAsync(() => call(backend.POST("/api/v1/teacher/submissions", { params: { header: CSRF }, body: { job_id: jobId } })));
+  const [sent, setSent] = useState<Schemas["Review"][] | null>(null);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   async function send() {
-    setState("sending");
+    setSending(true);
+    setProblem(null);
     try {
-      const { items } = await call(backend.POST("/api/v1/teacher/submissions", {
-        params: { header: CSRF },
-        body: { job_id: jobId, source: { transcript_text: request.transcript_text, grade: request.grade, subject: request.subject, output_language: request.output_language } },
-      }));
-      setState({ sent: items.length });
+      const { items } = await call(backend.POST("/api/v1/teacher/submissions/{job_id}/send", { params: { path: { job_id: jobId }, header: CSRF } }));
+      setSent(items);
     } catch (e) {
-      setState(portalMessage(asApiError(e), {
-        conflict: "Nothing was sent. These were already sent, or there is no text material to review (videos are not reviewed yet).",
-        upstream_unavailable: "The generation service could not be reached. Try again in a moment.",
-      }));
+      setProblem(portalMessage(asApiError(e), MESSAGES));
+    } finally {
+      setSending(false);
     }
   }
 
-  if (typeof state === "object") {
+  // A video-only job has no text material to save. Nothing to offer.
+  if (saved.error?.code === "conflict") return null;
+  if (saved.error) {
+    return (
+      <div className="actions kind-present">
+        <p className="field-error" role="alert">{portalMessage(saved.error, MESSAGES)}</p>
+        <Button variant="secondary" onClick={saved.reload}>Try again</Button>
+      </div>
+    );
+  }
+  if (!saved.data) return <p className="meta kind-present" role="status">Saving your material to your account.</p>;
+
+  const items = sent ?? saved.data.items;
+  const waiting = items.filter((r) => r.status === "pending").length;
+  if (items.every((r) => r.status !== "draft")) {
     return (
       <div className="well kind-present" role="status">
-        <p><strong className="num">{state.sent}</strong> {state.sent === 1 ? "material is" : "materials are"} in your review queue.</p>
+        <p><strong className="num">{waiting}</strong> {waiting === 1 ? "material is" : "materials are"} in your review queue.</p>
         <div className="actions"><Link className="btn btn--kind btn--small" href="/teacher/reviews">Open reviews</Link></div>
       </div>
     );
   }
   return (
     <div className="actions kind-present">
-      <Button variant="kind" disabled={state === "sending"} onClick={() => void send()}>Send to my review queue</Button>
-      <span className="meta">Notes, quiz, slides and explanation. Videos are not reviewed yet.</span>
-      {typeof state === "string" && state !== "idle" && state !== "sending" && <p className="field-error" role="alert">{state}</p>}
+      <Button variant="kind" disabled={sending} onClick={() => void send()}>Send to my review queue</Button>
+      <span className="meta">Saved to your account. Notes, quiz, slides and explanation. Videos are not reviewed yet.</span>
+      {problem && <p className="field-error" role="alert">{problem}</p>}
     </div>
   );
 }

@@ -65,9 +65,9 @@ The frontend talks only to the backend. The backend owns users, classes, jobs an
 
 ## Status
 
-Built now: the standalone web app, content engine and transcription service. At `/studio`, upload a recording or paste a transcript, review and edit the text, then choose notes, a quiz, slides, an explanation or video. Recordings, transcripts and lecture-linked results remain on this computer until deleted. Speaker labels are optional estimates. This standalone flow has no curriculum retrieval and is bound to localhost in Docker.
+Built now: the standalone web app, content engine and transcription service. At `/studio`, upload a lecture or paste a transcript, review and edit the text, then choose notes, a quiz, slides, an explanation or video. Lectures, transcripts and lecture-linked results remain on this computer until deleted. Speaker labels are optional estimates. This standalone flow has no curriculum retrieval and is bound to localhost in Docker.
 
-Also built, as a first slice of the backend on PostgreSQL: sign-up and sign-in, classes with join codes, the teacher's review queue (approve, share, stop sharing) and the student's reader with an interactive quiz. A teacher can press "Send to my review queue" on finished studio material, read it in the queue, approve it, or ask for changes (the engine regenerates it from the feedback and a new version arrives for review). The studio itself still talks to the content engine; the backend uses the engine to fetch and regenerate material. Demo accounts are in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md).
+Also built, as a first slice of the backend on PostgreSQL: sign-up and sign-in, classes with join codes, and the review flow. When a studio job finishes it is saved to the teacher's account as drafts; "Send to my review queue" makes them waiting reviews, and "Delete results" removes the drafts. A teacher reads each material, approves and shares it with classes, stops sharing, or asks for changes (the engine regenerates it from the feedback and a new version arrives). Slide PDFs are kept in the backend's own volume. Students read what is shared with them and take quizzes; every try is saved and scored by the server, and the teacher sees named answers with a score chart. The studio itself still talks to the content engine; the backend uses the engine to fetch and regenerate material. An invented demo school (3 teachers, 6 classes, 30 students, material in every review state) is one command away, and the landing page shows real engine output. Accounts and the seed commands are in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md); the look and the rules behind it are in [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md).
 
 Designed, not built yet: the rest of the backend (lectures through the backend, chat, job streaming and cancel) and the AI service (the agents, curriculum map and textbook search). Their future interfaces are described in `contracts/`.
 
@@ -90,7 +90,7 @@ mkdir -p exports
 docker compose up -d --build
 ```
 
-Then open `http://localhost:3100`. To try sign-in, create the demo accounts once with `cd backend && .venv/bin/python -m app.seed` (setup in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md)). Audio stays local; creating materials can send the transcript to the configured AI provider. Use fictional recordings while the privacy and consent review remains open.
+Then open `http://localhost:3100`. To try sign-in, fill the database with an invented school once with `docker compose exec backend python -m app.seed_demo` (accounts and classes in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md)). Audio stays local; creating materials can send the transcript to the configured AI provider. Use fictional recordings while the privacy and consent review remains open.
 
 The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`](AGENTS.md). Gemini is the language model for now, replacing Groq; the decision is in [`contracts/DECISIONS.md`](contracts/DECISIONS.md).
 
@@ -106,7 +106,8 @@ The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`
 | [`docs/SELF-LEARNING-WORKFLOW.md`](docs/SELF-LEARNING-WORKFLOW.md) | How a student explores and learns a topic |
 | [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md) | Who owns what, the phases, and where to start by role |
 | [`docs/DIRECTORY-STRUCTURE.md`](docs/DIRECTORY-STRUCTURE.md) | Where every file goes |
-| [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md) | The fixed development passwords, demo accounts and how to run the backend |
+| [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md) | The fixed development passwords, the demo school and how to run the backend |
+| [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | The tokens, components, voice and accessibility rules of the web app |
 | [`docs/glossary.md`](docs/glossary.md) | Every term used in the docs, in plain words |
 | [`AGENTS.md`](AGENTS.md) | The rules for every contributor and every AI coding agent |
 | [`contracts/README.md`](contracts/README.md), [`contracts/DECISIONS.md`](contracts/DECISIONS.md) | The API conventions, and every decision with its reason |

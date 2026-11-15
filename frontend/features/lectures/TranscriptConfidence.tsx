@@ -22,7 +22,7 @@ export function TranscriptConfidence({ segments }: { segments: Segment[] }) {
         <span style={{ height: `${bin.count ? Math.max(8, bin.confidence * 100) : 4}%` }} />
       </button>)}
     </div>
-    {selected && <p className="meta" role="status">{timestamp(selected.start)}–{timestamp(selected.end)} · {selected.count} {selected.count === 1 ? "part" : "parts"}
-      {selected.count > 0 && ` · ${Math.round(selected.confidence * 100)}% sure · ${Math.round(selected.teacherShare * 100)}% of it from the teacher`}</p>}
+    {selected && <p className="meta" role="status">{timestamp(selected.start)}–{timestamp(selected.end)}, {selected.count} {selected.count === 1 ? "part" : "parts"}
+      {selected.count > 0 && `, ${Math.round(selected.confidence * 100)}% sure, ${Math.round(selected.teacherShare * 100)}% of it from the teacher`}</p>}
   </details>;
 }

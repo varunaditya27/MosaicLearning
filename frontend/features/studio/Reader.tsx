@@ -38,7 +38,7 @@ function ReviewPanel({ review }: { review: Review }) {
   );
 }
 
-function Content({ m }: { m: Material }) {
+function Content({ m, contentId }: { m: Material; contentId?: string }) {
   switch (m.format) {
     case "explanation":
     case "notes":
@@ -57,7 +57,7 @@ function Content({ m }: { m: Material }) {
       return (
         <>
           <h2>Quiz</h2>
-          <Quiz key={m.body.questions[0]?.prompt} questions={m.body.questions} />
+          <Quiz key={m.body.questions[0]?.prompt} questions={m.body.questions} contentId={contentId} />
         </>
       );
     case "slides":
@@ -101,7 +101,7 @@ const NOTE: Record<ReaderMode, string> = {
 };
 
 /** `studio` is a tab panel of the results board. `review` and `published` stand alone; students (`published`) do not see the automatic check. */
-export function Reader({ material, mode = "studio" }: { material: Material; mode?: ReaderMode }) {
+export function Reader({ material, mode = "studio", contentId }: { material: Material; mode?: ReaderMode; contentId?: string }) {
   const panel = mode === "studio"
     ? { id: "reader", role: "tabpanel", "aria-labelledby": `tab-${material.format}` }
     : { role: "region", "aria-label": "Material" };
@@ -109,7 +109,7 @@ export function Reader({ material, mode = "studio" }: { material: Material; mode
     <div {...panel} tabIndex={0} className={`reader kind-${KIND[material.format]}`}>
       {mode !== "published" && <ReviewPanel review={material.review} />}
       <div lang={material.output_language} className={`reader-body${["animation", "narrated_video", "slides"].includes(material.format) ? " reader-body--wide" : ""}`}>
-        <Content m={material} />
+        <Content m={material} contentId={contentId} />
       </div>
       <div className="actions reader-actions no-print">
         {!["animation", "narrated_video"].includes(material.format) && (

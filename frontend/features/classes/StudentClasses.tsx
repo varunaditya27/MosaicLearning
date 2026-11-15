@@ -8,6 +8,9 @@ import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
+import { EmptyState } from "@/components/ui/EmptyState";
+
+const KINDS = ["practice", "present", "watch", "read"] as const;
 
 export function StudentClasses() {
   const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
@@ -31,7 +34,7 @@ export function StudentClasses() {
   }
 
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <h1>My classes</h1>
@@ -51,18 +54,19 @@ export function StudentClasses() {
       {classes.error && <Notice message={portalMessage(classes.error)}><Button onClick={classes.reload}>Try again</Button></Notice>}
       {classes.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>}
       {classes.data?.items.length === 0 && (
-        <section className="lib-empty kind-practice">
-          <h2>You have not joined a class</h2>
-          <p>Ask your teacher for the 6-character code and enter it above.</p>
-        </section>
+        <EmptyState art="mosaic" kind="practice" title="You have not joined a class">
+          Ask your teacher for the 6-character code and enter it above.
+        </EmptyState>
       )}
       {classes.data && classes.data.items.length > 0 && (
         <ul className="lib-grid">
           {classes.data.items.map((c, i) => (
-            <li key={c.id} className="lib-card kind-practice" style={{ "--i": i } as React.CSSProperties}>
-              <div className="lib-facts"><span className="chip">Grade {c.grade}</span><span className="chip chip--plain">{subjectLabel(c.subject)}</span></div>
+            <li key={c.id} className={`lib-card lib-card--tile kind-${KINDS[i % KINDS.length]}`} style={{ "--i": i } as React.CSSProperties}>
+              <p className="lib-tile__label">Grade {c.grade} {subjectLabel(c.subject)}</p>
               <h2>{c.name}</h2>
-              <div className="actions"><Link className="btn btn--kind btn--small" href={`/student/classes/${c.id}`}>Open</Link></div>
+              <div className="lib-tile__foot">
+                <Link className="btn btn--paper btn--small" href={`/student/classes/${c.id}`}>Open class</Link>
+              </div>
             </li>
           ))}
         </ul>
