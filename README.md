@@ -90,7 +90,7 @@ mkdir -p exports
 docker compose up -d --build
 ```
 
-Then open `http://localhost:3100`. To try sign-in, create the demo accounts once with `cd backend && .venv/bin/python -m app.seed` (setup in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md)). Audio stays local; creating materials can send the transcript to the configured AI provider. Use fictional recordings while the privacy and consent review remains open.
+Then open `http://localhost:3100`. To try sign-in, fill the database with an invented school once with `docker compose exec backend python -m app.seed_demo` (accounts and classes in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md)). Audio stays local; creating materials can send the transcript to the configured AI provider. Use fictional recordings while the privacy and consent review remains open.
 
 The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`](AGENTS.md). Gemini is the language model for now, replacing Groq; the decision is in [`contracts/DECISIONS.md`](contracts/DECISIONS.md).
 

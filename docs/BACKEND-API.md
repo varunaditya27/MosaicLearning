@@ -286,7 +286,7 @@ Settings are read from the environment or `backend/.env` (`app/config.py`): `DAT
 Database Initialization
 ```bash
 alembic upgrade head
-python -m app.seed   # development only
+python -m app.seed_demo   # development only: an invented school (add --reset to start it again)
 ```
 
 Running Tests

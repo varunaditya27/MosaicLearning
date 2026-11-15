@@ -108,7 +108,8 @@ module, one errors module, and one router module per resource. It has its own vi
 | `backend/app/services/` | business logic: `classes.py`, `content.py`, `materials.py` (slide PDFs), `submissions.py` (drafts, send, discard), `quiz.py` (quiz tries), `revisions.py` (the revision job and its thread), `pagination.py` |
 | `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `jobs`, `quiz`, `teacher` |
 | `backend/app/api/v1/__init__.py` | assembles the `/api/v1` router and applies the CSRF check to every route |
-| `backend/app/seed.py` | development seed: two demo accounts, one class, three example materials |
+| `backend/app/seed.py` | the small development seed the tests use: two demo accounts, one class, three example materials |
+| `backend/app/seed_demo.py` | the full development seed: three teachers, six classes, thirty students, example materials in every review state, quiz tries; `--reset` |
 | `backend/tests/` | integration tests against a real PostgreSQL in a throwaway database |
 
 Not built yet, and so not in the table: context, curriculum, generate, lectures and conversations routers, the job

@@ -11,14 +11,8 @@ from app.services.content import pinned_for
 from app.services.pagination import paginate
 
 
-def record(db: Session, student: User, content_id: str, body: QuizAttemptIn) -> QuizAttempt:
-    """Save one try. The quiz is the version the student was given, and the score is worked out here from its answers."""
-    pinned = pinned_for(db, student.id, content_id)
-    content = db.get(Content, content_id)
-    if pinned is None or content is None or content.format != "quiz":
-        raise ProblemError(404, "not_found", "No such quiz.")
-    questions = db.get(ContentVersion, pinned.version_id).material["body"]["questions"]
-
+def grade(questions: list[dict], body: QuizAttemptIn) -> tuple[list[dict], int, int]:
+    """Check a try against the quiz and score it: (answers with `correct`, score, scored questions in the quiz)."""
     answers, seen = [], set()
     for position, given in enumerate(body.answers):
         where = f"/answers/{position}"
@@ -39,10 +33,18 @@ def record(db: Session, student: User, content_id: str, body: QuizAttemptIn) -> 
             raise validation_error(where, "needs a pick that is one of the options, and no typed text")
         right = question["answer_index"] if mcq else int(question["answer"])
         answers.append({"question_index": given.question_index, "pick": given.pick, "typed": None, "correct": given.pick == right})
+    return answers, sum(1 for a in answers if a["correct"]), sum(1 for q in questions if q["type"] != "short_answer")
 
-    attempt = QuizAttempt(
-        id=new_id("qat"), student_id=student.id, content_id=content_id, version_id=pinned.version_id, class_id=pinned.class_id,
-        score=sum(1 for a in answers if a["correct"]), total=sum(1 for q in questions if q["type"] != "short_answer"), answers=answers)
+
+def record(db: Session, student: User, content_id: str, body: QuizAttemptIn) -> QuizAttempt:
+    """Save one try. The quiz is the version the student was given, and the score is worked out here from its answers."""
+    pinned = pinned_for(db, student.id, content_id)
+    content = db.get(Content, content_id)
+    if pinned is None or content is None or content.format != "quiz":
+        raise ProblemError(404, "not_found", "No such quiz.")
+    answers, score, total = grade(db.get(ContentVersion, pinned.version_id).material["body"]["questions"], body)
+    attempt = QuizAttempt(id=new_id("qat"), student_id=student.id, content_id=content_id, version_id=pinned.version_id,
+                          class_id=pinned.class_id, score=score, total=total, answers=answers)
     db.add(attempt)
     db.commit()
     return attempt
