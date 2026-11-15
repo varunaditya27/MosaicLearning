@@ -29,3 +29,18 @@ a.btn { text-decoration: none; }
 @keyframes lib-in { from { opacity: 0; translate: 0 1rem; } }
 @keyframes lib-pulse { 50% { opacity: 0.3; } }
 @keyframes lib-shimmer { to { translate: 100% 0; } }
+
+/* The teacher's numbers: four tiles, one per kind of thing counted. */
+.stats { list-style: none; margin: 0 0 var(--space-lg); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+.stat { display: grid; gap: var(--space-2xs); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-tile); background: var(--kind); color: var(--kind-ink); box-shadow: 0 6px 0 0 var(--kind-edge); }
+.stat__value { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 1; letter-spacing: -0.03em; }
+.stat__label { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .stat { animation: stat-in 520ms var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 70ms); } @keyframes stat-in { from { opacity: 0; translate: 0 0.75rem; scale: 0.95; } } }
+@media (max-width: 40rem) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* A card as a colour-coded tile: used where students pick what to study. */
+.lib-card--tile { align-content: space-between; min-height: 12rem; background: var(--kind); color: var(--kind-ink); border-top: 0; box-shadow: 0 8px 0 0 var(--kind-edge); }
+.lib-card--tile h2 { color: inherit; font-size: var(--text-xl); }
+.lib-tile__label { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); line-height: 1.1; letter-spacing: -0.01em; }
+.lib-tile__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.lib-card--tile .meta { color: inherit; opacity: 0.85; }

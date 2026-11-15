@@ -13,18 +13,18 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
 
   if (item.error) {
     return (
-      <main className="container page">
+      <main id="main" className="container page">
         <Notice message={portalMessage(item.error, { not_found: "This material is no longer shared with you." })}>
           <Link className="btn btn--secondary" href="/student">Back to my classes</Link>
         </Notice>
       </main>
     );
   }
-  if (!item.data) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
+  if (!item.data) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   const material = toMaterial(item.data.version.material);
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <p className="meta"><Link href="/student">My classes</Link> / {item.data.content.title}</p>

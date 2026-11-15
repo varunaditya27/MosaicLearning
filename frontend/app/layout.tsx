@@ -16,12 +16,15 @@ export const metadata: Metadata = {
   description: "Turn a lecture into notes, a quiz, slides and videos.",
 };
 
-export const viewport: Viewport = { colorScheme: "light" };
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#fbfbf5" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${lexend.variable} ${figtree.variable} ${caveat.variable} ${hindi.variable} ${kannada.variable} ${telugu.variable} ${tamil.variable}`}>
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#main">Skip to content</a>
+        {children}
+      </body>
     </html>
   );
 }

@@ -112,7 +112,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   return (
     <>
       <Masthead />
-      <main className="container auth">
+      <main id="main" className="container auth">
         <div className={`auth-layout ${side.kind}`}>
           <aside className="auth-panel" aria-labelledby="panel-title">
             <div className="auth-art" aria-hidden="true">

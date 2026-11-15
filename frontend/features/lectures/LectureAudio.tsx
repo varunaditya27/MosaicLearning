@@ -155,7 +155,9 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
     <section className="lecture-input" aria-labelledby="audio-title">
       <div className="lecture-input__heading">
         <div><h2 id="audio-title">Start with a recording</h2><p className="meta">Or paste the lecture text below.</p></div>
-        <span className="lecture-input__tile" aria-hidden="true" />
+        <span className="lecture-input__tile" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+        </span>
       </div>
       {connected !== null && <p className="meta" role="status">{connected ? "Turning audio into text is ready." : "Turning audio into text is not available right now. You can still paste the lecture text."}</p>}
       <div className="field">

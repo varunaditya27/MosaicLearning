@@ -95,7 +95,7 @@ export function LectureLibrary() {
   }, [working, load]);
 
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <h1>Lectures</h1>

@@ -17,10 +17,30 @@ export function QuizAnswers({ contentId, versionId, questions }: { contentId: st
   if (!attempts.data) return <div className="skeleton" aria-busy="true" />;
 
   const items = attempts.data.items;
+  const current = items.filter((a) => a.version_id === versionId);
+  const total = current[0]?.total ?? 0;
+  const buckets = Array.from({ length: total + 1 }, (_, score) => ({ score, count: current.filter((a) => a.score === score).length }));
+  const tallest = Math.max(1, ...buckets.map((b) => b.count));
+  const students = new Set(current.map((a) => a.student.id)).size;
+  const average = current.length ? current.reduce((sum, a) => sum + a.score, 0) / current.length : 0;
   return (
     <section className="panel" aria-labelledby="answers-title">
       <h2 id="answers-title">Student answers</h2>
       {attempts.data.next_cursor && <p className="meta">Showing the latest {items.length} tries.</p>}
+      {current.length > 0 && total > 0 && (
+        <div className="score-chart">
+          <p className="meta">{current.length} {current.length === 1 ? "try" : "tries"} by {students} {students === 1 ? "student" : "students"}. On average {average.toFixed(1)} of {total} right.</p>
+          <div className="score-chart__bars" aria-hidden="true">
+            {buckets.map((b) => (
+              <div key={b.score} className="score-chart__col">
+                <span className="num">{b.count}</span>
+                <span className={`score-chart__bar${b.count === 0 ? " is-empty" : ""}`} style={{ height: `${(b.count / tallest) * 100}%` }} />
+                <span className="score-chart__label">{b.score} of {total}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {items.length === 0 ? <p className="meta">No one has tried this quiz yet.</p> : (
         <ul className="attempts">
           {items.map((a) => {

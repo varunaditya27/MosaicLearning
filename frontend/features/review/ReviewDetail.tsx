@@ -27,8 +27,8 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
     try { await action(); detail.reload(); setChosen([]); } catch (e) { setError(asApiError(e)); } finally { setBusy(false); }
   }
 
-  if (detail.error) return <main className="container page"><Notice message={portalMessage(detail.error)}><Link className="btn btn--secondary" href="/teacher/reviews">Back to reviews</Link></Notice></main>;
-  if (!detail.data) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
+  if (detail.error) return <main id="main" className="container page"><Notice message={portalMessage(detail.error)}><Link className="btn btn--secondary" href="/teacher/reviews">Back to reviews</Link></Notice></main>;
+  if (!detail.data) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   const { review, version, published_class_ids: published } = detail.data;
   const material = toMaterial(version.material);
@@ -36,7 +36,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
   const names = (ids: string[]) => ids.map((id) => allClasses.find((c) => c.id === id)?.name ?? "A class").join(", ");
 
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <p className="meta"><Link href="/teacher/reviews">Reviews</Link> / {review.title}</p>

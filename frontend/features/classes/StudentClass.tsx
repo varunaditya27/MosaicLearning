@@ -31,11 +31,11 @@ export function StudentClass({ classId }: { classId: string }) {
     }
   }
 
-  if (materials.error) return <main className="container page"><Notice message={portalMessage(materials.error)}><Link className="btn btn--secondary" href="/student">Back</Link></Notice></main>;
-  if (!cls) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
+  if (materials.error) return <main id="main" className="container page"><Notice message={portalMessage(materials.error)}><Link className="btn btn--secondary" href="/student">Back</Link></Notice></main>;
+  if (!cls) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <p className="meta"><Link href="/student">My classes</Link> / {cls.name}</p>
@@ -62,10 +62,13 @@ export function StudentClass({ classId }: { classId: string }) {
       {materials.data && materials.data.items.length > 0 && (
         <ul className="lib-grid">
           {materials.data.items.map((m, i) => (
-            <li key={m.content_id} className={`lib-card kind-${FORMAT[m.format].kind}`} style={{ "--i": i } as React.CSSProperties}>
-              <div className="lib-facts"><span className="chip">{FORMAT[m.format].label}</span><span className="chip chip--plain">{shortDate(m.published_at)}</span></div>
+            <li key={m.content_id} className={`lib-card lib-card--tile kind-${FORMAT[m.format].kind}`} style={{ "--i": i } as React.CSSProperties}>
+              <p className="lib-tile__label">{FORMAT[m.format].label}</p>
               <h2>{m.title}</h2>
-              <div className="actions"><Link className="btn btn--kind btn--small" href={`/student/materials/${m.content_id}`}>{m.format === "quiz" ? "Take the quiz" : "Read"}</Link></div>
+              <div className="lib-tile__foot">
+                <Link className="btn btn--paper btn--small" href={`/student/materials/${m.content_id}`}>{m.format === "quiz" ? "Take the quiz" : "Read"}</Link>
+                <span className="meta">{shortDate(m.published_at)}</span>
+              </div>
             </li>
           ))}
         </ul>

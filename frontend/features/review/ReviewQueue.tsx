@@ -48,7 +48,7 @@ function ReviewList({ status }: { status: Status | "all" }) {
 export function ReviewQueue() {
   const [tab, setTab] = useState<Status | "all">("pending");
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <h1>Reviews</h1>

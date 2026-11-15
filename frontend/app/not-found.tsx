@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <>
       <Masthead />
-      <main className="container page">
+      <main id="main" className="container page">
         <section className="lib-empty kind-read">
           <h1>That page does not exist</h1>
           <p>The link may be old or mistyped.</p>

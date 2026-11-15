@@ -39,12 +39,12 @@ export function TeacherClass({ classId }: { classId: string }) {
   };
   const reloadAll = () => { classes.reload(); members.reload(); materials.reload(); };
 
-  if (classes.error) return <main className="container page"><Notice message={portalMessage(classes.error)} /></main>;
-  if (classes.data && !cls) return <main className="container page"><Notice message="That class could not be found." alert={false}><Link className="btn btn--secondary" href="/teacher">Back to classes</Link></Notice></main>;
-  if (!cls) return <main className="container page" aria-busy="true"><div className="skeleton" /></main>;
+  if (classes.error) return <main id="main" className="container page"><Notice message={portalMessage(classes.error)} /></main>;
+  if (classes.data && !cls) return <main id="main" className="container page"><Notice message="That class could not be found." alert={false}><Link className="btn btn--secondary" href="/teacher">Back to classes</Link></Notice></main>;
+  if (!cls) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   return (
-    <main className="container page">
+    <main id="main" className="container page">
       <div className="page-head">
         <div>
           <p className="meta"><Link href="/teacher">Classes</Link> / {cls.name}</p>

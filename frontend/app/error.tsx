@@ -7,7 +7,7 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
   return (
     <>
       <Masthead />
-      <main className="container page">
+      <main id="main" className="container page">
         <section className="lib-empty kind-practice" role="alert">
           <h1>Something went wrong</h1>
           <p>This page hit a problem. Nothing was lost. Try again, and if it keeps happening, reload the page.</p>
