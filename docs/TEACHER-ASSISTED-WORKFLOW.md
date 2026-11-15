@@ -97,6 +97,8 @@ Duration: 5-10 minutes
 
 ### Step 5: Approve & Publish
 
+> Built so far. Finished studio material is saved to the teacher's account as drafts. "Send to my review queue" moves the drafts into the review queue, and "Delete results" removes them. The teacher approves and shares a material, stops sharing it, or asks for changes, which makes a new version for review. Slide decks keep a PDF. Students take quizzes, and each try is saved with the answers the teacher can read. Lectures, transcripts and generation still run in the content engine, not through the backend.
+
 Option A: Approve
 1. The teacher presses Approve and publish and picks the class or classes.
 2. The materials are marked approved in the database.

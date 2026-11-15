@@ -16,33 +16,33 @@
 <text x="832" y="142" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">CHANGES</text>
 <rect x="593" y="150" width="86" height="20" rx="3" fill="#fbfbf5"/>
 <text x="636" y="164" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">REGENERATE</text>
-<rect x="40" y="40" width="160" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<rect x="40" y="44" width="160" height="80" rx="8" fill="#cc3d3d"/><rect x="40" y="40" width="160" height="80" rx="8" fill="#fd736d"/>
 <text x="120" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Upload the lecture</text>
-<text x="120" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">teacher, audio file</text>
-<rect x="244" y="40" width="160" height="80" rx="8" fill="#cfdcf7" stroke="#0d172f" stroke-width="1.5"/>
-<text x="324" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Transcribe</text>
-<text x="324" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">speech to text</text>
-<rect x="448" y="40" width="160" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="120" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">teacher, audio file</text>
+<rect x="244" y="44" width="160" height="80" rx="8" fill="#033ba6"/><rect x="244" y="40" width="160" height="80" rx="8" fill="#245fd4"/>
+<text x="324" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">Transcribe</text>
+<text x="324" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">speech to text</text>
+<rect x="448" y="44" width="160" height="80" rx="8" fill="#cc3d3d"/><rect x="448" y="40" width="160" height="80" rx="8" fill="#fd736d"/>
 <text x="528" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Check the transcript</text>
-<text x="528" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">teacher edits it</text>
-<rect x="652" y="40" width="160" height="80" rx="8" fill="#c9f5e0" stroke="#0d172f" stroke-width="1.5"/>
+<text x="528" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">teacher edits it</text>
+<rect x="652" y="44" width="160" height="80" rx="8" fill="#16a56e"/><rect x="652" y="40" width="160" height="80" rx="8" fill="#6ce6ab"/>
 <text x="732" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Generate materials</text>
-<text x="732" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">AI, with checks</text>
-<rect x="856" y="40" width="160" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="732" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">AI, with checks</text>
+<rect x="856" y="44" width="160" height="80" rx="8" fill="#cc3d3d"/><rect x="856" y="40" width="160" height="80" rx="8" fill="#fd736d"/>
 <text x="936" y="68" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Review the materials</text>
-<text x="936" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">teacher</text>
-<rect x="652" y="200" width="160" height="80" rx="8" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<text x="936" y="86" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">teacher</text>
+<rect x="652" y="204" width="160" height="80" rx="8" fill="#cc3d3d"/><rect x="652" y="200" width="160" height="80" rx="8" fill="#fd736d"/>
 <text x="732" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Send feedback</text>
-<text x="732" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">back to the AI</text>
-<rect x="856" y="200" width="160" height="80" rx="8" fill="#cfdcf7" stroke="#d9453f" stroke-width="3"/>
-<text x="936" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Publish to students</text>
-<text x="936" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">pinned to the class</text>
+<text x="732" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">back to the AI</text>
+<rect x="856" y="204" width="160" height="80" rx="8" fill="#033ba6"/><rect x="856" y="200" width="160" height="80" rx="8" fill="#245fd4" stroke="#d9453f" stroke-width="3"/>
+<text x="936" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">Publish to students</text>
+<text x="936" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">pinned to the class</text>
 <line x1="40" y1="324" x2="1040" y2="324" stroke="#c9cfdb"/>
-<rect x="40" y="334" width="16" height="16" rx="4" fill="#ffd7d4" stroke="#0d172f" stroke-width="1.5"/>
+<rect x="40" y="338" width="16" height="16" rx="4" fill="#cc3d3d"/><rect x="40" y="334" width="16" height="16" rx="4" fill="#fd736d"/>
 <text x="64" y="347" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Person or screen</text>
-<rect x="208" y="334" width="16" height="16" rx="4" fill="#cfdcf7" stroke="#0d172f" stroke-width="1.5"/>
+<rect x="208" y="338" width="16" height="16" rx="4" fill="#033ba6"/><rect x="208" y="334" width="16" height="16" rx="4" fill="#245fd4"/>
 <text x="232" y="347" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Service</text>
-<rect x="313" y="334" width="16" height="16" rx="4" fill="#c9f5e0" stroke="#0d172f" stroke-width="1.5"/>
+<rect x="313" y="338" width="16" height="16" rx="4" fill="#16a56e"/><rect x="313" y="334" width="16" height="16" rx="4" fill="#6ce6ab"/>
 <text x="337" y="347" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">External or AI</text>
 <rect x="467" y="334" width="16" height="16" rx="4" fill="none" stroke="#d9453f" stroke-width="3"/>
 <text x="491" y="347" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Where the teacher's approval ends</text>

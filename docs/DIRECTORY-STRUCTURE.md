@@ -6,6 +6,8 @@ Where every file goes: one layout, followed by everyone. Status: draft.
 
 </div>
 
+> Status. Most paths below exist. Paths under `ai-service/`, `data/graph/` and `data/chroma/`, `docs/ASR-BENCHMARK.md` and the transcription engines `audiox_south.py` and `indic_whisper.py` are planned and do not exist yet. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
+
 The layout is derived from `docs/TEAM-SPLIT.md` (ownership) and the decisions in `contracts/DECISIONS.md`. Each owner reviews their own unit's section before it is binding. Tool and library choices that are not decided yet are marked as owner decides. If a rule here is wrong, say so; do not work around it (see `AGENTS.md`).
 
 The planned `backend/` and `ai-service/` are not created yet. The current standalone flow consists of `content-engine/`, `transcription-service/` and the web app in `frontend/`; their layouts and current behavior are documented in their service READMEs and `docs/TRANSCRIPTION-SERVICE.md`.
@@ -214,8 +216,8 @@ using Next.js's own "store project files outside of `app`" strategy, so `app/` s
 | `frontend/features/{landing/, studio/, lectures/}` | the landing page (`Hero`, `Story`, `Tiles`, `samples.ts` and `languages.ts` of real engine output, `gsap.ts`); the studio (request form, results, job runner, quiz, slides); the recording library and audio input |
 | `frontend/features/{auth/, classes/, review/, materials/}` | session, the sign-in and sign-up page, the page guard; teacher and student class screens; review queue, decision and ask-for-changes; the student reader and the contract-to-reader adapter |
 | `frontend/features/studio/SendToReview.tsx` | the studio's "Send to my review queue" button for a signed-in teacher |
-| `frontend/components/ui/` | primitives with no product knowledge: `Button`, `Notice`, `Markdown` |
-| `frontend/components/{brand/, layout/}` | the mark and wordmark; `Masthead` |
+| `frontend/components/ui/` | primitives with no product knowledge: `Button`, `Notice`, `EmptyState`, `Markdown` |
+| `frontend/components/{brand/, layout/}` | the mark and wordmark, the `Glyph` icon set and the drawn `Art` scenes; `Masthead` |
 | `frontend/hooks/` | hooks shared by more than one feature: `useAsync` |
 | `frontend/lib/api/engine.ts` | hand-written client and types for the content engine (the dev studio) |
 | `frontend/lib/api/client.ts` | the one typed client for the backend: `backend`, `call`, `CSRF` |
