@@ -3,13 +3,14 @@ import uuid
 import pytest
 from sqlalchemy import create_engine, text
 
-from tests.conftest import make_client, register, wait_for_job
+from tests.conftest import SOURCE, make_client, register, wait_for_job
 from tests.test_submissions import BODY, teacher  # noqa: F401  (the fixture)
 
 
 @pytest.fixture
 def pending(teacher):
-    items = teacher.post("/api/v1/teacher/submissions", json=BODY).json()["items"]
+    teacher.post("/api/v1/teacher/submissions", json=BODY)
+    items = teacher.post(f"/api/v1/teacher/submissions/{BODY['job_id']}/send").json()["items"]
     return teacher, next(i for i in items if i["format"] == "notes")
 
 
@@ -27,7 +28,7 @@ def test_asking_for_changes_makes_a_new_version_and_a_new_pending_review(pending
 
     sent = engine.revision_requests[0]
     assert sent["formats"] == ["notes"] and sent["revision"]["feedback"] == "Add a section on water."
-    assert sent["revision"]["previous_body"]["title"] == review["title"] and sent["transcript_text"] == BODY["source"]["transcript_text"]
+    assert sent["revision"]["previous_body"]["title"] == review["title"] and sent["transcript_text"] == SOURCE["transcript_text"]
 
     result = teacher.get(f"/api/v1/jobs/{job['id']}/result").json()
     assert result["kind"] == "content" and result["items"][0]["content_id"] == review["content_id"]

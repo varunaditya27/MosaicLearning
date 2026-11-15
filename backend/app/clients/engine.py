@@ -16,7 +16,7 @@ class EngineClient:
     def close(self) -> None:
         self.http.close()
 
-    def _call(self, method: str, path: str, **kwargs: Any) -> dict:
+    def _send(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
         try:
             response = self.http.request(method, path, **kwargs)
         except httpx.HTTPError:
@@ -27,7 +27,13 @@ class EngineClient:
             raise ProblemError(503, "upstream_unavailable", "The generation service failed.", retryable=True)
         if response.status_code >= 400:
             raise ProblemError(500, "internal_error", "The generation service rejected the request.")
-        return response.json()
+        return response
+
+    def _call(self, method: str, path: str, **kwargs: Any) -> dict:
+        return self._send(method, path, **kwargs).json()
+
+    def get_file(self, path: str) -> bytes:
+        return self._send("GET", path).content
 
     def get_job(self, job_id: str) -> dict:
         return self._call("GET", f"/api/v1/jobs/{job_id}")

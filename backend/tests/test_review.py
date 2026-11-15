@@ -6,8 +6,8 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.seed import JOIN_CODE, PASSWORD, STUDENT_EMAIL, TEACHER_EMAIL, seed
-from tests.conftest import make_client
+from app.seed import JOIN_CODE, PASSWORD, SLIDES, STUDENT_EMAIL, TEACHER_EMAIL, material, seed
+from tests.conftest import make_client, register
 
 SCHEMA = json.loads((Path(__file__).parents[2] / "contracts/schemas/generated-content.json").read_text())
 
@@ -72,3 +72,45 @@ def test_unpublish_removes_student_access_and_other_teachers_cannot_see_reviews(
     other.post("/api/v1/auth/register", json={"email": "other@example.com", "password": "mosaic123", "display_name": "O", "role": "teacher"})
     assert other.get(f"/api/v1/teacher/reviews/{quiz['id']}").status_code == 404
     assert other.post(f"/api/v1/teacher/reviews/{quiz['id']}/approve", json={"class_ids": [cls["id"]]}).status_code == 404
+
+
+PDF_LINK = "/api/v1/jobs/ab12cd34/files/slides.pdf"
+
+
+def submit_slides(teacher, engine, pdf: bytes | None):
+    if pdf is not None:
+        engine.files[PDF_LINK] = pdf
+    engine.add_job("ab12cd34", [material("slides", {**SLIDES, "pdf_url": PDF_LINK})])
+    teacher.post("/api/v1/teacher/submissions", json={"job_id": "ab12cd34"})
+    return teacher.post("/api/v1/teacher/submissions/ab12cd34/send").json()["items"][0]
+
+
+def test_a_decks_pdf_is_kept_and_only_those_who_may_see_the_deck_get_it(demo, engine):
+    teacher, student = demo
+    item = submit_slides(teacher, engine, b"%PDF-1.7 an invented deck")
+    url = f"/api/v1/content/{item['content_id']}/pdf"
+    body = teacher.get(f"/api/v1/teacher/reviews/{item['id']}").json()["version"]["material"]["body"]
+    assert body["pdf_url"] == url
+    jsonschema.validate(teacher.get(f"/api/v1/teacher/reviews/{item['id']}").json()["version"]["material"],
+                        {"$ref": "#/$defs/material", "$defs": SCHEMA["$defs"]})
+
+    own = teacher.get(url)
+    assert own.status_code == 200 and own.content == b"%PDF-1.7 an invented deck" and own.headers["content-type"] == "application/pdf"
+    assert student.get(url).status_code == 404  # not published yet
+
+    cls = teacher.get("/api/v1/classes").json()["items"][0]
+    assert teacher.post(f"/api/v1/teacher/reviews/{item['id']}/approve", json={"class_ids": [cls["id"]]}).status_code == 200
+    assert student.get(url).content == b"%PDF-1.7 an invented deck"
+
+    outsider = make_client(teacher)
+    register(outsider, "student", "outsider@example.com")
+    assert outsider.get(url).status_code == 404
+
+
+@pytest.mark.parametrize("pdf", [None, b"this is not a pdf"])
+def test_a_missing_or_bad_pdf_is_dropped_without_failing_the_submission(demo, engine, pdf):
+    teacher, _ = demo
+    item = submit_slides(teacher, engine, pdf)
+    body = teacher.get(f"/api/v1/teacher/reviews/{item['id']}").json()["version"]["material"]["body"]
+    assert "pdf_url" not in body
+    assert teacher.get(f"/api/v1/content/{item['content_id']}/pdf").status_code == 404

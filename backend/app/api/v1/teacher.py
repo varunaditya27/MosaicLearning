@@ -19,7 +19,7 @@ from app.schemas.submissions import JobOut, RejectRequest, SubmitMaterialsReques
 from app.services.content import review_out, version_out
 from app.services.pagination import paginate
 from app.services.revisions import job_out, request_changes
-from app.services.submissions import submit
+from app.services.submissions import discard, send, submit
 
 router = APIRouter(prefix="/teacher", tags=["teacher"])
 EXCLUDE = {"response_model_exclude_unset": True}
@@ -53,8 +53,7 @@ def _detail(db: Session, review: Review) -> ReviewDetailOut:
 def list_reviews(status: ReviewStatus | None = None, cursor: str | None = None, limit: int = Query(20, ge=1, le=100),
                  teacher: User = Depends(teacher_only), db: Session = Depends(get_db)) -> dict:
     stmt = select(Review).where(Review.teacher_id == teacher.id)
-    if status:
-        stmt = stmt.where(Review.status == status)
+    stmt = stmt.where(Review.status == status) if status else stmt.where(Review.status != "draft")
     rows, next_cursor = paginate(db, stmt, Review.id, cursor, limit)
     contents = {c.id: c for c in db.scalars(select(Content).where(Content.id.in_([r.content_id for r in rows])))}
     return {"items": [review_out(r, contents[r.content_id]) for r in rows], "next_cursor": next_cursor}
@@ -106,6 +105,21 @@ def reject_review(review_id: str, body: RejectRequest, request: Request, idempot
 
 
 @router.post("/submissions", response_model=ReviewList, status_code=201, **EXCLUDE)
-def submit_materials(body: SubmitMaterialsRequest, teacher: User = Depends(teacher_only), db: Session = Depends(get_db),
-                     engine: EngineClient = Depends(get_engine)) -> ReviewList:
-    return ReviewList(items=submit(db, teacher, body, engine))
+def submit_materials(body: SubmitMaterialsRequest, request: Request, response: HttpResponse, teacher: User = Depends(teacher_only),
+                     db: Session = Depends(get_db), engine: EngineClient = Depends(get_engine)) -> ReviewList:
+    items, created = submit(db, teacher, body, engine, request.app.state.settings)
+    if not created:
+        response.status_code = 200
+    return ReviewList(items=items)
+
+
+@router.post("/submissions/{job_id}/send", response_model=ReviewList, **EXCLUDE)
+def send_submission(job_id: str, teacher: User = Depends(teacher_only), db: Session = Depends(get_db)) -> ReviewList:
+    return ReviewList(items=send(db, teacher, job_id))
+
+
+@router.delete("/submissions/{job_id}", status_code=204)
+def discard_submission(job_id: str, request: Request, teacher: User = Depends(teacher_only),
+                       db: Session = Depends(get_db)) -> HttpResponse:
+    discard(db, teacher, job_id, request.app.state.settings)
+    return HttpResponse(status_code=204)

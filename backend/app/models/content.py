@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -11,6 +11,9 @@ from app.models.base import Base, created_at, now
 
 class Content(Base):
     __tablename__ = "contents"
+    # One job is sent for review once: each of its formats becomes at most one content item per teacher.
+    __table_args__ = (Index("uq_contents_owner_job_format", "owner_id", text("(source ->> 'job_id')"), "format", unique=True,
+                            postgresql_where=text("source ->> 'job_id' IS NOT NULL")),)
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -45,7 +48,7 @@ class Review(Base):
     teacher_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     content_id: Mapped[str] = mapped_column(ForeignKey("contents.id", ondelete="CASCADE"), index=True)
     version_id: Mapped[str] = mapped_column(ForeignKey("content_versions.id", ondelete="CASCADE"))
-    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | approved | changes_requested
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # draft | pending | approved | changes_requested
     ai_review_passed: Mapped[bool] = mapped_column(Boolean)
     feedback: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = created_at()

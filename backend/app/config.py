@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     job_poll_seconds: float = 2.0
     job_timeout_seconds: float = 900.0
 
+    # Where slide PDFs are kept for students. In compose this is the backend's own volume (the engine's files are temporary).
+    materials_dir: Path = ROOT / "storage" / "materials"
+
     session_minutes: int = 60
     refresh_days: int = 7
     # The contract asks for Secure cookies. Browsers accept them on localhost over plain http.

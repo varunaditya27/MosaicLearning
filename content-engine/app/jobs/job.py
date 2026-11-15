@@ -33,7 +33,8 @@ class Job:
     def view(self) -> dict:
         out = {"job_id": self.id, "status": self.status, "stage": self.stage,
                "created_at": self.created_at.isoformat(), "updated_at": self.updated_at.isoformat(),
-               "formats": list(self.request.formats)}
+               "formats": list(self.request.formats),
+               "request": self.request.model_dump(include={"transcript_text", "grade", "subject", "output_language"})}
         if self.result is not None:
             out["result"] = self.result
         if self.error is not None:

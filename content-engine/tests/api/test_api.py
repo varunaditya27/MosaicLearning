@@ -111,6 +111,12 @@ def test_each_export_folder_is_numbered_per_class_and_subject(client, tmp_path):
     assert names == ["class-6-maths-1", "class-6-science-1", "class-6-science-2", "class-6-science-3", "class-7-science-1"]
 
 
+def test_a_job_shows_the_source_it_was_made_from_but_not_a_revision(client):
+    r = client.post("/api/v1/jobs", json=BODY)
+    view = wait(client, r.json()["job_id"])
+    assert view["request"] == {k: BODY[k] for k in ("transcript_text", "grade", "subject", "output_language")}
+
+
 def test_happy_path_keeps_requested_order(client):
     r = client.post("/api/v1/jobs", json={**BODY, "formats": ["quiz", "slides", "notes", "explanation"]})
     assert r.status_code == 202 and r.headers["location"].endswith(r.json()["job_id"])

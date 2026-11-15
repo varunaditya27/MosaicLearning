@@ -14,7 +14,7 @@ from app.errors import ProblemError, problem
 from app.ids import new_id
 from app.models import Content, ContentVersion, Job, Review
 from app.schemas.submissions import JobOut
-from app.services.materials import clean
+from app.services.materials import keep_pdf
 
 log = logging.getLogger(__name__)
 
@@ -76,10 +76,12 @@ def _run(sessions: sessionmaker, engine: EngineClient, settings: Settings, job_i
                 error = view.get("error") or problem(500, "internal_error", "Regenerating did not finish.")
                 return _fail(db, job, review, error)
 
-            material = clean(view["result"]["materials"][0])
+            material = view["result"]["materials"][0]
             number = content.latest_version_number + 1
-            version = ContentVersion(id=new_id("ver"), content_id=content.id, version_number=number, source="revised",
-                                     revision_feedback=review.feedback, material=material)
+            version_id = new_id("ver")
+            version = ContentVersion(id=version_id, content_id=content.id, version_number=number, source="revised",
+                                     revision_feedback=review.feedback,
+                                     material=keep_pdf(material, content.id, version_id, engine, settings))
             content.latest_version_number = number
             db.add(version)
             db.flush()
