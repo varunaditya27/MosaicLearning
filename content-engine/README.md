@@ -49,7 +49,7 @@ The slides are a self-study deck, separate from the video: one idea per slide wi
 
 ## Choosing the LLM
 
-Set `LLM_PROVIDER` in `.env` to `gemini`, `groq` or `mock`. There is no default and no silent fallback: the service will not start if the provider or its key is missing. `mock` returns fixed offline content for development.
+Set `LLM_PROVIDER` in `.env` to `gemini`, `groq` or `mock`. `LLM_MAX_RETRIES` (default 5, allowed 0 to 10) sets how often one model call is repeated when the provider is busy or its answer breaks the schema; the waits are 2, 4, 8, 16 and 20 seconds, and every provider uses this one setting. There is no default and no silent fallback: the service will not start if the provider or its key is missing. `mock` returns fixed offline content for development.
 
 Both providers are asked for schema-constrained JSON, and every reply is validated again with pydantic. Invalid replies are retried with the error fed back; rate limits and 5xx errors are retried with backoff (`Retry-After` is honoured). Wrong keys and model names fail at once with a message that names the setting to fix.
 

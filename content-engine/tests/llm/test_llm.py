@@ -142,3 +142,25 @@ def test_env_selects_provider_and_validates(tmp_path):
     g = build_llm(Settings(_env_file=None, llm_provider=" GEMINI ", gemini_api_key="k", gemini_model="m"))
     q = build_llm(Settings(_env_file=None, llm_provider="groq", groq_api_key="k"))
     assert isinstance(g, GeminiClient) and isinstance(q, GroqClient) and q.model == "openai/gpt-oss-120b"
+
+
+def test_llm_max_retries_from_the_env_file_reaches_the_client(monkeypatch):
+    from app.config import Settings
+    from app.llm import build_llm
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
+    monkeypatch.delenv("LLM_MAX_RETRIES", raising=False)
+    assert Settings(_env_file=None).llm_max_retries == 5 and build_llm(Settings(_env_file=None)).max_retries == 5
+    monkeypatch.setenv("LLM_MAX_RETRIES", "7")
+    assert build_llm(Settings(_env_file=None)).max_retries == 7
+
+
+@pytest.mark.parametrize("value", ["-1", "11", "many"])
+def test_llm_max_retries_outside_zero_to_ten_is_refused(monkeypatch, value):
+    from app.config import Settings
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("LLM_MAX_RETRIES", value)
+    with pytest.raises(Exception, match="llm_max_retries|LLM_MAX_RETRIES"):
+        Settings(_env_file=None)
+

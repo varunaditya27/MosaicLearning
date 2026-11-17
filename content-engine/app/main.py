@@ -31,6 +31,7 @@ def create_app(transcription_transport: httpx.AsyncBaseTransport | None = None) 
     async def lifespan(app: FastAPI):
         narrator = Narrator(settings.kokoro_model_path, settings.kokoro_voices_path, settings.kokoro_voice,
                             settings.kokoro_speed)
+        logging.getLogger(__name__).info("LLM: %s, up to %d retries per call (LLM_MAX_RETRIES)", settings.llm_provider, settings.llm_max_retries)
         app.state.manager = JobManager(settings, build_llm(settings), narrator)
         await app.state.manager.start()
         async with httpx.AsyncClient(base_url=settings.transcription_service_url, timeout=60,

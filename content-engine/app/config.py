@@ -23,7 +23,8 @@ class Settings(BaseSettings):
     groq_strict_schema: bool = True
 
     llm_timeout_seconds: float = 90
-    llm_max_retries: int = 3
+    # How often one model call is repeated when the provider is busy or its answer breaks the schema. Set LLM_MAX_RETRIES in .env.
+    llm_max_retries: int = Field(5, ge=0, le=10)
     llm_max_output_tokens: int = 8192
 
     max_transcript_chars: int = 100_000
