@@ -29,7 +29,16 @@ export type QuizQuestion =
   | { type: "true_false"; prompt: string; answer: boolean; explanation: string }
   | { type: "short_answer"; prompt: string; answer: string; explanation: string };
 export interface QuizBody { questions: QuizQuestion[] }
-export interface Slide { title: string; bullets: string[]; explanation: string; example: string; question: string; answer: string }
+export type SlideLayout = "claim" | "flow" | "compare" | "formula" | "example" | "diagram" | "check";
+/** What a layout draws. Which keys are used depends on the slide's layout; see the slides body in the contract. */
+export interface SlideVisual {
+  line?: string; icon?: string; steps?: string[]; takeaway?: string;
+  left_title?: string; left_items?: string[]; right_title?: string; right_items?: string[];
+  formula?: string; legend?: { symbol: string; meaning: string }[];
+  given?: string[]; result?: string; center?: string; parts?: string[];
+}
+/** The text fields are always filled; `layout` and `visual` are absent on older decks, which are drawn from the text fields. */
+export interface Slide { title: string; bullets: string[]; explanation: string; example: string; question: string; answer: string; layout?: SlideLayout; visual?: SlideVisual }
 export interface SlidesBody { deck_title: string; slides: Slide[]; pdf_url?: string }
 export interface VideoBody {
   title: string;

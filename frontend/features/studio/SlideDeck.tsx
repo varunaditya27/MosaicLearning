@@ -1,8 +1,10 @@
 "use client";
 
+import { Glyph } from "@/components/brand/Glyph";
 import { useEffect, useRef, useState } from "react";
 import type { Slide } from "@/lib/api/engine";
 import { Button } from "@/components/ui/Button";
+import { SlideView } from "./SlideLayouts";
 
 export function SlideDeck({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
@@ -68,12 +70,16 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
     <div className="deck kind-present" role="region" aria-label="Slides" tabIndex={0} onKeyDown={key} ref={deck}>
       <div className="deck-card" aria-live="polite" ref={card}>
         <div className="deck-inner">
-          <h3 className="slide-title">{slide.title}</h3>
-          <div className="slide-grid">
-            {columns.filter((c) => (Array.isArray(c) ? c.length > 0 : true)).map((c, i) => (
-              <div key={i} className="slide-col">{c}</div>
-            ))}
-          </div>
+          {slide.layout ? <SlideView slide={slide} index={index} total={slides.length} /> : (
+            <>
+              <h3 className="slide-title">{slide.title}</h3>
+              <div className="slide-grid">
+                {columns.filter((c) => (Array.isArray(c) ? c.length > 0 : true)).map((c, i) => (
+                  <div key={i} className="slide-col">{c}</div>
+                ))}
+              </div>
+            </>
+          )}
           <span className="slide-count num">{index + 1} / {slides.length}</span>
         </div>
       </div>

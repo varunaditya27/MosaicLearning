@@ -1,58 +1,172 @@
-"""Self-study slide decks."""
+"""Self-study slide decks: a visual walkthrough plus practice.
+
+The notes say what to remember and the explanation says why and how, so the slides do neither. Each slide shows the structure
+of one idea (a flow, a comparison, a formula, a diagram), a worked example with real numbers, or a question to try. Titles are
+claims a student could say back, not topic names.
+
+Every stored slide still carries the original text fields (bullets, explanation, example, question, answer), derived from its
+layout, so a viewer that knows nothing about layouts shows something sensible. `layout` and `visual` are the additions.
+"""
 from __future__ import annotations
+
+from typing import Annotated, Literal, Union
 
 from pydantic import Field, model_validator
 
+from app.generate.models.common import ICON_NAMES
 from app.llm.base import Draft
 
-
-class Slide(Draft):
-    title: str = Field(description="At most 50 characters")
-    key_points: list[str] = Field(description="0 to 4 short statements, each at most 90 characters")
-    explanation: str = Field(description="The idea in plain words, at most 260 characters, or an empty string")
-    example: str = Field(description="A worked example with real numbers or steps, at most 320 characters, or an empty string")
-    question: str = Field(description="A check-yourself question, at most 200 characters, or an empty string")
-    answer: str = Field(description="The answer to the question, at most 200 characters, or an empty string")
+LAYOUTS = ("claim", "flow", "compare", "formula", "example", "diagram", "check")
+Short = Annotated[str, Field(min_length=1, max_length=44)]
 
 
-SLIDE_LIMITS = {"title": 50, "explanation": 260, "example": 320, "question": 200, "answer": 200}
+class _Slide(Draft):
+    title: str = Field(min_length=1, max_length=50, description="A claim a student could say back, at most 50 characters")
+
+
+class Claim(_Slide):
+    kind: Literal["claim"]
+    line: str = Field(min_length=1, max_length=120, description="One supporting sentence")
+    icon: str = Field(description="An icon that stands for the idea, or none. One of: " + ", ".join(ICON_NAMES))
+
+
+class Flow(_Slide):
+    kind: Literal["flow"]
+    steps: list[Annotated[str, Field(min_length=1, max_length=38)]] = Field(description="2 to 5 short steps in order")
+    takeaway: str = Field(min_length=1, max_length=90)
+
+
+class Compare(_Slide):
+    kind: Literal["compare"]
+    left_title: str = Field(min_length=1, max_length=24)
+    left_items: list[Short] = Field(description="2 to 4 short items")
+    right_title: str = Field(min_length=1, max_length=24)
+    right_items: list[Short] = Field(description="2 to 4 short items")
+    takeaway: str = Field(min_length=1, max_length=90)
+
+
+class Symbol(Draft):
+    symbol: str = Field(min_length=1, max_length=6)
+    meaning: str = Field(min_length=1, max_length=40)
+
+
+class Formula(_Slide):
+    kind: Literal["formula"]
+    formula: str = Field(min_length=1, max_length=40, description="Plain text, such as F = m x a")
+    legend: list[Symbol] = Field(description="2 to 4 symbols and what each means, with units")
+    takeaway: str = Field(min_length=1, max_length=90)
+
+
+class Example(_Slide):
+    kind: Literal["example"]
+    given: list[Short] = Field(description="1 to 4 facts or numbers the problem starts with")
+    steps: list[Annotated[str, Field(min_length=1, max_length=70)]] = Field(description="2 to 4 steps of working")
+    result: str = Field(min_length=1, max_length=80, description="The answer with its unit")
+
+
+class Diagram(_Slide):
+    kind: Literal["diagram"]
+    center: str = Field(min_length=1, max_length=24, description="The subject in the middle")
+    parts: list[Annotated[str, Field(min_length=1, max_length=30)]] = Field(description="3 to 6 labelled parts around it")
+    takeaway: str = Field(min_length=1, max_length=90)
+
+
+class Check(_Slide):
+    kind: Literal["check"]
+    question: str = Field(min_length=1, max_length=160)
+    answer: str = Field(min_length=1, max_length=160)
+
+
+Slide = Annotated[Union[Claim, Flow, Compare, Formula, Example, Diagram, Check], Field(discriminator="kind")]
+
+
+def _cut(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
+def _legacy(s) -> dict:
+    """The original text fields, derived from a layout, within the contract's limits."""
+    bullets, explanation, example, question, answer = [], "", "", "", ""
+    if s.kind == "claim":
+        explanation = s.line
+    elif s.kind == "flow":
+        bullets, explanation = s.steps[:4], s.takeaway
+    elif s.kind == "compare":
+        bullets = [_cut(f"{s.left_title}: {', '.join(s.left_items)}", 90), _cut(f"{s.right_title}: {', '.join(s.right_items)}", 90)]
+        explanation = s.takeaway
+    elif s.kind == "formula":
+        bullets = [s.formula]
+        explanation = _cut("; ".join(f"{x.symbol} is {x.meaning}" for x in s.legend), 260)
+    elif s.kind == "example":
+        bullets = s.given[:4]
+        example = _cut(" ".join(f"{i}. {t}" for i, t in enumerate(s.steps, 1)) + f" So {s.result}", 320)
+    elif s.kind == "diagram":
+        bullets = s.parts[:4]
+        explanation = _cut(f"{s.center}: {s.takeaway}", 260)
+    else:
+        question, answer = s.question, s.answer
+    return {"title": s.title, "bullets": bullets, "explanation": explanation, "example": example, "question": question, "answer": answer}
+
+
+def _visual(s) -> dict:
+    """What a layout draws, under the keys the contract names."""
+    if s.kind == "claim":
+        return {"line": s.line, "icon": s.icon}
+    if s.kind == "flow":
+        return {"steps": s.steps, "takeaway": s.takeaway}
+    if s.kind == "compare":
+        return {"left_title": s.left_title, "left_items": s.left_items, "right_title": s.right_title,
+                "right_items": s.right_items, "takeaway": s.takeaway}
+    if s.kind == "formula":
+        return {"formula": s.formula, "legend": [x.model_dump() for x in s.legend], "takeaway": s.takeaway}
+    if s.kind == "example":
+        return {"given": s.given, "steps": s.steps, "result": s.result}
+    if s.kind == "diagram":
+        return {"center": s.center, "parts": s.parts, "takeaway": s.takeaway}
+    return {}
+
+
+_COUNTS = {"flow": ("steps", 2, 5), "compare": ("left_items", 2, 4), "formula": ("legend", 2, 4), "example": ("steps", 2, 4),
+           "diagram": ("parts", 3, 6)}
 
 
 class SlidesDraft(Draft):
-    """A self-study deck: a student can learn from it without a teacher, and no slide is crowded."""
+    """A visual walkthrough: a student can learn the structure of the lesson from it without a teacher."""
 
-    deck_title: str = Field(description="At most 70 characters")
-    slides: list[Slide] = Field(description="8 to 28 slides, as many as the lecture needs")
+    deck_title: str = Field(min_length=1, max_length=70)
+    slides: list[Slide] = Field(description="9 to 14 slides")
 
     @model_validator(mode="after")
     def _check(self) -> "SlidesDraft":
-        if not self.deck_title.strip() or len(self.deck_title) > 70:
-            raise ValueError("deck_title must be 1-70 characters")
-        if not 8 <= len(self.slides) <= 28:
-            raise ValueError("need 8 to 28 slides, as many as the lecture needs")
-        for i, s in enumerate(self.slides):
-            where = f"slide {i + 1}"
-            for field, limit in SLIDE_LIMITS.items():
-                if len(getattr(s, field)) > limit:
-                    raise ValueError(f"{where}: {field} is over {limit} characters")
-            if not s.title.strip():
-                raise ValueError(f"{where}: title must not be empty")
-            if len(s.key_points) > 4 or any(not p.strip() or len(p) > 90 for p in s.key_points):
-                raise ValueError(f"{where}: key points must number at most 4 and be at most 90 characters each")
-            if bool(s.question.strip()) != bool(s.answer.strip()):
-                raise ValueError(f"{where}: question and answer must both be filled or both empty")
-            if not (s.key_points or s.explanation.strip() or s.example.strip() or s.question.strip()):
-                raise ValueError(f"{where}: the slide has no content")
-        if sum(1 for s in self.slides if s.question.strip()) < 2:
-            raise ValueError("at least 2 slides need a check-yourself question")
-        from app.render.slides import split_crowded  # the real layout decides what is too crowded
+        if not 9 <= len(self.slides) <= 14:
+            raise ValueError("need 9 to 14 slides")
+        if self.slides[0].kind != "claim" or self.slides[-1].kind != "claim":
+            raise ValueError("the first slide must be a claim that poses the question and the last a claim that says what the student can now do")
+        if sum(1 for s in self.slides if s.kind == "check") < 2:
+            raise ValueError("at least 2 slides must be check slides, each after the ideas it tests")
+        if len({s.kind for s in self.slides}) < 4:
+            raise ValueError("use at least 4 different layouts so the deck is not one slide repeated")
+        for i, (a, b, c) in enumerate(zip(self.slides, self.slides[1:], self.slides[2:]), 1):
+            if a.kind == b.kind == c.kind:
+                raise ValueError(f"slides {i} to {i + 2} all use the {a.kind} layout; vary them")
+        for i, s in enumerate(self.slides, 1):
+            if s.kind in _COUNTS:
+                field, low, high = _COUNTS[s.kind]
+                if not low <= len(getattr(s, field)) <= high:
+                    raise ValueError(f"slide {i} ({s.kind}): {field} must have {low} to {high} items")
+            if s.kind == "compare" and not 2 <= len(s.right_items) <= 4:
+                raise ValueError(f"slide {i} (compare): right_items must have 2 to 4 items")
+            if s.kind == "example" and not 1 <= len(s.given) <= 4:
+                raise ValueError(f"slide {i} (example): given must have 1 to 4 items")
+            if s.kind == "claim" and s.icon != "none" and s.icon not in ICON_NAMES:
+                s.icon = "none"  # an unknown icon is dropped, never shown as a wrong picture
+        from app.render.slides import crowded_slides  # the real layout decides what is too crowded
 
-        self.slides = [Slide(title=s["title"], key_points=s["bullets"], explanation=s["explanation"], example=s["example"],
-                             question=s["question"], answer=s["answer"]) for s in split_crowded(self.body()["slides"])]
+        crowded = crowded_slides(self.body()["slides"])
+        if crowded:
+            raise ValueError(f"slide {crowded[0]} does not fit its page; shorten its text")
         return self
 
     def body(self) -> dict:
         return {"deck_title": self.deck_title,
-                "slides": [{"title": s.title, "bullets": s.key_points, "explanation": s.explanation,
-                            "example": s.example, "question": s.question, "answer": s.answer}
-                           for s in self.slides]}
+                "slides": [{**_legacy(s), "layout": s.kind, "visual": _visual(s)} for s in self.slides]}

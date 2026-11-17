@@ -153,11 +153,6 @@ REVIEW_SYSTEM = (
 )
 
 
-def review_prompt(fmt: str, transcript: str, grade: int, subject: str, language: str, material_json: str) -> str:
-    return (
-        f"Review this {fmt} for grade {grade} {subject}, written in {LANGUAGES[language]}. {_PURPOSE.get(fmt, '')}\n\n"
-        f"<transcript>\n{transcript}\n</transcript>\n\n<material>\n{material_json}\n</material>"
-    )
 _PURPOSE = {
     "slides": "These are SLIDES: a visual walkthrough of the lesson's structure plus practice. Mark clarity and completeness down if "
               "slide titles are topic names instead of claims, if slides define terms or read like paragraphs, or if the deck repeats "
@@ -173,3 +168,8 @@ _PURPOSE = {
 }
 
 
+def review_prompt(fmt: str, transcript: str, grade: int, subject: str, language: str, material_json: str) -> str:
+    return (
+        f"Review this {fmt} for grade {grade} {subject}, written in {LANGUAGES[language]}. {_PURPOSE.get(fmt, '')}\n\n"
+        f"<transcript>\n{transcript}\n</transcript>\n\n<material>\n{material_json}\n</material>"
+    )
