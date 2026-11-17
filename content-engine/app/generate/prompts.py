@@ -40,21 +40,26 @@ _FORMATS = {
              "(3) A last section 'Remember' with the 3 to 5 facts most likely to be asked in a test.",
     "quiz": "Write {count} quiz questions that test understanding of the lecture. Mix mcq, true_false and "
             "short_answer. Each needs a short explanation of the correct answer.",
-    "slides": "Write a self-study slide deck that a student can learn from without a teacher. Plan the deck "
-              "before you write it: list the ideas in the order the lecture teaches them, then give each idea as "
-              "many slides as it needs, usually 10 to 24 slides in all and never padded. Comfortable reading matters more "
-              "than a short deck, so never crowd a slide: "
-              "a slide holds ONE idea and about 60 words of body text at most. A slide may hold key_points (0 to 4 "
-              "short statements), an explanation in plain words, a worked example, and a check-yourself question "
-              "with its answer. When an idea needs more room, continue it on the next slide (for example 'Newton's "
-              "second law' and then 'Newton's second law: worked example'). Give a worked example with more than two "
-              "steps its own slide. Put check-yourself questions on their own slide or beside a short idea, on at "
-              "least a third of the deck. Slide 1 says what the student will learn and the last slide summarises "
-              "the lesson. Define every technical term the first time it appears. Plain text only, no Markdown. "
-              "Limits: title 50 characters, each key point 90, explanation 260, example 320, question 200, answer "
-              "200. Use an empty string for any part a slide does not have, and fill question and answer together "
-              "or not at all.",
-    "plan": "Plan an explainer video of 6 to 14 scenes, 2 to 4 minutes in all (350 to 600 spoken words), that teaches "
+    "slides": "Write a VISUAL WALKTHROUGH deck that shows the structure of the lecture, so a student sees how the ideas fit "
+              "together and then practises them. The notes already define the terms and the explanation already says why things "
+              "happen, so do not define terms and do not write paragraphs: show structure, worked numbers and questions. "
+              "Every slide has a kind, and its title is a CLAIM a student could say back ('Heavier things resist change more'), "
+              "never a topic name ('Inertia'), at most 50 characters. Kinds: "
+              "claim (a title, one supporting sentence and an icon that stands for the idea, or none); "
+              "flow (2 to 5 short steps of a process or sequence, in order, and a one-sentence takeaway); "
+              "compare (two things side by side, each with a short title and 2 to 4 short items, and a takeaway); "
+              "formula (a rule written in plain text such as F = m x a, 2 to 4 symbols with their meaning and unit, and a takeaway); "
+              "example (a worked example: 1 to 4 things given, 2 to 4 steps of working, and the result with its unit, using the real "
+              "numbers from the lecture); "
+              "diagram (a subject with 3 to 6 labelled parts around it, and a takeaway); "
+              "check (a question and its answer). "
+              "Plan the deck first, then write 9 to 14 slides in this order: the first slide is a claim that poses the question the "
+              "lesson answers; then, for each idea in the order the lecture teaches it, the kind that shows its structure best "
+              "(a process is a flow, two things set against each other is a compare, a rule is a formula, a thing made of parts is a "
+              "diagram, a calculation is an example); a check slide after the ideas it tests, at least 2 in all; the last slide is a "
+              "claim saying what the student can now do. Use at least 4 different kinds and never the same kind on three slides in a "
+              "row. Use only facts from the lecture or standard school knowledge. Keep every text short: a slide is looked at, not read.",
+    "plan": "Plan an explainer video of 8 to 14 scenes, 2 to 4 minutes in all (350 to 600 spoken words), that teaches "
             "the lecture's ideas by SHOWING them. The student watches and listens: the narrator explains in plain "
             "spoken sentences and the screen draws the idea. Never put the narrator's sentences on screen; on-screen "
             "text is only labels, numbers and key terms. Give every scene ONE idea and the picture that shows it best; when the lecture is chemistry, biology, "
@@ -95,8 +100,14 @@ _FORMATS = {
             "An icon must stand for the thing itself (a drop for water, a leaf for a leaf); when none does, use none rather "
             "than a decorative icon. Allowed icon names: " + ", ".join(ICON_NAMES) + ". Open with a scene "
             "that poses the question or shows the big idea, develop one idea per scene, and end with a short recap. "
+            "Choose each picture because that scene's narration needs it, never to fill space: it must show what the narrator says in that "
+            "scene. Use a graph, chart, steps, fractions, numberline, probability or solid only when the lecture itself contains those "
+            "numbers, formulas or shapes, and never draw a graph or an equation that is not in the lecture. Do not use the same kind of "
+            "picture in two scenes in a row. For a science lecture prefer pictures with structure and motion (cycle, diagram, flow, cell, "
+            "reaction, particles, forces, rays, circuit, wave). "
             "Use real numbers and facts from the lecture in charts, steps and shapes. Limits: heading 50 characters; "
-            "narration 60 to 450 characters per scene. Write LaTeX using only these commands: " + ", ".join(
+            "narration 45 to 70 words per scene (never over 440 characters), so that the whole narration is 350 to 600 words. Keep to that "
+            "even when the lecture is short: spend the extra words on why and how, never on repeating yourself. Write LaTeX using only these commands: " + ", ".join(
                 "\\" + c for c in sorted(LATEX_COMMANDS)) + ".",
 }
 

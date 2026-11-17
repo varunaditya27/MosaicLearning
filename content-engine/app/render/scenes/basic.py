@@ -3,31 +3,44 @@
 import math
 
 from manim import (Arrow, Create, CurvedArrow, DOWN, Dot, FadeIn, LEFT, Line, MathTex, RIGHT, RoundedRectangle,
-                   SurroundingRectangle, Text, UL, UP, VGroup, Write)
+                   SurroundingRectangle, Text, UL, UP, VGroup, WHITE, Write)
 
-from .kit import AREA_H, AREA_W, AREA_Y, BG, BODY_FONT, CORAL, FG, MINT, MUTED, TILES, YELLOW, bullet_rows, clean, edge_point, fit, heading, label, part, tag, tile
+from .kit import AREA_H, AREA_W, AREA_Y, BG, BLUE, BODY_FONT, CORAL, FG, MINT, MUTED, TILES, YELLOW, bullet_rows, clean, edge_point, fit, heading, label, part, tag, tile
 
 
 class BasicScenes:
     """Explanatory layouts: lists, processes, formulas, comparisons, worked examples and diagrams."""
 
     def draw_bullets(self, s) -> list:
-        rows = fit(bullet_rows(s["items"], 34, 52)).move_to([0, AREA_Y, 0])
-        return [part(r) for r in rows]
+        """Each point is a card with a numbered tile, so a recap reads as a list of things to remember, not as loose text."""
+        cards = []
+        for i, text in enumerate(s["items"]):
+            words = label(text, 36, 42)
+            chip = tile("none", 0.72, TILES[i % 4], str(i + 1))
+            height = max(1.05, words.height + 0.45)
+            card = RoundedRectangle(corner_radius=0.3, width=10.4, height=height, fill_color=WHITE, fill_opacity=1, stroke_width=0)
+            shadow = RoundedRectangle(corner_radius=0.3, width=10.4, height=height, fill_color=FG, fill_opacity=0.10,
+                                      stroke_width=0).move_to(card).shift(DOWN * 0.09)
+            chip.move_to(card.get_left() + RIGHT * 0.8)
+            words.move_to(card.get_left() + RIGHT * 1.45 + words.width / 2 * RIGHT)
+            cards.append(VGroup(shadow, card, chip, words))
+        column = VGroup(*cards).arrange(DOWN, buff=0.24)
+        fit(column).move_to([0, AREA_Y, 0])
+        return [part(c) for c in cards]
 
     def draw_flow(self, s) -> list:
         icons = s["icons"]
         boxes = []
         for i, t in enumerate(s["steps"]):
-            txt = tag(t, 28, 14, FG, "NORMAL")
-            box = RoundedRectangle(corner_radius=0.2, width=max(txt.width + 0.7, 2.0), height=txt.height + 0.7,
-                                   color=FG, fill_color=MINT, fill_opacity=1, stroke_width=3)
+            txt = tag(t, 36, 12, FG, "NORMAL")
+            box = RoundedRectangle(corner_radius=0.28, width=max(txt.width + 0.9, 2.6), height=txt.height + 0.9,
+                                   color=TILES[i % 4], fill_color=WHITE, fill_opacity=1, stroke_width=6)
             group = VGroup(box, txt.move_to(box))
             if icons:
-                group = VGroup(tile(icons[i], 0.9, TILES[i % 4], str(i + 1)), group).arrange(DOWN, buff=0.25)
+                group = VGroup(tile(icons[i], 1.3, TILES[i % 4], str(i + 1)), group).arrange(DOWN, buff=0.3)
             boxes.append(group)
         row = VGroup(*boxes).arrange(RIGHT, buff=1.0)
-        arrows = [Arrow(a.get_right(), b.get_left(), buff=0.1, color=FG, stroke_width=4) for a, b in zip(row[:-1], row[1:])]
+        arrows = [Arrow(a.get_right(), b.get_left(), buff=0.1, color=BLUE, stroke_width=8, tip_length=0.3) for a, b in zip(row[:-1], row[1:])]
         fit(VGroup(row, *arrows)).move_to([0, AREA_Y + 0.4, 0])
         self.links = [(arrow, i, i + 1) for i, arrow in enumerate(arrows)]
         return [part(b) for b in row]
@@ -37,13 +50,18 @@ class BasicScenes:
             eq = MathTex(s["equation"], font_size=84, color=FG)
         except Exception:  # LaTeX failed to compile: show the source as plain text instead of crashing
             eq = Text(clean(s["equation"]), font_size=48, color=FG, font=BODY_FONT)
-        fit(eq, AREA_W, 2.2).move_to([0, 0.5, 0])
+        fit(eq, AREA_W - 1.6, 2.2).move_to([0, 0.55, 0])
+        card = RoundedRectangle(corner_radius=0.4, width=max(eq.width + 1.6, 5.0), height=eq.height + 1.3, fill_color=WHITE,
+                                fill_opacity=1, stroke_width=0).move_to(eq)
+        shadow = RoundedRectangle(corner_radius=0.4, width=card.width, height=card.height, fill_color=FG, fill_opacity=0.10,
+                                  stroke_width=0).move_to(card).shift(DOWN * 0.1)
         captions = []
         if s["captions"]:
-            caption = VGroup(*[label(t, 30, 60, MUTED) for t in s["captions"]]).arrange(DOWN, buff=0.25)
-            fit(caption, AREA_W, 1.8).next_to(eq, DOWN, buff=0.7)
+            caption = VGroup(*[label(t, 32, 60, FG) for t in s["captions"]]).arrange(DOWN, buff=0.25)
+            fit(caption, AREA_W, 1.6).next_to(card, DOWN, buff=0.5)
             captions = [part(c) for c in caption]
-        self.play(Write(eq), run_time=1.5)
+        self.play(FadeIn(VGroup(shadow, card), shift=UP * 0.2), run_time=0.4)
+        self.play(Write(eq), run_time=1.3)
         return captions
 
     def draw_compare(self, s) -> list:

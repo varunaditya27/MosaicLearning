@@ -2,15 +2,20 @@
 
 import json
 import os
+import zlib
 
-from manim import (Create, DOWN, FadeIn, FadeOut, LEFT, Line, MovingCameraScene, ORIGIN, RIGHT, Restore, SurroundingRectangle,
+from manim import (Create, DOWN, FadeIn, FadeOut, Flash, LEFT, Line, MovingCameraScene, ORIGIN, RIGHT, Restore, SurroundingRectangle,
                    Transform, UP, VGroup, config, rate_functions)
 
 from .presenter import Presenter, Timeline
-from .kit import BG, BLUE, FOCUS_KINDS, FOCUS_MARGIN, FOCUS_PAN, FOCUS_ZOOM, LEAD, POP_SECONDS, RELAX_SECONDS, STAY_LIT, dimmed, fit, heading
+from .kit import (AREA_H, AREA_W, AREA_Y, BG, BLUE, FOCUS_KINDS, FOCUS_MARGIN, FOCUS_PAN, FOCUS_ZOOM, LEAD, POP_SECONDS,
+                  RELAX_SECONDS, STAY_LIT, YELLOW, dimmed, fit, heading)
+from .stage import backdrop, drifters, ghost, progress_bar, wall, wipe_away, wipe_over
 
 
 PRESENTER_FRAME_WIDTH, PRESENTER_FRAME_CENTRE = 15.4, 1.5  # a wider frame leaves a strip on the right for the presenter; the lesson is drawn about 8% smaller
+FILL_W, FILL_H, MAX_FILL, MIN_FILL = AREA_W * 0.97, AREA_H * 0.97, 1.6, 1.12  # a picture smaller than this share of the area is enlarged to fill it
+OPEN_SECONDS, CLOSE_SECONDS = 0.65, 0.5
 
 
 class EngineScene(MovingCameraScene):
@@ -27,24 +32,67 @@ class EngineScene(MovingCameraScene):
             talk = spec["presenter"]
             self.presenter = Presenter(Timeline(talk["words"], talk["speech_seconds"], spec["cues"]))
             self.presenter.attach(self)
+        centre = self.camera.frame.get_center()
         self.finale = []  # animations played once every part is shown
         self.links = []  # (mobject, part, part): drawn once both of its parts are shown
         self.later = []  # functions run after everything is shown: they start motion that would fight the reveals
 
+        # The stage: everything here is scenery, never part of the picture the lesson draws.
+        self.chrome = [backdrop(), *drifters(zlib.crc32(s["heading"].encode()))]
+        self.add(*self.chrome)
+        if self.presenter is not None:
+            self.chrome.append(self.presenter.mobject)
         title = fit(heading(s["heading"], 44, 38), 12.4, 1.3).to_edge(UP, buff=0.45)
         rule = Line(LEFT, RIGHT, color=BLUE, stroke_width=6).set_width(1.6).next_to(title, DOWN, buff=0.2)
-        self.play(FadeIn(title, shift=DOWN * 0.2), FadeIn(rule), run_time=0.6)
+        self.chrome += [title, rule]
+        if "progress" in spec:
+            segments, filling = progress_bar(*spec["progress"], hold)
+            self.chrome += [segments, filling]
+            self.add(segments, filling)
 
-        self.reveal(getattr(self, "draw_" + s["kind"])(s), s["kind"])
+        opening = wall(centre, covered=True)  # the scene opens on the mosaic and wipes it away
+        self.add(*opening)
+        self.play(wipe_away(opening, OPEN_SECONDS), FadeIn(title, shift=DOWN * 0.2), FadeIn(rule), run_time=OPEN_SECONDS)
+        self.remove(*opening)
+
+        parts = getattr(self, "draw_" + s["kind"])(s)
+        self.fill_frame(parts)
+        self.previews = [ghost(group) for group, _ in parts]
+        self.add(*self.previews)
+        self.reveal(parts, s["kind"])
         if self.finale:
             self.play(*self.finale, run_time=0.5)
         for start_motion in self.later:
             start_motion()
 
-        remaining = hold - 0.35 - self.time
+        remaining = hold - CLOSE_SECONDS - self.time
         if remaining > 0.05:
             self.wait(remaining)
-        self.play(*[FadeOut(m) for m in self.mobjects if self.presenter is None or m is not self.presenter.mobject], run_time=0.35)
+        closing = wall(centre, covered=False)  # and ends on it, like the next scene's opening
+        self.add(*closing)
+        self.play(wipe_over(closing, CLOSE_SECONDS), run_time=CLOSE_SECONDS)
+
+    def picture(self, parts: list) -> VGroup:
+        """Everything the lesson draws: what is on screen now, the parts still to come, their links and the closing marks."""
+        shown = [m for m in self.mobjects if m not in self.chrome]
+        return VGroup(*shown, *[g for g, _ in parts], *[link[0] for link in self.links], *[a.mobject for a in self.finale])
+
+    def fill_frame(self, parts: list) -> None:
+        """Enlarge a picture that leaves most of the frame empty so it fills the lesson area, keeping its proportions."""
+        everything = self.picture(parts)
+        if not len(everything) or not everything.width or not everything.height:
+            return
+        factor = min(MAX_FILL, FILL_W / everything.width, FILL_H / everything.height)
+        if 0.97 < factor < MIN_FILL:  # about the right size already; anything smaller is enlarged, anything larger is shrunk to fit
+            return
+        factor = max(factor, 0.7)
+        for piece in everything.family_members_with_points():
+            if piece.get_stroke_width() > 0:
+                piece.set_stroke(width=piece.get_stroke_width() * min(factor, 1.4))
+        if any(m not in self.chrome for m in self.mobjects):  # something is already on screen: grow it rather than jump
+            self.play(everything.animate.scale(factor).move_to([0, AREA_Y, 0]), run_time=0.35)
+        else:
+            everything.scale(factor).move_to([0, AREA_Y, 0])
 
     def reveal(self, parts: list, kind: str) -> None:
         """Show each part when it is spoken: it pops in inside a ring while the earlier parts dim.
@@ -55,7 +103,7 @@ class EngineScene(MovingCameraScene):
         if len(parts) != len(cues):
             raise ValueError(f"{kind} drew {len(parts)} parts but there are {len(cues)} cues")
         zoom = kind in FOCUS_KINDS and self.presenter is None  # the camera stays put while the presenter stands in her strip
-        everything = VGroup(*self.mobjects, *[g for g, _ in parts], *[link[0] for link in self.links])
+        everything = self.picture(parts)
         lit: list = []
         ring = None
         shown: set[int] = set()
@@ -84,9 +132,11 @@ class EngineScene(MovingCameraScene):
             if start - self.time > 0.02:
                 self.wait(start - self.time)
             targets = focus if isinstance(focus, list) else [focus]
-            new_ring = VGroup(*[SurroundingRectangle(t, color=BLUE, buff=0.14, corner_radius=0.22, stroke_width=5) for t in targets])
+            new_ring = VGroup(*[SurroundingRectangle(t, color=BLUE, buff=0.14, corner_radius=0.22, stroke_width=5).set_fill(BLUE, 0.06) for t in targets])
             aim_at = VGroup(*targets)
-            animations = [FadeIn(group, scale=0.8, rate_func=rate_functions.ease_out_back), Create(new_ring)]
+            self.remove(self.previews[i])
+            animations = [FadeIn(group, scale=0.8, rate_func=rate_functions.ease_out_back), Create(new_ring),
+                          Flash(aim_at.get_center(), color=YELLOW, line_length=0.3, flash_radius=0.7, num_lines=10, line_stroke_width=5)]
             animations += [Transform(p, dimmed(p)) for p in lit if p is not group and p not in faded]
             faded += [p for p in lit if p is not group and p not in faded]
             shown.add(i)

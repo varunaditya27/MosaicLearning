@@ -21,7 +21,8 @@ def test_arrow_with_label_is_allowed():
 def test_plan_prompt_states_the_limits_the_validator_enforces():
     from app.generate.prompts import build_prompt
     prompt = build_prompt("plan", "t", 6, "science", "en")
-    assert "narration 60 to 450 characters" in prompt and "\\xrightarrow" in prompt
+    assert "narration 45 to 70 words per scene (never over 440 characters)" in prompt and "350 to 600 words" in prompt
+    assert "\\xrightarrow" in prompt
     for kind in ("cycle", "diagram", "steps", "fractions", "numberline", "chart", "forces", "shape", "timeline"):
         assert f"{kind} (" in prompt
 

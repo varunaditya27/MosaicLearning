@@ -17,6 +17,24 @@ TEXT_FORMATS: dict[str, type[Draft]] = {
 }
 
 
+# A picture of these kinds only makes sense when the lecture is about it. Anything else is the model filling space.
+_MATHS_ONLY = {"graph": ("graph",), "fractions": ("fraction",), "numberline": ("number line",),
+               "probability": ("probab", "chance"), "solid": ("cube", "cuboid", "cylinder", "cone", "sphere")}
+
+
+def plan_problems(plan: ScenePlan, subject: str, transcript: str) -> list[str]:
+    """Faults in a video plan that no schema can see: pictures unrelated to the lecture and the same picture twice in a row."""
+    maths, lecture, problems = subject.strip().lower() in {"maths", "math", "mathematics"}, transcript.lower(), []
+    for i, scene in enumerate(plan.scenes, 1):
+        words = _MATHS_ONLY.get(scene.kind)
+        if words and not maths and not any(w in lecture for w in words):
+            problems.append(f"scene {i} is a {scene.kind} picture but the lecture never mentions it; choose the picture its narration needs")
+    for i, (a, b) in enumerate(zip(plan.scenes, plan.scenes[1:]), 1):
+        if a.kind == b.kind:
+            problems.append(f"scenes {i} and {i + 1} both use a {a.kind} picture; vary the pictures")
+    return problems
+
+
 async def generate_reviewed(llm: LLMClient, settings: Settings, *, fmt: str, model: type[D], transcript: str,
                             grade: int, subject: str, language: str, revision=None) -> tuple[D, dict]:
     """Generate, have a second LLM call score it, and retry with the reviewer's issues as feedback.
@@ -29,6 +47,13 @@ async def generate_reviewed(llm: LLMClient, settings: Settings, *, fmt: str, mod
     for attempt in range(1, settings.max_review_attempts + 1):
         draft = await llm.generate_json(
             SYSTEM, build_prompt(fmt, transcript, grade, subject, language, feedback, revision=revision), model)
+        problems = plan_problems(draft, subject, transcript) if fmt == "plan" else []
+        if problems:  # no need to pay for a review: the faults are already known
+            feedback = "\n".join(f"- {p}" for p in problems)
+            if best is None:
+                best = (-1.0, draft, {"passed": False, "scores": {c: 0.0 for c in CRITERIA}, "attempts": attempt,
+                                      "issues": [{"criterion": "clarity", "message": p} for p in problems]})
+            continue
         body = draft.body() if hasattr(draft, "body") else draft.model_dump()
         review = await llm.generate_json(
             REVIEW_SYSTEM, review_prompt(fmt, transcript, grade, subject, language, json.dumps(body)),

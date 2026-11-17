@@ -50,13 +50,15 @@ def _fallback(scene: SceneBase) -> Bullets:
 
 
 async def _render_scene(scene: SceneBase, hold: float, starts: list[float], index: int, work: Path,
-                        settings: Settings, speech_seconds: float | None = None) -> Path:
+                        settings: Settings, speech_seconds: float | None = None, progress: tuple[int, int] | None = None) -> Path:
     """Render one scene. With `speech_seconds` the presenter is drawn and her mouth follows the words in `starts`."""
     name = f"scene{index}" if speech_seconds is not None else f"plain{index}"
     spec = work / f"{name}.json"
     spec_data = {"scene": {**scene.model_dump(), "derived": derive(scene)}, "hold": hold, "cues": plan_cues(scene, starts, hold)}
     if speech_seconds is not None:
         spec_data["presenter"] = {"words": starts, "speech_seconds": speech_seconds}
+    if progress is not None:
+        spec_data["progress"] = list(progress)  # (this scene's place, how many scenes there are), for the bar along the bottom
     spec.write_text(json.dumps(spec_data))
     media = work / f"media_{name}"
     cmd = [sys.executable, "-m", "manim", "render", str(SCENE_SCRIPT), "Explainer", "-r", "1280,720",
@@ -130,11 +132,11 @@ async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, s
         for i, scene in enumerate(plan.scenes):
             talk = spoken[i] if with_presenter else None
             try:
-                clips.append(await _render_scene(scene, holds[i], starts[i], i, work, settings, talk))
+                clips.append(await _render_scene(scene, holds[i], starts[i], i, work, settings, talk, (i, len(plan.scenes))))
             except RuntimeError as first:
                 log.warning("scene %d failed (%s); retrying as plain bullets", i, str(first)[:200])
                 try:
-                    clips.append(await _render_scene(_fallback(scene), holds[i], starts[i], i, work, settings, talk))
+                    clips.append(await _render_scene(_fallback(scene), holds[i], starts[i], i, work, settings, talk, (i, len(plan.scenes))))
                 except RuntimeError as second:
                     raise AppError(502, "generation_failed", "Animation render failed",
                                    f"Scene {i + 1} could not be rendered.", retryable=True) from second
@@ -149,8 +151,8 @@ async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, s
     animation = work / "animation.mp4"
     await _concat(plain, animation)
     result["animation"] = animation
-    poster = work / "poster.jpg"  # first scene once fully drawn, just before its fade-out
-    await _ffmpeg(["-ss", f"{max(0.5, holds[0] - 0.6):.2f}", "-i", str(silent[0]), "-frames:v", "1",
+    poster = work / "poster.jpg"  # first scene once fully drawn, just before the mosaic closes over it
+    await _ffmpeg(["-ss", f"{max(0.5, holds[0] - 0.9):.2f}", "-i", str(silent[0]), "-frames:v", "1",
                    "-update", "1", "-q:v", "3", str(poster)])
     result["poster"] = poster
     result["duration_seconds"] = round(await _duration(animation), 2)

@@ -39,6 +39,10 @@ The video explains by showing. The narrator says the idea in plain sentences and
 4. `app/render/video/cues.py` finds each part's words in the narration (a box labelled "Right Atrium" is cued when the narrator says it; if only "the atria" is said, its head word triggers both atria). Parts the narrator never names are spread evenly between their neighbours, and a silent animation spreads all of them evenly. `app/render/scenes/` (fixed templates, one module per subject) draws each scene with Manim and reveals every part at its cue: it pops in inside a ring while the parts already shown dim, then everything returns to full brightness after a pause. On wide pictures (diagram, cycle, flow, timeline, compare, forces) the camera also moves gently toward the spoken part, only as far as nothing is cut off. An arrow between two parts is drawn once both are shown. Layout, font and text fitting are controlled by us, so text cannot overflow and no model-written code is ever run. Text is set in the web app's fonts: Lexend for titles, Figtree for text and Caveat (handwriting) for labels on pictures. Icons come from the bundled set in `app/assets/icons` (85 icons; the model picks names from the list in its prompt, and a wrong name becomes the closest real one or none).
 5. ffmpeg stretches each audio clip with silence to the video length, joins the scenes and levels the voice to -16 LUFS. The audio is MP3 rather than AAC because some editors (VS Code on Linux) cannot decode AAC and play the video silent.
 
+Every scene gets the same finish from `app/render/scenes/stage.py`: a soft gradient backdrop with drifting brand-colour tiles, a mosaic wipe that opens and closes each scene (the closing one matches the next scene's opening, so the cut is invisible), a faint preview of each part before it is spoken so the frame is never empty, a glow and a spark when a part is revealed, pictures enlarged or shrunk to fill the lesson area, and a progress strip along the bottom. The backdrop is vector shapes on purpose: an image in the scene makes every camera move about 30 times slower to render.
+
+The plan is also checked for faults a schema cannot see (`plan_problems` in `generate/pipeline.py`): a graph, fractions, number line, probability or solid picture is rejected unless the subject is maths or the lecture mentions it, and the same picture twice in a row is rejected. The model gets the fault and tries again.
+
 If a scene fails to render it is retried as plain bullets built from its narration. Equations are checked against a LaTeX command allowlist before they reach LaTeX.
 
 ## How the slides are made
@@ -125,7 +129,7 @@ Run exactly one worker. Standalone jobs live in memory; recordings, transcripts 
 - `app/llm/`: one client per provider (Gemini, Groq, mock) behind a common base.
 - `app/generate/`: the prompts, the generate, review and retry loop, and `models/`, the schemas the model fills in: text, quiz, slides, review and, under `models/scenes/`, one module per subject. Each scene type carries its own repair and check rules.
 - `app/render/video/`: the voice (`tts.py`), the cues, the derived facts and the pipeline that renders and joins the scenes.
-- `app/render/scenes/`: the Manim drawing code. `entry.py` is the file Manim runs, `engine.py` handles timing, highlights and camera, `kit.py` holds colours, fonts and helpers, and one module per subject holds the templates.
+- `app/render/scenes/`: the Manim drawing code. `entry.py` is the file Manim runs, `engine.py` handles timing, highlights and camera, `stage.py` the backdrop, wipes, previews and progress strip, `kit.py` holds colours, fonts and helpers, and one module per subject holds the templates.
 - `app/render/slides.py`: the slides PDF.
 - `app/assets/`: fonts, icons and the molecule catalog.
 - `tests/` has one folder per package above.
