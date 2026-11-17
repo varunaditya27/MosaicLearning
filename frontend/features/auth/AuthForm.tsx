@@ -33,6 +33,11 @@ const SIDES: Record<Role, { kind: string; name: string; headline: string; signIn
     ],
   },
 };
+/** Seeded development accounts (docs/DEV-CREDENTIALS.md). The values are public. */
+const DEMO: Record<Role, { email: string; password: string }> = {
+  teacher: { email: "teacher@mosaic.test", password: "mosaic123" },
+  student: { email: "student@mosaic.test", password: "mosaic123" },
+};
 const TILES = [{ name: "Notes", kind: "kind-read" }, { name: "Quiz", kind: "kind-practice" }, { name: "Slides", kind: "kind-present" }, { name: "Video", kind: "kind-watch" }];
 
 /** Only same-site paths are followed after sign-in, so a crafted link cannot send someone elsewhere. */
@@ -51,6 +56,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [busy, setBusy] = useState(false);
   const signingIn = useRef(false);
   const emailField = useRef<HTMLInputElement>(null);
+  const passwordField = useRef<HTMLInputElement>(null);
   const creating = mode === "register";
   const side = SIDES[role];
 
@@ -64,6 +70,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) document.getElementById(first === "display_name" ? "name" : first)?.focus();
+  }
+
+  function fillDemo(who: Role) {
+    setRole(who);
+    setErrors({});
+    setFormError(null);
+    if (emailField.current) emailField.current.value = DEMO[who].email;
+    if (passwordField.current) passwordField.current.value = DEMO[who].password;
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -159,7 +173,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               <div className="field">
                 <label htmlFor="password">Password{creating && <span className="meta"> (at least 8 characters)</span>}</label>
                 <div className="password-field">
-                  <input id="password" name="password" type={showPassword ? "text" : "password"}
+                  <input id="password" name="password" ref={passwordField} type={showPassword ? "text" : "password"}
                     autoComplete={creating ? "new-password" : "current-password"} {...bind("password")} />
                   <button type="button" className="show-password" aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>
                     {showPassword ? "Hide" : "Show"}<span className="visually-hidden"> password</span>
@@ -171,6 +185,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               <Button type="submit" variant="primary" className="btn--wide" disabled={busy || status === "loading"}>
                 {busy ? (creating ? "Creating your account…" : "Signing in…") : creating ? "Create account" : "Sign in"}
               </Button>
+              {!creating && (
+                <div className="actions">
+                  <Button small onClick={() => fillDemo("teacher")}>Demo teacher</Button>
+                  <Button small onClick={() => fillDemo("student")}>Demo student</Button>
+                </div>
+              )}
             </form>
 
             <p className="meta">
