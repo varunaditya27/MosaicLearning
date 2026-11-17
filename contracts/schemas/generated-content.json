@@ -179,7 +179,29 @@
               "explanation": { "type": "string", "maxLength": 260 },
               "example": { "type": "string", "maxLength": 320 },
               "question": { "type": "string", "maxLength": 200 },
-              "answer": { "type": "string", "maxLength": 200 }
+              "answer": { "type": "string", "maxLength": 200 },
+              "layout": { "type": "string", "enum": ["claim", "flow", "compare", "formula", "example", "diagram", "check"], "description": "Optional. How the slide is drawn. Absent on older decks, which are drawn from the text fields. The text fields are still filled from the layout, so a viewer that ignores it shows something sensible." },
+              "visual": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Optional. What `layout` draws. claim: line, icon. flow: steps, takeaway. compare: left_title, left_items, right_title, right_items, takeaway. formula: formula, legend, takeaway. example: given, steps, result. diagram: center, parts, takeaway. check: nothing, it uses question and answer.",
+                "properties": {
+                  "line": { "type": "string", "maxLength": 120 },
+                  "icon": { "type": "string" },
+                  "steps": { "type": "array", "maxItems": 5, "items": { "type": "string", "maxLength": 70 } },
+                  "takeaway": { "type": "string", "maxLength": 90 },
+                  "left_title": { "type": "string", "maxLength": 24 },
+                  "left_items": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 44 } },
+                  "right_title": { "type": "string", "maxLength": 24 },
+                  "right_items": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 44 } },
+                  "formula": { "type": "string", "maxLength": 40 },
+                  "legend": { "type": "array", "maxItems": 4, "items": { "type": "object", "additionalProperties": false, "required": ["symbol", "meaning"], "properties": { "symbol": { "type": "string", "maxLength": 6 }, "meaning": { "type": "string", "maxLength": 40 } } } },
+                  "given": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 44 } },
+                  "result": { "type": "string", "maxLength": 80 },
+                  "center": { "type": "string", "maxLength": 24 },
+                  "parts": { "type": "array", "maxItems": 6, "items": { "type": "string", "maxLength": 30 } }
+                }
+              }
             }
           }
         }

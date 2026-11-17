@@ -1553,6 +1553,31 @@ export interface components {
                 example: string;
                 question: string;
                 answer: string;
+                /**
+                 * @description Optional. How the slide is drawn. Absent on older decks, which are drawn from the text fields. The text fields are still filled from the layout, so a viewer that ignores it shows something sensible.
+                 * @enum {string}
+                 */
+                layout?: "claim" | "flow" | "compare" | "formula" | "example" | "diagram" | "check";
+                /** @description Optional. What `layout` draws. claim: line, icon. flow: steps, takeaway. compare: left_title, left_items, right_title, right_items, takeaway. formula: formula, legend, takeaway. example: given, steps, result. diagram: center, parts, takeaway. check: nothing, it uses question and answer. */
+                visual?: {
+                    line?: string;
+                    icon?: string;
+                    steps?: string[];
+                    takeaway?: string;
+                    left_title?: string;
+                    left_items?: string[];
+                    right_title?: string;
+                    right_items?: string[];
+                    formula?: string;
+                    legend?: {
+                        symbol: string;
+                        meaning: string;
+                    }[];
+                    given?: string[];
+                    result?: string;
+                    center?: string;
+                    parts?: string[];
+                };
             }[];
         };
         /** @description declined=true means nothing relevant was retrieved and no answer was given; answer_md is then absent and suggested_concept_ids lists nearby concepts. */
