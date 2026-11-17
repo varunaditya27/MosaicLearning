@@ -39,7 +39,8 @@ The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are 
 
 ## What it does
 
-- Sends a job to the engine, polls it every 1.5 seconds, and lists the results as tiles: notes, quiz, slides, explanation, animation, narrated video.
+- Sends a job to the engine, follows it over a server-sent event stream (`/api/v1/jobs/{id}/stream`), and lists the results as tiles: notes, quiz, slides, explanation, animation, narrated video.
+- `Reader.tsx` shows notes and an explanation differently on purpose, because the engine makes them different. The engine enforces the Markdown shape (notes: key terms, short bullets, a remember list; explanation: prose, a `> ` comparison, numbered steps, mistakes, a closing sentence), and `results.css` styles by that shape: notes as a revision sheet of cards, an explanation as a lesson with a lead, a callout and numbered steps. The format hints in `lib/copy.ts` say what each one is for.
 - Uploads recordings for transcription, shows quality and estimated speaker labels, and lets you edit and save the transcript. Saved recordings and their generated results can be reopened or deleted.
 - Keeps the job id and open tab in the URL. Standalone jobs expire after 24 hours; results linked to a saved recording persist until deleted.
 - Shows the automatic check for every result and marks the ones that did not pass.

@@ -10,7 +10,7 @@ The web screen for this service is in `../frontend`.
 
 ## What it does
 
-`POST /api/v1/jobs` takes a transcript and a list of formats and returns a job id. The job runs in the background; poll `GET /api/v1/jobs/{id}` until `status` is `completed`.
+`POST /api/v1/jobs` takes a transcript and a list of formats and returns a job id. The job runs in the background; read `GET /api/v1/jobs/{id}` until `status` is `completed`, or follow `GET /api/v1/jobs/{id}/stream`, which sends a `job` event (the same view) each time it changes and closes after the last one.
 
 The studio can also upload audio to `/api/v1/lectures`. The content engine saves it on shared local storage, calls the separate transcription service, and keeps the original and edited transcripts. Generation starts only when the user presses Create. Lecture-linked results and their generated files are saved with the recording; standalone jobs still expire after 24 hours.
 
@@ -143,7 +143,7 @@ The slides tests need `pdfinfo` and `pdftoppm` (the poppler tools).
 This app is standalone, so it does not edit `contracts/`. Where it differs:
 
 - `formats` also accepts `animation` and `narrated_video`; their `body` is `{title, scenes, duration_seconds, video_url, poster_url}`.
-- It is asynchronous (job id and polling) instead of an NDJSON stream.
+- It is asynchronous (job id, then polling or a server-sent event stream) instead of an NDJSON stream.
 - There is no curriculum retrieval, so every material has `grounded=false`, empty `concept_ids` and `citations`.
 - `curriculum_alignment` is scored as fit to the stated grade and subject.
 - `revision {previous_body, feedback}` is accepted on a job with exactly one text format: the previous version and the teacher's feedback are put in every generation attempt. There is no `question_count` yet.

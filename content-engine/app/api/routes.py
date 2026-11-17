@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import asyncio
+import json
 import shutil
+import time
 
 from fastapi import APIRouter, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 
 from app.errors import AppError
 from app.jobs import JobManager
@@ -54,6 +57,35 @@ async def get_job(job_id: str, request: Request) -> dict:
     if saved is not None:
         return saved
     return manager.get(job_id).view()
+
+
+@router.get("/jobs/{job_id}/stream")
+async def stream_job(job_id: str, request: Request) -> StreamingResponse:
+    """The job as server-sent events: one `job` event with the full view whenever it changes, ending after the last one.
+    The first view is read before streaming starts, so an unknown job is the same 404 as the polling route."""
+    view = await get_job(job_id, request)
+
+    async def events():
+        nonlocal view
+        last, beat = None, time.monotonic()
+        yield "retry: 1500\n\n"
+        while True:
+            text = json.dumps(view)
+            if text != last:
+                last, beat = text, time.monotonic()
+                yield f"event: job\ndata: {text}\n\n"
+            if view["status"] in ("completed", "failed", "cancelled"):
+                return
+            await asyncio.sleep(1)
+            try:
+                view = await get_job(job_id, request)
+            except AppError:
+                return  # the job was deleted while the stream was open
+            if time.monotonic() - beat >= 15:
+                beat = time.monotonic()
+                yield ": keep-alive\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})
 
 
 @router.delete("/jobs/{job_id}", status_code=204)

@@ -8,12 +8,15 @@ const backend = process.env.BACKEND_URL ?? "http://127.0.0.1:8010";
 
 const nextConfig: NextConfig = {
   output: "standalone", // a small self-contained server for the Docker image
-  experimental: { proxyClientMaxBodySize: 202 * 1024 * 1024 },
+  // Streams stay open for as long as a job runs, so the proxy must not cut them at its default timeout.
+  experimental: { proxyClientMaxBodySize: 202 * 1024 * 1024, proxyTimeout: 10 * 60 * 1000 },
   async rewrites() {
     return [
       { source: "/api/v1/:area(auth|users|classes|content|teacher)/:path*", destination: `${backend}/api/v1/:area/:path*` },
       // The engine's own job route is /jobs/:id; the backend's are /jobs/:id/status and /jobs/:id/result.
       { source: "/api/v1/jobs/:id/:part(status|result)", destination: `${backend}/api/v1/jobs/:id/:part` },
+      // Both services have a stream. The backend's job ids start with job_; the engine's are hex.
+      { source: "/api/v1/jobs/:id(job_[A-Za-z0-9]+)/stream", destination: `${backend}/api/v1/jobs/:id/stream` },
       { source: "/api/:path*", destination: `${engine}/api/:path*` },
     ];
   },

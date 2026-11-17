@@ -6,10 +6,11 @@ import {
   type Format, type Health, type Job, type JobRequest, type Problem,
 } from "@/lib/api/engine";
 import { backend, call, CSRF } from "@/lib/api/client";
+import { listen } from "@/lib/api/stream";
 import { setUrl, urlParam } from "@/lib/url";
 
-const POLL_MS = 1500;
-const MAX_POLL_FAILURES = 3;
+const MAX_RECONNECT_FAILURES = 3;
+const streamStopped: Problem = { title: "Live updates stopped", status: 0, code: "network", retryable: true };
 const unexpected: Problem = { title: "Unexpected error", status: 0, code: "internal_error", retryable: false };
 
 export const cancelledProblem: Problem = { ...unexpected, code: "job_cancelled" };
@@ -46,36 +47,41 @@ export function useJobRunner() {
     return () => ctl.abort();
   }, []);
 
+  // The job arrives as a stream, so progress shows the moment it changes. A browser reconnects by itself and the first
+  // event after that is the current state; only a long outage or a refusal reaches the person, who can then check again.
   useEffect(() => {
     if (!jobId) return;
-    const ctl = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let failures = 0;
-    const tick = async () => {
-      try {
-        const next = await getJob(jobId, ctl.signal);
-        failures = 0;
-        setJob(next);
-        setPollError(null);
-        if (next.status === "completed" || next.status === "failed" || next.status === "cancelled") {
-          setCancelling(false);
-          return;
+    let live = true;
+    const stop = listen(
+      `/api/v1/jobs/${encodeURIComponent(jobId)}/stream`,
+      {
+        job: (data, close) => {
+          const next = data as Job;
+          setJob(next);
+          setPollError(null);
+          if (next.status === "completed" || next.status === "failed" || next.status === "cancelled") {
+            setCancelling(false);
+            close();
+          }
+        },
+      },
+      () => {
+        // Refused for good: ask once why, so a deleted job reads as "not found" and anything else as a stopped stream.
+        getJob(jobId).then(
+          () => live && setPollError(new ApiError(streamStopped)),
+          (e) => live && setPollError(asApiError(e)),
+        );
+      },
+      (failures) => {
+        if (failures >= MAX_RECONNECT_FAILURES) {
+          stop();
+          setPollError(new ApiError(streamStopped));
         }
-      } catch (e) {
-        if (ctl.signal.aborted) return;
-        const error = asApiError(e);
-        failures += 1;
-        if (error.code === "not_found" || failures >= MAX_POLL_FAILURES) {
-          setPollError(error);
-          return;
-        }
-      }
-      timer = setTimeout(tick, POLL_MS);
-    };
-    void tick();
+      },
+    );
     return () => {
-      ctl.abort();
-      clearTimeout(timer);
+      live = false;
+      stop();
     };
   }, [jobId, pollKey]);
 

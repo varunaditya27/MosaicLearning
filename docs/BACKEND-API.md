@@ -18,7 +18,7 @@ A first slice is built in `backend/` and matches `contracts/openapi/backend.yaml
 register, login, logout, refresh and `users/me` (get and delete); create, list and join classes, rotate a code, list and
 remove members, list a class's materials; get one content item; list and get teacher reviews, approve a review,
 unpublish a material. Everything else in the contract (context, curriculum, generate, jobs, lectures, conversations,
-content lists and versions, job list, stream and cancel) is not built.
+content lists and versions, job list and cancel) is not built. `GET /jobs/{job_id}/stream` is built for revision jobs: `snapshot`, `stage` and `completed` or `failed`; there is no `retrying` or `cancelled` event yet, because revision jobs have neither.
 
 Also built, on top of the first slice: `POST /teacher/submissions` (finished studio output is saved as drafts), `.../send` and `DELETE` on the same path,
 `POST /teacher/reviews/{id}/reject` (ask for changes, which starts a revision job) and `GET /jobs/{id}/status` and
@@ -341,7 +341,7 @@ Phase 1
 Phase 2 
 - [ ] Content generation job endpoints
 - [ ] Job queue logic
-- [ ] SSE streaming setup
+- [x] SSE streaming setup (revision jobs)
 - [ ] Calls to AI Service
 - [ ] Calls to Transcription Service
 
