@@ -6,7 +6,7 @@ type Gsap = typeof import("gsap").gsap;
 type Timeline = ReturnType<Gsap["timeline"]>;
 
 const part = (name: string) => `[data-part="${name}"]`;
-const PIVOTED = ["figure", "body", "head-sway", "head", "tuft", "thread", "brow-l", "brow-r", "arm-l", "fore-l", "arm-r", "fore-r", "eye"];
+const PIVOTED = ["figure", "body", "head-sway", "head", "lock", "lanyard", "brow-l", "brow-r", "arm-l", "fore-l", "hand-l", "arm-r", "fore-r", "hand-r", "eye"];
 const CONFETTI = ["read", "practice", "present", "watch"];
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -25,18 +25,27 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
   const ctx = gsap.context(() => {
     // Every moving part turns about its own joint, which is the origin of its group.
     gsap.set(PIVOTED.map(part).join(), { svgOrigin: "0 0" });
-    gsap.set([1, 2, 3, 4].map((n) => part(`scarf-${n}`)).join(), { transformOrigin: "50% 50%" });
 
-    // The calm layer that never stops: breathing, a small sway, the thread floating, the scarf rippling, blinking.
-    gsap.to(part("body"), { scaleY: 1.03, duration: 1.3, yoyo: true, repeat: -1, ease: "sine.inOut" });
-    gsap.to(part("head-sway"), { rotation: 2, duration: 1.7, yoyo: true, repeat: -1, ease: "sine.inOut" });
-    gsap.to(part("thread"), { y: -5, duration: 1.1, yoyo: true, repeat: -1, ease: "sine.inOut" });
-    [1, 2, 3, 4].forEach((n, i) => gsap.to(part(`scarf-${n}`), { rotation: "+=10", duration: 0.7 + i * 0.08, yoyo: true, repeat: -1, ease: "sine.inOut" }));
+    // The calm layer that never stops: breathing, a small sway, the lanyard swinging, the lock bobbing, blinking, glancing about.
+    gsap.to(part("body"), { scaleY: 1.025, duration: 1.4, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(part("head-sway"), { rotation: 1.8, duration: 1.9, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(part("lanyard"), { rotation: 3, duration: 1.5, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(part("lock"), { rotation: 5, duration: 1.1, yoyo: true, repeat: -1, ease: "sine.inOut" });
     const blink = () => {
-      gsap.to(part("eye"), { scaleY: 0.08, duration: 0.07, yoyo: true, repeat: 1, ease: "none" });
-      gsap.delayedCall(2.6 + Math.random() * 3.2, blink);
+      const twice = Math.random() < 0.25;
+      gsap.to(part("eye"), { scaleY: 0.08, duration: 0.07, yoyo: true, repeat: twice ? 3 : 1, ease: "none" });
+      gsap.delayedCall(2.4 + Math.random() * 3.4, blink);
     };
-    gsap.delayedCall(1.8, blink);
+    gsap.delayedCall(1.6, blink);
+    // Now and then the eyes wander and come back, so Mira never stares.
+    const glance = () => {
+      if (current === "idle") {
+        const x = (Math.random() - 0.5) * 7, y = (Math.random() - 0.6) * 4;
+        gsap.timeline().to(part("pupil"), { x, y, duration: 0.2, ease: "power3.out" }).to(part("pupil"), { x: 0, y: 0, duration: 0.3, ease: "power2.inOut" }, "+=0.9");
+      }
+      gsap.delayedCall(3 + Math.random() * 4, glance);
+    };
+    gsap.delayedCall(3.2, glance);
   }, svg);
 
   /** One mood: settle into its pose, then play its one-off gesture. A new mood replaces the old one in mid-motion. */
@@ -56,6 +65,8 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
       to("fore-l", { rotation: pose.elbowL, duration: 0.6, ease: "back.out(1.6)" }, 0.03);
       to("arm-r", { rotation: pose.armR, duration: 0.6, ease: "back.out(1.6)" });
       to("fore-r", { rotation: pose.elbowR, duration: 0.6, ease: "back.out(1.6)" }, 0.03);
+      to("hand-l", { rotation: pose.handL, duration: 0.5, ease: "back.out(1.8)" }, 0.06);
+      to("hand-r", { rotation: pose.handR, duration: 0.5, ease: "back.out(1.8)" }, 0.06);
       to("head", { rotation: pose.tilt, duration: 0.5, ease: "power2.out" });
       to("brow-l", { rotation: -pose.browL, duration: 0.3 });
       to("brow-r", { rotation: pose.browR, duration: 0.3 });
@@ -67,17 +78,19 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
 
       if (entering) {
         tl.from(part("figure"), { scaleX: 1.12, scaleY: 0.86, duration: 0.8, ease: "elastic.out(1,0.4)" }, 0);
-        tl.from(part("tuft"), { rotation: -20, duration: 1.1, ease: "elastic.out(1,0.3)" }, 0.1);
+        tl.from(part("lock"), { rotation: -20, duration: 1.1, ease: "elastic.out(1,0.3)" }, 0.1);
       }
 
       if (mood === "hello") {
-        to("fore-l", { rotation: 50, duration: 0.26, yoyo: true, repeat: 5, ease: "sine.inOut" }, 0.6);
+        to("fore-l", { rotation: 42, duration: 0.26, yoyo: true, repeat: 5, ease: "sine.inOut" }, 0.6);
+        to("hand-l", { rotation: 22, duration: 0.13, yoyo: true, repeat: 11, ease: "sine.inOut" }, 0.6);
         to("head", { rotation: 5, duration: 0.4, ease: "power2.out" }, 0.5);
         to("head", { rotation: 0, duration: 0.6 }, 2.2);
         to("arm-l", { rotation: 0, duration: 0.6, ease: "power2.inOut" }, 2.5);
         to("fore-l", { rotation: 0, duration: 0.6, ease: "power2.inOut" }, 2.5);
+        to("hand-l", { rotation: 0, duration: 0.4 }, 2.5);
       } else if (mood === "curious") {
-        to("tuft", { rotation: 12, duration: 0.3, yoyo: true, repeat: 3 }, 0.2);
+        to("lock", { rotation: 14, duration: 0.3, yoyo: true, repeat: 3 }, 0.2);
         to("pupil", { x: 4, y: -3, duration: 0.2 }, 0.9);
         to("pupil", { x: -3, y: -2, duration: 0.2 }, 1.6);
       } else if (mood === "thinking") {
@@ -90,14 +103,16 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
         mouth("smile", 0.5 + talk.length * 0.24, 0.2);
         [0.74, 1.46, 2.2].forEach((at, i) => nod(at, i % 2 ? 3 : 5));
         to("fore-l", { rotation: pose.elbowL - 22, duration: 0.4, yoyo: true, repeat: 5, ease: "sine.inOut" }, 0.6);
+        to("hand-l", { rotation: pose.handL + 14, duration: 0.4, yoyo: true, repeat: 5, ease: "sine.inOut" }, 0.7);
+        to("fore-r", { rotation: pose.elbowR + 14, duration: 0.5, yoyo: true, repeat: 4, ease: "sine.inOut" }, 1.0);
       } else if (mood === "encouraging") {
         nod(0.5, 4);
         nod(1.0, 3);
       } else if (mood === "oops") {
         to("figure", { x: 4, duration: 0.07, yoyo: true, repeat: 5, ease: "none" }, 0.1);
         to("figure", { x: 0, duration: 0.1 }, 0.6);
-        to("tuft", { rotation: -30, duration: 0.3 }, 0.1);
-        to("tuft", { rotation: 0, duration: 1, ease: "elastic.out(1,0.3)" }, 0.9);
+        to("lock", { rotation: -30, duration: 0.3 }, 0.1);
+        to("lock", { rotation: 0, duration: 1, ease: "elastic.out(1,0.3)" }, 0.9);
       } else if (mood === "unsure") {
         to("head", { rotation: pose.tilt + 5, duration: 0.5, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.6);
       } else if (mood === "celebrating") {
@@ -105,10 +120,10 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
         to("figure", { scaleX: 0.94, scaleY: 1.09, y: -34, duration: 0.3, ease: "power2.out" }, 0.27);
         to("figure", { scaleX: 1.08, scaleY: 0.9, y: 0, duration: 0.26, ease: "power2.in" }, 0.57);
         to("figure", { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1,0.35)" }, 0.83);
-        to("tuft", { rotation: -26, duration: 0.22 }, 0.27);
-        to("tuft", { rotation: 0, duration: 1, ease: "elastic.out(1,0.3)" }, 0.65);
-        to("thread", { scale: 1.15, duration: 0.25, ease: "back.out(3)" }, 0.27);
-        to("thread", { scale: 1, duration: 0.7, ease: "elastic.out(1,0.4)" }, 0.55);
+        to("lock", { rotation: -26, duration: 0.22 }, 0.27);
+        to("lock", { rotation: 0, duration: 1, ease: "elastic.out(1,0.3)" }, 0.65);
+        to("lanyard", { rotation: 14, duration: 0.25, ease: "back.out(3)" }, 0.27);
+        to("lanyard", { rotation: 0, duration: 0.7, ease: "elastic.out(1,0.4)" }, 0.55);
         to("fore-l", { rotation: pose.elbowL + 20, duration: 0.2, yoyo: true, repeat: 5 }, 0.4);
         to("fore-r", { rotation: pose.elbowR - 20, duration: 0.2, yoyo: true, repeat: 5 }, 0.4);
         for (let n = 0; n < 14; n++) {
@@ -133,7 +148,7 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
     });
   }
 
-  /** A little hop and a laugh when someone clicks her. */
+  /** A little hop and a laugh when someone clicks Mira. */
   function hop() {
     ctx.add(() => {
       const tl = gsap.timeline();
@@ -149,8 +164,8 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
   return { go, hop, dispose: () => { moodTimeline?.kill(); clearConfetti(); ctx.revert(); } };
 }
 
-/** Starts Ari's motion once her drawing is on the page, follows the requested mood, and stops cleanly when she leaves. */
-export function useAriMotion(root: RefObject<SVGSVGElement | null>, mood: Mood, animate: boolean): () => void {
+/** Starts Mira's motion once the drawing is on the page, follows the requested mood, and stops cleanly when it leaves. */
+export function useMiraMotion(root: RefObject<SVGSVGElement | null>, mood: Mood, animate: boolean): () => void {
   const motion = useRef<ReturnType<typeof createMotion> | null>(null);
   const wanted = useRef(mood);
 

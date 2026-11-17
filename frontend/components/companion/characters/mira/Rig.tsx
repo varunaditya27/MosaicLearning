@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { MOUTH, type Pose } from "./poses";
 
 /**
- * The mentor's drawing: a young teacher with glasses, a blue tunic and a lanyard whose badge is the four-tile mark. Every part
+ * Mira's drawing: a young woman teacher with glasses, a blue tunic and a lanyard whose badge is the four-tile mark. Every part
  * that moves is a group named by `data-part`, and every joint sits at the origin of its own group (see `Pivot`), so turning a
  * part turns it about its joint. `motion.ts` finds the parts by those names. The Manim version in the video engine uses the
  * same coordinates, 280 wide and 340 tall with y pointing down.
  */
 
-const SKIN = "#c98a5b", SKIN_EDGE = "#a86d43", HAIR = "#2a1d2e", HAIR_LIGHT = "#5a4560", GOLD = "#ffd34a", GOLD_EDGE = "#c99a10";
+const SKIN = "#f3cfae", SKIN_EDGE = "#dba983", HAIR = "#2a1d2e", HAIR_LIGHT = "#5a4560", GOLD = "#ffd34a", GOLD_EDGE = "#c99a10";
 const INK = "#0d172f", PAPER = "#fbfbf5", TROUSERS = "#233067", SHOE = "#fbfbf5", SHOE_EDGE = "#c4c4b6", IRIS = "#3b2a20";
 const tile = (kind: string) => ({ fill: `var(--kind-${kind})`, edge: `var(--kind-${kind}-edge)` });
 const BADGE = [["read", 0, 0], ["practice", 1, 0], ["watch", 0, 1], ["present", 1, 1]] as const;
@@ -92,7 +92,7 @@ export function Rig({ pose }: { pose: Pose }) {
           <Arm side="l" at={[104, 184]} angle={pose.armL} elbow={pose.elbowL} hand={pose.handL} />
           <Pivot at={[140, 166]} part="head-sway">
             <Pivot at={[140, 166]} part="head" transform={pose.tilt ? `rotate(${pose.tilt})` : undefined}>
-              <path d="M90 112 C86 58 118 38 142 40 C174 38 196 64 190 112 C189 128 186 140 182 148 L98 148 C94 140 91 128 90 112 Z" fill={HAIR} />
+              <path d="M88 112 C84 56 118 36 142 38 C176 36 198 62 192 112 C192 136 196 154 188 164 C176 168 166 160 162 150 L118 150 C114 160 104 168 92 164 C84 154 88 134 88 112 Z" fill={HAIR} />
               <ellipse cx={94} cy={124} rx={7} ry={10} fill={SKIN} />
               <ellipse cx={186} cy={124} rx={7} ry={10} fill={SKIN} />
               <ellipse cx={140} cy={122} rx={46} ry={50} fill={SKIN_EDGE} />
@@ -121,6 +121,7 @@ export function Rig({ pose }: { pose: Pose }) {
                 <circle cx={158} cy={114} r={15.5} />
               </g>
               <path d="M137.5 112 Q140 109 142.5 112 M106.6 111 L97 108 M173.4 111 L183 108" fill="none" stroke={INK} strokeWidth={3.2} strokeLinecap="round" />
+              <path d="M112 109 L106 103 M168 109 L174 103" fill="none" stroke={INK} strokeWidth={2.6} strokeLinecap="round" />
               <path d="M112 106 C116 100 124 99 130 103" fill="none" stroke="#ffffff" strokeWidth={2.4} strokeLinecap="round" opacity={0.55} />
               <Pivot at={[122, 93]} part="brow-l" transform={pose.browL ? `rotate(${-pose.browL})` : undefined}>
                 <path d="M109 94 Q122 88 135 93" stroke={HAIR} strokeWidth={5} strokeLinecap="round" fill="none" />
