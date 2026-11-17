@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph, glyphOf } from "@/components/brand/Glyph";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -10,16 +11,16 @@ import { Reader } from "@/features/studio/Reader";
 import { AskForChanges } from "./AskForChanges";
 import { QuizAnswers } from "./QuizAnswers";
 import { useAsync } from "@/hooks/useAsync";
-import { backend, call, CSRF } from "@/lib/api/client";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
 
 export function ReviewDetail({ reviewId }: { reviewId: string }) {
   const detail = useAsync(() => call(backend.GET("/api/v1/teacher/reviews/{review_id}", { params: { path: { review_id: reviewId } } })));
   const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
-  const [chosen, setChosen] = useState<string[]>([]);
   useDocumentTitle(detail.data?.review.title);
+  const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -44,7 +45,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
           <p className="meta"><Link href="/teacher/reviews">Reviews</Link> / {review.title}</p>
           <h1>{review.title}</h1>
           <div className="lib-facts">
-            <span className={`chip kind-${FORMAT[review.format].kind}`}>{FORMAT[review.format].label}</span>
+            <span className={`chip kind-${FORMAT[review.format].kind}`}><Glyph name={glyphOf(review.format)} /> {FORMAT[review.format].label}</span>
             <span className="chip chip--plain">Version {version.version_number}</span>
             <span className="chip chip--plain">{shortDate(review.created_at)}</span>
           </div>
@@ -71,7 +72,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
             <div className="actions kind-present">
               <Button variant="kind" disabled={busy || chosen.length === 0}
                 onClick={() => void run(() => call(backend.POST("/api/v1/teacher/reviews/{review_id}/approve", { params: { path: { review_id: reviewId }, header: CSRF }, body: { class_ids: chosen } })))}>
-                Approve and share
+                <Glyph name="check" />Approve and share
               </Button>
             </div>
           </>
@@ -84,7 +85,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
               <div className="actions">
                 <Button disabled={busy}
                   onClick={() => void run(() => call(backend.POST("/api/v1/teacher/materials/{content_id}/unpublish", { params: { path: { content_id: review.content_id }, header: CSRF }, body: { class_ids: published } })))}>
-                  Stop sharing
+                  <Glyph name="cross" />Stop sharing
                 </Button>
               </div>
             )}

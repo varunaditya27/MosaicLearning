@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/brand/Glyph";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
@@ -17,7 +18,7 @@ export function JoinCode({ code }: { code: string }) {
     <div className="join-code">
       <span className="join-code__label meta">Join code</span>
       <strong className="join-code__value num" aria-label={`Join code ${code.split("").join(" ")}`}>{code}</strong>
-      <Button small onClick={() => void copy()} aria-live="polite">{copied ? "Copied" : "Copy"}</Button>
+      <Button small onClick={() => void copy()} aria-live="polite">{copied ? <><Glyph name="check" />Copied</> : <><Glyph name="copy" />Copy</>}</Button>
     </div>
   );
 }

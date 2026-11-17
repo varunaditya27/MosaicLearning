@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/brand/Glyph";
 import type { Material, Review } from "@/lib/api/engine";
 import { CRITERIA, KIND } from "@/lib/copy";
 import { Markdown } from "@/components/ui/Markdown";
@@ -17,6 +18,7 @@ function ReviewPanel({ review }: { review: Review }) {
   return (
     <section className={`well review${review.passed ? "" : " review--flagged"}`} aria-label="Quick check">
       <p className="review-line">
+        <Glyph name={review.passed ? "check" : "alert"} />
         {review.passed
           ? "Passed our quick check."
           : `This did not pass our quick check after ${tries}, so it may contain mistakes. Read it carefully before you use it.`}
@@ -66,7 +68,7 @@ function Content({ m, contentId }: { m: Material; contentId?: string }) {
           <h2>{m.body.deck_title}</h2>
           {m.body.pdf_url && (
             <p>
-              <a className="btn btn--secondary" href={m.body.pdf_url} download={`${m.body.deck_title}.pdf`}>Download as PDF</a>
+              <a className="btn btn--secondary" href={m.body.pdf_url} download={`${m.body.deck_title}.pdf`}><Glyph name="download" />Download as PDF</a>
             </p>
           )}
           <SlideDeck slides={m.body.slides} />
@@ -80,7 +82,7 @@ function Content({ m, contentId }: { m: Material; contentId?: string }) {
             Your browser cannot play this video. Use the download link below.
           </video>
           {m.format === "animation" && <p className="meta">This video has no sound. Choose &ldquo;Video with voice&rdquo; to hear a narrator.</p>}
-          <p><a href={m.body.video_url} download>Download the video</a></p>
+          <p><a className="btn btn--secondary" href={m.body.video_url} download><Glyph name="download" />Download the video</a></p>
           <h3 className="script-head">{m.format === "narrated_video" ? "What the narrator says" : "Words shown on screen"}</h3>
           <ol className="script">
             {m.body.scenes.map((s, i) => (
@@ -113,7 +115,7 @@ export function Reader({ material, mode = "studio", contentId }: { material: Mat
       </div>
       <div className="actions reader-actions no-print">
         {!["animation", "narrated_video"].includes(material.format) && (
-          <Button variant="secondary" small onClick={() => window.print()}>Print or save as PDF</Button>
+          <Button variant="secondary" small onClick={() => window.print()}><Glyph name="print" />Print or save as PDF</Button>
         )}
         <p className="meta">{NOTE[mode]}</p>
       </div>

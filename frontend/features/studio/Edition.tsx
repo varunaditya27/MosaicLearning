@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/brand/Glyph";
 import type { Format } from "@/lib/api/engine";
 import { errorMessage } from "@/lib/copy";
 import { cancelledProblem, type JobRunner } from "./useJobRunner";
@@ -66,7 +67,7 @@ export function Edition({ run, selected }: { run: JobRunner; selected: Format[] 
               </>
             ) : (
               <>
-                <button type="button" className="btn btn--secondary" onClick={() => run.setConfirmDiscard(true)}>Delete results</button>
+                <button type="button" className="btn btn--secondary" onClick={() => run.setConfirmDiscard(true)}><Glyph name="trash" />Delete results</button>
                 <button type="button" className="btn btn--secondary" onClick={run.reset}>Start over</button>
               </>
             )}

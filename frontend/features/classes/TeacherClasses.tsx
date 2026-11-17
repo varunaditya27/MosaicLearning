@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/brand/Glyph";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
@@ -51,7 +52,7 @@ function NewClass({ onCreated }: { onCreated: () => void }) {
         <label htmlFor="class-subject">Subject</label>
         <input id="class-subject" name="subject" type="text" required placeholder="science" />
       </div>
-      <Button type="submit" variant="primary" disabled={busy}>Create class</Button>
+      <Button type="submit" variant="primary" disabled={busy}><Glyph name="plus" />Create class</Button>
       {error && <p className="field-error" role="alert">{portalMessage(error)}</p>}
     </form>
   );
@@ -91,7 +92,7 @@ export function TeacherClasses() {
           <h1>Your classes</h1>
           <p>Share a join code with your students. They can study what you approve.</p>
         </div>
-        <Link className="btn btn--primary" href="/studio">Create material</Link>
+        <Link className="btn btn--primary" href="/studio"><Glyph name="plus" />Create material</Link>
       </div>
 
       {classes.data && pending.data && approved.data && classItems.length > 0 && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/brand/Glyph";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { asApiError, deleteLecture, listLectures, type ApiError, type Lecture } from "@/lib/api/engine";
@@ -62,7 +63,7 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
         ) : (
           <>
             {lecture.status === "transcribed" && <Link className="btn btn--kind btn--small" href={`/studio?lecture=${encodeURIComponent(lecture.id)}`}>Open in studio</Link>}
-            <Button small onClick={() => setConfirming(true)}>Delete</Button>
+            <Button small onClick={() => setConfirming(true)}><Glyph name="trash" />Delete</Button>
           </>
         )}
       </div>
@@ -102,7 +103,7 @@ export function LectureLibrary() {
           <h1>Lectures</h1>
           <p>Your lectures, and what is happening with each one.</p>
         </div>
-        <Link className="btn btn--primary" href="/studio">New lecture</Link>
+        <Link className="btn btn--primary" href="/studio"><Glyph name="plus" />New lecture</Link>
       </div>
 
       {error && (
@@ -118,7 +119,7 @@ export function LectureLibrary() {
       )}
 
       {items && items.length === 0 && (
-        <EmptyState art="listening" kind="present" title="No lectures yet" actions={<Link className="btn btn--kind" href="/studio">Upload a lecture</Link>}>
+        <EmptyState art="listening" kind="present" title="No lectures yet" actions={<Link className="btn btn--kind" href="/studio"><Glyph name="upload" />Upload a lecture</Link>}>
           Upload a lecture in the studio. It shows up here while it is turned into text, and stays until you delete it.
         </EmptyState>
       )}

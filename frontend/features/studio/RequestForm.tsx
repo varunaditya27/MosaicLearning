@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/brand/Glyph";
 import { useId, useRef, useState } from "react";
 import type { ApiError, Format, Health, JobRequest, Language } from "@/lib/api/engine";
 import { FORMATS, KIND, LANGUAGES, errorMessage, slugify } from "@/lib/copy";
@@ -99,7 +100,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
           {lectureSelected && <button type="button" className="btn btn--secondary" disabled={busy || savingTranscript || !transcript.trim()}
             onClick={onSaveTranscript}>{savingTranscript ? "Saving…" : "Save text"}</button>}
           <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => fileInput.current?.click()}>
-            Upload text file
+            <Glyph name="upload" />Upload text file
           </button>
           <input
             ref={fileInput}
@@ -173,7 +174,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
       {serverError && <p className="field-error" role="alert">{errorMessage(serverError)}</p>}
 
       <button type="submit" className="btn btn--primary" disabled={busy}>
-        {busy ? "Working…" : "Create material"}
+        {busy ? "Working…" : <><Glyph name="plus" />Create material</>}
       </button>
     </form>
   );

@@ -78,7 +78,7 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
         </div>
       </div>
       <div className="deck-nav">
-        <Button disabled={index === 0} onClick={() => go(index - 1)}>Previous</Button>
+        <Button disabled={index === 0} onClick={() => go(index - 1)}><Glyph name="arrow" className="glyph--flip" />Previous</Button>
         <div className="deck-progress">
           {slides.map((s, i) => (
             <button
@@ -91,7 +91,7 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
             />
           ))}
         </div>
-        <Button variant="kind" disabled={index === slides.length - 1} onClick={() => go(index + 1)}>Next</Button>
+        <Button variant="kind" disabled={index === slides.length - 1} onClick={() => go(index + 1)}>Next<Glyph name="arrow" /></Button>
         <Button small onClick={toggleFull} aria-pressed={full}>{full ? "Exit full screen" : "Full screen"}</Button>
       </div>
       <ol className="deck-print">

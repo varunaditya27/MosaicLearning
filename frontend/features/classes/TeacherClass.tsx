@@ -1,22 +1,23 @@
 "use client";
 
+import { Glyph, glyphOf, type GlyphName } from "@/components/brand/Glyph";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { FORMAT, shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
-import { backend, call, CSRF } from "@/lib/api/client";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
 import { JoinCode } from "./JoinCode";
 
 /** A button that asks "sure?" in place before doing something that cannot be undone. */
-function Confirm({ label, question, onConfirm }: { label: string; question: string; onConfirm: () => Promise<void> }) {
+function Confirm({ label, question, icon, onConfirm }: { label: string; question: string; icon?: GlyphName; onConfirm: () => Promise<void> }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!asking) return <Button small onClick={() => setAsking(true)}>{label}</Button>;
+  if (!asking) return <Button small onClick={() => setAsking(true)}>{icon && <Glyph name={icon} />}{label}</Button>;
   return (
     <span className="actions">
       <span className="meta">{question}</span>
@@ -34,8 +35,8 @@ export function TeacherClass({ classId }: { classId: string }) {
   const [error, setError] = useState<ApiError | null>(null);
 
   const cls = classes.data?.items.find((c) => c.id === classId);
-  const act = (run: () => Promise<unknown>, then: () => void) => async () => {
   useDocumentTitle(cls?.name);
+  const act = (run: () => Promise<unknown>, then: () => void) => async () => {
     setError(null);
     try { await run(); then(); } catch (e) { setError(asApiError(e)); }
   };
@@ -69,10 +70,10 @@ export function TeacherClass({ classId }: { classId: string }) {
         <ul className="rows">
           {materials.data?.items.map((m) => (
             <li key={m.content_id} className={`row kind-${FORMAT[m.format].kind}`}>
-              <span className="chip">{FORMAT[m.format].label}</span>
+              <span className="chip"><Glyph name={glyphOf(m.format)} /> {FORMAT[m.format].label}</span>
               <span className="row-title">{m.title}</span>
               <span className="meta">{shortDate(m.published_at)}</span>
-              <Confirm label="Stop sharing" question="Students will no longer see it. Stop sharing?"
+              <Confirm label="Stop sharing" icon="cross" question="Students will no longer see it. Stop sharing?"
                 onConfirm={act(() => call(backend.POST("/api/v1/teacher/materials/{content_id}/unpublish", { params: { path: { content_id: m.content_id }, header: CSRF }, body: { class_ids: [classId] } })), reloadAll)} />
             </li>
           ))}
@@ -87,7 +88,7 @@ export function TeacherClass({ classId }: { classId: string }) {
             <li key={m.user_id} className="row">
               <span className="row-title">{m.display_name}</span>
               <span className="meta">Joined {shortDate(m.joined_at)}</span>
-              <Confirm label="Remove" question={`Remove ${m.display_name}?`}
+              <Confirm label="Remove" icon="cross" question={`Remove ${m.display_name}?`}
                 onConfirm={act(() => call(backend.DELETE("/api/v1/classes/{class_id}/members/{user_id}", { params: { path: { class_id: classId, user_id: m.user_id }, header: CSRF } })), reloadAll)} />
             </li>
           ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { GlyphTile } from "@/components/brand/Glyph";
+import { Glyph, GlyphTile } from "@/components/brand/Glyph";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError, deleteLecture, getLecture, getLectureTranscript, getTranscriptionHealth, listLectures, uploadLecture,
@@ -175,7 +175,7 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
         </div>
         <button type="button" className="btn btn--secondary" disabled={disabled || uploading}
           onClick={() => { if (canChange()) fileInput.current?.click(); }}>
-          {uploading ? "Uploading…" : "Upload audio"}
+          {uploading ? "Uploading…" : <><Glyph name="upload" />Upload audio</>}
         </button>
         <input ref={fileInput} type="file" accept=".mp3,.m4a,.wav,.ogg,.flac,.webm,audio/*" className="visually-hidden"
           tabIndex={-1} aria-label="Upload lecture audio" onChange={(e) => {
@@ -221,11 +221,11 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
           <button type="button" className="btn btn--secondary" onClick={() => {
             if (!navigator.clipboard) { setError("We could not copy the link."); return; }
             void navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => setError("We could not copy the link."));
-          }}>{copied ? "Link copied" : "Copy link"}</button>
+          }}>{copied ? <><Glyph name="check" />Link copied</> : <><Glyph name="copy" />Copy link</>}</button>
           {confirmDelete ? <><span className="meta">Delete the lecture, its text and its saved results?</span>
             <button type="button" className="btn btn--secondary" disabled={disabled || deleting} onClick={() => void remove()}>Delete</button>
             <button type="button" className="btn btn--secondary" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep it</button></>
-            : <button type="button" className="btn btn--secondary" disabled={disabled} onClick={() => setConfirmDelete(true)}>Delete lecture</button>}
+            : <button type="button" className="btn btn--secondary" disabled={disabled} onClick={() => setConfirmDelete(true)}><Glyph name="trash" />Delete lecture</button>}
         </div>
       </div>}
       {error && <p className="field-error" role="alert">{error}</p>}

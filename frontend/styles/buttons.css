@@ -28,3 +28,8 @@
 .notice > * + * { margin-top: 0; }
 .notice .actions { grid-column: 2; }
 .notice p { max-width: 60ch; font-weight: var(--weight-body); }
+/* A glyph beside the label, before or after it. */
+.btn:has(> .glyph) { gap: var(--space-xs); }
+.btn .glyph { width: 1.25rem; height: 1.25rem; }
+.btn--small .glyph { width: 1.1rem; height: 1.1rem; }
+.glyph--flip { transform: scaleX(-1); }
