@@ -12,7 +12,7 @@ from app.generate.models.scenes.general import Bullets
 from app.generate.models.scenes.maths import GRAPH_DOMAIN
 from app.generate.models.scenes.plan import Scene, ScenePlan
 from app.generate.models.slides import SlidesDraft
-from app.generate.models.text import TextDraft
+from app.generate.models.text import ExplanationDraft, NotesDraft, TextDraft
 
-__all__ = ["CRITERIA", "GRAPH_DOMAIN", "ICON_NAMES", "LATEX_COMMANDS", "MOLECULES", "Bullets", "Digest", "QuizDraft", "ReviewDraft",
+__all__ = ["CRITERIA", "ExplanationDraft", "GRAPH_DOMAIN", "ICON_NAMES", "LATEX_COMMANDS", "MOLECULES", "Bullets", "Digest", "NotesDraft", "QuizDraft", "ReviewDraft",
            "Scene", "SceneBase", "ScenePlan", "SlidesDraft", "TextDraft", "check_latex", "check_scene", "coerce_scene"]

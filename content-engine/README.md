@@ -16,11 +16,14 @@ The studio can also upload audio to `/api/v1/lectures`. The content engine saves
 
 | Format | Result |
 |---|---|
-| `explanation`, `notes` | `{title, sections[{heading, body_md}]}` |
+| `notes` | `{title, sections[{heading, body_md}]}`: a revision sheet. It answers "what do I need to remember?" |
+| `explanation` | the same body shape: a lesson. It answers "why and how does this work?" |
 | `quiz` | `{questions[...]}` (mcq, true_false, short_answer) |
 | `slides` | a self-study deck: `{deck_title, slides[{title, bullets, explanation, example, question, answer}], pdf_url}`, plus a themed 16:9 PDF |
 | `animation` | silent MP4 drawn by Manim (shapes, diagrams, charts, worked steps) |
 | `narrated_video` | the same MP4 with a Kokoro voice-over (English) |
+
+Notes and explanation share one body shape (the contract's `text_body` has only `heading` and `body_md`), so what tells them apart is enforced in the Markdown, which holds in every language. `NotesDraft` must open with key terms (`- **Term**: definition`), keep every bullet to 28 words, and end with 3 to 5 facts to remember; it may not contain paragraphs. `ExplanationDraft` must teach in flowing prose and include an everyday comparison (a `> ` quote), a worked example (a numbered list of 3 or more steps), 2 or 3 common mistakes, and a one-sentence summary. A draft that breaks these rules is sent back to the model with the rule it broke, and the reviewer is told which of the two it is judging. The web app styles them to match: notes as a revision sheet of cards, an explanation as a lesson with a lead, a callout, numbered steps and a closing line.
 
 Each material carries a `review` block (scores, issues, attempts). A second LLM call scores every draft; if a score is below `REVIEW_PASS_SCORE` the draft is regenerated with the reviewer's issues, up to `MAX_REVIEW_ATTEMPTS`. After the last attempt the best draft is returned with `review.passed=false`.
 

@@ -47,12 +47,14 @@ function Content({ m, contentId }: { m: Material; contentId?: string }) {
       return (
         <>
           <h2>{m.body.title}</h2>
-          {m.body.sections.map((s, i) => (
-            <section key={i} className="block">
-              <h3>{s.heading}</h3>
-              <Markdown>{s.body_md}</Markdown>
-            </section>
-          ))}
+          <div className={`text text--${m.format}`}>
+            {m.body.sections.map((s, i) => (
+              <section key={i} className="block">
+                <h3>{s.heading}</h3>
+                <Markdown>{s.body_md}</Markdown>
+              </section>
+            ))}
+          </div>
         </>
       );
     case "quiz":
@@ -110,7 +112,7 @@ export function Reader({ material, mode = "studio", contentId }: { material: Mat
   return (
     <div {...panel} tabIndex={0} className={`reader kind-${KIND[material.format]}`}>
       {mode !== "published" && <ReviewPanel review={material.review} />}
-      <div lang={material.output_language} className={`reader-body${["animation", "narrated_video", "slides"].includes(material.format) ? " reader-body--wide" : ""}`}>
+      <div lang={material.output_language} className={`reader-body${["animation", "narrated_video", "slides", "notes"].includes(material.format) ? " reader-body--wide" : ""}`}>
         <Content m={material} contentId={contentId} />
       </div>
       <div className="actions reader-actions no-print">

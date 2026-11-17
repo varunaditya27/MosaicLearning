@@ -14,6 +14,21 @@ _SECTIONS = [
 
 _REPLIES: dict[str, Any] = {
     "TextDraft": {"title": "The Water Cycle", "sections": _SECTIONS},
+    "NotesDraft": {"title": "The Water Cycle", "sections": [
+        {"heading": "Key terms", "body_md": "- **Evaporation**: liquid water turning into vapour\n- **Condensation**: vapour cooling into drops\n- **Precipitation**: water falling as rain, snow or hail"},
+        {"heading": "Evaporation", "body_md": "- The Sun heats water in oceans and lakes\n- Water becomes invisible vapour and rises"},
+        {"heading": "Condensation", "body_md": "- Vapour cools high in the sky\n- Tiny drops gather into clouds"},
+        {"heading": "Remember", "body_md": "- The Sun drives the water cycle\n- Water changes form but is never used up\n- Rain, snow and hail are all precipitation"},
+    ]},
+    "ExplanationDraft": {"title": "The Water Cycle", "sections": [
+        {"heading": "The big idea", "body_md": "Water never stays in one place. It travels between the sea, the sky and the land in a loop that has no start and no end, and this loop is the reason rivers keep flowing, clouds keep forming and rain keeps falling on every continent."},
+        {"heading": "How water rises", "body_md": "The Sun warms the surface of oceans and lakes, so the water at the top gains energy and turns into invisible vapour. Because vapour is lighter than the air around it, it rises high above the ground."},
+        {"heading": "How water comes back", "body_md": "High up it is cold, so the vapour loses energy and turns back into tiny drops that form clouds. When the drops grow heavy, they fall as rain, snow or hail, and the water flows back to the sea."},
+        {"heading": "Think of it like this", "body_md": "> A pot of soup with a lid: steam rises, touches the cold lid and drips back down.\n\nThe comparison stops at size: the real cycle is powered by the Sun and spans the whole planet."},
+        {"heading": "A worked example", "body_md": "1. A puddle sits in the sunshine.\n2. The Sun warms the water and it evaporates.\n3. The vapour rises and cools into a cloud.\n4. The cloud drops rain and the puddle fills again."},
+        {"heading": "Common mistakes", "body_md": "- Clouds are not smoke: they are tiny drops of liquid water.\n- Water is not used up: it only changes form and place."},
+        {"heading": "In one sentence", "body_md": "The Sun keeps water moving in a loop of evaporation, condensation and precipitation."},
+    ]},
     "QuizDraft": {"questions": [
         {"type": "mcq", "prompt": "What starts evaporation?", "options": ["The Sun's heat", "The Moon", "Wind only"],
          "answer_index": 0, "answer_bool": False, "answer_text": "", "explanation": "Heat from the Sun turns water into vapour."},

@@ -6,14 +6,14 @@ from collections.abc import Awaitable, Callable
 from typing import TypeVar
 
 from app.config import Settings
-from app.generate.models import (CRITERIA, Digest, QuizDraft, ReviewDraft, ScenePlan, SlidesDraft, TextDraft)
+from app.generate.models import (CRITERIA, Digest, ExplanationDraft, NotesDraft, QuizDraft, ReviewDraft, ScenePlan, SlidesDraft)
 from app.generate.prompts import REVIEW_SYSTEM, SYSTEM, build_prompt, digest_prompt, review_prompt
 from app.llm.base import Draft, LLMClient
 
 D = TypeVar("D", bound=Draft)
 
 TEXT_FORMATS: dict[str, type[Draft]] = {
-    "explanation": TextDraft, "notes": TextDraft, "quiz": QuizDraft, "slides": SlidesDraft,
+    "explanation": ExplanationDraft, "notes": NotesDraft, "quiz": QuizDraft, "slides": SlidesDraft,
 }
 
 

@@ -51,3 +51,33 @@ summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: cent
 .scores thead th { font-size: var(--text-sm); color: var(--color-muted); font-weight: 600; }
 .scores .num { text-align: right; }
 .agate { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* Notes are a revision sheet: key terms in a tinted card, facts in small cards, the remember list last. */
+.text--notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--space-md); }
+.text--notes .block { margin: 0; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card); background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-rule); }
+.text--notes .block > * + * { margin-top: var(--space-xs); }
+.text--notes h3 { font-size: var(--text-lg); }
+.text--notes ul { list-style: none; padding: 0; display: grid; gap: var(--space-xs); }
+.text--notes li { position: relative; padding-left: 1.1rem; line-height: 1.4; }
+.text--notes li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--kind-read-edge); }
+.text--notes .block:first-child { grid-column: 1 / -1; background: color-mix(in oklab, var(--kind-read) 36%, var(--color-card)); box-shadow: none; }
+.text--notes .block:first-child ul { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-xs) var(--space-lg); }
+.text--notes .block:first-child strong { color: var(--color-ink); }
+.text--notes .block:last-child { grid-column: 1 / -1; background: color-mix(in oklab, var(--kind-watch) 34%, var(--color-card)); box-shadow: none; }
+.text--notes .block:last-child li::before { background: var(--kind-watch-edge); }
+.text--notes .block:last-child li { font-weight: 600; }
+
+/* An explanation is a lesson: a lead, ideas that build, a comparison, steps, mistakes and a one-line close. */
+.text--explanation { display: grid; gap: var(--space-lg); }
+.text--explanation .block > * + * { margin-top: var(--space-xs); }
+.text--explanation .block { line-height: 1.6; }
+.text--explanation .block:first-child { padding-left: var(--space-md); border-left: 6px solid var(--kind-read-edge); font-size: var(--text-lg); line-height: 1.5; }
+.text--explanation blockquote { margin: 0; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card); background: color-mix(in oklab, var(--kind-read) 40%, var(--color-card)); font: 600 var(--text-lg)/1.4 var(--font-display); }
+.text--explanation ol { counter-reset: step; list-style: none; padding: 0; display: grid; gap: var(--space-xs); }
+.text--explanation ol > li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; gap: var(--space-sm); align-items: start; }
+.text--explanation ol > li::before { content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-xs); background: var(--kind-present); color: var(--color-accent-ink); font: 700 var(--text-sm)/1 var(--font-display); }
+.text--explanation ul { padding-left: var(--space-lg); display: grid; gap: var(--space-xs); }
+.text--explanation .block:last-child { padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); }
+.text--explanation .block:last-child h3 { color: var(--kind-read); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.08em; }
+.text--explanation .block:last-child p { font: 600 var(--text-lg)/1.4 var(--font-display); }
+@media print { .text--notes { display: block; } .text--notes .block { break-inside: avoid; margin-bottom: var(--space-sm); box-shadow: none; } .text--explanation .block:last-child { background: none; color: inherit; } }

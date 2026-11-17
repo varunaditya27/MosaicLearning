@@ -1,10 +1,10 @@
 import type { ApiError, Criterion, Format, Language, Problem } from "./api/engine";
 
 export const FORMATS: { id: Format; label: string; hint: string; video: boolean }[] = [
-  { id: "notes", label: "Notes", hint: "", video: false },
-  { id: "quiz", label: "Quiz", hint: "", video: false },
-  { id: "slides", label: "Slides", hint: "", video: false },
-  { id: "explanation", label: "Explanation", hint: "A short, simple summary", video: false },
+  { id: "notes", label: "Notes", hint: "Key terms and facts to revise", video: false },
+  { id: "quiz", label: "Quiz", hint: "Questions with the reason for each answer", video: false },
+  { id: "slides", label: "Slides", hint: "A deck to study from", video: false },
+  { id: "explanation", label: "Explanation", hint: "Why and how, with an example", video: false },
   { id: "animation", label: "Video, no voice", hint: "Pictures and words only", video: true },
   { id: "narrated_video", label: "Video with voice", hint: "A narrator explains it", video: true },
 ];

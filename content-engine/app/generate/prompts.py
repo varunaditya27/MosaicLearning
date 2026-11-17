@@ -15,10 +15,29 @@ SYSTEM = (
 )
 
 _FORMATS = {
-    "explanation": "Write a plain-language explanation of the lecture's main ideas, in 3 to 6 short sections, "
-                   "as if explaining to the student for the first time. Use Markdown inside body_md.",
-    "notes": "Write concise study notes: 4 to 8 sections, each with a heading and a short Markdown bullet list. "
-             "Include key terms and any formulas or definitions from the lecture.",
+    "explanation": "Write an EXPLANATION that teaches the lecture to a student meeting it for the first time. It answers ONE "
+                   "question: why and how does this work? It is not a list of facts to memorise; that is the notes' job. "
+                   "Use exactly this order and 6 to 8 sections, with Markdown in body_md: "
+                   "(1) 'The big idea': 2 or 3 sentences saying what this is and why it matters. "
+                   "(2) 1 to 3 build-up sections in plain flowing paragraphs, never bullet lists: each idea leads to the next with "
+                   "'because' and 'so', and every technical word is defined the first time it appears. "
+                   "(3) An everyday comparison section whose first line starts with '> ' (for example '> Think of a ...'), then 1 or 2 "
+                   "sentences on where the comparison stops being true. "
+                   "(4) A worked example as a numbered list of 3 to 6 steps, using the numbers or the situation from the lecture. Each step starts "
+                   "with its number and a full stop, on its own line, like this: '1. Write down what is given.' then '2. Choose the rule that "
+                   "connects them.' then '3. Put the numbers in.' then '4. State the answer with its unit.' "
+                   "(5) 'Common mistakes': 2 or 3 bullets, each on its own line starting '- ', each saying the wrong idea and then the right one, "
+                   "like this: '- Many students think heavier things fall faster, but all things fall at the same rate without air.' "
+                   "(6) A last section of ONE sentence of at most 45 words that sums everything up. "
+                   "Give every section a short, specific heading, written in the output language.",
+    "notes": "Write REVISION NOTES: the quick-reference sheet a student reads the night before a test. They answer ONE question: "
+             "what do I need to remember? They do not explain why things happen; that is the explanation's job. "
+             "Use exactly this order, 4 to 7 sections, Markdown in body_md: "
+             "(1) A first section 'Key terms' (in the output language) with 3 to 8 bullets written '- **Term**: definition in 15 words or fewer'. "
+             "(2) 2 to 5 concept sections, each with a short heading and 2 to 5 bullets of facts, rules, steps or formulas: one line per "
+             "bullet, 25 words at most, no paragraphs, no stories, no comparisons. Keep every number and unit from the lecture. "
+             "Write formulas in LaTeX between dollar signs, such as $F = ma$, and say in the same bullet what each symbol means. "
+             "(3) A last section 'Remember' with the 3 to 5 facts most likely to be asked in a test.",
     "quiz": "Write {count} quiz questions that test understanding of the lecture. Mix mcq, true_false and "
             "short_answer. Each needs a short explanation of the correct answer.",
     "slides": "Write a self-study slide deck that a student can learn from without a teacher. Plan the deck "
@@ -125,6 +144,21 @@ REVIEW_SYSTEM = (
 
 def review_prompt(fmt: str, transcript: str, grade: int, subject: str, language: str, material_json: str) -> str:
     return (
-        f"Review this {fmt} for grade {grade} {subject}, written in {LANGUAGES[language]}.\n\n"
+        f"Review this {fmt} for grade {grade} {subject}, written in {LANGUAGES[language]}. {_PURPOSE.get(fmt, '')}\n\n"
         f"<transcript>\n{transcript}\n</transcript>\n\n<material>\n{material_json}\n</material>"
     )
+_PURPOSE = {
+    "slides": "These are SLIDES: a visual walkthrough of the lesson's structure plus practice. Mark clarity and completeness down if "
+              "slide titles are topic names instead of claims, if slides define terms or read like paragraphs, or if the deck repeats "
+              "one layout.",
+    "plan": "This is the plan of an explainer video. Mark clarity and factual_accuracy down for any scene whose picture does not show "
+            "what its narration says (for example a graph in a biology lesson), that repeats an earlier scene, or that states "
+            "something false.",
+    "notes": "These are REVISION NOTES: terse bullets for recall that answer 'what do I need to remember?'. Mark clarity and "
+             "completeness down if they read like an essay or a lesson, or leave out the key terms and formulas of the lecture.",
+    "explanation": "This is an EXPLANATION: flowing prose that answers 'why and how does this work?', with an everyday comparison, a "
+                   "worked example and common mistakes. Mark clarity and completeness down if it reads like a list of notes, or if "
+                   "the comparison or the example is wrong or does not fit the lecture.",
+}
+
+
