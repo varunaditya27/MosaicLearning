@@ -7,9 +7,9 @@ const ICON = /^[a-z0-9-]+$/;
 const KINDS = ["read", "practice", "watch", "present"] as const;
 const kindOf = (i: number) => `kind-${KINDS[i % 4]}`;
 
-/** The hub and parts of a diagram sit on an ellipse, placed in a 1120 by 330 box exactly as the PDF places them. */
+/** The hub and parts of a diagram sit on an ellipse, placed in a 1120 by 250 box exactly as the PDF places them. */
 function ring(count: number) {
-  const [width, height, cx, cy, rx, ry] = [1120, 330, 560, 150, 410, 118];
+  const [width, height, cx, cy, rx, ry] = [1120, 250, 560, 118, 410, 82];
   return Array.from({ length: count }, (_, i) => {
     const angle = Math.PI / 2 - (i * 2 * Math.PI) / count;
     return { x: cx + rx * Math.cos(angle), y: cy - ry * Math.sin(angle), width, height, cx, cy };
@@ -123,12 +123,12 @@ export function SlideView({ slide, index, total }: { slide: Slide; index: number
       <>
         {title}
         <div className="sl-diagram">
-          <svg viewBox="0 0 1120 330" aria-hidden="true" focusable="false">
+          <svg viewBox="0 0 1120 250" aria-hidden="true" focusable="false">
             {spots.map((s, i) => <line key={i} x1={s.cx} y1={s.cy} x2={s.x} y2={s.y} />)}
           </svg>
-          <div className="sl-hub" style={{ left: `${(560 / 1120) * 100}%`, top: `${(150 / 330) * 100}%` }}>{v.center}</div>
+          <div className="sl-hub" style={{ left: `${(560 / 1120) * 100}%`, top: `${(118 / 250) * 100}%` }}>{v.center}</div>
           {(v.parts ?? []).map((part, i) => (
-            <div key={i} className={`sl-part ${kindOf(i + 1)}`} style={{ left: `${(spots[i].x / 1120) * 100}%`, top: `${(spots[i].y / 330) * 100}%` }}>{part}</div>
+            <div key={i} className={`sl-part ${kindOf(i + 1)}`} style={{ left: `${(spots[i].x / 1120) * 100}%`, top: `${(spots[i].y / 250) * 100}%` }}>{part}</div>
           ))}
         </div>
         <Extras v={v} />
