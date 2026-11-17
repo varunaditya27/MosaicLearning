@@ -19,7 +19,7 @@ const CYCLE_MS = 6500;
 
 /** One large stage shows one of the four outputs at a time. It turns by itself until the visitor touches it. */
 export function Hero() {
-  const [subject, setSubject] = useState<SubjectKey>("biology");
+  const [subject, setSubject] = useState<SubjectKey>("physics");
   const [tab, setTab] = useState<TabKey>("notes");
   const [touched, setTouched] = useState(false);
   const [paused, setPaused] = useState(false);

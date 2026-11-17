@@ -3,7 +3,7 @@ import { Ribbon } from "@/components/brand/Ribbon";
 
 export function Closing() {
   return (
-    <section className="lp-close" aria-labelledby="close-title">
+    <section className="lp-close lp-fill" aria-labelledby="close-title">
       <Ribbon />
       <div className="container lp-close__inner" data-reveal>
         <h2 id="close-title" className="lp-display">Bring your next lecture.</h2>

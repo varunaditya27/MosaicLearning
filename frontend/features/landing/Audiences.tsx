@@ -1,4 +1,8 @@
+"use client";
+
 import Image from "next/image";
+import { useRef } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 
 const WHO = [
   { name: "Teachers", promise: "Prepare in minutes.", kind: "present", src: "/landing/product/screen-teacher.jpg",
@@ -9,23 +13,36 @@ const WHO = [
     items: ["Quizzes that mark your answers and say why.", "Slides with check-yourself questions.", "Notes in Hindi, Kannada, Telugu or Tamil."] },
 ] as const;
 
+/** Both sides of the product in one scene: the teacher's panel arrives from the left and the student's from the right. */
 export function Audiences() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(() => {
+    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(".lp-role", {
+        x: (i) => (i ? 90 : -90), autoAlpha: 0, duration: 0.9, ease: "power3.out", stagger: 0.12,
+        scrollTrigger: { trigger: ".lp-who__grid", start: "top 78%", once: true },
+      });
+      ScrollTrigger.refresh();
+    });
+  }, { scope: root });
+
   return (
-    <section className="lp-who" aria-labelledby="who-title">
+    <section ref={root} className="lp-who lp-fill" aria-labelledby="who-title">
       <div className="container">
         <h2 id="who-title" className="visually-hidden">For teachers and for students</h2>
-        {WHO.map((w, i) => (
-          <article key={w.name} className={`lp-role kind-${w.kind}${i % 2 ? " lp-role--flip" : ""}`}>
-            <div className="lp-role__copy" data-reveal>
+        <div className="lp-who__grid">
+          {WHO.map((w) => (
+            <article key={w.name} className={`lp-role kind-${w.kind}`}>
               <p className="lp-role__name lp-title">{w.name}</p>
               <h3>{w.promise}</h3>
               <ul>{w.items.map((item) => <li key={item}>{item}</li>)}</ul>
-            </div>
-            <figure className="lp-role__shot" data-reveal style={{ "--i": 1 } as React.CSSProperties}>
-              <Image src={w.src} alt={w.alt} width={1052} height={690} unoptimized loading="lazy" />
-            </figure>
-          </article>
-        ))}
+              <figure className="lp-role__shot">
+                <Image src={w.src} alt={w.alt} width={1052} height={690} unoptimized loading="lazy" />
+              </figure>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

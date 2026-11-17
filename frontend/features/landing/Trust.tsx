@@ -30,7 +30,7 @@ export function Trust() {
   }, { scope: root });
 
   return (
-    <section ref={root} className="lp-trust" aria-labelledby="trust-title">
+    <section ref={root} className="lp-trust lp-fill" aria-labelledby="trust-title">
       <div className="container lp-trust__grid">
         <div className="lp-trust__copy" data-reveal>
           <h2 id="trust-title" className="lp-title">Checked before you see it</h2>

@@ -28,10 +28,10 @@ export default function Page() {
         <Reel />
         <Subjects />
         <Languages />
-        <Audiences />
         <Trust />
         <Control />
         <Share />
+        <Audiences />
         <Closing />
       </main>
       <Footer />
