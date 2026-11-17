@@ -155,8 +155,8 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
   return (
     <section className="lecture-input" aria-labelledby="audio-title">
       <div className="lecture-input__heading">
+        <GlyphTile name="mic" kind="present" small />
         <div><h2 id="audio-title">Start with a lecture</h2><p className="meta">Or paste the lecture text below.</p></div>
-        <GlyphTile name="mic" kind="present" />
       </div>
       {connected !== null && <p className="meta" role="status">{connected ? "Turning audio into text is ready." : "Turning audio into text is not available right now. You can still paste the lecture text."}</p>}
       <div className="field">

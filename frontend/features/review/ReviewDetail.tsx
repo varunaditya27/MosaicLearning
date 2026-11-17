@@ -11,6 +11,7 @@ import { AskForChanges } from "./AskForChanges";
 import { QuizAnswers } from "./QuizAnswers";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
 
@@ -18,6 +19,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
   const detail = useAsync(() => call(backend.GET("/api/v1/teacher/reviews/{review_id}", { params: { path: { review_id: reviewId } } })));
   const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
   const [chosen, setChosen] = useState<string[]>([]);
+  useDocumentTitle(detail.data?.review.title);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -27,7 +29,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
     try { await action(); detail.reload(); setChosen([]); } catch (e) { setError(asApiError(e)); } finally { setBusy(false); }
   }
 
-  if (detail.error) return <main id="main" className="container page"><Notice message={portalMessage(detail.error)}><Link className="btn btn--secondary" href="/teacher/reviews">Back to reviews</Link></Notice></main>;
+  if (detail.error && !detail.data) return <main id="main" className="container page"><Notice message={portalMessage(detail.error)}><Link className="btn btn--secondary" href="/teacher/reviews">Back to reviews</Link></Notice></main>;
   if (!detail.data) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   const { review, version, published_class_ids: published } = detail.data;
@@ -59,10 +61,9 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
             {allClasses.length === 0 && classes.data && <p className="meta">You have no classes yet. <Link href="/teacher">Create one</Link> to share this.</p>}
             <div className="choices">
               {allClasses.map((c) => (
-                <label key={c.id} className="choice kind-present">
+                <label key={c.id} className="choice choice--plain kind-present">
                   <input type="checkbox" checked={chosen.includes(c.id)}
                     onChange={(e) => setChosen(e.target.checked ? [...chosen, c.id] : chosen.filter((id) => id !== c.id))} />
-                  <span className="swatch" aria-hidden="true" />
                   <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade}, {subjectLabel(c.subject)}</span></span>
                 </label>
               ))}

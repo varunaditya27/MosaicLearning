@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF, type Schemas } from "@/lib/api/client";
 import { asApiError } from "@/lib/api/engine";
 import { portalMessage } from "@/lib/copy";
 
+const AUTO_RETRIES = 3;
 const MESSAGES = { upstream_unavailable: "The generation service could not be reached. Try again in a moment." };
 
 /**
@@ -19,6 +20,23 @@ export function SendToReview({ jobId }: { jobId: string }) {
   const [sent, setSent] = useState<Schemas["Review"][] | null>(null);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [retries, setRetries] = useState(0);
+
+  // A failed save that is worth repeating (the connection dropped, the service restarted) is tried again by itself,
+  // a little later each time, and at once when the browser says it is back online. Saving again is safe.
+  const failed = saved.error;
+  const { reload } = saved;
+  useEffect(() => {
+    if (!failed?.problem.retryable || retries >= AUTO_RETRIES) return;
+    const timer = setTimeout(() => { setRetries((n) => n + 1); reload(); }, 2000 * (retries + 1));
+    return () => clearTimeout(timer);
+  }, [failed, retries, reload]);
+  useEffect(() => {
+    if (!failed) return;
+    const back = () => reload();
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [failed, reload]);
 
   async function send() {
     setSending(true);

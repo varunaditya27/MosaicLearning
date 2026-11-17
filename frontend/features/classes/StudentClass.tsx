@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui/Notice";
 import { useSession } from "@/features/auth/session";
 import { FORMAT, shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
@@ -22,6 +23,7 @@ export function StudentClass({ classId }: { classId: string }) {
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const cls = classes.data?.items.find((c) => c.id === classId);
+  useDocumentTitle(cls?.name);
 
   async function leave() {
     setError(null);

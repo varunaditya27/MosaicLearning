@@ -131,7 +131,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
             type="text"
             value={subject}
             disabled={busy}
-            placeholder="For example, science"
+            placeholder="Science"
             onChange={(e) => setSubject(e.target.value)}
             {...err("subject")}
           />

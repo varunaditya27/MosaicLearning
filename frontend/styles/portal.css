@@ -9,6 +9,8 @@
 
 .join-code { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .join-code__value { padding: var(--space-3xs) var(--space-md); border-radius: var(--radius-stock); background: var(--color-ink); color: var(--color-paper); font: 700 var(--text-xl)/1.3 var(--font-display); letter-spacing: 0.22em; }
+.lib-card .join-code { gap: var(--space-xs); }
+.lib-card .join-code__value { padding-inline: var(--space-sm); font-size: var(--text-lg); letter-spacing: 0.12em; }
 .stack { display: grid; justify-items: start; gap: var(--space-xs); }
 
 .panel { display: grid; gap: var(--space-md); padding: var(--space-lg); background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }

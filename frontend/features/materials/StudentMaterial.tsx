@@ -5,12 +5,14 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
 import { Reader } from "@/features/studio/Reader";
 import { useAsync } from "@/hooks/useAsync";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { backend, call } from "@/lib/api/client";
 import { portalMessage } from "@/lib/copy";
 import { toMaterial } from "./adapt";
 
 export function StudentMaterial({ contentId }: { contentId: string }) {
   const item = useAsync(() => call(backend.GET("/api/v1/content/{content_id}", { params: { path: { content_id: contentId } } })));
+  useDocumentTitle(item.data?.content.title);
 
   if (item.error) {
     return (

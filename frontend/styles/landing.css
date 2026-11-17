@@ -34,6 +34,7 @@
 .lp-hero .tile-option { min-height: 2.75rem; padding-block: 2px; }
 .lp-hero .tile__why { min-height: 2.6em; }
 @media (max-width: 60rem) { .lp-hero .lp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 30rem) { .lp-hero .lp-tiles { grid-template-columns: minmax(0, 1fr); } }
 
 /* The four tiles: real output, one colour per kind. The same faces are used in the hero and in the story. */
 .lp-tiles, .lp-story__tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-lg); align-items: stretch; }
@@ -41,6 +42,7 @@
 .lp-tiles > .kind-practice, .lp-story__tiles > .kind-practice { grid-column: span 5; }
 .lp-tiles > .kind-watch, .lp-story__tiles > .kind-watch { grid-column: span 5; }
 .lp-tiles > .kind-present, .lp-story__tiles > .kind-present { grid-column: span 7; }
+@media (max-width: 40rem) { .lp-story__tiles > .tile { grid-column: span 12; } }
 .tile { --r: 24px; margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-md); border-radius: var(--r); background: var(--kind); color: var(--kind-ink); box-shadow: 0 var(--lift-3) 0 0 var(--kind-edge); min-width: 0; }
 .tile__label { font-size: var(--text-xl); line-height: 1; letter-spacing: -0.01em; }
 .tile__sheet { display: grid; align-content: start; gap: var(--space-xs); padding: var(--space-md); border-radius: calc(var(--r) - 8px); background: var(--color-card); color: var(--color-ink); font-size: var(--text-sm); line-height: 1.45; min-height: 0; }
@@ -55,6 +57,7 @@
 .tile-option:disabled { cursor: default; }
 .tile-option__letter { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: var(--radius-xs); background: var(--kind-practice); font-weight: 700; font-size: var(--text-xs); color: var(--color-ink); }
 .tile-option__mark { display: inline-flex; font-weight: 700; }
+.tile-option > span:nth-child(2) { overflow-wrap: anywhere; }
 .tile-option.is-correct { background: color-mix(in oklab, var(--kind-watch) 40%, var(--color-card)); box-shadow: inset 0 0 0 2px var(--color-success); }
 .tile-option.is-wrong { background: color-mix(in oklab, var(--kind-practice) 22%, var(--color-card)); box-shadow: inset 0 0 0 2px var(--color-error); }
 .tile__scene { display: grid; align-content: start; gap: var(--space-xs); border-radius: calc(var(--r) - 8px); overflow: hidden; background: var(--color-card); }

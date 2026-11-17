@@ -15,3 +15,11 @@
 .wordmark strong { font-weight: var(--display-weight); }
 @media (max-width: 40rem) { .wordmark { font-size: var(--text-lg); white-space: nowrap; } .masthead-end { gap: var(--space-sm); } .masthead-end a, .masthead-end .btn { white-space: nowrap; } }
 @media (max-width: 30rem) { .wordmark { display: none; } }
+/* Four links and Sign out do not fit beside the logo on a phone, so the links drop to a second row. */
+@media (max-width: 40rem) {
+  .masthead--tabs { height: auto; }
+  .masthead--tabs .masthead-row { flex-wrap: wrap; height: auto; padding-block: var(--space-2xs) 0; row-gap: 0; }
+  .masthead--tabs .masthead-end { display: contents; }
+  .masthead--tabs .who { display: none; }
+  .masthead--tabs .masthead-nav { order: 3; flex: 1 0 100%; gap: var(--space-md); overflow-x: auto; scrollbar-width: none; }
+}

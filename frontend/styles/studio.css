@@ -7,7 +7,7 @@
 .desk > * + * { margin-top: var(--space-md); }
 .desk .form { margin-top: var(--space-lg); }
 .lecture-input { display: grid; gap: var(--space-sm); padding: var(--space-md); border: 1.5px solid var(--color-muted); border-radius: var(--radius-stock); background: var(--color-paper-2); }
-.lecture-input__heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+.lecture-input__heading { display: flex; align-items: center; gap: var(--space-sm); }
 .lecture-input__heading h2 { font-size: var(--text-sm); }
 .lecture-input__upload { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-sm); }
 .lecture-input__speakers { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); }

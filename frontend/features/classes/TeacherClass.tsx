@@ -7,6 +7,7 @@ import { Notice } from "@/components/ui/Notice";
 import { FORMAT, shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
 import { JoinCode } from "./JoinCode";
@@ -34,6 +35,7 @@ export function TeacherClass({ classId }: { classId: string }) {
 
   const cls = classes.data?.items.find((c) => c.id === classId);
   const act = (run: () => Promise<unknown>, then: () => void) => async () => {
+  useDocumentTitle(cls?.name);
     setError(null);
     try { await run(); then(); } catch (e) { setError(asApiError(e)); }
   };

@@ -21,7 +21,7 @@ export function PortalHeader() {
   const current = links.filter((l) => path === l.href || path.startsWith(`${l.href}/`)).sort((a, b) => b.href.length - a.href.length)[0];
 
   return (
-    <Masthead>
+    <Masthead className={user.role === "teacher" ? "masthead--tabs" : undefined}>
       <nav className="masthead-nav" aria-label="Main">
         {links.map((l) => <Link key={l.href} href={l.href} aria-current={l === current ? "page" : undefined}>{l.label}</Link>)}
       </nav>
