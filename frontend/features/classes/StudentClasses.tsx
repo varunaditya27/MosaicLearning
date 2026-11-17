@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Companion } from "@/components/companion/Companion";
 import type { Mood } from "@/components/companion/types";
 import { Button } from "@/components/ui/Button";
-import { Notice } from "@/components/ui/Notice";
+import { Loading } from "@/components/ui/Loading";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
@@ -64,10 +64,14 @@ export function StudentClasses() {
         {error && <p className="field-error" role="alert">{portalMessage(error, { not_found: "That code does not match a class. Check it with your teacher.", validation_failed: "A code is 6 letters and numbers." })}</p>}
       </form>
 
-      {classes.error && <Notice message={portalMessage(classes.error)}><Button onClick={classes.reload}>Try again</Button></Notice>}
-      {classes.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>}
+      {classes.error && (
+        <EmptyState art="broken" mood="oops" kind="practice" role="alert" title="We could not load your classes" actions={<Button onClick={classes.reload}>Try again</Button>}>
+          {portalMessage(classes.error)}
+        </EmptyState>
+      )}
+      {classes.loading && <Loading count={2} />}
       {classes.data?.items.length === 0 && (
-        <EmptyState mood="curious" kind="practice" title="You have not joined a class">
+        <EmptyState art="missing" mood="curious" kind="practice" title="You have not joined a class">
           Ask your teacher for the 6-character code and enter it above.
         </EmptyState>
       )}

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Notice } from "@/components/ui/Notice";
 import { useSession } from "@/features/auth/session";
 import { FORMAT, shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
@@ -14,6 +13,7 @@ import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
 import { Glyph, glyphOf } from "@/components/brand/Glyph";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Loading } from "@/components/ui/Loading";
 
 export function StudentClass({ classId }: { classId: string }) {
   const { user } = useSession();
@@ -35,8 +35,17 @@ export function StudentClass({ classId }: { classId: string }) {
     }
   }
 
-  if (materials.error) return <main id="main" className="container page"><Notice message={portalMessage(materials.error)}><Link className="btn btn--secondary" href="/student">Back to my classes</Link></Notice></main>;
-  if (!cls) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
+  if (materials.error) {
+    return (
+      <main id="main" className="container page">
+        <EmptyState art="broken" mood="oops" kind="read" role="alert" title="We could not load this class"
+          actions={<Link className="btn btn--secondary" href="/student">Back to my classes</Link>}>
+          {portalMessage(materials.error)}
+        </EmptyState>
+      </main>
+    );
+  }
+  if (!cls) return <main id="main" className="container page"><Loading /></main>;
 
   return (
     <main id="main" className="container page">
@@ -56,9 +65,9 @@ export function StudentClass({ classId }: { classId: string }) {
       </div>
       {error && <p className="field-error" role="alert">{portalMessage(error)}</p>}
 
-      {materials.loading && <div className="lib-grid" aria-busy="true"><div className="skeleton" /></div>}
+      {materials.loading && <Loading />}
       {materials.data?.items.length === 0 && (
-        <EmptyState mood="curious" kind="read" title="Nothing shared yet">
+        <EmptyState art="missing" mood="curious" kind="read" title="Nothing shared yet">
           When your teacher shares notes, quizzes or slides, they appear here.
         </EmptyState>
       )}

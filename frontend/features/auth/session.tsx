@@ -19,6 +19,12 @@ export const homeFor = (role: User["role"]) => (role === "teacher" ? "/teacher" 
 
 const Ctx = createContext<Session | null>(null);
 
+/** The mascot is for students and visitors, never for a signed-in teacher. Outside a SessionProvider (the landing page) nobody is known, so it shows. */
+export function useMascotAllowed(): boolean {
+  const session = useContext(Ctx);
+  return !session || (session.status === "signed-out" || session.user?.role === "student");
+}
+
 export function useSession(): Session {
   const value = useContext(Ctx);
   if (!value) throw new Error("useSession needs a SessionProvider");

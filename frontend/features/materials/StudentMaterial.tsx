@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { Companion } from "@/components/companion/Companion";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Loading } from "@/components/ui/Loading";
 import { Notice } from "@/components/ui/Notice";
 import { Reader } from "@/features/studio/Reader";
 import { useAsync } from "@/hooks/useAsync";
@@ -17,14 +19,14 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
   if (item.error) {
     return (
       <main id="main" className="container page">
-        <EmptyState mood="unsure" kind="read" role="alert" title="We could not open this material"
+        <EmptyState art="missing" mood="oops" kind="read" role="alert" title="We could not open this material"
           actions={<Link className="btn btn--secondary" href="/student">Back to my classes</Link>}>
           {portalMessage(item.error, { not_found: "This material is no longer shared with you." })}
         </EmptyState>
       </main>
     );
   }
-  if (!item.data) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
+  if (!item.data) return <main id="main" className="container page"><Loading /></main>;
 
   const material = toMaterial(item.data.version.material);
   return (
@@ -34,6 +36,7 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
           <p className="meta"><Link href="/student">My classes</Link> / {item.data.content.title}</p>
           <h1>{item.data.content.title}</h1>
         </div>
+        <Companion mood={item.data.version.material.format === "quiz" ? "encouraging" : "explaining"} className="page-head__companion" />
       </div>
       {material ? <Reader material={material} mode="published" contentId={contentId} /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
     </main>

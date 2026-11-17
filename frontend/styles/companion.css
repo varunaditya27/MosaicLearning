@@ -8,3 +8,6 @@
 @media (max-width: 70rem) { .lp-hero__companion { display: none; } }
 .companion__svg { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lp-hero__companion .companion__svg { cursor: default; }
+.loading { display: grid; gap: var(--space-md); }
+.loading__companion { --companion-size: 6rem; justify-self: start; }
+.auth-panel__companion { --companion-size: 7rem; justify-self: center; }

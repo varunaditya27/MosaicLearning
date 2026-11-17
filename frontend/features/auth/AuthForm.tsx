@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Companion } from "@/components/companion/Companion";
 import { Masthead } from "@/components/layout/Masthead";
 import { Button } from "@/components/ui/Button";
 import { asApiError } from "@/lib/api/engine";
@@ -118,6 +119,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             <div className="auth-art" aria-hidden="true">
               {TILES.map((t, i) => <span key={t.name} className={`auth-tile ${t.kind}`} style={{ "--i": i } as React.CSSProperties}>{t.name}</span>)}
             </div>
+            {role === "student" && <Companion mood={formError ? "oops" : busy ? "thinking" : "hello"} className="auth-panel__companion" />}
             <h2 id="panel-title" key={role}>{side.headline}</h2>
             <ol className="auth-steps" key={`${role}-steps`}>
               {side.steps.map((step, i) => (

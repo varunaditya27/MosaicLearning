@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useMascotAllowed } from "@/features/auth/session";
 import { character } from "./active";
 import type { Mood } from "./types";
 
@@ -14,6 +15,8 @@ const subscribe = (notify: () => void) => {
 /** The mascot. Screens use only this: they say what the mascot feels, never how it is drawn. It is decoration, so it is hidden from screen readers. */
 export function Companion({ mood = "idle", className }: { mood?: Mood; className?: string }) {
   const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => true);
+  const allowed = useMascotAllowed();
+  if (!allowed) return null;
   return (
     <span className={className ? `companion ${className}` : "companion"}>
       <character.Component mood={mood} animate={!reduced} />
