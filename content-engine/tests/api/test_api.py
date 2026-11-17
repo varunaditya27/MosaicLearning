@@ -97,7 +97,7 @@ def test_slides_come_with_a_pdf_that_is_served_and_exported(client, tmp_path):
     view = wait(client, jid)
     body = view["result"]["materials"][0]["body"]
     assert body["pdf_url"] == f"/api/v1/jobs/{jid}/files/slides.pdf" and body["deck_title"]
-    assert set(body["slides"][0]) == {"title", "bullets", "explanation", "example", "question", "answer"}
+    assert set(body["slides"][0]) == {"title", "bullets", "explanation", "example", "question", "answer", "layout", "visual"}
     pdf = client.get(body["pdf_url"])
     assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf" and pdf.content[:5] == b"%PDF-"
     exported = list((tmp_path / "exports").iterdir())

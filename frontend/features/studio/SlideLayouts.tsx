@@ -16,8 +16,16 @@ function ring(count: number) {
   });
 }
 
-function Take({ children }: { children?: string }) {
-  return children ? <p className="sl-take">{children}</p> : null;
+/** Under the picture: facts to read at a glance, the takeaway, and one thing to watch out for. */
+function Extras({ v }: { v: SlideVisual }) {
+  if (!v.facts?.length && !v.takeaway && !v.watch_out) return null;
+  return (
+    <div className="sl-extras">
+      {!!v.facts?.length && <ul className="sl-facts">{v.facts.map((f, i) => <li key={i} className={kindOf(i)}>{f}</li>)}</ul>}
+      {v.takeaway && <p className="sl-take">{v.takeaway}</p>}
+      {v.watch_out && <p className="sl-watch"><b>Watch out</b>{v.watch_out}</p>}
+    </div>
+  );
 }
 
 /** One slide drawn from its layout. Decks made before layouts existed have none and are drawn by the caller from the text fields. */
@@ -63,7 +71,7 @@ export function SlideView({ slide, index, total }: { slide: Slide; index: number
             <li key={i} className={kindOf(i)}><span className="sl-no">{i + 1}</span>{step}</li>
           ))}
         </ol>
-        <Take>{v.takeaway}</Take>
+        <Extras v={v} />
       </>
     );
   }
@@ -78,7 +86,7 @@ export function SlideView({ slide, index, total }: { slide: Slide; index: number
       <>
         {title}
         <div className="sl-compare">{side(v.left_title ?? "", v.left_items, "kind-read")}{side(v.right_title ?? "", v.right_items, "kind-present")}</div>
-        <Take>{v.takeaway}</Take>
+        <Extras v={v} />
       </>
     );
   }
@@ -92,7 +100,7 @@ export function SlideView({ slide, index, total }: { slide: Slide; index: number
             {(v.legend ?? []).map((x, i) => <div key={i}><dt>{x.symbol}</dt><dd>{x.meaning}</dd></div>)}
           </dl>
         </div>
-        <Take>{v.takeaway}</Take>
+        <Extras v={v} />
       </>
     );
   }
@@ -105,6 +113,7 @@ export function SlideView({ slide, index, total }: { slide: Slide; index: number
           <div className="sl-col sl-col--steps"><h4>Working</h4><ol>{(v.steps ?? []).map((x, i) => <li key={i}>{x}</li>)}</ol></div>
           <div className="sl-col sl-col--result"><h4>So</h4><p>{v.result}</p></div>
         </div>
+        <Extras v={v} />
       </>
     );
   }
@@ -122,7 +131,42 @@ export function SlideView({ slide, index, total }: { slide: Slide; index: number
             <div key={i} className={`sl-part ${kindOf(i + 1)}`} style={{ left: `${(spots[i].x / 1120) * 100}%`, top: `${(spots[i].y / 330) * 100}%` }}>{part}</div>
           ))}
         </div>
-        <Take>{v.takeaway}</Take>
+        <Extras v={v} />
+      </>
+    );
+  }
+  if (slide.layout === "timeline") {
+    return (
+      <>
+        {title}
+        <ol className="sl-timeline">
+          {(v.events ?? []).map((e, i) => (
+            <li key={i} className={kindOf(i)}><span className="sl-when">{e.when}</span><span className="sl-dot" aria-hidden="true" />{e.what}</li>
+          ))}
+        </ol>
+        <Extras v={v} />
+      </>
+    );
+  }
+  if (slide.layout === "table") {
+    return (
+      <>
+        {title}
+        <table className="sl-table">
+          <thead><tr>{(v.columns ?? []).map((c, i) => <th key={i} scope="col">{c}</th>)}</tr></thead>
+          <tbody>{(v.rows ?? []).map((row, r) => <tr key={r} className={kindOf(r)}>{row.map((cell, c) => <td key={c}>{cell}</td>)}</tr>)}</tbody>
+        </table>
+        <Extras v={v} />
+      </>
+    );
+  }
+  if (slide.layout === "terms") {
+    return (
+      <>
+        {title}
+        <dl className="sl-terms">
+          {(v.terms ?? []).map((t, i) => <div key={i} className={kindOf(i)}><dt>{t.term}</dt><dd>{t.meaning}</dd></div>)}
+        </dl>
       </>
     );
   }

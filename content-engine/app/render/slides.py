@@ -53,7 +53,7 @@ h1, h2 {{ font-family: Lexend, sans-serif; font-weight: 700; letter-spacing: -0.
 .cover .tag {{ display: inline-block; padding: 6px 16px; border-radius: 999px; background: {BLUE}; color: {PAPER};
   font: 600 18px Figtree, sans-serif; }}
 .cover .sub {{ font-size: 26px; font-weight: 500; color: {MUTED}; }} .cover svg.big {{ width: 380px; height: 380px; }}
-h2 {{ font-size: 42px; max-width: 1080px; margin-bottom: 28px; }}
+h2 {{ font-size: 36px; max-width: 1080px; margin-bottom: 18px; }}
 .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: start; }}
 .grid.one {{ grid-template-columns: 1fr; max-width: 900px; }} .col {{ display: grid; gap: 22px; align-content: start; }}
 ul {{ margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }}
@@ -65,11 +65,15 @@ li:nth-child(4n+2)::before {{ background: {CORAL}; }} li:nth-child(4n+3)::before
 .plain {{ background: {PAPER_2}; }} .example {{ background: {YELLOW_TINT}; }} .check {{ background: {CORAL_TINT}; }}
 .check .answer {{ margin-top: 12px; padding-top: 12px; border-top: 2px solid {CORAL}; font-weight: 600; }}
 
-.stage {{ position: relative; height: 470px; }}
+.stage {{ position: relative; }}
+.extras {{ margin-top: 12px; display: grid; gap: 8px; }}
 .eyebrow {{ display: inline-block; padding: 5px 14px; border-radius: 999px; background: {_mix(INK, 0.08)}; font: 700 16px Lexend, sans-serif;
   letter-spacing: 0.04em; text-transform: uppercase; color: {MUTED}; margin-bottom: 14px; }}
-.take {{ position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 28px; border-radius: 20px; background: {INK}; color: {PAPER};
-  font: 600 28px/1.3 Lexend, sans-serif; border-bottom: 6px solid rgba(255, 255, 255, 0.18); }}
+.take {{ padding: 10px 22px; border-radius: 16px; background: {INK}; color: {PAPER}; font: 600 22px/1.3 Lexend, sans-serif; border-bottom: 5px solid rgba(255, 255, 255, 0.18); }}
+.facts {{ display: grid; gap: 12px; }}
+.fact {{ padding: 8px 14px; border-radius: 14px; background: #fff; border-left: 8px solid var(--c); font: 500 20px/1.25 Figtree, sans-serif; }}
+.watch {{ padding: 8px 18px; border-radius: 14px; background: {CORAL_TINT}; font: 500 20px/1.3 Figtree, sans-serif; border-bottom: 4px solid {CORAL}; }}
+.watch b {{ margin-right: 12px; font: 700 15px Lexend, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #b3423c; }}
 .ic {{ width: 100%; height: 100%; }}
 
 .claim {{ display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: center; gap: 56px; height: 470px; }}
@@ -79,26 +83,26 @@ li:nth-child(4n+2)::before {{ background: {CORAL}; }} li:nth-child(4n+3)::before
 .claim h3 {{ margin: 0 0 18px; font: 700 62px/1.12 Lexend, sans-serif; letter-spacing: -0.02em; }}
 .claim p {{ margin: 0; font-size: 32px; line-height: 1.4; color: {MUTED}; font-weight: 500; }}
 
-.flow {{ display: grid; align-items: stretch; gap: 0; height: 300px; }}
+.flow {{ display: grid; align-items: stretch; gap: 0; height: 240px; }}
 .flow .st {{ border-radius: 24px; padding: 22px 20px; background: #fff; border-bottom: 8px solid var(--c); display: flex; flex-direction: column; justify-content: center; gap: 18px; }}
 .flow .no {{ width: 56px; height: 56px; border-radius: 16px; background: var(--c); font: 700 28px/56px Lexend, sans-serif; text-align: center; color: {INK}; }}
 .flow .tx {{ font-size: 28px; line-height: 1.25; font-weight: 600; }}
 .flow .ar {{ width: 44px; align-self: center; height: 0; border-top: 6px solid {INK}; position: relative; margin: 0 4px; }}
 .flow .ar::after {{ content: ""; position: absolute; right: -4px; top: -15px; border-left: 20px solid {INK}; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }}
 
-.cmp {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; height: 330px; }}
+.cmp {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; height: 240px; }}
 .cmp .side {{ border-radius: 26px; padding: 26px 30px; border-bottom: 8px solid rgba(13, 23, 47, 0.14); }}
-.cmp .side h4 {{ margin: 0 0 16px; font: 700 34px Lexend, sans-serif; }}
+.cmp .side h4 {{ margin: 0 0 10px; font: 700 30px Lexend, sans-serif; }}
 .cmp .a {{ background: {YELLOW_TINT}; }} .cmp .b {{ background: {_mix(BLUE, 0.16)}; }}
-.cmp ul {{ gap: 12px; }} .cmp li {{ font-size: 28px; }}
+.cmp ul {{ gap: 8px; }} .cmp li {{ font-size: 24px; }}
 
-.fm {{ height: 330px; display: flex; flex-direction: column; align-items: center; }}
-.fm .big {{ white-space: nowrap; padding: 24px 64px; border-radius: 30px; background: #fff; border-bottom: 10px solid {BLUE}; font: 700 80px/1.1 Lexend, sans-serif; letter-spacing: -0.01em; }}
-.fm .lg {{ margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; width: 100%; }}
+.fm {{ height: 240px; display: flex; flex-direction: column; align-items: center; }}
+.fm .big {{ white-space: nowrap; padding: 24px 64px; border-radius: 30px; background: #fff; border-bottom: 10px solid {BLUE}; font: 700 70px/1.1 Lexend, sans-serif; letter-spacing: -0.01em; }}
+.fm .lg {{ margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; width: 100%; }}
 .fm .lg div {{ display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 500; }}
 .fm .lg b {{ flex: none; min-width: 66px; padding: 8px 12px; border-radius: 14px; background: {YELLOW}; text-align: center; font: 700 28px Lexend, sans-serif; }}
 
-.ex {{ display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, 1fr); gap: 22px; height: 400px; align-items: stretch; }}
+.ex {{ display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, 1fr); gap: 22px; height: 340px; align-items: stretch; }}
 .ex .col {{ border-radius: 26px; padding: 22px 26px; display: block; }}
 .ex .col h4 {{ margin: 0 0 14px; font: 700 18px Lexend, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: {MUTED}; }}
 .ex .g {{ background: {YELLOW_TINT}; }} .ex .s {{ background: #fff; }} .ex .r {{ background: {BLUE}; color: {PAPER}; }}
@@ -108,12 +112,29 @@ li:nth-child(4n+2)::before {{ background: {CORAL}; }} li:nth-child(4n+3)::before
 .ex ol li {{ padding-left: 54px; counter-increment: n; font-size: 23px; }}
 .ex ol li::before {{ content: counter(n); left: 0; top: 0; width: 38px; height: 38px; border-radius: 12px; background: {CORAL}; font: 700 22px/38px Lexend, sans-serif; text-align: center; }}
 
-.dg {{ position: relative; height: 330px; }}
-.dg svg.lines {{ position: absolute; left: 0; top: 0; width: 1120px; height: 330px; }}
-.dg .hub {{ position: absolute; width: 250px; height: 110px; border-radius: 30px; background: {YELLOW}; border-bottom: 8px solid #d9b400; display: flex; align-items: center; justify-content: center;
-  text-align: center; font: 700 30px/1.15 Lexend, sans-serif; padding: 10px; }}
-.dg .pt {{ position: absolute; width: 250px; height: 64px; border-radius: 20px; background: #fff; border-bottom: 6px solid var(--c); display: flex; align-items: center; justify-content: center;
-  text-align: center; font: 600 24px/1.15 Figtree, sans-serif; padding: 6px 12px; }}
+.dg {{ position: relative; height: 250px; }}
+.dg svg.lines {{ position: absolute; left: 0; top: 0; width: 1120px; height: 250px; }}
+.dg .hub {{ position: absolute; width: 250px; height: 92px; border-radius: 28px; background: {YELLOW}; border-bottom: 8px solid #d9b400; display: flex; align-items: center; justify-content: center;
+  text-align: center; font: 700 27px/1.15 Lexend, sans-serif; padding: 8px; }}
+.dg .pt {{ position: absolute; width: 250px; height: 56px; border-radius: 18px; background: #fff; border-bottom: 6px solid var(--c); display: flex; align-items: center; justify-content: center;
+  text-align: center; font: 600 22px/1.15 Figtree, sans-serif; padding: 4px 12px; }}
+
+.tlw {{ position: relative; height: 240px; }}
+.tlw::before {{ content: ""; position: absolute; left: 0; right: 0; top: 84px; border-top: 6px solid {INK}; }}
+.tl {{ position: relative; display: grid; gap: 14px; }}
+.tl .ev {{ position: relative; text-align: center; padding-top: 4px; }}
+.tl .wh {{ display: inline-block; padding: 6px 14px; border-radius: 14px; background: var(--c); font: 700 22px Lexend, sans-serif; }}
+.tl .dot {{ width: 26px; height: 26px; margin: 22px auto 16px; border-radius: 50%; background: #fff; border: 6px solid {INK}; }}
+.tl .wt {{ font: 500 22px/1.25 Figtree, sans-serif; }}
+table.tb {{ width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 22px; }}
+table.tb th {{ padding: 10px 18px; text-align: left; font: 700 22px Lexend, sans-serif; background: {INK}; color: {PAPER}; }}
+table.tb th:first-child {{ border-radius: 14px 0 0 14px; }} table.tb th:last-child {{ border-radius: 0 14px 14px 0; }}
+table.tb td {{ padding: 10px 18px; background: #fff; font-weight: 500; }}
+table.tb td:first-child {{ border-radius: 14px 0 0 14px; font-weight: 700; border-left: 8px solid var(--c); }} table.tb td:last-child {{ border-radius: 0 14px 14px 0; }}
+.tm {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 28px; }}
+.tm .card {{ padding: 18px 24px; border-radius: 22px; background: #fff; border-left: 10px solid var(--c); border-bottom: 5px solid rgba(13, 23, 47, 0.10); }}
+.tm .card b {{ display: block; margin-bottom: 4px; font: 700 29px Lexend, sans-serif; }}
+.tm .card span {{ font-size: 23px; line-height: 1.3; color: {MUTED}; font-weight: 500; }}
 
 .ck {{ display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 40px; align-items: stretch; height: 470px; }}
 .ck .q {{ width: 190px; height: 190px; border-radius: 48px; background: {CORAL}; border-bottom: 10px solid #d65750; font: 700 130px/180px Lexend, sans-serif; text-align: center; }}
@@ -157,48 +178,82 @@ def _claim(slide: dict, v: dict, number: int, total: int) -> str:
     return f'<div class="claim">{tile}<div>{eyebrow}<h3>{escape(slide["title"])}</h3><p>{escape(v["line"])}</p></div></div>'
 
 
+def _extras(v: dict) -> str:
+    """Under the picture: facts to read at a glance, the takeaway, and one thing to watch out for."""
+    out = ""
+    if v.get("facts"):
+        out += (f'<div class="facts" style="grid-template-columns: repeat({len(v["facts"])}, minmax(0, 1fr))">'
+                + "".join(f'<div class="fact" style="--c:{_COLOURS[i % 4]}">{escape(x)}</div>' for i, x in enumerate(v["facts"])) + "</div>")
+    if v.get("takeaway"):
+        out += f'<div class="take">{escape(v["takeaway"])}</div>'
+    if v.get("watch_out"):
+        out += f'<div class="watch"><b>Watch out</b>{escape(v["watch_out"])}</div>'
+    return f'<div class="extras">{out}</div>' if out else ""
+
+
+def _stage(visual: str, v: dict) -> str:
+    return f'<div class="stage">{visual}{_extras(v)}</div>'
+
+
 def _flow(v: dict) -> str:
-    steps = []
-    for i, text in enumerate(v["steps"]):
-        steps.append(f'<div class="st" style="--c:{_COLOURS[i % 4]}"><div class="no">{i + 1}</div><div class="tx">{escape(text)}</div></div>')
+    steps = [f'<div class="st" style="--c:{_COLOURS[i % 4]}"><div class="no">{i + 1}</div><div class="tx">{escape(t)}</div></div>'
+             for i, t in enumerate(v["steps"])]
     columns = " 44px ".join(["minmax(0, 1fr)"] * len(steps))
-    return (f'<div class="stage"><div class="flow" style="grid-template-columns: {columns}">{"<div class=ar></div>".join(steps)}</div>'
-            f'<div class="take">{escape(v["takeaway"])}</div></div>')
+    return _stage(f'<div class="flow" style="grid-template-columns: {columns}">{"<div class=ar></div>".join(steps)}</div>', v)
 
 
 def _compare(v: dict) -> str:
     sides = "".join(f'<div class="side {c}"><h4>{escape(t)}</h4>{_li(items)}</div>'
                     for c, t, items in (("a", v["left_title"], v["left_items"]), ("b", v["right_title"], v["right_items"])))
-    return f'<div class="stage"><div class="cmp">{sides}</div><div class="take">{escape(v["takeaway"])}</div></div>'
+    return _stage(f'<div class="cmp">{sides}</div>', v)
 
 
 def _formula(v: dict) -> str:
     legend = "".join(f'<div><b>{escape(x["symbol"])}</b><span>{escape(x["meaning"])}</span></div>' for x in v["legend"])
-    size = 80 if len(v["formula"]) <= 16 else 62 if len(v["formula"]) <= 26 else 46 if len(v["formula"]) <= 32 else 34
-    return (f'<div class="stage"><div class="fm"><div class="big" style="font-size:{size}px">{escape(v["formula"])}</div><div class="lg">{legend}</div></div>'
-            f'<div class="take">{escape(v["takeaway"])}</div></div>')
+    size = 70 if len(v["formula"]) <= 16 else 56 if len(v["formula"]) <= 26 else 42 if len(v["formula"]) <= 32 else 32
+    return _stage(f'<div class="fm"><div class="big" style="font-size:{size}px">{escape(v["formula"])}</div><div class="lg">{legend}</div></div>', v)
 
 
 def _example(v: dict) -> str:
     steps = "".join(f"<li>{escape(x)}</li>" for x in v["steps"])
     big = "" if len(v["result"]) <= 40 else ' style="font-size:28px"'
-    return (f'<div class="ex"><div class="col g"><h4>Given</h4>{_li(v["given"])}</div>'
-            f'<div class="col s"><h4>Working</h4><ol>{steps}</ol></div>'
-            f'<div class="col r"><h4>So</h4><div class="res"{big}>{escape(v["result"])}</div></div></div>')
+    visual = (f'<div class="ex"><div class="col g"><h4>Given</h4>{_li(v["given"])}</div>'
+              f'<div class="col s"><h4>Working</h4><ol>{steps}</ol></div>'
+              f'<div class="col r"><h4>So</h4><div class="res"{big}>{escape(v["result"])}</div></div></div>')
+    return _stage(visual, v)
 
 
 def _diagram(v: dict) -> str:
     """A subject in the middle with its parts around it, placed on an ellipse starting at the top."""
-    width, height, cx, cy, rx, ry = 1120, 330, 560, 150, 410, 118
+    width, height, cx, cy, rx, ry = 1120, 250, 560, 118, 410, 82
     parts, lines, n = [], [], len(v["parts"])
     for i, text in enumerate(v["parts"]):
         ang = math.pi / 2 - i * math.tau / n
         x, y = cx + rx * math.cos(ang), cy - ry * math.sin(ang)
         lines.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.0f}" y2="{y:.0f}" stroke="{MUTED}" stroke-width="4" stroke-linecap="round"/>')
-        parts.append(f'<div class="pt" style="--c:{_COLOURS[(i + 1) % 4]};left:{x - 125:.0f}px;top:{y - 32:.0f}px">{escape(text)}</div>')
-    return (f'<div class="stage"><div class="dg"><svg class="lines" viewBox="0 0 {width} {height}">{"".join(lines)}</svg>'
-            f'<div class="hub" style="left:{cx - 125}px;top:{cy - 55}px">{escape(v["center"])}</div>{"".join(parts)}</div>'
-            f'<div class="take">{escape(v["takeaway"])}</div></div>')
+        parts.append(f'<div class="pt" style="--c:{_COLOURS[(i + 1) % 4]};left:{x - 125:.0f}px;top:{y - 28:.0f}px">{escape(text)}</div>')
+    visual = (f'<div class="dg"><svg class="lines" viewBox="0 0 {width} {height}">{"".join(lines)}</svg>'
+              f'<div class="hub" style="left:{cx - 125}px;top:{cy - 46}px">{escape(v["center"])}</div>{"".join(parts)}</div>')
+    return _stage(visual, v)
+
+
+def _timeline(v: dict) -> str:
+    n = len(v["events"])
+    items = "".join(f'<div class="ev" style="--c:{_COLOURS[i % 4]}"><span class="wh">{escape(e["when"])}</span><div class="dot"></div>'
+                    f'<div class="wt">{escape(e["what"])}</div></div>' for i, e in enumerate(v["events"]))
+    return _stage(f'<div class="tlw"><div class="tl" style="grid-template-columns: repeat({n}, minmax(0, 1fr))">{items}</div></div>', v)
+
+
+def _table(v: dict) -> str:
+    head = "".join(f"<th>{escape(c)}</th>" for c in v["columns"])
+    body = "".join(f'<tr style="--c:{_COLOURS[i % 4]}">' + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>" for i, row in enumerate(v["rows"]))
+    return _stage(f'<table class="tb"><tr>{head}</tr>{body}</table>', v)
+
+
+def _terms(v: dict) -> str:
+    cards = "".join(f'<div class="card" style="--c:{_COLOURS[i % 4]}"><b>{escape(t["term"])}</b><span>{escape(t["meaning"])}</span></div>'
+                    for i, t in enumerate(v["terms"]))
+    return f'<div class="stage"><div class="tm">{cards}</div></div>'
 
 
 def _check(slide: dict) -> str:
@@ -214,6 +269,7 @@ def _layout(slide: dict, number: int, total: int) -> str:
     v = slide.get("visual", {})
     return {"claim": lambda: _claim(slide, v, number, total), "flow": lambda: _flow(v), "compare": lambda: _compare(v),
             "formula": lambda: _formula(v), "example": lambda: _example(v), "diagram": lambda: _diagram(v),
+            "timeline": lambda: _timeline(v), "table": lambda: _table(v), "terms": lambda: _terms(v),
             "check": lambda: _check(slide)}[slide["layout"]]()
 
 
@@ -276,11 +332,26 @@ def _right_edge(page) -> float:
     return edge
 
 
+STAGE_LIMIT = 636  # the progress bar starts at 648, so nothing in the slide's flow may reach below this
+
+
+def _stage_bottom(page) -> float:
+    """How far down the slide's own content reaches. The bar and footer are placed absolutely and are not counted."""
+    edge, stack = 0.0, [page._page_box]
+    while stack:
+        box = stack.pop()
+        element = getattr(box, "element", None)
+        if element is not None and element.get("class") in ("stage", "claim", "ck") and hasattr(box, "margin_height"):
+            edge = max(edge, box.position_y + box.margin_height())
+        stack.extend(getattr(box, "children", []))
+    return edge
+
+
 def _fits(slide: dict) -> bool:
     """One page, and nothing running off its right edge (text that cannot wrap does not make a second page)."""
     html = _document("x", _slide(slide, 1, 1, "x"))
     pages = HTML(string=html, base_url=str(FONTS)).render(font_config=_font_config()).pages
-    return len(pages) == 1 and _right_edge(pages[0]) <= 1282
+    return len(pages) == 1 and _right_edge(pages[0]) <= 1282 and _stage_bottom(pages[0]) <= STAGE_LIMIT
 
 
 def crowded_slides(slides: list[dict]) -> list[int]:

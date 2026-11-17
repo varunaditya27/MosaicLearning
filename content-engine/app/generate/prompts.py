@@ -42,23 +42,31 @@ _FORMATS = {
             "short_answer. Each needs a short explanation of the correct answer.",
     "slides": "Write a VISUAL WALKTHROUGH deck that shows the structure of the lecture, so a student sees how the ideas fit "
               "together and then practises them. The notes already define the terms and the explanation already says why things "
-              "happen, so do not define terms and do not write paragraphs: show structure, worked numbers and questions. "
+              "happen, so do not write paragraphs and do not repeat their wording: show structure, worked numbers and questions. "
               "Every slide has a kind, and its title is a CLAIM a student could say back ('Heavier things resist change more'), "
               "never a topic name ('Inertia'), at most 50 characters. Kinds: "
               "claim (a title, one supporting sentence and an icon that stands for the idea, or none); "
-              "flow (2 to 5 short steps of a process or sequence, in order, and a one-sentence takeaway); "
-              "compare (two things side by side, each with a short title and 2 to 4 short items, and a takeaway); "
-              "formula (a rule written in plain text such as F = m x a, 2 to 4 symbols with their meaning and unit, and a takeaway); "
+              "flow (2 to 5 short steps of a process or sequence, in order); "
+              "compare (two things side by side, each with a short title and 2 to 4 short items); "
+              "formula (a rule written in plain text such as F = m x a, and 2 to 4 symbols with their meaning and unit); "
               "example (a worked example: 1 to 4 things given, 2 to 4 steps of working, and the result with its unit, using the real "
               "numbers from the lecture); "
-              "diagram (a subject with 3 to 6 labelled parts around it, and a takeaway); "
+              "diagram (a subject with 3 to 6 labelled parts around it); "
+              "timeline (3 to 6 events in order, each with a short 'when' and what happened); "
+              "table (2 to 4 columns and 2 to 5 rows of short cells that compare several things on the same measures); "
+              "terms (4 to 6 words the student needs, each with a meaning of a few words; use at most once, near the start); "
               "check (a question and its answer). "
-              "Plan the deck first, then write 9 to 14 slides in this order: the first slide is a claim that poses the question the "
-              "lesson answers; then, for each idea in the order the lecture teaches it, the kind that shows its structure best "
-              "(a process is a flow, two things set against each other is a compare, a rule is a formula, a thing made of parts is a "
-              "diagram, a calculation is an example); a check slide after the ideas it tests, at least 2 in all; the last slide is a "
-              "claim saying what the student can now do. Use at least 4 different kinds and never the same kind on three slides in a "
-              "row. Use only facts from the lecture or standard school knowledge. Keep every text short: a slide is looked at, not read.",
+              "Every flow, compare, formula, diagram, timeline and table slide also has 'facts', 2 to 4 concrete facts, numbers or "
+              "named things that ADD information the picture does not show (never repeat the title or the takeaway), a one-sentence "
+              "'takeaway', and a 'watch_out' that is a common mistake or a limit to remember, or an empty string when there is none. "
+              "An example slide has a 'watch_out' too. Plan the deck first, then write about {count} slides in this order: the first "
+              "slide is a claim that poses the question the lesson answers; then, for each idea in the order the lecture teaches it, "
+              "the kind that shows its structure best (a process is a flow, two things set against each other is a compare, a rule is a "
+              "formula, a thing made of parts is a diagram, events over time are a timeline, several things measured the same way are "
+              "a table, a calculation is an example); a check slide after the ideas it tests, at least 2 in all; the last slide is a "
+              "claim saying what the student can now do. Cover every idea in the lecture, so a longer lecture needs more slides. Use at "
+              "least 4 different kinds and never the same kind on three slides in a row. Use only facts from the lecture or standard "
+              "school knowledge. Keep each text short: a slide is looked at, not read.",
     "plan": "Plan an explainer video of 8 to 14 scenes, 2 to 4 minutes in all (350 to 600 spoken words), that teaches "
             "the lecture's ideas by SHOWING them. The student watches and listens: the narrator explains in plain "
             "spoken sentences and the screen draws the idea. Never put the narrator's sentences on screen; on-screen "
@@ -112,8 +120,15 @@ _FORMATS = {
 }
 
 
+def slide_target(transcript: str) -> int:
+    """How many slides a lecture deserves: about one for every 45 words of it, from 9 up to 18."""
+    return max(9, min(18, 8 + len(transcript.split()) // 45))
+
+
 def build_prompt(fmt: str, transcript: str, grade: int, subject: str, language: str,
                  feedback: str = "", count: int = 5, revision=None) -> str:
+    if fmt == "slides":
+        count = slide_target(transcript)
     task = _FORMATS[fmt].format(count=count)
     parts = [
         f"Task: {task}",

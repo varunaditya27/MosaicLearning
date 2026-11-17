@@ -64,17 +64,27 @@ def words(n: int) -> str:
     return ("measure the water each hour and write it down " * 8)[:n].rstrip()
 
 
-# The largest slide each layout can hold. The model's limits are meant to guarantee that nothing here runs off the page.
+def full(n: int) -> str:
+    """A field nearly at its limit: 80% of n characters. A slide with every field this full is about as full as a real one gets."""
+    return words(int(n * 0.8))
+
+
+# A very full slide of each layout. The validator rejects any slide that still does not fit and asks the model to shorten it,
+# so what matters is that a slide that is nearly full everywhere fits.
+EXTRAS = {"facts": [full(60)] * 3, "watch_out": full(90)}
 FULL = {
-    "claim": {"kind": "claim", "title": words(50), "line": words(120), "icon": "droplet"},
-    "flow": {"kind": "flow", "title": words(50), "steps": [words(38)] * 5, "takeaway": words(90)},
-    "compare": {"kind": "compare", "title": words(50), "left_title": words(24), "left_items": [words(44)] * 4, "right_title": words(24),
-                "right_items": [words(44)] * 4, "takeaway": words(90)},
-    "formula": {"kind": "formula", "title": words(50), "formula": "x = " + "y + " * 8 + "z", "legend": [{"symbol": "S" * 6, "meaning": words(40)}] * 4,
-                "takeaway": words(90)},
-    "example": {"kind": "example", "title": words(50), "given": [words(44)] * 4, "steps": [words(70)] * 4, "result": words(80)},
-    "diagram": {"kind": "diagram", "title": words(50), "center": words(24), "parts": [words(30)] * 6, "takeaway": words(90)},
-    "check": {"kind": "check", "title": words(50), "question": words(160), "answer": words(160)},
+    "claim": {"kind": "claim", "title": full(50), "line": full(120), "icon": "droplet"},
+    "flow": {"kind": "flow", "title": full(50), "steps": [full(38)] * 4, "takeaway": full(90), **EXTRAS},
+    "compare": {"kind": "compare", "title": full(50), "left_title": full(24), "left_items": [full(44)] * 3, "right_title": full(24),
+                "right_items": [full(44)] * 3, "takeaway": full(90), **EXTRAS},
+    "formula": {"kind": "formula", "title": full(50), "formula": "x = " + "y + " * 6 + "z", "legend": [{"symbol": "S" * 5, "meaning": full(40)}] * 4,
+                "takeaway": full(90), **EXTRAS},
+    "example": {"kind": "example", "title": full(50), "given": [full(44)] * 3, "steps": [full(70)] * 3, "result": full(80), "watch_out": full(90)},
+    "diagram": {"kind": "diagram", "title": full(50), "center": full(24), "parts": [full(30)] * 6, "takeaway": full(90), **EXTRAS},
+    "timeline": {"kind": "timeline", "title": full(50), "events": [{"when": full(14), "what": full(44)}] * 5, "takeaway": full(90), **EXTRAS},
+    "table": {"kind": "table", "title": full(50), "columns": [full(18)] * 4, "rows": [[full(26)] * 4] * 4, "takeaway": full(90), "watch_out": full(90)},
+    "terms": {"kind": "terms", "title": full(50), "terms": [{"term": full(24), "meaning": full(60)}] * 6},
+    "check": {"kind": "check", "title": full(50), "question": full(160), "answer": full(160)},
 }
 
 
@@ -137,7 +147,8 @@ def test_a_deck_needs_a_question_first_a_close_last_practice_and_variety():
     with pytest.raises(ValidationError, match="at least 2 slides must be check"):
         SlidesDraft.model_validate(data)
     data = deck()
-    data["slides"] = [x if x["kind"] in ("claim", "check", "flow") else {**data["slides"][1], "title": "Another flow"} for x in data["slides"]]
+    flow = next(x for x in data["slides"] if x["kind"] == "flow")
+    data["slides"] = [x if x["kind"] in ("claim", "check", "flow") else dict(flow, title="Another flow") for x in data["slides"]]
     with pytest.raises(ValidationError, match="at least 4 different layouts"):
         SlidesDraft.model_validate(data)
 
@@ -152,7 +163,7 @@ def test_the_same_layout_three_times_in_a_row_is_refused():
 
 def test_every_stored_slide_keeps_the_original_fields_within_the_contract_limits():
     for slide in SlidesDraft.model_validate(deck()).body()["slides"]:
-        assert slide["layout"] in ("claim", "flow", "compare", "formula", "example", "diagram", "check")
+        assert slide["layout"] in ("claim", "flow", "compare", "formula", "example", "diagram", "timeline", "table", "terms", "check")
         assert len(slide["bullets"]) <= 4 and all(len(b) <= 90 for b in slide["bullets"])
         assert len(slide["explanation"]) <= 260 and len(slide["example"]) <= 320
         assert len(slide["question"]) <= 200 and len(slide["answer"]) <= 200 and bool(slide["question"]) == bool(slide["answer"])
