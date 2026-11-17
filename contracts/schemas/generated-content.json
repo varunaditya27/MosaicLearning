@@ -180,11 +180,11 @@
               "example": { "type": "string", "maxLength": 320 },
               "question": { "type": "string", "maxLength": 200 },
               "answer": { "type": "string", "maxLength": 200 },
-              "layout": { "type": "string", "enum": ["claim", "flow", "compare", "formula", "example", "diagram", "check"], "description": "Optional. How the slide is drawn. Absent on older decks, which are drawn from the text fields. The text fields are still filled from the layout, so a viewer that ignores it shows something sensible." },
+              "layout": { "type": "string", "enum": ["claim", "flow", "compare", "formula", "example", "diagram", "timeline", "table", "terms", "check"], "description": "Optional. How the slide is drawn. Absent on older decks, which are drawn from the text fields. The text fields are still filled from the layout, so a viewer that ignores it shows something sensible." },
               "visual": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "Optional. What `layout` draws. claim: line, icon. flow: steps, takeaway. compare: left_title, left_items, right_title, right_items, takeaway. formula: formula, legend, takeaway. example: given, steps, result. diagram: center, parts, takeaway. check: nothing, it uses question and answer.",
+                "description": "Optional. What `layout` draws. claim: line, icon. flow: steps, takeaway. compare: left_title, left_items, right_title, right_items, takeaway. formula: formula, legend, takeaway. example: given, steps, result. diagram: center, parts, takeaway. timeline: events, takeaway. table: columns, rows, takeaway. terms: terms. check: nothing, it uses question and answer. flow, compare, formula, diagram and timeline also take facts and watch_out; example and table take watch_out.",
                 "properties": {
                   "line": { "type": "string", "maxLength": 120 },
                   "icon": { "type": "string" },
@@ -199,7 +199,13 @@
                   "given": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 44 } },
                   "result": { "type": "string", "maxLength": 80 },
                   "center": { "type": "string", "maxLength": 24 },
-                  "parts": { "type": "array", "maxItems": 6, "items": { "type": "string", "maxLength": 30 } }
+                  "parts": { "type": "array", "maxItems": 6, "items": { "type": "string", "maxLength": 30 } },
+                  "facts": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 60 } },
+                  "watch_out": { "type": "string", "maxLength": 90 },
+                  "events": { "type": "array", "maxItems": 6, "items": { "type": "object", "additionalProperties": false, "required": ["when", "what"], "properties": { "when": { "type": "string", "maxLength": 14 }, "what": { "type": "string", "maxLength": 44 } } } },
+                  "columns": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 18 } },
+                  "rows": { "type": "array", "maxItems": 4, "items": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 26 } } },
+                  "terms": { "type": "array", "maxItems": 6, "items": { "type": "object", "additionalProperties": false, "required": ["term", "meaning"], "properties": { "term": { "type": "string", "maxLength": 24 }, "meaning": { "type": "string", "maxLength": 60 } } } }
                 }
               }
             }

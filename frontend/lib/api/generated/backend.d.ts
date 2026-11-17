@@ -1557,8 +1557,8 @@ export interface components {
                  * @description Optional. How the slide is drawn. Absent on older decks, which are drawn from the text fields. The text fields are still filled from the layout, so a viewer that ignores it shows something sensible.
                  * @enum {string}
                  */
-                layout?: "claim" | "flow" | "compare" | "formula" | "example" | "diagram" | "check";
-                /** @description Optional. What `layout` draws. claim: line, icon. flow: steps, takeaway. compare: left_title, left_items, right_title, right_items, takeaway. formula: formula, legend, takeaway. example: given, steps, result. diagram: center, parts, takeaway. check: nothing, it uses question and answer. */
+                layout?: "claim" | "flow" | "compare" | "formula" | "example" | "diagram" | "timeline" | "table" | "terms" | "check";
+                /** @description Optional. What `layout` draws. claim: line, icon. flow: steps, takeaway. compare: left_title, left_items, right_title, right_items, takeaway. formula: formula, legend, takeaway. example: given, steps, result. diagram: center, parts, takeaway. timeline: events, takeaway. table: columns, rows, takeaway. terms: terms. check: nothing, it uses question and answer. flow, compare, formula, diagram and timeline also take facts and watch_out; example and table take watch_out. */
                 visual?: {
                     line?: string;
                     icon?: string;
@@ -1577,6 +1577,18 @@ export interface components {
                     result?: string;
                     center?: string;
                     parts?: string[];
+                    facts?: string[];
+                    watch_out?: string;
+                    events?: {
+                        when: string;
+                        what: string;
+                    }[];
+                    columns?: string[];
+                    rows?: string[][];
+                    terms?: {
+                        term: string;
+                        meaning: string;
+                    }[];
                 };
             }[];
         };
