@@ -2952,6 +2952,10 @@ components:
         title:
           type: string
           maxLength: 120
+        speaker_detection:
+          type: boolean
+          default: false
+          description: Studio field (P29). Ask the transcription service to label who is speaking (a heuristic hint).
       required:
       - audio
       - model
@@ -3007,6 +3011,16 @@ components:
         created_at:
           type: string
           format: date-time
+        speakers_detected:
+          type: integer
+          minimum: 0
+          description: Studio field (P29). How many speakers the optional speaker detection found.
+        generation_job_id:
+          type: string
+          description: Studio field (P29). The content-engine job last started from this lecture in the studio.
+        results_save_failed:
+          type: boolean
+          description: Studio field (P29). The studio's last results could not be saved with the lecture.
       required:
       - id
       - status

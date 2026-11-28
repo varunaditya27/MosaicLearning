@@ -1,4 +1,4 @@
-/** @param {NonNullable<import('@/lib/api/engine').LectureTranscript['original']>['transcription']['segments']} segments */
+/** @param {NonNullable<import('@/lib/api/lectures').LectureTranscript['original']>['transcription']['segments']} segments */
 export function confidenceBins(segments, target = 12) {
   if (!segments.length) return [];
   if (segments.length <= target) return segments.map((s) => ({

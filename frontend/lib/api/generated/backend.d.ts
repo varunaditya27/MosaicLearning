@@ -1254,6 +1254,11 @@ export interface components {
              */
             engine?: "indic-conformer" | "indic-whisper" | "audiox-south";
             title?: string;
+            /**
+             * @description Studio field (P29). Ask the transcription service to label who is speaking (a heuristic hint).
+             * @default false
+             */
+            speaker_detection: boolean;
         };
         /** @description `progress`/`message` while transcribing; `duration_seconds`, `quality_flag`, `overall_confidence` once transcribed; `error` when failed. */
         Lecture: {
@@ -1275,6 +1280,12 @@ export interface components {
             transcript_edited: boolean;
             /** Format: date-time */
             created_at: string;
+            /** @description Studio field (P29). How many speakers the optional speaker detection found. */
+            speakers_detected?: number;
+            /** @description Studio field (P29). The content-engine job last started from this lecture in the studio. */
+            generation_job_id?: string;
+            /** @description Studio field (P29). The studio's last results could not be saved with the lecture. */
+            results_save_failed?: boolean;
         };
         /** @description `original` is null only for a pasted transcript on a lecture whose transcription failed. */
         LectureTranscript: {

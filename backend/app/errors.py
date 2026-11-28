@@ -24,6 +24,12 @@ TITLES: dict[str, str] = {
     "idempotency_conflict": "Idempotency conflict",
     "upstream_unavailable": "Upstream unavailable",
     "internal_error": "Internal error",
+    "payload_too_large": "Payload too large",
+    "unsupported_media_type": "Unsupported media type",
+    "transcription_failed": "Transcription failed",
+    "rate_limited": "Rate limited",
+    "generation_failed": "Generation failed",
+    "job_cancelled": "Job cancelled",
 }
 
 

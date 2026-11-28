@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 
 
 def job_out(job: Job) -> JobOut:
-    extra = {"conversation_id": job.conversation_id} if job.conversation_id else {}
+    extra = {k: v for k, v in (("conversation_id", job.conversation_id), ("lecture_id", job.lecture_id)) if v}
     return JobOut(id=job.id, type=job.type, status=job.status, stage=job.stage, error=job.error,
                   created_at=job.created_at.isoformat(), updated_at=job.updated_at.isoformat(), **extra)
 

@@ -44,15 +44,59 @@ class FakeEngine:
         self.revision_requests: list[dict] = []
         self.down = False
         self.revision_fails = False
+        self.lectures: dict[str, dict] = {}
+        self.job_requests: list[dict] = []
 
     def add_job(self, job_id: str, materials: list[dict], status: str = "completed", request: dict | None = SOURCE) -> None:
         self.jobs[job_id] = {"job_id": job_id, "status": status, "stage": "done", "formats": [m["format"] for m in materials],
                              **({"request": request} if request else {}),
                              **({"result": {"materials": materials}} if status == "completed" else {})}
 
+    def lecture_routes(self, request: httpx.Request) -> httpx.Response | None:
+        """A small lecture store: upload, list, get, transcript and delete, like the engine's."""
+        path, method = request.url.path, request.method
+        if not path.startswith("/api/v1/lectures"):
+            return None
+        parts = path.split("/")[4:]
+        if method == "POST" and not parts:
+            if b'filename="bad.txt"' in request.content:
+                return httpx.Response(415, json={"code": "unsupported_media_type", "title": "Unsupported audio format"})
+            lecture_id = f"lec_{len(self.lectures) + 1:04d}"
+            self.lectures[lecture_id] = {"id": lecture_id, "title": "Plants", "status": "transcribed", "progress": 100,
+                                         "model": "english", "language": "en", "transcript_edited": False,
+                                         "generation_job_id": None, "results_save_failed": False, "created_at": "2026-11-29T00:00:00Z",
+                                         "_text": "An invented lecture about plants."}
+            return httpx.Response(202, json=self.public(lecture_id))
+        if method == "GET" and not parts:
+            return httpx.Response(200, json={"items": [self.public(i) for i in self.lectures]})
+        lecture = self.lectures.get(parts[0])
+        if lecture is None:
+            return httpx.Response(404, json={"code": "not_found"})
+        if len(parts) == 2 and parts[1] == "transcript":
+            if method == "PUT":
+                lecture["_text"] = json.loads(request.content)["text"]
+                lecture["transcript_edited"] = True
+            return httpx.Response(200, json={"original": None, "edited_text": None, "effective_text": lecture["_text"], "edited_at": None})
+        if method == "DELETE":
+            del self.lectures[parts[0]]
+            return httpx.Response(204)
+        return httpx.Response(200, json=self.public(parts[0]))
+
+    def public(self, lecture_id: str) -> dict:
+        return {k: v for k, v in self.lectures[lecture_id].items() if not k.startswith("_")}
+
     def handler(self, request: httpx.Request) -> httpx.Response:
         if self.down:
             raise httpx.ConnectError("the engine is down")
+        if (lecture := self.lecture_routes(request)) is not None:
+            return lecture
+        if request.method == "POST" and "revision" not in json.loads(request.content):
+            from app.seed import NOTES, material
+            body = json.loads(request.content)
+            self.job_requests.append(body)
+            job_id = f"made{len(self.job_requests)}"
+            self.add_job(job_id, [material(f, NOTES) for f in body["formats"]], request=body)
+            return httpx.Response(202, json={"job_id": job_id, "status": "queued"})
         if request.method == "POST":
             body = json.loads(request.content)
             self.revision_requests.append(body)

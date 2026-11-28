@@ -3,7 +3,8 @@
 import { Glyph } from "@/components/brand/Glyph";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { asApiError, deleteLecture, listLectures, type ApiError, type Lecture } from "@/lib/api/engine";
+import { asApiError, type ApiError } from "@/lib/api/engine";
+import { deleteLecture, listLectures, type Lecture } from "@/lib/api/lectures";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { errorMessage, formatClock, LANGUAGES } from "@/lib/copy";
@@ -41,14 +42,14 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
       <div className="lib-facts">
         <span className={`chip${lecture.status === "transcribing" ? " chip--live" : ""}`}>{status.label}</span>
         <span className="chip chip--plain">{language}</span>
-        {lecture.duration_seconds !== null && <span className="chip chip--plain num">{formatClock(lecture.duration_seconds)}</span>}
+        {lecture.duration_seconds != null && <span className="chip chip--plain num">{formatClock(lecture.duration_seconds)}</span>}
         {lecture.quality_flag && <span className="chip chip--plain">{QUALITY[lecture.quality_flag]}</span>}
       </div>
       <h2>{lecture.title}</h2>
       <p className="meta">{new Date(lecture.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>
       {lecture.status === "transcribing" && (
-        <div className="lib-bar" role="progressbar" aria-label="Progress turning the lecture into text" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lecture.progress * 100)}>
-          <span style={{ width: `${Math.round(lecture.progress * 100)}%` }} />
+        <div className="lib-bar" role="progressbar" aria-label="Progress turning the lecture into text" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lecture.progress ?? 0}>
+          <span style={{ width: `${lecture.progress ?? 0}%` }} />
         </div>
       )}
       {lecture.status === "failed" && lecture.error && <p className="meta">{errorMessage(lecture.error)}</p>}

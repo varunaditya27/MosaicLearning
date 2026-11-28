@@ -1,8 +1,4 @@
 /** The job and tab live in the address bar, so a reload resumes the same results. */
-export function urlParam(name: string): string | null {
-  return typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(name);
-}
-
 export function setUrl(job: string | null, tab: string | null) {
   const params = new URLSearchParams(window.location.search);
   params.delete("job");

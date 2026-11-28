@@ -17,6 +17,7 @@ class JobOut(Response):
     status: Literal["queued", "running", "completed", "failed", "cancelled"]
     stage: Literal["curriculum", "teaching", "content", "review"] | None
     conversation_id: str | None = None
+    lecture_id: str | None = None
     error: dict | None
     created_at: str
     updated_at: str

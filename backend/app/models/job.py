@@ -20,7 +20,8 @@ class Job(Base):
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     review_id: Mapped[str | None] = mapped_column(ForeignKey("reviews.id", ondelete="CASCADE"))
     conversation_id: Mapped[str | None] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"))
-    type: Mapped[str] = mapped_column(String(20), default="revision")  # revision | answer
+    lecture_id: Mapped[str | None] = mapped_column(String(40))
+    type: Mapped[str] = mapped_column(String(20), default="revision")  # revision | answer | generate | lecture_materials
     status: Mapped[str] = mapped_column(String(10), default="queued")  # queued | running | completed | failed | cancelled
     stage: Mapped[str | None] = mapped_column(String(10))
     error: Mapped[dict | None] = mapped_column(JSONB)

@@ -115,6 +115,9 @@ services:
     volumes:
       # Slide PDFs kept for students. Only the backend writes here; the engine's own files are temporary.
       - material-files:/data/materials
+    tmpfs:
+      # Uploaded lecture audio is buffered here on its way to the content engine (up to 200 MB).
+      - /tmp:size=256m
     depends_on:
       db:
         condition: service_healthy

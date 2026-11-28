@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
       { source: "/api/v1/jobs/:id/:part(status|result)", destination: `${backend}/api/v1/jobs/:id/:part` },
       // Both services have a stream. The backend's job ids start with job_; the engine's are hex.
       { source: "/api/v1/jobs/:id(job_[A-Za-z0-9]+)/:part(stream|cancel)", destination: `${backend}/api/v1/jobs/:id/:part` },
+      // Lectures belong to the backend (P29), except the studio's own steps on one: generate, its saved files, and health.
+      { source: "/api/v1/lectures/health", destination: `${engine}/api/v1/lectures/health` },
+      { source: "/api/v1/lectures/:id/generate", destination: `${engine}/api/v1/lectures/:id/generate` },
+      { source: "/api/v1/lectures/:id/files/:path*", destination: `${engine}/api/v1/lectures/:id/files/:path*` },
+      { source: "/api/v1/lectures", destination: `${backend}/api/v1/lectures` },
+      { source: "/api/v1/lectures/:path*", destination: `${backend}/api/v1/lectures/:path*` },
       { source: "/api/:path*", destination: `${engine}/api/:path*` },
     ];
   },

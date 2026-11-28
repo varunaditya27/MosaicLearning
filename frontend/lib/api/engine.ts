@@ -85,35 +85,6 @@ export interface Health {
   max_transcript_chars: number;
 }
 
-export interface Lecture {
-  id: string;
-  title: string;
-  status: "transcribing" | "transcribed" | "failed";
-  progress: number;
-  message: string | null;
-  language: Language;
-  duration_seconds: number | null;
-  quality_flag: "good" | "fair" | "poor" | null;
-  overall_confidence: number | null;
-  speakers_detected: number | null;
-  transcript_edited: boolean;
-  generation_job_id: string | null;
-  results_save_failed: boolean;
-  error: Problem | null;
-  created_at: string;
-}
-
-export interface LectureTranscript {
-  original: {
-    transcription: { full_text: string; segments: { id: number; text: string; start_time_ms: number;
-      end_time_ms: number; speaker?: "teacher" | "student" | "background"; confidence: number }[] };
-    metadata: { noisy_segments?: { segment_id: number; severity: "low" | "medium" | "high" }[] };
-  } | null;
-  edited_text: string | null;
-  effective_text: string;
-  edited_at: string | null;
-}
-
 export class ApiError extends Error {
   constructor(public problem: Problem) {
     super(problem.code);
@@ -160,26 +131,7 @@ export const getJob = (id: string, signal?: AbortSignal) =>
 export const deleteJob = (id: string) =>
   request<void>(`/api/v1/jobs/${encodeURIComponent(id)}`, { method: "DELETE" });
 
-export const listLectures = (signal?: AbortSignal) =>
-  request<{ items: Lecture[] }>("/api/v1/lectures", { signal });
 export const getTranscriptionHealth = (signal?: AbortSignal) =>
   request<{ available: boolean }>("/api/v1/lectures/health", { signal });
-export const getLecture = (id: string, signal?: AbortSignal) =>
-  request<Lecture>(`/api/v1/lectures/${encodeURIComponent(id)}`, { signal });
-export const getLectureTranscript = (id: string, signal?: AbortSignal) =>
-  request<LectureTranscript>(`/api/v1/lectures/${encodeURIComponent(id)}/transcript`, { signal });
-export const uploadLecture = (audio: File, language: Language, speakerDetection: boolean, title: string, engine: string) => {
-  const body = new FormData();
-  body.append("audio", audio);
-  body.append("language", language);
-  body.append("speaker_detection", String(speakerDetection));
-  body.append("title", title);
-  if (engine && language !== "en") body.append("engine", engine);
-  return request<Lecture>("/api/v1/lectures", { method: "POST", body });
-};
-export const saveLectureTranscript = (id: string, text: string) =>
-  request<LectureTranscript>(`/api/v1/lectures/${encodeURIComponent(id)}/transcript`, { method: "PUT", json: { text } });
-export const deleteLecture = (id: string) =>
-  request<void>(`/api/v1/lectures/${encodeURIComponent(id)}`, { method: "DELETE" });
 export const createLectureJob = (id: string, json: JobRequest) =>
   request<Job>(`/api/v1/lectures/${encodeURIComponent(id)}/generate`, { method: "POST", json });
