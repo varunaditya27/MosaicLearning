@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 import re
+from contextvars import ContextVar
 from html import escape
 from pathlib import Path
 
@@ -18,6 +19,68 @@ ICONS = Path(__file__).resolve().parents[1] / "assets" / "icons"
 
 PAPER, PAPER_2, INK, MUTED = "#fbfbf5", "#f4f3ea", "#0d172f", "#535b6c"
 YELLOW, CORAL, BLUE, MINT = "#ffdc3a", "#fd736d", "#245fd4", "#6ce6ab"
+
+
+# The words printed on every slide, in the deck's language. The same table is in frontend/features/studio/slideLabels.ts.
+# Written by the developer; not yet checked by a native speaker.
+LABELS: dict[str, dict[str, str]] = {
+    "en": {
+        "plain": "In plain words",
+        "example": "Example",
+        "check": "Check yourself",
+        "show": "Show answer",
+        "answer": "Answer",
+        "watch": "Watch out",
+        "question": "Today's question",
+        "now": "You can now"
+    },
+    "hi": {
+        "plain": "आसान शब्दों में",
+        "example": "उदाहरण",
+        "check": "खुद को परखें",
+        "show": "उत्तर देखें",
+        "answer": "उत्तर",
+        "watch": "ध्यान दें",
+        "question": "आज का प्रश्न",
+        "now": "अब आप कर सकते हैं"
+    },
+    "kn": {
+        "plain": "ಸರಳ ಪದಗಳಲ್ಲಿ",
+        "example": "ಉದಾಹರಣೆ",
+        "check": "ನಿಮ್ಮನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "show": "ಉತ್ತರ ನೋಡಿ",
+        "answer": "ಉತ್ತರ",
+        "watch": "ಎಚ್ಚರಿಕೆ",
+        "question": "ಇಂದಿನ ಪ್ರಶ್ನೆ",
+        "now": "ಈಗ ನೀವು ಮಾಡಬಹುದು"
+    },
+    "te": {
+        "plain": "సరళమైన మాటల్లో",
+        "example": "ఉదాహరణ",
+        "check": "మిమ్మల్ని మీరు పరీక్షించుకోండి",
+        "show": "జవాబు చూడండి",
+        "answer": "జవాబు",
+        "watch": "జాగ్రత్త",
+        "question": "నేటి ప్రశ్న",
+        "now": "ఇప్పుడు మీరు చేయగలరు"
+    },
+    "ta": {
+        "plain": "எளிய சொற்களில்",
+        "example": "எடுத்துக்காட்டு",
+        "check": "உங்களைச் சோதியுங்கள்",
+        "show": "விடையைக் காட்டு",
+        "answer": "விடை",
+        "watch": "கவனிக்க",
+        "question": "இன்றைய கேள்வி",
+        "now": "இப்போது உங்களால் முடியும்"
+    }
+}
+# Set for each deck by render_slides_pdf; a ContextVar keeps two decks rendered at once in different threads apart.
+_LABELS: ContextVar[dict[str, str]] = ContextVar("slide_labels", default=LABELS["en"])
+
+
+def _t(key: str) -> str:
+    return escape(_LABELS.get()[key])
 
 
 def _mix(colour: str, amount: float, base: str = PAPER) -> str:
@@ -171,7 +234,7 @@ def _li(items: list[str]) -> str:
 
 def _claim(slide: dict, v: dict, number: int, total: int) -> str:
     first, last = number == 1, number == total
-    label = "Today's question" if first else "You can now" if last else ""
+    label = _t("question") if first else _t("now") if last else ""
     icon = _icon(v.get("icon", "none"))
     tile = f'<div class="tile">{icon}</div>' if icon else f'<div class="mark">{MARK}</div>'
     eyebrow = f'<span class="eyebrow">{label}</span><br>' if label else ""
@@ -187,7 +250,7 @@ def _extras(v: dict) -> str:
     if v.get("takeaway"):
         out += f'<div class="take">{escape(v["takeaway"])}</div>'
     if v.get("watch_out"):
-        out += f'<div class="watch"><b>Watch out</b>{escape(v["watch_out"])}</div>'
+        out += f'<div class="watch"><b>{_t("watch")}</b>{escape(v["watch_out"])}</div>'
     return f'<div class="extras">{out}</div>' if out else ""
 
 
@@ -260,7 +323,7 @@ def _check(slide: dict) -> str:
     q = len(slide["question"])
     qsize = 44 if q <= 60 else 36 if q <= 110 else 30
     asize = 30 if len(slide["answer"]) <= 80 else 26
-    return (f'<div class="ck"><div class="q">?</div><div class="body"><span class="eyebrow">Check yourself</span>'
+    return (f'<div class="ck"><div class="q">?</div><div class="body"><span class="eyebrow">{_t("check")}</span>'
             f'<div class="qq" style="font-size:{qsize}px">{escape(slide["question"])}</div>'
             f'<div class="aa" style="font-size:{asize}px"><span>Answer</span>{escape(slide["answer"])}</div></div></div>')
 
@@ -281,12 +344,12 @@ def _slide(slide: dict, number: int, total: int, deck_title: str) -> str:
                 f'<div class="bar">{bar}</div>{_foot(deck_title, f"{number} / {total}")}</section>')
     boxes = []
     if slide["explanation"].strip():
-        boxes.append(f'<div class="box plain"><span class="label">In plain words</span>{escape(slide["explanation"])}</div>')
+        boxes.append(f'<div class="box plain"><span class="label">{_t("plain")}</span>{escape(slide["explanation"])}</div>')
     if slide["example"].strip():
-        boxes.append(f'<div class="box example"><span class="label">Example</span>{escape(slide["example"])}</div>')
+        boxes.append(f'<div class="box example"><span class="label">{_t("example")}</span>{escape(slide["example"])}</div>')
     if slide["question"].strip():
-        boxes.append(f'<div class="box check"><span class="label">Check yourself</span>{escape(slide["question"])}'
-                     f'<div class="answer">Answer: {escape(slide["answer"])}</div></div>')
+        boxes.append(f'<div class="box check"><span class="label">{_t("check")}</span>{escape(slide["question"])}'
+                     f'<div class="answer">{_t("answer")}: {escape(slide["answer"])}</div></div>')
     points = f'<ul>{"".join(f"<li>{escape(p)}</li>" for p in slide["bullets"])}</ul>' if slide["bullets"] else ""
     if points:
         left, right = [points], boxes
@@ -395,8 +458,9 @@ def split_crowded(slides: list[dict]) -> list[dict]:
     return out
 
 
-def render_slides_pdf(body: dict, grade: int, subject: str, out: Path) -> None:
-    """Write the deck (body as built by SlidesDraft.body) to a 16:9 PDF with a cover page."""
+def render_slides_pdf(body: dict, grade: int, subject: str, out: Path, language: str = "en") -> None:
+    """Write the deck (body as built by SlidesDraft.body) to a 16:9 PDF with a cover page, labelled in its language."""
+    _LABELS.set(LABELS.get(language, LABELS["en"]))
     slides, deck_title = body["slides"], body["deck_title"]
     pages = _cover(deck_title, grade, subject) + "".join(
         _slide(s, i + 1, len(slides), deck_title) for i, s in enumerate(slides))

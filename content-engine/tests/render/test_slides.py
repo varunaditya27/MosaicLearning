@@ -195,3 +195,15 @@ def test_every_page_of_the_pdf_is_light(tmp_path):
         pixels = list(Image.open(path).convert("L").getdata())
         assert sum(pixels) / len(pixels) > 225, f"{path.name} is not a light page"
         assert min(Image.open(path).convert("L").getpixel((x, y)) for x in (5, 50) for y in (40, 60)) > 200  # page corners
+
+
+
+def test_slide_labels_follow_the_deck_language(tmp_path):
+    from app.render import slides
+    slide = {"title": "प्रकाश संश्लेषण", "bullets": ["पत्तियाँ"], "explanation": "पौधे भोजन बनाते हैं।", "example": "",
+             "question": "क्यों?", "answer": "धूप से।"}
+    render_slides_pdf({"deck_title": "विज्ञान", "slides": [slide]}, 7, "science", tmp_path / "hi.pdf", "hi")
+    html = slides._slide(slide, 1, 1, "विज्ञान")
+    assert "आसान शब्दों में" in html and "उत्तर:" in html and "In plain words" not in html
+    render_slides_pdf({"deck_title": "Science", "slides": [slide]}, 7, "science", tmp_path / "en.pdf")
+    assert "In plain words" in slides._slide(slide, 1, 1, "Science")

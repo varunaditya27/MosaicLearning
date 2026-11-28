@@ -73,7 +73,7 @@ function Content({ m, contentId }: { m: Material; contentId?: string }) {
               <a className="btn btn--secondary" href={m.body.pdf_url} download={`${m.body.deck_title}.pdf`}><Glyph name="download" />Download as PDF</a>
             </p>
           )}
-          <SlideDeck slides={m.body.slides} />
+          <SlideDeck slides={m.body.slides} language={m.output_language} />
         </>
       );
     default:

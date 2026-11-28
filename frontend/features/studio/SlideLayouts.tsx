@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Logo } from "@/components/brand/Logo";
 import type { Slide, SlideVisual } from "@/lib/api/engine";
+import { useSlideLabels } from "./slideLabels";
 
 /** Icon names are the engine's own file names; anything else is never put in a path. */
 const ICON = /^[a-z0-9-]+$/;
@@ -18,21 +19,23 @@ function ring(count: number) {
 
 /** Under the picture: facts to read at a glance, the takeaway, and one thing to watch out for. */
 function Extras({ v }: { v: SlideVisual }) {
+  const t = useSlideLabels();
   if (!v.facts?.length && !v.takeaway && !v.watch_out) return null;
   return (
     <div className="sl-extras">
       {!!v.facts?.length && <ul className="sl-facts">{v.facts.map((f, i) => <li key={i} className={kindOf(i)}>{f}</li>)}</ul>}
       {v.takeaway && <p className="sl-take">{v.takeaway}</p>}
-      {v.watch_out && <p className="sl-watch"><b>Watch out</b>{v.watch_out}</p>}
+      {v.watch_out && <p className="sl-watch"><b>{t.watch}</b>{v.watch_out}</p>}
     </div>
   );
 }
 
 /** One slide drawn from its layout. Decks made before layouts existed have none and are drawn by the caller from the text fields. */
 export function SlideView({ slide, index, total }: { slide: Slide; index: number; total: number }) {
+  const t = useSlideLabels();
   const v: SlideVisual = slide.visual ?? {};
   if (slide.layout === "claim") {
-    const label = index === 0 ? "Today's question" : index === total - 1 ? "You can now" : null;
+    const label = index === 0 ? t.question : index === total - 1 ? t.now : null;
     return (
       <div className="sl-claim">
         <div className={v.icon && ICON.test(v.icon) && v.icon !== "none" ? "sl-tile" : "sl-mark"} aria-hidden="true">
@@ -51,10 +54,10 @@ export function SlideView({ slide, index, total }: { slide: Slide; index: number
       <div className="sl-check">
         <div className="sl-q" aria-hidden="true">?</div>
         <div className="sl-check__body">
-          <span className="sl-eyebrow">Check yourself</span>
+          <span className="sl-eyebrow">{t.check}</span>
           <p className="sl-check__question">{slide.question}</p>
           <details key={slide.title}>
-            <summary>Show answer</summary>
+            <summary>{t.show}</summary>
             <p className="sl-check__answer">{slide.answer}</p>
           </details>
         </div>
