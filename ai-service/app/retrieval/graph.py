@@ -5,9 +5,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from neo4j import AsyncGraphDatabase, READ_ACCESS
+from neo4j import AsyncGraphDatabase, RoutingControl
 
-CONCEPT = "{id: c.id, name: c.name, definition: c.definition, subject: c.subject, grade: c.grade}"
+def concept(v: str) -> str:
+    return f"{{id: {v}.id, name: {v}.name, definition: {v}.definition, subject: {v}.subject, grade: {v}.grade}}"
+
 
 SUBJECTS = """
 MATCH (s:Subject)-[:HAS_CHAPTER]->(ch:Chapter)
@@ -32,15 +34,15 @@ RETURN {id: s.id, name: s.name} AS subject,
 
 CONTEXT = f"""
 MATCH (s:Subject)-[:HAS_CHAPTER]->(ch:Chapter)-[:HAS_TOPIC]->(t:Topic)-[:HAS_CONCEPT]->(c:Concept {{id: $id}})
-RETURN {CONCEPT} AS concept,
+RETURN {concept("c")} AS concept,
   {{subject: {{id: s.id, name: s.name}}, chapter: {{id: ch.id, name: ch.name}}, topic: {{id: t.id, name: t.name}}}} AS position,
   COLLECT {{ MATCH (c)-[:PREREQUISITE]->(p:Concept) WHERE $grade IS NULL OR p.grade <= $grade
-            WITH p AS c ORDER BY c.grade, c.id RETURN {CONCEPT} }} AS prerequisites,
-  COLLECT {{ MATCH (c)-[:RELATED_TO]-(r:Concept) WITH DISTINCT r AS c ORDER BY c.id RETURN {CONCEPT} }} AS related_concepts,
-  COLLECT {{ MATCH (c)-[:CROSS_SUBJECT_LINK]-(x:Concept) WITH DISTINCT x AS c ORDER BY c.id RETURN {CONCEPT} }} AS cross_subject_concepts
+            WITH p ORDER BY p.grade, p.id RETURN {concept("p")} }} AS prerequisites,
+  COLLECT {{ MATCH (c)-[:RELATED_TO]-(r:Concept) WITH DISTINCT r ORDER BY r.id RETURN {concept("r")} }} AS related_concepts,
+  COLLECT {{ MATCH (c)-[:CROSS_SUBJECT_LINK]-(x:Concept) WITH DISTINCT x ORDER BY x.id RETURN {concept("x")} }} AS cross_subject_concepts
 """
 
-CONCEPTS = f"MATCH (c:Concept) WHERE c.id IN $ids RETURN {CONCEPT} AS concept"
+CONCEPTS = f"MATCH (c:Concept) WHERE c.id IN $ids RETURN {concept('c')} AS concept"
 CHAPTERS_OF = "MATCH (ch:Chapter)-[:HAS_TOPIC]->(:Topic)-[:HAS_CONCEPT]->(c:Concept) WHERE c.id IN $ids RETURN DISTINCT ch.id AS id"
 
 
@@ -52,7 +54,7 @@ class Graph:
         await self.driver.close()
 
     async def _read(self, query: str, **params: Any) -> list[dict]:
-        result = await self.driver.execute_query(query, params, routing_=READ_ACCESS)
+        result = await self.driver.execute_query(query, params, routing_=RoutingControl.READ)
         return [record.data() for record in result.records]
 
     async def subjects(self, grade: int | None) -> list[dict]:
