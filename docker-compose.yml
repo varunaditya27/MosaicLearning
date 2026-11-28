@@ -35,6 +35,72 @@ services:
     restart: unless-stopped
     expose: ["8002"]
 
+  neo4j:
+    image: neo4j:5.26.34-community
+    # The curriculum graph. Only the AI service talks to it, so it is never published.
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-mosaic-dev-password}
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    mem_limit: 1g
+    restart: unless-stopped
+    expose: ["7687"]
+
+  chroma:
+    image: chromadb/chroma:1.5.9
+    # Textbook passages and concept vectors. Only the AI service talks to it.
+    volumes:
+      - chroma-data:/data
+    mem_limit: 1g
+    restart: unless-stopped
+    expose: ["8000"]
+
+  ai-service:
+    build: ./ai-service
+    image: mosaic-ai-service:local
+    env_file: ./ai-service/.env
+    environment:
+      # Shared with the neo4j service, so it comes from the root .env.
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-mosaic-dev-password}
+    volumes:
+      # The embedding model, downloaded once (about 1.2 GB).
+      - embedding-models:/models
+      # Textbooks and the seed graph, for the offline ingestion scripts in data/ingestion. The service itself only reads.
+      - ./data:/data:z
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/api/v1/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+    tmpfs:
+      - /tmp
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 6g
+    restart: unless-stopped
+    expose: ["8001"]
+
   backend:
     build: ./backend
     image: mosaic-backend:local
@@ -43,6 +109,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:-mosaic-development-secret-key-do-not-use-in-production}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       ENGINE_URL: http://engine:8000
+      AI_SERVICE_URL: http://ai-service:8001
       MATERIALS_DIR: /data/materials
     volumes:
       # Slide PDFs kept for students. Only the backend writes here; the engine's own files are temporary.
@@ -120,3 +187,6 @@ volumes:
   lecture-records:
   transcription-models:
   transcription-model-cache:
+  neo4j-data:
+  chroma-data:
+  embedding-models:
