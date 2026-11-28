@@ -3,9 +3,6 @@
 .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-md); }
 .page-head h1 { font-size: var(--text-2xl); }
 .page-head p { margin-top: var(--space-2xs); color: var(--color-muted); }
-.masthead-nav { display: flex; gap: var(--space-md); font-weight: 600; font-family: var(--font-display); }
-.masthead-nav a { color: var(--color-ink); text-decoration: none; padding-block: var(--space-xs); border-bottom: 3px solid transparent; transition: border-color var(--dur-short) var(--ease-out); }
-.masthead-nav a:hover, .masthead-nav a[aria-current="page"] { border-bottom-color: var(--color-accent); }
 
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--space-md); list-style: none; margin: 0; padding: 0; }
 .lib-card { display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-lg); background: var(--color-card); border-radius: var(--radius-card); border-top: 10px solid var(--kind); box-shadow: var(--shadow-card); animation: lib-in 480ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); transition: translate var(--dur-short) var(--ease-snap), box-shadow var(--dur-short) var(--ease-snap); }

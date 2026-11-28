@@ -27,3 +27,25 @@
 .job__steps li[data-state="done"]::before { content: "✓ "; }
 .job__steps li[data-state="now"] { background: var(--kind-watch); color: var(--color-ink); box-shadow: 0 var(--lift-1) 0 0 var(--kind-watch-edge); animation: lib-pulse 1.4s ease-in-out infinite; }
 .bubble > .btn { justify-self: start; }
+
+/* Who is speaking, and what the answer stands on. Sources sit apart from the answer so they are seen and checked. */
+.bubble__who { display: flex; align-items: center; gap: var(--space-xs); font: var(--weight-display) var(--text-sm)/1 var(--font-display); }
+.tag { padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-ink) 8%, transparent); color: var(--color-ink-2); font: 600 var(--text-xs)/1.2 var(--font-body); }
+.bubble__title { font: var(--weight-display) var(--text-title)/1.25 var(--font-display); }
+.bubble--declined { background: var(--color-card); box-shadow: 0 var(--lift-2) 0 0 var(--color-rule), inset 0 0 0 1.5px var(--color-rule); }
+.bubble__warn { display: flex; align-items: center; gap: var(--space-xs); }
+.bubble__warn .glyph { width: 1.1rem; height: 1.1rem; }
+.sources { display: grid; gap: var(--space-xs); margin-top: var(--space-2xs); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-stock); background: color-mix(in oklab, var(--color-card) 75%, transparent); }
+.sources ul { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+.sources li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-md); }
+.sources__label { display: flex; align-items: center; gap: var(--space-xs); font: 600 var(--text-xs)/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-ink-2); }
+.sources__label .glyph, .sources--none .glyph { width: 1rem; height: 1rem; }
+.sources__chapter { font-weight: 600; font-size: var(--text-sm); }
+.sources--none { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+
+.notice-line { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.ask-form__label { font: 600 var(--text-sm)/1.3 var(--font-display); color: var(--color-ink-2); }
+.ask-form__examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.chat-row .chip .glyph { width: 0.95rem; height: 0.95rem; }
+.chat-row__who { flex: 0 0 9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-asker { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); color: var(--color-ink-2); }

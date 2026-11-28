@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState, type FormEvent } from "react";
+import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Loading } from "@/components/ui/Loading";
@@ -22,14 +23,16 @@ export const ANSWER_STEPS = [
 ];
 
 /** Messages, oldest first, as either side of the conversation. */
-export function Thread({ messages, onAskAnyway }: { messages: Schemas["Message"][]; onAskAnyway?: () => void }) {
+export function Thread({ messages, onAskAnyway, conceptHref }: {
+  messages: Schemas["Message"][]; onAskAnyway?: () => void; conceptHref?: (id: string) => string;
+}) {
   const lastReply = [...messages].reverse().find((m) => m.role === "assistant");
   return (
     <ol className="chat">
       {messages.map((m) => (
         <li key={m.id} className={m.role === "user" ? "chat__mine" : "chat__mira"}>
           {m.role === "user" ? <p className="bubble bubble--user">{m.text}</p>
-            : <Answer material={m.material} onAskAnyway={m === lastReply ? onAskAnyway : undefined} />}
+            : <Answer material={m.material} onAskAnyway={m === lastReply ? onAskAnyway : undefined} conceptHref={conceptHref} />}
         </li>
       ))}
     </ol>
@@ -57,7 +60,7 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
     setJobId(null);
     key.current = null;
     if (o.status === "failed") setNote(errorMessage(o.error));
-    if (o.status === "cancelled") setNote("Stopped. Ask again whenever you like.");
+    if (o.status === "cancelled") setNote("You stopped Mira. Ask again whenever you like.");
     router.replace(`/student/ask/${conversationId}`);
     reloadMessages();
     reloadConv();
@@ -75,7 +78,7 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
       reloadMessages();
     } catch (e) {
       key.current = null;
-      setNote(portalMessage(asApiError(e), { conflict: "Mira is still answering. Wait for her reply." }));
+      setNote(portalMessage(asApiError(e), { conflict: "Mira is still answering your last question. Wait for her reply, or press Stop." }));
     }
   }
 
@@ -112,35 +115,43 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
     <main id="main" className="container page chat-page">
       <div className="page-head">
         <div>
-          <p className="meta"><Link href="/student/ask">Ask Mira</Link> / Chat</p>
+          <p className="meta"><Link href="/student/ask">Ask Mira</Link> / This chat</p>
           <h1>{conv.data.title}</h1>
+          <div className="lib-facts">
+            <span className="chip kind-practice">Class {conv.data.grade}</span>
+            <span className="chip chip--plain">{conv.data.message_count} {conv.data.message_count === 1 ? "message" : "messages"}</span>
+          </div>
         </div>
         <span className="actions">
           {conv.data.class_id && (
             <div className="tabs-pill" role="group" aria-label="Who can read this chat">
-              <button type="button" aria-pressed={conv.data.visibility === "class"} onClick={() => void share("class")}>Teacher can read</button>
-              <button type="button" aria-pressed={conv.data.visibility === "private"} onClick={() => void share("private")}>Only me</button>
+              <button type="button" aria-pressed={conv.data.visibility === "class"} onClick={() => void share("class")}><Glyph name="eye" className="inline-glyph" /> Teacher can read</button>
+              <button type="button" aria-pressed={conv.data.visibility === "private"} onClick={() => void share("private")}><Glyph name="lock" className="inline-glyph" /> Only me</button>
             </div>
           )}
           {confirmDelete ? (
             <>
-              <Button small variant="primary" onClick={() => void remove()}>Delete for everyone</Button>
-              <Button small onClick={() => setConfirmDelete(false)}>Keep</Button>
+              <span className="meta">Delete this chat? Your teacher will not see it either.</span>
+              <Button small variant="primary" onClick={() => void remove()}>Delete</Button>
+              <Button small onClick={() => setConfirmDelete(false)}>Keep it</Button>
             </>
-          ) : <Button small onClick={() => setConfirmDelete(true)}>Delete</Button>}
+          ) : <Button small onClick={() => setConfirmDelete(true)}><Glyph name="trash" className="inline-glyph" /> Delete chat</Button>}
         </span>
       </div>
-      {conv.data.visibility === "class" && <p className="meta">Your teacher can read this chat, with your name.</p>}
+      {conv.data.visibility === "class" && (
+        <p className="notice-line"><Glyph name="eye" className="inline-glyph" /> Your teacher can read this chat and sees your name. Choose &ldquo;Only me&rdquo; to keep it private.</p>
+      )}
 
-      <Thread messages={items} onAskAnyway={!jobId && lastQuestion?.text ? () => void send(lastQuestion.text!, true) : undefined} />
+      <Thread messages={items} conceptHref={(id) => `/student/learn?concept=${id}`}
+        onAskAnyway={!jobId && lastQuestion?.text ? () => void send(lastQuestion.text!, true) : undefined} />
       {jobId && <JobProgress jobId={jobId} steps={ANSWER_STEPS} onEnd={ended} />}
       {note && <p className="field-error" role="alert">{note}</p>}
 
       <form className="chat__composer kind-present" onSubmit={submit}>
-        <label className="visually-hidden" htmlFor="chat-text">Ask a follow-up</label>
-        <textarea id="chat-text" name="text" rows={2} required maxLength={2000} placeholder="Ask a follow-up" disabled={!!jobId}
+        <label className="visually-hidden" htmlFor="chat-text">Your next question</label>
+        <textarea id="chat-text" name="text" rows={2} required maxLength={2000} placeholder="Ask Mira something else about this" disabled={!!jobId}
           onChange={() => { key.current = null; }} />
-        <label className="visually-hidden" htmlFor="chat-lang">Answer in</label>
+        <label className="visually-hidden" htmlFor="chat-lang">Mira answers in</label>
         <select id="chat-lang" value={lang} onChange={(e) => setLanguage(e.target.value as Schemas["Language"])}>
           {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
         </select>

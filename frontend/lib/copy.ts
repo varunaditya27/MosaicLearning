@@ -82,7 +82,7 @@ export function errorMessage(error: ApiError | Problem): string {
     case "validation_failed": return fieldHelp(p);
     case "payload_too_large": return "The lecture text is too long. Shorten it and try again.";
     case "rate_limited": return `A lot of people are using this right now. Please try again in ${p.retry_after_seconds ?? 60} seconds.`;
-    case "upstream_unavailable": return "The writing assistant is not available right now. Please try again in a moment.";
+    case "upstream_unavailable": return "The AI that writes and answers is busy or unreachable right now. Try again in a minute.";
     case "generation_failed": return "We could not finish making this. Please try again.";
     case "job_cancelled": return "Cancelled. Nothing was kept.";
     case "not_found": return "These results are no longer saved. Results are kept for 24 hours.";
@@ -98,10 +98,10 @@ export function portalMessage(error: ApiError | Problem, own: Partial<Record<str
   switch (p.code) {
     case "validation_failed": return fieldHelp(p);
     case "unauthenticated": return "Please sign in to continue.";
-    case "forbidden": return "This account cannot do that.";
+    case "forbidden": return "Your account does not have access to this.";
     case "not_found": return "We could not find that. It may have been removed.";
-    case "conflict": return "That was already done.";
-    case "upstream_unavailable": return "The writing assistant is not available right now. Please try again in a moment.";
+    case "conflict": return "Someone already changed this. Reload the page to see the latest.";
+    case "upstream_unavailable": return "The AI that writes and answers is busy or unreachable right now. Try again in a minute.";
     case "network": return "We could not connect. Check your internet connection and try again.";
     default: return "Something went wrong. Please try again.";
   }

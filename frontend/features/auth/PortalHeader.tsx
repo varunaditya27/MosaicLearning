@@ -1,33 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { Glyph, type GlyphName } from "@/components/brand/Glyph";
 import { Masthead } from "@/components/layout/Masthead";
-import { Button } from "@/components/ui/Button";
+import { AccountMenu } from "./AccountMenu";
 import { useSession } from "./session";
 
-const LINKS = {
-  teacher: [{ href: "/teacher", label: "Classes" }, { href: "/teacher/reviews", label: "Reviews" }, { href: "/studio", label: "Studio" }, { href: "/lectures", label: "Lectures" }, { href: "/teacher/curriculum", label: "Curriculum" }],
-  student: [{ href: "/student", label: "My classes" }, { href: "/student/learn", label: "Learn" }, { href: "/student/ask", label: "Ask Mira" }],
+const LINKS: Record<"teacher" | "student", { href: string; label: string; glyph: GlyphName }[]> = {
+  teacher: [
+    { href: "/teacher", label: "Classes", glyph: "school" },
+    { href: "/teacher/reviews", label: "Reviews", glyph: "check" },
+    { href: "/studio", label: "Studio", glyph: "slides" },
+    { href: "/lectures", label: "Lectures", glyph: "mic" },
+    { href: "/teacher/curriculum", label: "Curriculum", glyph: "compass" },
+  ],
+  student: [
+    { href: "/student", label: "My classes", glyph: "school" },
+    { href: "/student/learn", label: "Learn", glyph: "compass" },
+    { href: "/student/ask", label: "Ask Mira", glyph: "chat" },
+  ],
 };
 
 export function PortalHeader() {
-  const { user, logout } = useSession();
+  const { user } = useSession();
   const path = usePathname();
-  const router = useRouter();
   if (!user) return null;
   const links = LINKS[user.role];
   // The link whose address is the longest prefix of this page is the current one.
   const current = links.filter((l) => path === l.href || path.startsWith(`${l.href}/`)).sort((a, b) => b.href.length - a.href.length)[0];
 
   return (
-    <Masthead className={user.role === "teacher" ? "masthead--tabs" : undefined}>
+    <Masthead className="masthead--tabs">
       <nav className="masthead-nav" aria-label="Main">
-        {links.map((l) => <Link key={l.href} href={l.href} aria-current={l === current ? "page" : undefined}>{l.label}</Link>)}
+        {links.map((l) => (
+          <Link key={l.href} href={l.href} aria-current={l === current ? "page" : undefined}>
+            <Glyph name={l.glyph} /> <span>{l.label}</span>
+          </Link>
+        ))}
       </nav>
-      <span className="who meta">{user.display_name}</span>
-      <Button small onClick={() => void logout().then(() => router.replace("/login?signedout=1"))}>Sign out</Button>
+      <AccountMenu user={user} />
     </Masthead>
   );
 }
-

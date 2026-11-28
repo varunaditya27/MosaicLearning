@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Loading } from "@/components/ui/Loading";
@@ -13,12 +14,14 @@ const KINDS: Kind[] = ["read", "practice", "present", "watch"];
 const SUBJECT = "science";
 
 /** The curriculum as the textbooks teach it: pick a class, open a chapter, choose a concept to see what it builds on. */
-export function CurriculumBrowser({ startGrade, onAsk }: { startGrade?: number; onAsk?: (concept: Concept) => void }) {
+export function CurriculumBrowser({ startGrade, startConcept, onAsk }: {
+  startGrade?: number; startConcept?: string; onAsk?: (concept: Concept) => void;
+}) {
   const subjects = useAsync(() => call(backend.GET("/api/v1/curriculum/subjects", {})));
   const grades = subjects.data?.items.find((s) => s.id === SUBJECT)?.grades ?? [];
   const [grade, setGrade] = useState<number | null>(null);
   const shown = grade ?? (startGrade && grades.includes(startGrade) ? startGrade : grades[0]);
-  const [conceptId, setConceptId] = useState<string | null>(null);
+  const [conceptId, setConceptId] = useState<string | null>(startConcept ?? null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<{ concept: Concept; score: number }[] | null>(null);
 
@@ -43,9 +46,10 @@ export function CurriculumBrowser({ startGrade, onAsk }: { startGrade?: number; 
           ))}
         </div>
         <form className="curr__search" role="search" onSubmit={(e) => void search(e)}>
-          <label className="visually-hidden" htmlFor="curr-q">Search concepts</label>
+          <label className="visually-hidden" htmlFor="curr-q">Search for a topic</label>
+          <Glyph name="search" className="curr__search-glyph" />
           <input id="curr-q" type="search" maxLength={500} value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search in English, हिंदी, ಕನ್ನಡ, తెలుగు or தமிழ்" />
+            placeholder="Search a topic in English, हिंदी, ಕನ್ನಡ, తెలుగు or தமிழ்" />
           <Button type="submit" small>Search</Button>
         </form>
       </div>
@@ -63,10 +67,10 @@ function SearchHits({ hits, onPick, onClear }: { hits: { concept: Concept }[]; o
   return (
     <section className="panel" aria-labelledby="hits-title">
       <div className="curr__head">
-        <h2 id="hits-title">Matching concepts</h2>
+        <h2 id="hits-title">Topics that match</h2>
         <Button small onClick={onClear}>Back to chapters</Button>
       </div>
-      {hits.length === 0 ? <p className="meta">Nothing in these textbooks matches that.</p> : (
+      {hits.length === 0 ? <p className="meta">Nothing in classes 6 to 10 matches that. Try other words, or browse the chapters.</p> : (
         <ul className="curr__chips">
           {hits.map(({ concept }) => (
             <li key={concept.id}><button type="button" className="curr__concept" onClick={() => onPick(concept.id)}>
@@ -81,7 +85,11 @@ function SearchHits({ hits, onPick, onClear }: { hits: { concept: Concept }[]; o
 
 function Chapters({ grade, selected, onPick }: { grade: number; selected: string | null; onPick: (id: string) => void }) {
   const tree = useAsync(() => call(backend.GET("/api/v1/curriculum/browse", { params: { query: { grade, subject: SUBJECT } } })));
-  const [open, setOpen] = useState<string | null>(null);
+  // Until the student opens a chapter, the one holding the selected concept is open (a link from a chat lands there).
+  const [chosen, setChosen] = useState<string | null | undefined>(undefined);
+  const holding = tree.data?.chapters.find((ch) => ch.topics.some((t) => t.concepts.some((c) => c.id === selected)))?.id ?? null;
+  const open = chosen === undefined ? holding : chosen;
+  const setOpen = setChosen;
 
   if (tree.error) return <p className="field-error" role="alert">{portalMessage(tree.error)}</p>;
   if (!tree.data) return <Loading />;
@@ -120,7 +128,14 @@ function ConceptPanel({ conceptId, onPick, onAsk }: { conceptId: string | null; 
     return () => { live = false; };
   }, [conceptId]);
 
-  if (!conceptId) return <aside className="curr__panel curr__panel--empty"><p className="meta">Choose a concept to see what it builds on.</p></aside>;
+  if (!conceptId) {
+    return (
+      <aside className="curr__panel curr__panel--empty">
+        <span className="glyph-tile kind-read" aria-hidden="true"><Glyph name="compass" /></span>
+        <p>Open a chapter and pick an idea to see what it means and what to learn before it.</p>
+      </aside>
+    );
+  }
   if (state?.id !== conceptId) return <aside className="curr__panel"><Loading /></aside>;
   if (!state.data) return <aside className="curr__panel"><p className="field-error" role="alert">{state.error}</p></aside>;
   const { concept, position, prerequisites, related_concepts } = state.data;
@@ -134,11 +149,11 @@ function ConceptPanel({ conceptId, onPick, onAsk }: { conceptId: string | null; 
   );
   return (
     <aside className="curr__panel kind-read" aria-live="polite">
-      <p className="meta">Class {concept.grade} / {position.chapter.name}</p>
+      <p className="meta">Class {concept.grade} / {position.chapter.name} / {position.topic.name}</p>
       <h2>{concept.name}</h2>
       {concept.definition && <p>{concept.definition}</p>}
-      {links("Learn first", prerequisites)}
-      {links("Related", related_concepts)}
+      {links("Learn these first", prerequisites)}
+      {links("Related ideas", related_concepts)}
       {onAsk && <Button variant="kind" onClick={() => onAsk(concept)}>Ask Mira about this</Button>}
     </aside>
   );

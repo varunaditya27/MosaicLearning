@@ -1,5 +1,4 @@
 /* Sign-in, class and review screens. They reuse the card grid and chips from library.css. */
-.who { white-space: nowrap; }
 
 .inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-md); }
 .inline-form .field { flex: 1 1 11rem; }

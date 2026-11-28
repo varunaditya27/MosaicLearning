@@ -9,7 +9,7 @@ import { asApiError } from "@/lib/api/engine";
 import { portalMessage } from "@/lib/copy";
 
 const AUTO_RETRIES = 3;
-const MESSAGES = { upstream_unavailable: "The generation service could not be reached. Try again in a moment." };
+const MESSAGES = { upstream_unavailable: "The service that makes your material is not reachable. Try again in a minute." };
 
 /**
  * A finished job is saved to the teacher's account as soon as it appears, so a restart of the generation service cannot

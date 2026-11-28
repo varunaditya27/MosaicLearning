@@ -28,8 +28,8 @@ const SIDES: Record<Role, { kind: string; name: string; headline: string; signIn
     signIn: "Sign in to study what your teacher shares.", signUp: "Join your teacher's class and study what they share.",
     steps: [
       { title: "Join your class", text: "Enter the code your teacher gives you." },
-      { title: "Open what is shared", text: "Notes, quizzes and slides from your teacher." },
-      { title: "Check what you know", text: "Take the quiz and see your score." },
+      { title: "Study what is shared", text: "Notes, slides and quizzes that mark your answers." },
+      { title: "Ask Mira", text: "Ask about your textbook in your language. Answers show the pages." },
     ],
   },
 };

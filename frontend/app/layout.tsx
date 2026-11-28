@@ -13,7 +13,7 @@ const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil", di
 
 export const metadata: Metadata = {
   title: { default: "Mosaic Learning", template: "%s | Mosaic Learning" },
-  description: "Turn a lecture into notes, a quiz, slides and videos.",
+  description: "Turn a lecture into notes, a quiz, slides and videos, and let students ask questions about their textbook in five languages.",
 };
 
 export const viewport: Viewport = { colorScheme: "light", themeColor: "#fbfbf5" };

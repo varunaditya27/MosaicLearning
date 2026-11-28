@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { Glyph } from "@/components/brand/Glyph";
 import { Companion } from "@/components/companion/Companion";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -15,6 +16,8 @@ import { LANGUAGES, portalMessage } from "@/lib/copy";
 import { conceptName } from "./Answer";
 
 const PRIVATE = "private";
+/** Starting points, so the box is never blank. Each is answered by a chapter of the class 6 to 10 books. */
+const EXAMPLES = ["Why do leaves look green?", "How does a magnetic compass work?", "What is the difference between a physical and a chemical change?"];
 
 /** Context from GET /context, or a starting guess when the student has not set one. */
 export function useLearningContext() {
@@ -32,8 +35,11 @@ export function StudentChats() {
   const [where, setWhere] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState("");
   const key = useRef<string | null>(null);
 
+  // A chat whose first question failed to send has no messages; it is not worth listing.
+  const asked = chats.data?.items.filter((c) => c.message_count > 0) ?? [];
   const firstClass = classes.data?.items[0]?.id;
   const place = where ?? firstClass ?? PRIVATE;
   const cls = classes.data?.items.find((c) => c.id === place);
@@ -71,22 +77,29 @@ export function StudentChats() {
       <div className="page-head">
         <div>
           <h1>Ask Mira</h1>
-          <p>Answers come from your textbook, with the pages to read.</p>
+          <p>Ask in English, Hindi, Kannada, Telugu or Tamil. Mira answers from your science textbook and shows the pages.</p>
         </div>
         <Companion mood={busy ? "thinking" : "curious"} className="page-head__companion" />
       </div>
 
       {context.data && classes.data && (
         <form className="panel ask-form kind-present" onSubmit={(e) => void ask(e)}>
-          {concept && <p className="meta">About {conceptName(concept)}</p>}
-          <label className="visually-hidden" htmlFor="ask-text">Your question</label>
-          <textarea id="ask-text" name="text" rows={3} required maxLength={2000} placeholder="Why do leaves look green?" autoFocus
-            onChange={() => { key.current = null; }} />
+          <label className="ask-form__label" htmlFor="ask-text">
+            {concept ? <>Your question about <strong>{conceptName(concept)}</strong></> : "Your question"}
+          </label>
+          <textarea id="ask-text" name="text" rows={3} required maxLength={2000} placeholder="Type your question" autoFocus
+            value={draft} onChange={(e) => { setDraft(e.target.value); key.current = null; }} />
+          {!draft && !concept && (
+            <div className="ask-form__examples">
+              <span className="meta">Or start with</span>
+              {EXAMPLES.map((q) => <button key={q} type="button" className="curr__concept" onClick={() => setDraft(q)}>{q}</button>)}
+            </div>
+          )}
           <div className="ask-form__row">
             <div className="field">
-              <label htmlFor="ask-where">Who sees it</label>
+              <label htmlFor="ask-where">Who can read it</label>
               <select id="ask-where" value={place} onChange={(e) => setWhere(e.target.value)}>
-                {classes.data.items.map((c) => <option key={c.id} value={c.id}>{c.name} (your teacher)</option>)}
+                {classes.data.items.map((c) => <option key={c.id} value={c.id}>Me and my teacher in {c.name}</option>)}
                 <option value={PRIVATE}>Only me</option>
               </select>
             </div>
@@ -99,33 +112,40 @@ export function StudentChats() {
               </div>
             )}
             <div className="field">
-              <label htmlFor="ask-lang">Answer in</label>
+              <label htmlFor="ask-lang">Mira answers in</label>
               <select id="ask-lang" name="language" defaultValue={context.data.language}>
                 {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
             </div>
-            <Button type="submit" variant="kind" disabled={busy}>{busy ? "Asking…" : "Ask"}</Button>
+            <Button type="submit" variant="kind" disabled={busy || !draft.trim()}>{busy ? "Asking…" : "Ask Mira"}</Button>
           </div>
-          {cls && <p className="meta">{cls.name}&apos;s teacher can read this chat, with your name. You can make it private later.</p>}
+          {cls && <p className="notice-line"><Glyph name="eye" className="inline-glyph" /> Your teacher can read this chat and sees your name. You can make it private at any time.</p>}
           {error && <p className="field-error" role="alert">{error}</p>}
         </form>
       )}
 
       {chats.error && <p className="field-error" role="alert">{portalMessage(chats.error)}</p>}
       {chats.loading && <Loading />}
-      {chats.data?.items.length === 0 && (
-        <EmptyState art="missing" kind="read" title="No questions yet">Ask about anything in your science textbook.</EmptyState>
+      {chats.data && asked.length === 0 && (
+        <EmptyState art="missing" kind="read" title="No questions yet">Your chats with Mira will be kept here, so you can come back to them.</EmptyState>
       )}
-      {chats.data && chats.data.items.length > 0 && (
-        <ul className="rows panel">
-          {chats.data.items.map((c) => (
-            <li key={c.id} className="row">
-              <Link className="row-title" href={`/student/ask/${c.id}`}>{c.title}</Link>
-              <span className="chip chip--plain">{c.visibility === "class" ? "Teacher can read" : "Private"}</span>
-              <span className="meta">{shortDate(c.updated_at)}</span>
-            </li>
-          ))}
-        </ul>
+      {asked.length > 0 && (
+        <section className="panel" aria-labelledby="chats-title">
+          <h2 id="chats-title">Your questions <span className="meta num">({asked.length})</span></h2>
+          <ul className="rows">
+            {asked.map((c) => (
+              <li key={c.id} className="row chat-row">
+                <span className="glyph-tile glyph-tile--small kind-read" aria-hidden="true"><Glyph name="chat" /></span>
+                <Link className="row-title" href={`/student/ask/${c.id}`}>{c.title}</Link>
+                <span className="chip chip--plain">
+                  <Glyph name={c.visibility === "class" ? "eye" : "lock"} /> {c.visibility === "class" ? "Teacher can read" : "Only me"}
+                </span>
+                <span className="meta num">{c.message_count} {c.message_count === 1 ? "message" : "messages"}</span>
+                <span className="meta">{shortDate(c.updated_at)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </main>
   );
