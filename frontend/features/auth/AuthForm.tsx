@@ -186,7 +186,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 {busy ? (creating ? "Creating your account…" : "Signing in…") : creating ? "Create account" : "Sign in"}
               </Button>
               {!creating && (
-                <div className="actions">
+                <div className="actions auth-demo">
                   <Button small onClick={() => fillDemo("teacher")}>Demo teacher</Button>
                   <Button small onClick={() => fillDemo("student")}>Demo student</Button>
                 </div>

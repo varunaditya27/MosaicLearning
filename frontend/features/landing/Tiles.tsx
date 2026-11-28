@@ -6,14 +6,14 @@ import { Glyph } from "@/components/brand/Glyph";
 import type { Sample } from "./samples";
 
 /** The four kinds of material as small, readable faces. They show real engine output; see samples.ts. */
-export function NotesTile({ notes, compact = false }: { notes: Sample["notes"]; compact?: boolean }) {
+export function NotesTile({ notes, compact = false, limit }: { notes: Sample["notes"]; compact?: boolean; limit?: number }) {
   return (
     <article className="tile kind-read" aria-label="Notes">
       <h3 className="tile__label">Notes</h3>
       <div className="tile__body tile__sheet">
         <p className="tile__title">{notes.title}</p>
         <ul>
-          {notes.points.slice(0, compact ? 3 : undefined).map((p) => <li key={p.heading}><strong>{/[.?!]$/.test(p.heading) ? p.heading : `${p.heading}.`}</strong> {p.line}</li>)}
+          {notes.points.slice(0, limit ?? (compact ? 3 : undefined)).map((p) => <li key={p.heading}><strong>{/[.?!]$/.test(p.heading) ? p.heading : `${p.heading}.`}</strong> {p.line}</li>)}
         </ul>
       </div>
     </article>
