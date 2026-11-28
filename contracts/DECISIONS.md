@@ -57,7 +57,7 @@ under Open are not decided yet.
 | 3a.1 | Multi-turn. Backend sends the last 6 turns (3 Q/A pairs) as `history[]` to `generate/answer`; the cap is in the contract |
 | 3a.2 | Conversations are persisted in Postgres (`conversations`, `messages`), with history endpoints and a history screen |
 | 3a.3 | Each conversation has `visibility: class \| private`. A chat started in a class context is shared with that class's teacher by default; the student can switch it to private. Private chats are stored but no teacher endpoint ever returns them |
-| 3a.4 | Teachers read class-visible chats read-only and anonymised, with a stable per-class label ("Student 7"), consistent across that class's chats |
+| 3a.4 | Teachers read class-visible chats read-only, with the student's display name (changed by P27; it was a stable per-class label such as "Student 7") |
 | 3a.5 | A student can delete a conversation; it disappears for everyone, including the teacher. Account deletion cascades |
 | 3a.6 | Analytics over chats is future scope and out of this contract |
 
@@ -90,7 +90,6 @@ under Open are not decided yet.
 | Item | Notes |
 |------|-------|
 | Privacy / consent review | Shared-by-default student chats, no automatic expiry of minors' chats, indefinite audio retention (India's DPDP Act child-data provisions likely apply; needs qualified review) |
-| Anonymisation strength | Stable labels in a small class may let a teacher guess the student. The disclosure to students should say so |
 | Next.js proxy limits | SSE and 200 MB uploads through rewrites need a Phase 1 spike (Member E) |
 | NCERT scope and rights | Which classes and subjects; rights to embed and redistribute the text |
 | Embedding model | Multilingual model chosen by Member C in Phase 1 |
@@ -129,3 +128,5 @@ Each filled a gap the earlier decisions left open. The project owner reviewed an
 | P24 | Finished studio output is saved as `draft` reviews as soon as the job completes, so the Backend has a record even if the generation service restarts. Drafts are left out of review lists and never shown to students. `POST /teacher/submissions/{job_id}/send` moves them to `pending`; `DELETE /teacher/submissions/{job_id}` removes them while they are all still drafts. Saving the same job again returns what was saved (200) | backend.yaml |
 | P25 | Quiz tries are saved: `POST /content/{content_id}/quiz-attempts` (student), `GET` of the same path (the student's own tries, newest first) and `GET /teacher/materials/{content_id}/quiz-attempts` (the owner, with student names and typed answers). Every try is kept, the server scores it, and a typed answer (at most 1,000 characters) is saved but not scored. Teachers see named answers by the project owner's decision, so the student screen tells students their teacher can see their answers | backend.yaml |
 | P26 | Slides are a visual walkthrough plus practice, not a third copy of the notes and the explanation. Each slide has an optional `layout` (claim, flow, compare, formula, example, diagram, check) and a `visual` holding what that layout draws. The original text fields stay required and are filled from the layout, so a viewer that does not know layouts still shows something sensible. Slides also carry facts and a watch-out and the deck grows with the lecture, up to 18 slides, so the deck is informative without repeating the notes. Added in place, additive only | generated-content.json |
+| P27 | Teachers see the student's display name on class-visible chats (`TeacherConversation.student_name` replaces `student_label`). Asked for by the project owner. Private chats are still never shown to a teacher, and the student is told before a class chat starts that their teacher sees it with their name |
+| P28 | The AI service implements `/curriculum/*` and `/generate/answer`. Embeddings are local (Qwen3-Embedding-0.6B); the curriculum graph is written by hand from the textbooks. The other `/generate/*` endpoints stay on the content engine (P20, P21) |

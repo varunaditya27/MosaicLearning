@@ -15,3 +15,4 @@ No entries yet: the contracts are still `1.0.0-draft`. Draft changes made before
 2026-11-15 - backend.yaml - review status `draft`; `submitMaterials` is repeatable (200); added `sendSubmission` and `discardSubmission` (P24) - no PR (direct, requested by the project owner)
 2026-11-15 - backend.yaml - added `saveQuizAttempt`, `listMyQuizAttempts` and `listClassQuizAttempts` (P25) - no PR (direct, requested by the project owner)
 2026-11-17 - generated-content.json - added optional `layout` and `visual` on each slide of the slides body, later with timeline, table and terms layouts and facts and watch_out keys (P26) - no PR (direct, requested by the project owner)
+2026-11-29 - backend.yaml - `TeacherConversation.student_label` replaced by `student_name`; class chats are shown to the teacher with the student's name (P27) - no PR (direct, requested by the project owner)

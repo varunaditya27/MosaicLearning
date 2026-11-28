@@ -121,8 +121,8 @@ Backend client, Docker Compose, pip.
 - Students are minors. **No real student, teacher, chat, audio or transcript data in the repository, in
   tests, in logs, in prompts or in screenshots.** Use fictional data only.
 - Never log request bodies, transcripts, chat text or audio paths of real users.
-- Private chats are never returned by any teacher endpoint. Teachers see class-visible chats **anonymised**
-  (stable per-class label such as "Student 7", never a name).
+- Private chats are never returned by any teacher endpoint. Teachers see class-visible chats with the student's
+  display name (`contracts/DECISIONS.md` P27); the student is told so before a class chat starts.
 - Secrets (`GEMINI_API_KEY`, `HF_TOKEN`, database passwords, `SECRET_KEY`) live in `.env`, which is never
   committed. Never print or echo them.
 

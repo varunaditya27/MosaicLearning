@@ -961,7 +961,7 @@ export interface paths {
         put?: never;
         /**
          * Start a Q&A chat (student)
-         * @description `visibility` defaults to `class` when `class_id` is given (the student must be a member) and to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only and anonymised** with that class's teacher; a student can switch it to private at any time.
+         * @description `visibility` defaults to `class` when `class_id` is given (the student must be a member) and to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only, with the student's name,** with that class's teacher; a student can switch it to private at any time.
          */
         post: operations["createConversation"];
         delete?: never;
@@ -1027,7 +1027,7 @@ export interface paths {
         };
         /**
          * Class-visible student chats (owning teacher)
-         * @description Only chats with `visibility: class` for this class. Students appear as a stable per-class label (`Student 7`), never a name. Private chats are never returned. In a small class a teacher may still be able to guess who asked.
+         * @description Only chats with `visibility: class` for this class, each with the student's display name (P27). Private chats are never returned.
          */
         get: operations["listClassConversations"];
         put?: never;
@@ -1392,8 +1392,8 @@ export interface components {
         };
         TeacherConversation: {
             id: string;
-            /** @description Stable per (class, student), e.g. `Student 7`. Never reused. */
-            student_label: string;
+            /** @description The student's display name (P27). */
+            student_name: string;
             title: string;
             concept_id?: components["schemas"]["Slug"];
             message_count: number;

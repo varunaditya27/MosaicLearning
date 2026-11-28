@@ -1933,7 +1933,7 @@ paths:
       operationId: createConversation
       summary: Start a Q&A chat (student)
       description: '`visibility` defaults to `class` when `class_id` is given (the student must be a member) and
-        to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only and anonymised**
+        to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only, with the student''s name,**
         with that class''s teacher; a student can switch it to private at any time.'
       parameters:
       - $ref: '#/components/parameters/Csrf'
@@ -2192,9 +2192,8 @@ paths:
       - teacher
       operationId: listClassConversations
       summary: Class-visible student chats (owning teacher)
-      description: 'Only chats with `visibility: class` for this class. Students appear as a stable per-class label
-        (`Student 7`), never a name. Private chats are never returned. In a small class a teacher may still be able
-        to guess who asked.'
+      description: 'Only chats with `visibility: class` for this class, each with the student''s display name
+        (P27). Private chats are never returned.'
       parameters:
       - name: class_id
         in: path
@@ -3382,9 +3381,9 @@ components:
           type: string
           pattern: ^cnv_[A-Za-z0-9]+$
           maxLength: 40
-        student_label:
+        student_name:
           type: string
-          description: Stable per (class, student), e.g. `Student 7`. Never reused.
+          description: The student's display name (P27).
         title:
           type: string
         concept_id:
@@ -3397,7 +3396,7 @@ components:
           format: date-time
       required:
       - id
-      - student_label
+      - student_name
       - title
       - message_count
       - updated_at
