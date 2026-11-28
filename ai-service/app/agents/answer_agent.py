@@ -5,15 +5,12 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+from app.agents.review import MAX_ATTEMPTS, NOTHING_TO_REVIEW, review
 from app.generate.schemas import AnswerRequest
 from app.generate.stream import Emit
 from app.llm.gemini import Gemini
-from app.prompts.answer import ANSWER_SYSTEM, LANGUAGES, REVIEW_SYSTEM, UNGROUNDED_SYSTEM, answer_prompt, review_prompt
+from app.prompts.answer import ANSWER_SYSTEM, LANGUAGES, UNGROUNDED_SYSTEM, answer_prompt
 from app.retrieval.interface import Retriever
-
-MAX_ATTEMPTS = 5  # the first plus 4 retries (contract)
-PASS_MARK = 0.7
-CRITERIA = ("curriculum_alignment", "factual_accuracy", "completeness", "age_appropriateness", "clarity", "language_quality")
 
 
 class Draft(BaseModel):
@@ -24,25 +21,6 @@ class Draft(BaseModel):
 
 class Plain(BaseModel):
     answer_md: str
-
-
-class Scores(BaseModel):
-    curriculum_alignment: float = Field(ge=0, le=1)
-    factual_accuracy: float = Field(ge=0, le=1)
-    completeness: float = Field(ge=0, le=1)
-    age_appropriateness: float = Field(ge=0, le=1)
-    clarity: float = Field(ge=0, le=1)
-    language_quality: float = Field(ge=0, le=1)
-
-
-class Issue(BaseModel):
-    criterion: str = Field(json_schema_extra={"enum": list(CRITERIA)})
-    message: str
-
-
-class Review(BaseModel):
-    scores: Scores
-    issues: list[Issue]
 
 
 def material(req: AnswerRequest, *, grounded: bool, concept_ids: list[str], citations: list[dict], review: dict, body: dict) -> dict:
@@ -65,8 +43,7 @@ class AnswerAgent:
 
         if not passages and not req.allow_ungrounded:
             # Nothing was written, so there is nothing to review: the review block records that the decline is safe.
-            nothing = {"passed": True, "scores": dict.fromkeys(CRITERIA, 1.0), "issues": [], "attempts": 1}
-            return material(req, grounded=False, concept_ids=[], citations=[], review=nothing,
+            return material(req, grounded=False, concept_ids=[], citations=[], review=NOTHING_TO_REVIEW,
                             body={"declined": True, "suggested_concept_ids": [m.concept.id for m in matches]})
 
         found = [p.model_dump() for p in passages]
@@ -88,29 +65,25 @@ class AnswerAgent:
             if found and not draft.answerable:
                 # The passages were near the topic but did not answer it.
                 if not req.allow_ungrounded:
-                    nothing = {"passed": True, "scores": dict.fromkeys(CRITERIA, 1.0), "issues": [], "attempts": attempt}
-                    return material(req, grounded=False, concept_ids=[], citations=[], review=nothing,
+                    return material(req, grounded=False, concept_ids=[], citations=[], review=NOTHING_TO_REVIEW | {"attempts": attempt},
                                     body={"declined": True, "suggested_concept_ids": concept_ids})
                 found = []
                 draft = await write(issues)
             emit({"event": "content.done"})
 
             emit({"event": "review.started"})
-            review = await self.llm.json(REVIEW_SYSTEM.format(grade=req.grade, language=language),
-                                         review_prompt(req.question, draft.answer_md, found), Review, temperature=0)
-            passed = min(review.scores.model_dump().values()) >= PASS_MARK
-            emit({"event": "review.done", "passed": passed})
-            if passed or attempt == MAX_ATTEMPTS:
+            checked = await review(self.llm, req.grade, req.output_language, f"Answer this question: {req.question}", draft.answer_md, found)
+            emit({"event": "review.done", "passed": checked.passed})
+            if checked.passed or attempt == MAX_ATTEMPTS:
                 break
-            issues = [i.message for i in review.issues] or ["Some scores were low; make the answer clearer and more accurate."]
+            issues = checked.feedback()
 
         used = [p for p in passages if p.chunk_id in draft.used_passages] or passages
         citations = [{k: v for k, v in p.model_dump(include={"source_id", "title", "chapter", "page_range", "chunk_id"}).items()
                       if v is not None} for p in used] if found else []
         return material(
             req, grounded=bool(found), concept_ids=concept_ids if found else [], citations=citations,
-            review={"passed": passed, "scores": review.scores.model_dump(),
-                    "issues": [i.model_dump() for i in review.issues if i.criterion in CRITERIA], "attempts": attempt},
+            review=checked.block(attempt),
             body={"declined": False, "answer_md": draft.answer_md, "related_concept_ids": concept_ids,
                   "suggested_concept_ids": []},
         )

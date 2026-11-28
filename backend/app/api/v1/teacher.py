@@ -100,7 +100,7 @@ def reject_review(review_id: str, body: RejectRequest, request: Request, idempot
                   engine: EngineClient = Depends(get_engine)) -> JobOut:
     review = _owned_review(db, review_id, teacher)
     job = request_changes(db, review, body.feedback.strip(), str(idempotency_key), request.app.state.sessions, engine,
-                          request.app.state.settings)
+                          request.app.state.settings, request.app.state.ai)
     return job_out(job)
 
 

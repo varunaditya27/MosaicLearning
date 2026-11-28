@@ -27,3 +27,20 @@ class AnswerRequest(Strict):
     output_language: Language
     history: Annotated[list[ChatMessage], Field(max_length=6)] = []
     allow_ungrounded: bool = False
+
+
+class Revision(Strict):
+    previous_body: dict
+    feedback: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
+class ConceptGenerateRequest(Strict):
+    concept_id: Slug
+    grade: Annotated[int, Field(ge=1, le=12)]
+    subject: Slug
+    output_language: Language
+    revision: Revision | None = None
+
+
+class QuizGenerateRequest(ConceptGenerateRequest):
+    question_count: Annotated[int, Field(ge=1, le=20)] = 5

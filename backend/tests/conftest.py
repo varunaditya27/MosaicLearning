@@ -89,6 +89,7 @@ class FakeAI:
 
     def __init__(self) -> None:
         self.answer_requests: list[dict] = []
+        self.generate_requests: list[tuple[str, dict]] = []
         self.down = False
         self.stream_error: dict | None = None
 
@@ -96,6 +97,18 @@ class FakeAI:
         if self.down:
             raise httpx.ConnectError("the AI service is down")
         path = request.url.path
+        if path.startswith("/api/v1/generate/") and not path.endswith("/answer"):
+            body = json.loads(request.content)
+            self.generate_requests.append((path.rsplit("/", 1)[1], body))
+            fmt = path.rsplit("/", 1)[1]
+            payload = {"title": "Photosynthesis", "sections": [{"heading": "What it is", "body_md": "Plants make food."}]}
+            if fmt == "quiz":
+                payload = {"questions": [{"type": "true_false", "prompt": "Leaves are green.", "answer": True, "explanation": "Chlorophyll."}]}
+            if body.get("revision"):
+                payload = {**payload, "title": "Revised: " + body["revision"]["feedback"]} if "title" in payload else payload
+            material = {**ANSWER, "format": fmt, "body": payload}
+            lines = [{"event": "curriculum.started"}, {"event": "content.started"}, {"event": "result", "data": {"materials": [material]}}]
+            return httpx.Response(200, content="".join(json.dumps({**e, "seq": i + 1}) + "\n" for i, e in enumerate(lines)).encode())
         if path == "/api/v1/generate/answer":
             self.answer_requests.append(json.loads(request.content))
             events = [{"event": "curriculum.started"}, {"event": "curriculum.done"}, {"event": "content.started"}]

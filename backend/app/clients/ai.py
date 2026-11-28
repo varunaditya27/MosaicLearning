@@ -39,9 +39,13 @@ class AiClient:
         return response.json()
 
     def answer(self, body: dict) -> Iterator[dict]:
-        """The NDJSON events of one answer, in order. Closing the iterator closes the connection, which cancels it."""
+        return self.generate("answer", body)
+
+    def generate(self, kind: str, body: dict) -> Iterator[dict]:
+        """The NDJSON events of one /generate/{kind} call, in order. Closing the iterator closes the connection, which
+        cancels the work."""
         try:
-            with self.http.stream("POST", "/api/v1/generate/answer", json=body, timeout=STREAM_TIMEOUT) as response:
+            with self.http.stream("POST", f"/api/v1/generate/{kind}", json=body, timeout=STREAM_TIMEOUT) as response:
                 if response.status_code >= 400:
                     response.read()
                     self._check(response)
@@ -49,4 +53,4 @@ class AiClient:
                     if line:
                         yield json.loads(line)
         except httpx.HTTPError:
-            raise ProblemError(503, "upstream_unavailable", "The answer service is not reachable.", retryable=True) from None
+            raise ProblemError(503, "upstream_unavailable", "The AI service is not reachable.", retryable=True) from None

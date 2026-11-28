@@ -5,7 +5,9 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agents.answer_agent import Draft, Plain, Review
+from app.agents.answer_agent import Draft, Plain
+from app.agents.material_agent import QuizDraft, SlidesBody, TextBody
+from app.agents.review import Review
 from app.config import Settings
 from app.main import create_app
 from app.retrieval.fixture import FixtureRetriever
@@ -26,6 +28,17 @@ class FakeLLM:
                          used_passages=["fixture-chunk-1"])
         if shape is Plain:
             return Plain(answer_md="A general answer. This is not from your textbook.")
+        if shape is TextBody:
+            return TextBody(title="Photosynthesis", sections=[{"heading": "What it is", "body_md": "Plants make **food**."}])
+        if shape is QuizDraft:
+            return QuizDraft(questions=[
+                {"type": "mcq", "prompt": "Which gas?", "options": ["CO2", "O2"], "answer_index": 0, "explanation": "Plants take in CO2."},
+                {"type": "mcq", "prompt": "Broken", "options": ["only one"], "answer_index": 3, "explanation": "x"},
+                {"type": "true_false", "prompt": "Leaves are green.", "answer_bool": True, "explanation": "Chlorophyll."},
+                {"type": "short_answer", "prompt": "Name the pigment.", "answer_text": "Chlorophyll", "explanation": "It is green."}])
+        if shape is SlidesBody:
+            return SlidesBody(deck_title="Photosynthesis", slides=[{"title": "T" * 80, "bullets": ["a", "b", "c", "d", "e"],
+                              "explanation": "e", "example": "x", "question": "Why?", "answer": ""}])
         if shape is Review:
             return Review(scores=self.scores, issues=[])
         raise AssertionError(shape)
