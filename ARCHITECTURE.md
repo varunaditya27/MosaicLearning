@@ -68,7 +68,7 @@ This structure gives the team four things:
 - Storage: Local filesystem (lecture audio). Generated content is typed JSON in PostgreSQL
 
 ### AI/LLM
-- Language model: Gemini, with `gemini-3.6-flash` recommended. The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`. The Groq client is kept but not tested (decision 3.15 in `contracts/DECISIONS.md`)
+- Language model: Gemini, with `gemini-3.5-flash-lite` the default (chosen by the project owner on 2026-11-29; the free tier allows 15 requests a minute per model). The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`. The Groq client is kept but not tested (decision 3.15 in `contracts/DECISIONS.md`)
 - ASR Models: faster-whisper large-v3 (English); IndicConformer-600M / IndicWhisper / AudioX-South (Indian languages, default chosen by benchmark)
 - Diarization: pyannote.audio
 - Embeddings: Multilingual sentence transformers (for ChromaDB; exact model chosen in Phase 1)
@@ -93,7 +93,7 @@ Core Tables:
 - `generated_content` — AI-generated materials (notes, quizzes, slides, etc.)
 - `generated_content_versions` — Full version history
 - `jobs` — Generation job state (status, stage, result reference, error); source of truth for `/jobs/*` and SSE resume
-- `conversations`, `messages` — Student Q&A history; each conversation is `class` (shared with the class teacher, anonymised) or `private`
+- `conversations`, `messages` — Student Q&A history; each conversation is `class` (shared with the class teacher, with the student's name; P27) or `private`
 - `teacher_reviews` — Teacher approval/rejection workflow
 - `approved_materials` — Published materials for students (visible to the class they were published to)
 
@@ -374,7 +374,7 @@ Rationale:
 
 ### Gemini vs other language models
 
-Decision: Gemini, with `gemini-3.6-flash` recommended (decision 3.15 in `contracts/DECISIONS.md`). Groq was the first choice and its client code is kept, but it is not tested.
+Decision: Gemini, with `gemini-3.5-flash-lite` the default (decision 3.15 in `contracts/DECISIONS.md`). Groq was the first choice and its client code is kept, but it is not tested.
 
 Rationale:
 - Every flash model on the tested key has the same limits (1,048,576 input tokens and 65,536 output tokens), so the choice rests on quality and reliability, not context size.
@@ -414,7 +414,7 @@ Rationale:
 | Communication | REST API + SSE | Clean APIs, real-time progress streaming |
 | Frontend | Next.js + React | Modern, performant, SSR capable |
 | Databases | PostgreSQL + Neo4j + ChromaDB | Relational + graph + vector coverage |
-| LLM | Gemini, `gemini-3.6-flash` recommended (Groq client kept, untested) | Quality and reliability, measured on the project key |
+| LLM | Gemini, `gemini-3.5-flash-lite` by default (Groq client kept, untested) | Quality and reliability, measured on the project key |
 | ASR Models | English: faster-whisper large-v3. Indic: pluggable (IndicConformer / IndicWhisper / AudioX), default chosen by the benchmark | Free, independent engines, teacher toggle |
 | Content Generation | Async with SSE | Good UX, non-blocking |
 | Job Queue | Postgres `jobs` table + in-process tasks (restart marks running jobs failed, retryable) | MVP simplicity; Redis/worker later with no contract change |

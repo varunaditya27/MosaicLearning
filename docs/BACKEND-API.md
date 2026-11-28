@@ -17,8 +17,16 @@ AI Service, and Transcription Service.
 A first slice is built in `backend/` and matches `contracts/openapi/backend.yaml` for these endpoints: health;
 register, login, logout, refresh and `users/me` (get and delete); create, list and join classes, rotate a code, list and
 remove members, list a class's materials; get one content item; list and get teacher reviews, approve a review,
-unpublish a material. Everything else in the contract (context, curriculum, generate, jobs, lectures, conversations,
-content lists and versions, job list and cancel) is not built. `GET /jobs/{job_id}/stream` is built for revision jobs: `snapshot`, `stage` and `completed` or `failed`; there is no `retrying` or `cancelled` event yet, because revision jobs have neither.
+unpublish a material; the learning context (`GET`/`PUT /context`); `/curriculum/*` (passed through to the AI service for
+any signed-in user); conversations and messages with Mira, and the teacher's read-only list of class chats with each
+student's name (P27); the content list and version history; the job list and cancel. Not built: `/generate/*` and
+`/lectures/*` through the backend. `GET /jobs/{job_id}/stream` sends `snapshot`, `stage` and one of `completed`, `failed`
+or `cancelled`; there is no `retrying` event, because neither job type retries.
+
+A question to Mira is an `answer` job: the backend stores the message, then a thread of its own process sends the last 6
+messages to the AI service's `/generate/answer`, writes each stage to the job row, and stores Mira's reply. Cancelling
+sets the job to `cancelled`; the thread sees it on the next event and closes the stream, which stops the AI service. A
+cancelled revision hands the review back to the teacher.
 
 Also built, on top of the first slice: `POST /teacher/submissions` (finished studio output is saved as drafts), `.../send` and `DELETE` on the same path,
 `POST /teacher/reviews/{id}/reject` (ask for changes, which starts a revision job) and `GET /jobs/{id}/status` and
@@ -181,10 +189,10 @@ PATCH  /api/v1/conversations/{id}        # change visibility
 DELETE /api/v1/conversations/{id}        # removes it for everyone, including the teacher
 GET    /api/v1/conversations/{id}/messages
 POST   /api/v1/conversations/{id}/messages   # {text, output_language, allow_ungrounded?}; returns a job
-GET    /api/v1/teacher/classes/{class_id}/conversations                           # class-visible only, anonymised
+GET    /api/v1/teacher/classes/{class_id}/conversations                           # class-visible only, with the student's name
 GET    /api/v1/teacher/classes/{class_id}/conversations/{id}/messages
 ```
-Backend sends the AI service the last 6 messages. Chats started in a class are shared with that class's teacher by default; private chats are never returned by any teacher endpoint. Teachers see a stable per-class label ("Student 7"), never a name.
+Backend sends the AI service the last 6 messages. Chats started in a class are shared with that class's teacher by default; private chats are never returned by any teacher endpoint. Teachers see the student's display name (P27); the student is told before a class chat starts.
 
 ### Ops
 ```

@@ -69,7 +69,9 @@ Built now: the standalone web app, content engine and transcription service. At 
 
 Also built, as a first slice of the backend on PostgreSQL: sign-up and sign-in, classes with join codes, and the review flow. When a studio job finishes it is saved to the teacher's account as drafts; "Send to my review queue" makes them waiting reviews, and "Delete results" removes the drafts. A teacher reads each material, approves and shares it with classes, stops sharing, or asks for changes (the engine regenerates it from the feedback and a new version arrives). Slide PDFs are kept in the backend's own volume. Students read what is shared with them and take quizzes; every try is saved and scored by the server, and the teacher sees named answers with a score chart. The studio itself still talks to the content engine; the backend uses the engine to fetch and regenerate material. An invented demo school (3 teachers, 6 classes, 30 students, material in every review state) is one command away, and the landing page shows real engine output. Accounts and the seed commands are in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md); the look and the rules behind it are in [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md).
 
-Designed, not built yet: the rest of the backend (lectures through the backend, chat, job streaming and cancel) and the AI service (the agents, curriculum map and textbook search). Their future interfaces are described in `contracts/`.
+Also built: the curriculum and Mira. The AI service holds the science curriculum for classes 6 to 10 as a hand-written concept map in Neo4j and the textbook passages in ChromaDB. Questions can be asked in English, Hindi, Kannada, Telugu or Tamil; they are translated and embedded on this computer's graphics card. Students browse the curriculum, ask Mira questions and get answers from their textbook with the pages to read, or a clear "not in your textbook". A chat started in a class is shown to its teacher with the student's name unless the student makes it private. How it works and the measured search results are in [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md).
+
+Designed, not built yet: lectures through the backend, and generation of notes, quizzes and slides by the AI service's agents (the content engine makes them today). Their interfaces are described in `contracts/`.
 
 The plan has five phases, each finished when its exit checks are met, not on a date:
 
@@ -83,7 +85,7 @@ The detail, and who owns each unit, is in [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT
 
 ### Run it
 
-To run the web app and both services, configure the existing `content-engine/.env` for your chosen language-model provider. To use speaker detection or the Indian-language model, accept the model terms and put `HF_TOKEN` in a separate repository-root `.env` (never commit either file):
+To run everything, configure `content-engine/.env` and `ai-service/.env` (copy each `.env.example`) for the language model, and put `HF_TOKEN` in a repository-root `.env`; its Hugging Face account must accept the terms of the speech models and of `ai4bharat/indictrans2-indic-en-dist-200M`. Never commit these files. The AI service needs an NVIDIA graphics card in Docker. Load the curriculum once with the commands in [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md) (the textbook PDFs go in `data/raw/`):
 
 ```bash
 mkdir -p exports
@@ -92,7 +94,7 @@ docker compose up -d --build
 
 Then open `http://localhost:3100`. To try sign-in, fill the database with an invented school once with `docker compose exec backend python -m app.seed_demo` (accounts and classes in [`docs/DEV-CREDENTIALS.md`](docs/DEV-CREDENTIALS.md)). Audio stays local; creating materials can send the transcript to the configured AI provider. Use fictional recordings while the privacy and consent review remains open.
 
-The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`](AGENTS.md). Gemini is the language model for now, replacing Groq; the decision is in [`contracts/DECISIONS.md`](contracts/DECISIONS.md).
+The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`](AGENTS.md). Gemini (`gemini-3.5-flash-lite`) is the language model for now, replacing Groq; the decision is in [`contracts/DECISIONS.md`](contracts/DECISIONS.md).
 
 ## Documentation
 
@@ -100,7 +102,7 @@ The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`
 |---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The system design, the decisions and the alternatives that were rejected |
 | [`docs/BACKEND-API.md`](docs/BACKEND-API.md) | The backend service: users, jobs, review and publishing |
-| [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md) | The AI service: agents, retrieval and the language model |
+| [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md) | The AI service: the curriculum map, textbook search, Mira's answers and the measured results |
 | [`docs/TRANSCRIPTION-SERVICE.md`](docs/TRANSCRIPTION-SERVICE.md) | Speech to text for English and Indian languages |
 | [`docs/TEACHER-ASSISTED-WORKFLOW.md`](docs/TEACHER-ASSISTED-WORKFLOW.md) | From a recorded lecture to published material |
 | [`docs/SELF-LEARNING-WORKFLOW.md`](docs/SELF-LEARNING-WORKFLOW.md) | How a student explores and learns a topic |

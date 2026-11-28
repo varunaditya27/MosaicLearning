@@ -109,7 +109,7 @@ If something you need is missing, **stop and ask** (Section 5). Do not fill the 
 
 ### 3.4 Technology is fixed
 FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.26 (LTS), ChromaDB 0.4+, Gemini (decision 3.15 in
-`contracts/DECISIONS.md`; the recommended model is **`gemini-3.6-flash`**), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, plain CSS
+`contracts/DECISIONS.md`; the default model is **`gemini-3.5-flash-lite`**), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, plain CSS
 (a hand-built design system in `frontend/styles/`; **not** Tailwind), openapi-typescript and openapi-fetch for the
 Backend client, Docker Compose, pip.
 
@@ -289,7 +289,7 @@ depends on one, use Section 5.
 | Next.js proxy limits for SSE and 200 MB uploads | Member E runs the spike and reports to the group |
 | Multilingual embedding model | Member C proposes in Phase 1; the group is told |
 | Default Indic ASR engine | Member D's measured benchmark; the group is told |
-| `gemini-3.6-flash` quality in hi/kn/te/ta | Member B measures and reports |
+| `gemini-3.5-flash-lite` quality in hi/kn/te/ta | Member B measures and reports |
 | Timeout values beyond those in the contract | Member A, in configuration |
 
 ---

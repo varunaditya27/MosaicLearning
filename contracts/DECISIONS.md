@@ -48,7 +48,7 @@ under Open are not decided yet.
 | 3.12 | A client disconnect on a generation stream is treated as cancel; the AI service stops calling the language model |
 | 3.13 | Curriculum names are English only. Search accepts queries in any supported language |
 | 3.14 | `Retriever` (B <-> C) uses `async def` methods |
-| 3.15 | Gemini is the language model for now, replacing Groq. The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`; the recommended model is `gemini-3.6-flash`. The Groq client code is kept but is not tested or tuned. Every flash model on the tested key has the same limits (1,048,576 input and 65,536 output tokens), so the choice rests on quality and reliability, not context size |
+| 3.15 | Gemini is the language model for now, replacing Groq. The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`; the default model is `gemini-3.5-flash-lite` (changed on 2026-11-29 by the project owner; it was `gemini-3.6-flash`). The Groq client code is kept but is not tested or tuned. Every flash model on the tested key has the same limits (1,048,576 input and 65,536 output tokens), so the choice rests on quality and reliability, not context size |
 
 ## 3a. Student Q&A
 
@@ -93,7 +93,7 @@ under Open are not decided yet.
 | Next.js proxy limits | SSE and 200 MB uploads through rewrites need a Phase 1 spike (Member E) |
 | NCERT scope and rights | Which classes and subjects; rights to embed and redistribute the text |
 | Embedding model | Multilingual model chosen by Member C in Phase 1 |
-| Language model quality | `gemini-3.6-flash` in hi/kn/te/ta, checked by Member B. Model availability and quota change, so the choice is re-checked against the key's model list |
+| Language model quality | `gemini-3.5-flash-lite` in hi/kn/te/ta, checked by Member B. Model availability and quota change, so the choice is re-checked against the key's model list |
 | Timeouts | Only the stream timings in Section 7 (P14) are fixed; Backend picks others in configuration |
 
 ## 7. Accepted proposals (P1-P18)

@@ -2,393 +2,129 @@
 
 # AI service
 
-Agentic generation, the language model and quality evaluation.
+Curriculum search and grounded answers to students' questions. Internal to the compose network.
 
 </div>
 
-## Overview
+## What it does today
 
-The AI Service orchestrates intelligent content generation through a multi-agent pipeline. 
-It handles language model calls (Gemini today), curriculum context retrieval, source material retrieval, 
-and quality evaluation—all behind a clean REST API.
-
-## Purpose
-
-Who uses it? Backend API Service (internal)  
-What it does? Generate educational content, evaluate quality, retrieve curriculum context  
-Why separate? Isolates long-running AI operations from user-facing API  
-
-## Architecture
+- `/curriculum/*`: the science curriculum for classes 6 to 10 as a graph (subject, chapter, topic, concept, and which
+  concept a student must learn first), and search over it in English, Hindi, Kannada, Telugu and Tamil.
+- `/generate/answer`: Mira's answers to students. The answer is written from textbook passages and checked before it
+  is returned. When the textbook does not cover the question, the service declines instead of guessing.
+- The other `/generate/*` endpoints (explanation, notes, quiz, slides, lecture materials) are not built here. The content
+  engine makes those materials (`contracts/DECISIONS.md` P20, P21, P28).
 
 <p align="center"><img src="diagrams/ai-service.svg" alt="The backend calls the AI service. The AI service queries Neo4j for concepts, retrieves passages from ChromaDB and asks the language model to write." width="100%"></p>
 
-Ownership: Agents/prompts/LLM = Member B; retrieval and curriculum endpoints = Member C. See `docs/TEAM-SPLIT.md`.
+Ownership: agents, prompts and the language model client are Member B's; retrieval, the curriculum endpoints and
+`data/` are Member C's (`docs/TEAM-SPLIT.md`).
 
-Responsibilities
-- 4-Agent orchestration (Curriculum → Teaching → Content → Review)
-- Language model API integration and caching
-- Neo4j graph queries for curriculum context (sole accessor of Neo4j)
-- ChromaDB vector retrieval for source material (sole accessor of ChromaDB)
-- Streams stage events to the caller
-- Content quality evaluation
-- Multi-language support
-- Error handling and retry logic
-- Prompt management and optimization
+## How a question is answered
 
-## Four-Agent Pipeline
+Asha, in class 7, asks in Kannada: "ಸಸ್ಯಗಳು ತಮ್ಮ ಆಹಾರವನ್ನು ಹೇಗೆ ತಯಾರಿಸುತ್ತವೆ?" (How do plants make their food?)
 
-### 1. Curriculum Agent
-Determines: What curriculum context is relevant?
+1. The backend sends the question, her grade, the last 6 messages and the answer language to `/generate/answer`.
+2. The retriever reads the script, sees Kannada, and translates the question to English on the GPU with IndicTrans2.
+   This is local; nothing leaves the machine.
+3. The English question is turned into a vector by Qwen3-Embedding-0.6B and compared with the 415 concept
+   descriptions and the 1,925 textbook passages in ChromaDB.
+4. Matches below the relevance threshold are dropped. If no passage is left, Mira declines and suggests nearby
+   concepts; no language model call is made.
+5. Otherwise Gemini writes the answer in Kannada from the passages only, and a second Gemini call scores it on six
+   criteria. A low score sends the reviewer's issues back for another try, at most 5 tries in all.
+6. The result carries the answer and citations (chapter and pages), never the passage text.
 
-Calls the retrieval layer (which queries Neo4j) to find:
-- Current concept definition
-- Prerequisites (what must be known first)
-- Related concepts (cross-topic connections)
-- Curriculum position (how advanced)
-- Cross-subject links (multi-subject concepts)
+Measured end to end on the demo stack: about 4 seconds for a grounded answer, and under a second for a decline.
 
-Output: Structured curriculum context used by next agents
+## Retrieval
 
-### 2. Teaching Agent
-Determines: How should this concept be taught?
+| Part | Choice | Why |
+|---|---|---|
+| Embedding model | `Qwen/Qwen3-Embedding-0.6B` (Apache 2.0), local, on the GPU | Local and free; strongest on English retrieval in the comparison below |
+| Query translation | `ai4bharat/indictrans2-indic-en-dist-200M` (MIT), local, pinned revision | Embedding Indian-language questions directly missed the right chapter too often |
+| Vector store | ChromaDB 1.5.9, collections `passages` and `concepts`, cosine distance | Fixed stack (AGENTS.md 3.4) |
+| Graph | Neo4j 5.26, built from `data/graph/seeds/ncert-science.json` | Fixed stack |
 
-Considers:
-- Learner's grade/level
-- Learning objectives
-- Prerequisites just retrieved
-- Teaching strategy (explanation, examples, analogies)
-- Language and tone for learner
-- Complexity level
+The translation model is gated on Hugging Face: `HF_TOKEN` must belong to an account that accepted its terms, and it is
+read from the root `.env`. The model's own code is loaded with `trust_remote_code`; the pinned revision fixes which
+code runs. It needs transformers 4 (`requirements.txt` says why).
 
-Output: Teaching strategy and structure for content generation
+### Measured results
 
-### 3. Content Agent
-Generates: The actual educational material
+20 hand-written questions, each in English, Hindi, Kannada, Telugu and Tamil (translations by the developer, not
+checked by a native speaker), plus 8 off-topic questions. "Found" means the chapter that answers it is in the top 5.
+Run it again with `docker compose run --rm ai-service python /data/eval/run_eval.py`.
 
-Uses:
-- Curriculum context from Agent #1
-- Teaching strategy from Agent #2
-- Retrieved source material (via vector retrieval)
-- The language model (Gemini) to generate content
-- Specified format (explanation, quiz, notes, slides, etc.)
+| Approach | en | hi | kn | te | ta | Off-topic kept out? |
+|---|---|---|---|---|---|---|
+| Qwen3-0.6B alone | 100% | 95% | 65% | 70% | 60% | No |
+| bge-m3 alone | 100% | 95% | 100% | 90% | 90% | No |
+| multilingual-e5-large-instruct alone | 100% | 95% | 90% | 100% | 95% | No |
+| IndicTrans2 200M, then Qwen3-0.6B (chosen) | 100% | 100% | 100% | 95% | 95% | Yes |
 
-Output: Draft educational material
+"Kept out" means a single threshold separates them: with translation, 90% of real questions score above 0.678 on
+passages and no off-topic one above 0.531. The thresholds are 0.60 for passages and 0.55 for concepts (concepts: real
+questions above 0.609 at the 10th percentile, off-topic at most 0.498). The cost: the lowest-scoring real questions
+(about 0.44) are declined rather than answered. Twenty questions is a small set; one question is 5 points.
 
-### 4. Review Agent
-Evaluates: Is this content good enough?
+### The curriculum graph
 
-Checks:
-- Curriculum alignment — Is it correct for learner?
-- Factual accuracy — Is it truthful?
-- Completeness — Does it cover the topic?
-- Age-appropriateness — Suitable for student?
-- Clarity — Is it understandable?
-- Language quality — Grammar, flow, etc.
+The graph was written by hand from each chapter's sections, keywords and end-of-chapter summary, in
+`data/graph/seeds/grade6.py` to `grade10.py`: 63 chapters, 139 topics, 415 concepts and 485 "learn this first" links.
+`data/ingestion/build_seed.py` turns those files into `ncert-science.json` and refuses an unknown prerequisite, a
+duplicate concept, a prerequisite taught in a later chapter, or a loop. Concept ids are slugs such as
+`ncert-cls7-science-photosynthesis`; they are made only there, so reloading never changes them. "Related" links are
+added at load time between concepts whose descriptions are very close in meaning (similarity 0.75 or more): 23 links.
+There is one subject, so no cross-subject links exist.
 
-Output: Pass/Fail decision + feedback
+### Loading
 
-If Fail → Regenerate with corrections → Evaluate again
+Offline, from the textbooks in `data/raw/` (not in git):
 
-## API Summary
-
-### Generation Endpoints (Internal)
-```
-POST /api/v1/generate/explanation
-  → Educational explanation for a concept
-
-POST /api/v1/generate/quiz
-  → Quiz questions with answers
-
-POST /api/v1/generate/notes
-  → Study notes and summaries
-
-POST /api/v1/generate/slides
-  → Slide deck outline
-
-POST /api/v1/generate/answer
-  → Grounded answer to a student's question. Request carries the question, grade/subject, optional
-    concept_id, `history[]` (last 6 turns, sent by Backend) and optional `allow_ungrounded`.
-    If nothing relevant is retrieved the service declines (`grounded: false`) and suggests nearby
-    concepts; the student may re-send with `allow_ungrounded: true` for a general-knowledge answer
-
-POST /api/v1/generate/lecture-materials
-  → Takes a lecture transcript + context + requested formats; the Curriculum Agent maps the
-    transcript to concepts, then materials are generated for each requested format
-```
-
-All generation endpoints return a stream of stage events (NDJSON) with a 15 s heartbeat, ending in exactly one `result` or `error` event:
-The events come in this order: `curriculum.started`, `curriculum.done`, `teaching.done`, `content.done`, `review.done`, an optional `content.retry`, then `result` or `error`. There is no token streaming; the result arrives whole after review. The service keeps no job table and no database; Backend owns job IDs and persistence. A client disconnect is a cancel: stop calling the language model. Schemas live in `contracts/schemas/`.
-
-Every generate request carries a required `output_language` (en|hi|kn|te|ta) and may carry an optional `revision {previous_body, feedback}` for teacher change requests. Material bodies are typed JSON per format (Markdown only inside text fields). If the Review Agent still fails after the maximum of 5 generations (the first plus 4 retries), the `result` carries `review.passed=false`, scores and `issues[]`. If a lecture matches no curriculum concept, materials are generated from the transcript alone with `grounded: false`. Citations are references only (`source_id, title, chapter, page_range, chunk_id`); passage text never leaves the service.
-
-### Health
-```
-GET /api/v1/health
-```
-
-### Curriculum Endpoints
-```
-GET /api/v1/curriculum/subjects?grade=
-  → Subject slugs available (source of valid `subject` values)
-
-GET /api/v1/curriculum/context/{concept_id}
-  → Curriculum context for concept
-
-GET /api/v1/curriculum/search?q=...&grade=&subject=
-  → Concept search (Backend proxies for the frontend)
-
-GET /api/v1/curriculum/browse?grade=&subject=
-  → Chapters/topics/concepts hierarchy (Backend proxies for the frontend)
-```
-
-## Quick Start
-
-### Local Setup
 ```bash
-cd ai-service
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Set environment
-export NEO4J_URI="bolt://localhost:7687"
-export CHROMA_PATH="./chroma_db"
-export LLM_PROVIDER="gemini"
-export GEMINI_API_KEY="your-api-key"
-export GEMINI_MODEL="gemini-3.6-flash"
-
-# Run
-uvicorn app.main:app --reload --port 8001
+python3 data/ingestion/build_seed.py                              # after editing a gradeN.py file
+docker compose run --rm ai-service python /data/ingestion/load.py # replaces what is in Neo4j and ChromaDB
 ```
 
-### Docker
+`load.py` reads each PDF page, drops the printer's lines ("Reprint 2026-27", running headers), keeps the page number
+printed in the book, and splits each chapter into chunks of about 200 words that end on a sentence, with one sentence of
+overlap. A citation's `page_range` is the printed page numbers.
+
+### Retriever
+
+`app/retrieval/neo4j_chroma.py` implements `contracts/retrieval-interface.md` exactly. Two extra methods, `subjects` and
+`browse`, serve `/curriculum/*`. `passages(..., concept_ids)` restricts the search to the chapters those concepts are in.
+`FixtureRetriever` serves invented one-chapter data for tests and for running without the stores (`RETRIEVER=fixture`).
+
+## Running it
+
+Settings come from `ai-service/.env` (see `ai-service/.env.example`): `GEMINI_API_KEY`, `GEMINI_MODEL`
+(`gemini-3.5-flash-lite`, whose free tier allows 15 requests a minute), and `RETRIEVER`. `NEO4J_PASSWORD` and `HF_TOKEN`
+come from the root `.env` because other services share them. The service needs an NVIDIA GPU in Docker (it falls back to
+the CPU without one, slowly). It loads about 1.6 GB of models on start.
+
 ```bash
-docker-compose up ai-service
-# Internal only: compose does not publish port 8001 to the host
+docker compose up -d neo4j chroma ai-service
+docker compose run --rm --no-deps -e RETRIEVER=fixture ai-service python -m pytest -q   # 20 tests, no stores needed
+docker compose run --rm -e LIVE=1 ai-service python -m pytest -q tests/retrieval/test_live.py
 ```
 
-## Language model integration
+## The answer stream
 
-### Client
-The content engine already has a provider-neutral client in `content-engine/app/llm/` that this service can reuse. A provider is chosen by `LLM_PROVIDER` (`gemini`, `groq` or `mock`), and a call asks for schema-constrained JSON that is validated and retried:
+Every `/generate/*` call returns NDJSON stage events, a `heartbeat` after 15 s of silence, and exactly one `result` or
+`error` (`contracts/schemas/stage-event.json`). A client disconnect cancels the work. For an answer the events are
+`curriculum.started`, `curriculum.done`, `content.started`, `content.done`, `review.started`, `review.done`, with
+`content.retry` before each retry, then `result`. A decline skips the writing and review events. A declined answer has
+nothing to review, so its `review` block reports a pass with full scores and one attempt.
 
-```python
-from app.llm import build_llm
+Questions, history and passages are fenced in the prompts and named as data, so text inside them cannot change the
+instructions.
 
-llm = build_llm(settings)  # provider from LLM_PROVIDER, model from GEMINI_MODEL
-draft = await llm.generate_json(system, prompt, QuizDraft)
-```
+## Planned: the four-agent pipeline
 
-### Limits and cost
-- Gemini is the language model for now (decision 3.15 in `contracts/DECISIONS.md`). The recommended model is `gemini-3.6-flash`. Every flash model on the tested key has the same limits: 1,048,576 input tokens and 65,536 output tokens.
-- Free-tier quota is per project and not published. A model can answer 503 when it is busy, or 429 when the quota is spent. Cache responses where appropriate and avoid repeated test runs against the same key.
-- The backend applies no rate limiting in the MVP, so language model limits reach users as `rate_limited` errors (accepted risk).
-- Newer models are not always available. Check the key's model list before changing `GEMINI_MODEL`.
+Member B's design for the other `/generate/*` endpoints, not built yet: a Curriculum Agent (finds the concept's context
+through the retriever), a Teaching Agent (chooses how to teach it), a Content Agent (writes the material) and a Review
+Agent (scores it on the same six criteria and sends it back, at most 5 generations). Agents receive a `Retriever` by
+constructor injection and never import `neo4j` or `chromadb`.
 
-### Error handling
-- Language model unavailable (503 or timeout): retry with exponential backoff, then return an error to the backend.
-- Quota or rate limit hit: retry with backoff; if still limited, emit an `error` event (`rate_limited`).
-- Invalid prompt or malformed response: validate against the schema and retry with the validation error as feedback.
-
-## Neo4j Curriculum Graph
-
-### Query Examples
-
-Get Curriculum Context
-```cypher
-MATCH (c:Concept {id: $concept_id})
-OPTIONAL MATCH (c)-[:PREREQUISITE]->(prereq:Concept)
-OPTIONAL MATCH (c)-[:RELATED_TO]-(related:Concept)
-OPTIONAL MATCH (c)-[:CROSS_SUBJECT_LINK]-(cross:Concept)
-RETURN c, collect(DISTINCT prereq) as prerequisites,
-       collect(DISTINCT related) as related_concepts,
-       collect(DISTINCT cross) as cross_subject_concepts
-```
-
-Find Concepts by Subject
-```cypher
-MATCH (s:Subject {id: $subject})-[:CONTAINS*]->(c:Concept)
-WHERE c.grade <= $grade
-RETURN c LIMIT 20
-```
-
-## ChromaDB Vector Retrieval
-
-### Embedding Strategy
-- Chunk educational documents (NCERT textbooks) into segments
-- Embed with a multilingual sentence-transformer model (queries arrive in hi/kn/te/ta; source text is mostly English). Exact model chosen by Data+RAG in Phase 1
-- Store in ChromaDB with metadata (source, page, confidence)
-- Query: "Find content explaining photosynthesis for Class 7"
-
-### Retrieval Pattern
-```python
-# Query ChromaDB (lives only inside the retrieval layer, Member C)
-results = chroma_client.query(
-    query_embeddings=query_embedding,
-    n_results=5,
-    where={"subject": "science", "grade": 7}
-)
-
-# Results include passages and source metadata
-```
-
-## Agents Implementation
-
-### Structure
-The full layout, with file names and import rules, is in `docs/DIRECTORY-STRUCTURE.md` Section 5.
-
-| Path | What it holds |
-|---|---|
-| `ai-service/app/` |  |
-| `ai-service/app/generate/` | (Member B), /generate/* routers, pipeline, NDJSON streaming |
-| `ai-service/app/agents/` | (Member B) |
-| `ai-service/app/agents/curriculum_agent.py` |  |
-| `ai-service/app/agents/teaching_agent.py` |  |
-| `ai-service/app/agents/content_agent.py` |  |
-| `ai-service/app/agents/review_agent.py` |  |
-| `ai-service/app/prompts/` | (Member B) |
-| `ai-service/app/prompts/curriculum.py` |  |
-| `ai-service/app/prompts/teaching.py` |  |
-| `ai-service/app/prompts/content.py` |  |
-| `ai-service/app/prompts/review.py` |  |
-| `ai-service/app/llm/` | (Member B), language model client |
-| `ai-service/app/retrieval/` | (Member C), Retriever interface, Neo4j + ChromaDB implementations, fixtures |
-| `ai-service/app/curriculum/` | (Member C), /curriculum/* endpoints |
-
-### Agent Pattern
-```python
-class CurriculumAgent:
-    def __init__(self, retriever: Retriever):
-        self.retriever = retriever   # fixture or real implementation; agents never touch Neo4j directly
-
-    async def execute(self, concept_id: str, context: dict) -> dict:
-        """
-        Get curriculum context via the retriever
-        Return: {concept, prerequisites, related_concepts, ...}
-        """
-        # Call retriever
-        # Process results
-        # Return structured context
-```
-
-## Prompt Management
-
-### Organized by Agent
-- curriculum.py — Prompts for curriculum context retrieval
-- teaching.py — Teaching strategy prompts
-- content.py — Content generation prompts (notes, quiz, slides, etc.)
-- review.py — Evaluation criteria prompts
-
-### Prompt Structure
-```python
-CURRICULUM_CONTEXT_PROMPT = """
-You are an expert curriculum analyst. Given a concept ID,
-retrieve and structure the curriculum context including:
-- Concept definition
-- Prerequisites
-- Related concepts
-- Learning level
-"""
-```
-
-## Technology Stack
-
-- Framework: FastAPI
-- Language: Python 3.11+
-- LLM Client: the Google Gen AI SDK for Gemini (`google-genai`), behind a provider-neutral interface
-- Graph Client: Neo4j Python driver
-- Vector Store: Chromadb Python client
-- Async: Native FastAPI async/await
-- Embeddings: Multilingual sentence transformers
-
-## Development Setup
-
-Environment Variables
-```
-NEO4J_URI=bolt://localhost:7687
-NEO4J_USERNAME=neo4j
-NEO4J_PASSWORD=...
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=your-api-key
-GEMINI_MODEL=gemini-3.6-flash
-CHROMA_PATH=/app/chroma_db
-```
-
-Running Tests
-```bash
-pytest
-
-# Test specific agent
-pytest tests/test_curriculum_agent.py
-```
-
-## Deployment
-
-Docker
-```dockerfile
-FROM python:3.11-slim
-# ... build steps ...
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
-```
-
-Environment (docker-compose.yml):
-```yaml
-ai-service:
-  environment:
-    NEO4J_URI: bolt://neo4j:7687
-    LLM_PROVIDER: gemini
-    GEMINI_API_KEY: ${GEMINI_API_KEY}
-    GEMINI_MODEL: gemini-3.6-flash
-    CHROMA_PATH: /app/chroma_db
-```
-
-## For AI Engineers
-
-Phase 1
-- [ ] FastAPI scaffold
-- [ ] Language model client
-- [ ] Agent skeletons against `FixtureRetriever`
-
-Data + RAG (Member C)
-- [ ] Neo4j schema + seed graph
-- [ ] ChromaDB initialization (NCERT)
-- [ ] Retrieval interface + fixture implementation (early Phase 1), real implementation (Phase 2)
-
-Phase 2 
-- [ ] Curriculum Agent implementation
-- [ ] Teaching Agent implementation
-- [ ] Content Agent implementation
-- [ ] Review Agent implementation
-- [ ] Error handling and retries
-
-Phase 3+
-- [ ] Prompt optimization
-- [ ] Response caching
-- [ ] Performance tuning
-- [ ] Multi-language evaluation
-
-## Integration with Backend
-
-Backend calls (the AI service retrieves source material itself, so Backend does not pass any):
-```
-POST /api/v1/generate/explanation
-{
-  "concept_id": "ncert-cls7-science-photosynthesis",
-  "grade": 7,
-  "subject": "science",
-  "output_language": "en"
-}
-```
-A teacher change request adds `"revision": {"previous_body": {...}, "feedback": "..."}`. Unknown fields are rejected with 400. Full request schemas: `contracts/openapi/ai-service.yaml`.
-
-AI Service final event (`result`) carries `{"materials": [...]}` (one item for single-format calls, N for `lecture-materials`). Each material has `format`, `output_language`, `grounded`, `concept_ids`, a typed `body`, `citations` and `review {passed, scores, issues, attempts}`. Authoritative schema: `contracts/schemas/generated-content.json`; example: `contracts/fixtures/ai/`.
-
-<div align="center">
-
-## API Reference
-
-Interactive docs: http://localhost:8001/docs (Swagger, when the service is run locally)
-
-System context: See `ARCHITECTURE.md`
-
-</div>

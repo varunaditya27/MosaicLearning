@@ -84,7 +84,7 @@ only at the Python interface in Section 5.4.
   and history with the class / private toggle
 - Teacher: recording/upload with the English / Indian Language toggle, transcript view and
   edit, "Generate materials" form, review panel, approve/request-changes, publish/unpublish, class
-  management, anonymised view of shared student chats
+  management, view of shared student chats with the student's name
 - SSE progress UI; typed API client generated from `/contracts`
 - Same-origin `/api/*` proxy and its SSE/upload limits (verify in Phase 1)
 
@@ -240,7 +240,7 @@ Everyone first reads [`AGENTS.md`](../AGENTS.md) and this document.
 - Which NCERT classes/subjects are in MVP scope (the plan assumes Class 7 Science first; Member C
   needs a definitive list before building the graph beyond the fixture chapter).
 - Rights to NCERT text for embedding/redistribution (check before committing the corpus).
-- Decided: Gemini is the language model for now (decision 3.15 in `contracts/DECISIONS.md`). Member B verifies the quality of `gemini-3.6-flash` in hi/kn/te/ta in Phase 1.
+- Decided: Gemini is the language model for now (decision 3.15 in `contracts/DECISIONS.md`). The default model is `gemini-3.5-flash-lite` (project owner, 2026-11-29); its quality in hi/kn/te/ta is not yet measured.
 - Multilingual embedding model for ChromaDB: Member C decides in Phase 1.
 - Privacy and consent review for student chats (shared by default) and audio retention. See
   `contracts/DECISIONS.md` Section 6.

@@ -18,7 +18,7 @@ cp .env.example .env.local   # only if either service is not on its default addr
 npm run dev -- --port 3100
 ```
 
-`proxy.ts` reads `BACKEND_URL` at runtime to ask the backend who is signed in. The browser only talks to this app, so no CORS setup is needed. Rewrites in `next.config.ts` forward `/api/v1/{auth,users,classes,content,teacher}/*` and `/api/v1/jobs/:id/{status,result}` to `BACKEND_URL` and every other `/api/*` request to `CONTENT_ENGINE_URL`.
+`proxy.ts` reads `BACKEND_URL` at runtime to ask the backend who is signed in. The browser only talks to this app, so no CORS setup is needed. Rewrites in `next.config.ts` forward `/api/v1/{auth,users,classes,content,teacher,conversations,curriculum}/*`, `/api/v1/context` and the backend's own jobs (ids starting `job_`: status, result, stream, cancel) to `BACKEND_URL`, and every other `/api/*` request to `CONTENT_ENGINE_URL`.
 
 ## Pages
 
@@ -30,10 +30,14 @@ npm run dev -- --port 3100
 | `/login`, `/register` | everyone | sign in or create an account. Teacher and Student tabs, a show-password button, messages under the field that needs fixing, and a panel that explains what the app does for each |
 | `/teacher`, `/teacher/classes/[id]` | teachers | classes, join codes, members, shared material |
 | `/teacher/reviews`, `/teacher/reviews/[id]` | teachers | the review queue; read, approve and share, stop sharing, ask for changes (a new version is made from your feedback) |
+| `/teacher/curriculum` | teachers | the curriculum by class, chapter and topic, search in five languages, and what each concept builds on |
+| `/teacher/classes/[id]/chats/[id]` | teachers | a chat a student shared with the class, read-only, with the student's name |
 | `/student`, `/student/classes/[id]` | students | join with a code, a class's shared material |
 | `/student/materials/[id]` | students | read a material; take a quiz and check the answers (each try is saved, and the teacher can see it) |
+| `/student/learn` | students | the curriculum, opening on the student's class; any concept can start a question to Mira |
+| `/student/ask`, `/student/ask/[id]` | students | questions to Mira: answers with textbook pages, "not in your textbook" with "Ask anyway", live steps with Stop, who can read the chat |
 
-Who can open what is decided once, in `proxy.ts` (using `lib/access.mjs`), before a page is drawn or a request reaches the content engine. Signed-out visitors are sent to sign in and, after signing in, back to where they were going; students are sent to their own area; requests to the studio's services get a 401 or 403. `Gate` repeats the check in the browser for pages that are already open.
+Who can open what is decided once, in `proxy.ts` (using `lib/access.mjs`), before a page is drawn or a request reaches the content engine. Signed-out visitors are sent to sign in and, after signing in, back to where they were going; students are sent to their own area; requests to the studio's services get a 401 or 403. The backend's own jobs pass through for anyone signed in; the backend checks who owns each one. `Gate` repeats the check in the browser for pages that are already open.
 
 The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are in `../docs/DEV-CREDENTIALS.md`.
 

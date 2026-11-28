@@ -6,11 +6,9 @@ Where every file goes: one layout, followed by everyone. Status: draft.
 
 </div>
 
-> Status. Most paths below exist. Paths under `ai-service/`, `data/graph/` and `data/chroma/`, `docs/ASR-BENCHMARK.md` and the transcription engines `audiox_south.py` and `indic_whisper.py` are planned and do not exist yet. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
+> Status. Most paths below exist. In `ai-service/`, the agent files other than `answer_agent.py` and the prompt files other than `answer.py` are planned; `docs/ASR-BENCHMARK.md` and the transcription engines `audiox_south.py` and `indic_whisper.py` are planned too. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
 
 The layout is derived from `docs/TEAM-SPLIT.md` (ownership) and the decisions in `contracts/DECISIONS.md`. Each owner reviews their own unit's section before it is binding. Tool and library choices that are not decided yet are marked as owner decides. If a rule here is wrong, say so; do not work around it (see `AGENTS.md`).
-
-The planned `backend/` and `ai-service/` are not created yet. The current standalone flow consists of `content-engine/`, `transcription-service/` and the web app in `frontend/`; their layouts and current behavior are documented in their service READMEs and `docs/TRANSCRIPTION-SERVICE.md`.
 
 ## 1. Principles
 
@@ -266,14 +264,14 @@ Imports point one way: `api` and routes call `services` and the pipeline, which 
 | Path | What it holds |
 |---|---|
 | `data/graph/schema/` | Neo4j constraints and indexes |
-| `data/graph/seeds/` | curated, reviewable seed data for the graph |
-| `data/ingestion/` | offline job: parse, chunk, embed, load into ChromaDB and Neo4j |
-| `data/eval/` | retrieval evaluation set and scripts |
-| `data/raw/` | source documents. NOT committed (rights unresolved) |
-| `data/processed/` | chunks and embeddings. NOT committed |
+| `data/graph/seeds/` | the hand-written curriculum (`grade6.py` to `grade10.py`) and the graph built from it (`ncert-science.json`) |
+| `data/ingestion/` | offline jobs: `build_seed.py` (checks and builds the graph file), `load.py` (PDF text, chunks, embeddings, Neo4j and ChromaDB) |
+| `data/eval/` | the retrieval test set and the script that measures it |
+| `data/raw/` | the textbook PDFs. Not committed (large) |
+| `data/processed/` | reserved for derived files. Not committed |
 
-- `raw/` and `processed/` are listed in `.gitignore`. No NCERT text, PDFs or embeddings enter git until
-  the rights question is resolved (`contracts/DECISIONS.md` Section 6).
+- `raw/` and `processed/` are listed in `.gitignore`. The stores themselves live in Docker volumes and are rebuilt by
+  `load.py`.
 - Ingestion is offline and separate from the running service. The retriever is read-only.
 
 ## 10. Cross-cutting rules
