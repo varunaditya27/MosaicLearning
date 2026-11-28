@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -42,6 +42,20 @@ export function Thread({ messages, onAskAnyway, conceptHref }: {
 export function ChatThread({ conversationId }: { conversationId: string }) {
   const router = useRouter();
   const [jobId, setJobId] = useState<string | null>(useSearchParams().get("job"));
+  // Reopening the chat while Mira is still answering picks her progress up again.
+  useEffect(() => {
+    if (jobId) return;
+    let live = true;
+    fetch("/api/v1/my-jobs?limit=20", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then(({ items }: { items: Schemas["Job"][] }) => {
+        const running = items.find((j) => j.conversation_id === conversationId && (j.status === "queued" || j.status === "running"));
+        if (live && running) setJobId(running.id);
+      }, () => undefined);
+    return () => { live = false; };
+    // Only on opening the chat; later jobs are started from this page and set here directly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId]);
   const conv = useAsync(() => call(backend.GET("/api/v1/conversations/{conversation_id}", { params: { path: { conversation_id: conversationId } } })));
   const messages = useAsync(() => call(backend.GET("/api/v1/conversations/{conversation_id}/messages", { params: { path: { conversation_id: conversationId }, query: { limit: 100 } } })));
   const context = useLearningContext();

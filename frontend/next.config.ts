@@ -12,8 +12,10 @@ const nextConfig: NextConfig = {
   experimental: { proxyClientMaxBodySize: 202 * 1024 * 1024, proxyTimeout: 10 * 60 * 1000 },
   async rewrites() {
     return [
-      { source: "/api/v1/:area(auth|users|classes|content|teacher|conversations|curriculum)/:path*", destination: `${backend}/api/v1/:area/:path*` },
+      { source: "/api/v1/:area(auth|users|classes|content|teacher|conversations|curriculum|generate)/:path*", destination: `${backend}/api/v1/:area/:path*` },
       { source: "/api/v1/:area(context|conversations)", destination: `${backend}/api/v1/:area` },
+      // The backend's job list. /api/v1/jobs itself belongs to the studio (the content engine), so the list has its own path.
+      { source: "/api/v1/my-jobs", destination: `${backend}/api/v1/jobs` },
       // The engine's own job route is /jobs/:id; the backend's are /jobs/:id/status and /jobs/:id/result.
       { source: "/api/v1/jobs/:id/:part(status|result)", destination: `${backend}/api/v1/jobs/:id/:part` },
       // Both services have a stream. The backend's job ids start with job_; the engine's are hex.

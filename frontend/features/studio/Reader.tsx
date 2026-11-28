@@ -96,22 +96,26 @@ function Content({ m, contentId }: { m: Material; contentId?: string }) {
   }
 }
 
-export type ReaderMode = "studio" | "review" | "published";
+export type ReaderMode = "studio" | "review" | "published" | "own";
 
 const NOTE: Record<ReaderMode, string> = {
   studio: "Made by AI. Not yet checked by a teacher.",
   review: "Made by AI. Your students cannot see it until you approve it.",
   published: "Approved by your teacher.",
+  own: "Made by AI for you, from your textbook. Not checked by a teacher.",
 };
 
-/** `studio` is a tab panel of the results board. `review` and `published` stand alone; students (`published`) do not see the automatic check. */
+/** `studio` is a tab panel of the results board. `review`, `published` and `own` stand alone; students do not see the quick check's scores. */
 export function Reader({ material, mode = "studio", contentId }: { material: Material; mode?: ReaderMode; contentId?: string }) {
   const panel = mode === "studio"
     ? { id: "reader", role: "tabpanel", "aria-labelledby": `tab-${material.format}` }
     : { role: "region", "aria-label": "Material" };
   return (
     <div {...panel} tabIndex={0} className={`reader kind-${KIND[material.format]}`}>
-      {mode !== "published" && <ReviewPanel review={material.review} />}
+      {(mode === "studio" || mode === "review") && <ReviewPanel review={material.review} />}
+      {mode === "own" && !material.review.passed && (
+        <p className="bubble__warn" role="note"><Glyph name="alert" /> The quick check found possible mistakes. Compare it with your textbook.</p>
+      )}
       <div lang={material.output_language} className={`reader-body${["animation", "narrated_video", "slides", "notes"].includes(material.format) ? " reader-body--wide" : ""}`}>
         <Content m={material} contentId={contentId} />
       </div>

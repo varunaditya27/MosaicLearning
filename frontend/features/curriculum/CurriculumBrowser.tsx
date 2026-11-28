@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
+import { MakeMaterial } from "./MakeMaterial";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Loading } from "@/components/ui/Loading";
 import { useAsync } from "@/hooks/useAsync";
@@ -14,8 +15,8 @@ const KINDS: Kind[] = ["read", "practice", "present", "watch"];
 const SUBJECT = "science";
 
 /** The curriculum as the textbooks teach it: pick a class, open a chapter, choose a concept to see what it builds on. */
-export function CurriculumBrowser({ startGrade, startConcept, onAsk }: {
-  startGrade?: number; startConcept?: string; onAsk?: (concept: Concept) => void;
+export function CurriculumBrowser({ startGrade, startConcept, language = "en", onAsk }: {
+  startGrade?: number; startConcept?: string; language?: Schemas["Language"]; onAsk?: (concept: Concept) => void;
 }) {
   const subjects = useAsync(() => call(backend.GET("/api/v1/curriculum/subjects", {})));
   const grades = subjects.data?.items.find((s) => s.id === SUBJECT)?.grades ?? [];
@@ -57,7 +58,7 @@ export function CurriculumBrowser({ startGrade, startConcept, onAsk }: {
       <div className="curr__body">
         {hits ? <SearchHits hits={hits} onPick={setConceptId} onClear={() => { setHits(null); setQuery(""); }} />
           : <Chapters key={shown} grade={shown} selected={conceptId} onPick={setConceptId} />}
-        <ConceptPanel conceptId={conceptId} onPick={setConceptId} onAsk={onAsk} />
+        <ConceptPanel conceptId={conceptId} onPick={setConceptId} onAsk={onAsk} language={language} />
       </div>
     </div>
   );
@@ -116,7 +117,9 @@ function Chapters({ grade, selected, onPick }: { grade: number; selected: string
   );
 }
 
-function ConceptPanel({ conceptId, onPick, onAsk }: { conceptId: string | null; onPick: (id: string) => void; onAsk?: (c: Concept) => void }) {
+function ConceptPanel({ conceptId, onPick, onAsk, language }: {
+  conceptId: string | null; onPick: (id: string) => void; onAsk?: (c: Concept) => void; language: Schemas["Language"];
+}) {
   const [state, setState] = useState<{ id: string; data?: Schemas["curriculum-context"]; error?: string } | null>(null);
   useEffect(() => {
     if (!conceptId) return;
@@ -154,7 +157,8 @@ function ConceptPanel({ conceptId, onPick, onAsk }: { conceptId: string | null; 
       {concept.definition && <p>{concept.definition}</p>}
       {links("Learn these first", prerequisites)}
       {links("Related ideas", related_concepts)}
-      {onAsk && <Button variant="kind" onClick={() => onAsk(concept)}>Ask Mira about this</Button>}
+      {onAsk && <Button variant="kind" onClick={() => onAsk(concept)}><Glyph name="chat" /> Ask Mira about this</Button>}
+      <MakeMaterial key={concept.id} concept={concept} language={language} />
     </aside>
   );
 }

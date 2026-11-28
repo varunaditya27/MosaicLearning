@@ -29,16 +29,18 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
   if (!item.data) return <main id="main" className="container page"><Loading /></main>;
 
   const material = toMaterial(item.data.version.material);
+  // Material a student made for themselves is theirs alone: no class, so quiz tries are not saved.
+  const own = item.data.content.origin === "self_generated";
   return (
     <main id="main" className="container page">
       <div className="page-head">
         <div>
-          <p className="meta"><Link href="/student">My classes</Link> / {item.data.content.title}</p>
+          <p className="meta">{own ? <Link href="/student/learn">Learn</Link> : <Link href="/student">My classes</Link>} / {item.data.content.title}</p>
           <h1>{item.data.content.title}</h1>
         </div>
         <Companion mood={item.data.version.material.format === "quiz" ? "encouraging" : "explaining"} className="page-head__companion" />
       </div>
-      {material ? <Reader material={material} mode="published" contentId={contentId} /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
+      {material ? <Reader material={material} mode={own ? "own" : "published"} contentId={own ? undefined : contentId} /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
     </main>
   );
 }
