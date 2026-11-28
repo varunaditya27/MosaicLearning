@@ -24,6 +24,10 @@ def get_engine(request: Request):
     return request.app.state.engine
 
 
+def get_ai(request: Request):
+    return request.app.state.ai
+
+
 def require_csrf(request: Request) -> None:
     """Every state-changing request carries X-Requested-With: mosaic, including login and register."""
     if request.method in UNSAFE_METHODS and request.headers.get("x-requested-with") != "mosaic":

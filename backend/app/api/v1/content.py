@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -10,11 +12,41 @@ from app.db import get_db
 from app.deps import current_user, get_settings_dep
 from app.errors import ProblemError
 from app.models import Content, ContentVersion, User
+from app.schemas.base import Format, Page
 from app.schemas.content import ContentDetailOut, ContentOut, ContentVersionOut
 from app.services.content import content_out, pinned_for, version_out
 from app.services.materials import pdf_path
+from app.services.pagination import paginate
 
 router = APIRouter(tags=["content"])
+Limit = Query(20, ge=1, le=100)
+EXCLUDE = {"response_model_exclude_unset": True}
+
+
+@router.get("/content", response_model=Page[ContentOut], **EXCLUDE)
+def list_content(origin: Literal["self_generated", "lecture_derived"] | None = None, format: Format | None = None,
+                 lecture_id: str | None = Query(None, pattern=r"^lec_[A-Za-z0-9]+$", max_length=40),
+                 cursor: str | None = None, limit: int = Limit, user: User = Depends(current_user),
+                 db: Session = Depends(get_db)) -> dict:
+    """The caller's own materials, newest first."""
+    stmt = select(Content).where(Content.owner_id == user.id)
+    for column, value in ((Content.origin, origin), (Content.format, format), (Content.lecture_id, lecture_id)):
+        if value:
+            stmt = stmt.where(column == value)
+    rows, next_cursor = paginate(db, stmt, Content.id, cursor, limit)
+    return {"items": [content_out(c) for c in rows], "next_cursor": next_cursor}
+
+
+@router.get("/content/{content_id}/versions", response_model=Page[ContentVersionOut], **EXCLUDE)
+def list_versions(content_id: str, cursor: str | None = None, limit: int = Limit, user: User = Depends(current_user),
+                  db: Session = Depends(get_db)) -> dict:
+    """Every version of the caller's own material, newest first, with the feedback behind each revision."""
+    content = db.get(Content, content_id)
+    if content is None or content.owner_id != user.id:
+        raise ProblemError(404, "not_found", "No such content.")
+    rows, next_cursor = paginate(db, select(ContentVersion).where(ContentVersion.content_id == content_id),
+                                 ContentVersion.id, cursor, limit)
+    return {"items": [version_out(v) for v in rows], "next_cursor": next_cursor}
 
 
 def _visible(db: Session, user: User, content_id: str, version_id: str | None) -> tuple[Content, ContentVersion]:

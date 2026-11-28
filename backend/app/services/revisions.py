@@ -20,8 +20,9 @@ log = logging.getLogger(__name__)
 
 
 def job_out(job: Job) -> JobOut:
+    extra = {"conversation_id": job.conversation_id} if job.conversation_id else {}
     return JobOut(id=job.id, type=job.type, status=job.status, stage=job.stage, error=job.error,
-                  created_at=job.created_at.isoformat(), updated_at=job.updated_at.isoformat())
+                  created_at=job.created_at.isoformat(), updated_at=job.updated_at.isoformat(), **extra)
 
 
 def request_changes(db: Session, review: Review, feedback: str, key: str, sessions: sessionmaker, engine: EngineClient,
@@ -49,6 +50,8 @@ def request_changes(db: Session, review: Review, feedback: str, key: str, sessio
 
 
 def _fail(db: Session, job: Job, review: Review, error: dict) -> None:
+    if job.status == "cancelled":
+        return
     job.status, job.error = "failed", error
     review.status = "pending"  # the version the students may get is unchanged; the teacher can ask again
     db.commit()
@@ -66,6 +69,9 @@ def _run(sessions: sessionmaker, engine: EngineClient, settings: Settings, job_i
             engine_job = engine.start_revision(content.source, content.format, previous.material["body"], review.feedback)
             deadline = time.monotonic() + settings.job_timeout_seconds
             while True:
+                db.refresh(job)
+                if job.status == "cancelled":
+                    return
                 view = engine.get_job(engine_job)
                 if view["status"] in ("completed", "failed", "cancelled"):
                     break
@@ -76,6 +82,9 @@ def _run(sessions: sessionmaker, engine: EngineClient, settings: Settings, job_i
                 error = view.get("error") or problem(500, "internal_error", "Regenerating did not finish.")
                 return _fail(db, job, review, error)
 
+            db.refresh(job)
+            if job.status == "cancelled":
+                return
             material = view["result"]["materials"][0]
             number = content.latest_version_number + 1
             version_id = new_id("ver")
@@ -107,5 +116,17 @@ def recover(sessions: sessionmaker) -> None:
         for job in lost:
             job.status, job.stage = "failed", None
             job.error = problem(500, "internal_error", "The backend restarted while this was running.", retryable=True)
+            if job.review_id:
+                db.execute(update(Review).where(Review.id == job.review_id, Review.status == "changes_requested").values(status="pending"))
+        db.commit()
+
+
+def cancel(db: Session, job: Job) -> Job:
+    """Stop a running job. The thread notices and stops; a cancelled revision hands the review back to the teacher.
+    Cancelling a finished job changes nothing."""
+    if job.status in ("queued", "running"):
+        job.status, job.stage = "cancelled", None
+        if job.review_id:
             db.execute(update(Review).where(Review.id == job.review_id, Review.status == "changes_requested").values(status="pending"))
         db.commit()
+    return job

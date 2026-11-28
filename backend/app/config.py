@@ -19,6 +19,8 @@ class Settings(BaseSettings):
 
     # The generation service. Until the AI service exists, this is the content engine (contracts/DECISIONS.md P21).
     engine_url: str = "http://127.0.0.1:8000"
+    # The AI service: curriculum reads and chat answers. Generation of materials still goes to the content engine.
+    ai_service_url: str = "http://127.0.0.1:8001"
     job_poll_seconds: float = 2.0
     job_timeout_seconds: float = 900.0
 

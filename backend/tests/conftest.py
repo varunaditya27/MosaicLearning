@@ -76,19 +76,63 @@ def engine() -> FakeEngine:
     return FakeEngine()
 
 
+ANSWER = {"format": "answer", "output_language": "en", "grounded": True, "concept_ids": ["ncert-cls7-science-photosynthesis"],
+          "citations": [{"source_id": "ncert-cls7-science-ch10", "title": "NCERT Science, Class 7", "chunk_id": "c1"}],
+          "review": {"passed": True, "scores": dict.fromkeys(("curriculum_alignment", "factual_accuracy", "completeness",
+                                                              "age_appropriateness", "clarity", "language_quality"), 0.9),
+                     "issues": [], "attempts": 1},
+          "body": {"declined": False, "answer_md": "Plants make food in their leaves.", "suggested_concept_ids": []}}
+
+
+class FakeAI:
+    """Stands in for the AI service: curriculum reads answer from a small table; an answer streams fixed events."""
+
+    def __init__(self) -> None:
+        self.answer_requests: list[dict] = []
+        self.down = False
+        self.stream_error: dict | None = None
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        if self.down:
+            raise httpx.ConnectError("the AI service is down")
+        path = request.url.path
+        if path == "/api/v1/generate/answer":
+            self.answer_requests.append(json.loads(request.content))
+            events = [{"event": "curriculum.started"}, {"event": "curriculum.done"}, {"event": "content.started"}]
+            events.append({"event": "error", "error": self.stream_error} if self.stream_error else
+                          {"event": "result", "data": {"materials": [ANSWER]}})
+            lines = "".join(json.dumps({**e, "seq": i + 1}) + "\n" for i, e in enumerate(events))
+            return httpx.Response(200, content=lines.encode(), headers={"content-type": "application/x-ndjson"})
+        if path == "/api/v1/curriculum/subjects":
+            return httpx.Response(200, json={"items": [{"id": "science", "name": "Science", "grades": [6, 7, 8, 9, 10]}]})
+        if path.startswith("/api/v1/curriculum/context/"):
+            if path.endswith("/no-such-concept"):
+                return httpx.Response(404, json={"type": "about:blank", "title": "Not found", "status": 404,
+                                                 "code": "not_found", "retryable": False})
+            return httpx.Response(200, json={"concept": {"id": path.rsplit("/", 1)[1], "name": "Photosynthesis",
+                                                         "subject": "science", "grade": 7}})
+        return httpx.Response(200, json={"items": [], "query": dict(request.url.params)})
+
+
+@pytest.fixture
+def ai() -> FakeAI:
+    return FakeAI()
+
+
 def wait_for_job(c: TestClient, job_id: str) -> dict:
     for _ in range(300):
         job = c.get(f"/api/v1/jobs/{job_id}/status").json()
-        if job["status"] in ("completed", "failed"):
+        if job["status"] in ("completed", "failed", "cancelled"):
             return job
         time.sleep(0.02)
     raise AssertionError("the job did not finish")
 
 
 @pytest.fixture
-def client(database_url: str, engine: FakeEngine, tmp_path):
+def client(database_url: str, engine: FakeEngine, ai: FakeAI, tmp_path):
     settings = Settings(database_url=database_url, cookie_secure=False, job_poll_seconds=0.01, materials_dir=tmp_path)  # TestClient talks plain http
-    with TestClient(create_app(settings, httpx.MockTransport(engine.handler)), headers=CSRF) as c:
+    app = create_app(settings, httpx.MockTransport(engine.handler), httpx.MockTransport(ai.handler))
+    with TestClient(app, headers=CSRF) as c:
         yield c
         engine = create_engine(database_url)
         with engine.begin() as conn:
