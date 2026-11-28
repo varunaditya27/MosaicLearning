@@ -11,6 +11,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
+import { ClassChats } from "@/features/chat/ClassChats";
 import { JoinCode } from "./JoinCode";
 
 /** A button that asks "sure?" in place before doing something that cannot be undone. */
@@ -79,6 +80,8 @@ export function TeacherClass({ classId }: { classId: string }) {
           ))}
         </ul>
       </section>
+
+      <ClassChats classId={classId} />
 
       <section aria-labelledby="mem-title" className="panel">
         <h2 id="mem-title">Students <span className="meta num">({cls.member_count})</span></h2>

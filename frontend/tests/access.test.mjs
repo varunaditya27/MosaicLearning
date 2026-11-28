@@ -37,3 +37,10 @@ test("everything else stays open: the landing page, sign-in and the backend's ow
     assert.deepEqual(decideAccess(path, null), { action: "allow" }, path);
   }
 });
+
+test("the backend's own jobs pass through for anyone; the backend checks the owner", () => {
+  for (const path of ["/api/v1/jobs/job_01ABC/stream", "/api/v1/jobs/job_01ABC/cancel", "/api/v1/jobs/job_01ABC/status"]) {
+    assert.deepEqual(decideAccess(path, student), { action: "allow" }, path);
+  }
+  assert.deepEqual(decideAccess("/api/v1/jobs/notajob", student), { action: "deny", status: 403, code: "forbidden" });
+});

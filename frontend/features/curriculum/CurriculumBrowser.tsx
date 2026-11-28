@@ -1,0 +1,145 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Loading } from "@/components/ui/Loading";
+import { useAsync } from "@/hooks/useAsync";
+import { backend, call, type Schemas } from "@/lib/api/client";
+import { portalMessage, type Kind } from "@/lib/copy";
+
+export type Concept = Schemas["concept"];
+const KINDS: Kind[] = ["read", "practice", "present", "watch"];
+const SUBJECT = "science";
+
+/** The curriculum as the textbooks teach it: pick a class, open a chapter, choose a concept to see what it builds on. */
+export function CurriculumBrowser({ startGrade, onAsk }: { startGrade?: number; onAsk?: (concept: Concept) => void }) {
+  const subjects = useAsync(() => call(backend.GET("/api/v1/curriculum/subjects", {})));
+  const grades = subjects.data?.items.find((s) => s.id === SUBJECT)?.grades ?? [];
+  const [grade, setGrade] = useState<number | null>(null);
+  const shown = grade ?? (startGrade && grades.includes(startGrade) ? startGrade : grades[0]);
+  const [conceptId, setConceptId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<{ concept: Concept; score: number }[] | null>(null);
+
+  async function search(event: FormEvent) {
+    event.preventDefault();
+    if (!query.trim()) return setHits(null);
+    const found = await call(backend.GET("/api/v1/curriculum/search", { params: { query: { q: query.trim(), subject: SUBJECT, limit: 8 } } }));
+    setHits(found.items);
+  }
+
+  if (subjects.error) {
+    return <EmptyState art="broken" kind="read" role="alert" title="The curriculum is not available">{portalMessage(subjects.error)}</EmptyState>;
+  }
+  if (!shown) return <Loading />;
+
+  return (
+    <div className="curr">
+      <div className="curr__bar">
+        <div className="tabs-pill" role="group" aria-label="Class">
+          {grades.map((g) => (
+            <button key={g} type="button" aria-pressed={g === shown} onClick={() => { setGrade(g); setHits(null); }}>Class {g}</button>
+          ))}
+        </div>
+        <form className="curr__search" role="search" onSubmit={(e) => void search(e)}>
+          <label className="visually-hidden" htmlFor="curr-q">Search concepts</label>
+          <input id="curr-q" type="search" maxLength={500} value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search in English, हिंदी, ಕನ್ನಡ, తెలుగు or தமிழ்" />
+          <Button type="submit" small>Search</Button>
+        </form>
+      </div>
+
+      <div className="curr__body">
+        {hits ? <SearchHits hits={hits} onPick={setConceptId} onClear={() => { setHits(null); setQuery(""); }} />
+          : <Chapters key={shown} grade={shown} selected={conceptId} onPick={setConceptId} />}
+        <ConceptPanel conceptId={conceptId} onPick={setConceptId} onAsk={onAsk} />
+      </div>
+    </div>
+  );
+}
+
+function SearchHits({ hits, onPick, onClear }: { hits: { concept: Concept }[]; onPick: (id: string) => void; onClear: () => void }) {
+  return (
+    <section className="panel" aria-labelledby="hits-title">
+      <div className="curr__head">
+        <h2 id="hits-title">Matching concepts</h2>
+        <Button small onClick={onClear}>Back to chapters</Button>
+      </div>
+      {hits.length === 0 ? <p className="meta">Nothing in these textbooks matches that.</p> : (
+        <ul className="curr__chips">
+          {hits.map(({ concept }) => (
+            <li key={concept.id}><button type="button" className="curr__concept" onClick={() => onPick(concept.id)}>
+              {concept.name} <span className="meta">Class {concept.grade}</span>
+            </button></li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Chapters({ grade, selected, onPick }: { grade: number; selected: string | null; onPick: (id: string) => void }) {
+  const tree = useAsync(() => call(backend.GET("/api/v1/curriculum/browse", { params: { query: { grade, subject: SUBJECT } } })));
+  const [open, setOpen] = useState<string | null>(null);
+
+  if (tree.error) return <p className="field-error" role="alert">{portalMessage(tree.error)}</p>;
+  if (!tree.data) return <Loading />;
+  return (
+    <ol className="curr__chapters">
+      {tree.data.chapters.map((ch, i) => (
+        <li key={ch.id} className={`curr__chapter kind-${KINDS[i % 4]}`}>
+          <button type="button" className="curr__chapter-title" aria-expanded={open === ch.id} onClick={() => setOpen(open === ch.id ? null : ch.id)}>
+            <span className="curr__num num">{i + 1}</span> {ch.name}
+          </button>
+          {open === ch.id && ch.topics.map((t) => (
+            <div key={t.id} className="curr__topic">
+              <h3>{t.name}</h3>
+              <ul className="curr__chips">
+                {t.concepts.map((c) => (
+                  <li key={c.id}><button type="button" className="curr__concept" aria-pressed={selected === c.id} onClick={() => onPick(c.id)}>{c.name}</button></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ConceptPanel({ conceptId, onPick, onAsk }: { conceptId: string | null; onPick: (id: string) => void; onAsk?: (c: Concept) => void }) {
+  const [state, setState] = useState<{ id: string; data?: Schemas["curriculum-context"]; error?: string } | null>(null);
+  useEffect(() => {
+    if (!conceptId) return;
+    let live = true;
+    call(backend.GET("/api/v1/curriculum/concepts/{concept_id}", { params: { path: { concept_id: conceptId } } })).then(
+      (data) => live && setState({ id: conceptId, data }),
+      (e) => live && setState({ id: conceptId, error: portalMessage(e) }),
+    );
+    return () => { live = false; };
+  }, [conceptId]);
+
+  if (!conceptId) return <aside className="curr__panel curr__panel--empty"><p className="meta">Choose a concept to see what it builds on.</p></aside>;
+  if (state?.id !== conceptId) return <aside className="curr__panel"><Loading /></aside>;
+  if (!state.data) return <aside className="curr__panel"><p className="field-error" role="alert">{state.error}</p></aside>;
+  const { concept, position, prerequisites, related_concepts } = state.data;
+  const links = (title: string, items: Concept[]) => items.length > 0 && (
+    <div className="stack">
+      <h3>{title}</h3>
+      <ul className="curr__chips">
+        {items.map((c) => <li key={c.id}><button type="button" className="curr__concept" onClick={() => onPick(c.id)}>{c.name}{c.grade !== concept.grade && <span className="meta"> Class {c.grade}</span>}</button></li>)}
+      </ul>
+    </div>
+  );
+  return (
+    <aside className="curr__panel kind-read" aria-live="polite">
+      <p className="meta">Class {concept.grade} / {position.chapter.name}</p>
+      <h2>{concept.name}</h2>
+      {concept.definition && <p>{concept.definition}</p>}
+      {links("Learn first", prerequisites)}
+      {links("Related", related_concepts)}
+      {onAsk && <Button variant="kind" onClick={() => onAsk(concept)}>Ask Mira about this</Button>}
+    </aside>
+  );
+}

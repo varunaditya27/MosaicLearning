@@ -1,0 +1,29 @@
+/* Chats with Mira: the student's questions on the right in ink, Mira's answers on the left as cards with their sources. */
+.ask-form { gap: var(--space-sm); }
+.ask-form textarea, .chat__composer textarea { width: 100%; padding: var(--space-sm) var(--space-md); border: 2px solid var(--color-ink); border-radius: var(--radius-stock); background: var(--color-card); resize: vertical; }
+.ask-form__row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-md); }
+.ask-form__row .field { flex: 0 1 14rem; }
+.ask-form__row .field:first-child { flex-basis: 22rem; }
+
+.chat { display: grid; gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+.chat__mine { display: flex; justify-content: flex-end; }
+.chat__mira { display: flex; justify-content: flex-start; }
+.bubble { display: grid; gap: var(--space-sm); max-width: min(46rem, 88%); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-tile); animation: lib-in 360ms var(--ease-out) both; }
+.bubble--user { margin: 0; background: var(--color-ink); color: var(--color-paper); border-bottom-right-radius: var(--radius-2xs); white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble--mira { background: color-mix(in oklab, var(--kind-read) 26%, var(--color-card)); border-bottom-left-radius: var(--radius-2xs); box-shadow: 0 var(--lift-2) 0 0 color-mix(in oklab, var(--kind-read-edge) 60%, var(--color-paper)); }
+.bubble__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.bubble__warn { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); background: color-mix(in oklab, var(--kind-practice) 30%, var(--color-card)); font-weight: 600; }
+.cite { font-size: var(--text-xs); }
+
+.chat__composer { position: sticky; bottom: var(--space-md); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-card); box-shadow: var(--shadow-card); }
+.chat__composer select { width: auto; min-height: 2.75rem; }
+@media (max-width: 40rem) { .chat__composer { grid-template-columns: minmax(0, 1fr) auto; } .chat__composer textarea { grid-column: 1 / -1; } }
+
+/* A running job: its steps as a row of pills, the current one pulsing. */
+.job { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-tile); background: color-mix(in oklab, var(--kind-watch) 26%, var(--color-paper)); }
+.job__steps { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.job__steps li { padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
+.job__steps li[data-state="done"] { color: var(--color-ink); }
+.job__steps li[data-state="done"]::before { content: "✓ "; }
+.job__steps li[data-state="now"] { background: var(--kind-watch); color: var(--color-ink); box-shadow: 0 var(--lift-1) 0 0 var(--kind-watch-edge); animation: lib-pulse 1.4s ease-in-out infinite; }
+.bubble > .btn { justify-self: start; }

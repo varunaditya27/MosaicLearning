@@ -7,6 +7,8 @@ const TEACHER_API = ["/api/v1/jobs", "/api/v1/lectures", "/api/v1/health"];
 const TEACHER_PAGES = ["/studio", "/lectures", "/teacher"];
 
 const under = (path, base) => path === base || path.startsWith(`${base}/`);
+// The backend's own jobs (ids start with job_): answers and revisions. The backend checks who owns each one.
+const BACKEND_JOB = /^\/api\/v1\/jobs\/job_[A-Za-z0-9]+(\/|$)/;
 
 /**
  * @param {string} pathname
@@ -14,6 +16,7 @@ const under = (path, base) => path === base || path.startsWith(`${base}/`);
  * @returns {{ action: "allow" } | { action: "redirect", to: string } | { action: "deny", status: 401 | 403, code: string }}
  */
 export function decideAccess(pathname, user) {
+  if (BACKEND_JOB.test(pathname)) return { action: "allow" };
   if (TEACHER_API.some((base) => under(pathname, base))) {
     if (!user) return { action: "deny", status: 401, code: "unauthenticated" };
     return user.role === "teacher" ? { action: "allow" } : { action: "deny", status: 403, code: "forbidden" };
