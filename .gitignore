@@ -53,3 +53,8 @@ media/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Local AI tool settings
+.claude/
+.codex/
+skills-lock.json
