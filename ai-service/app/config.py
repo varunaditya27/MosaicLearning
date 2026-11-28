@@ -20,10 +20,14 @@ class Settings(BaseSettings):
     chroma_port: int = 8000
 
     embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"
+    # Indian-language questions are translated to English first (app/retrieval/translate.py). The model is gated:
+    # HF_TOKEN must belong to an account that accepted its terms. The revision is the one measured on data/eval.
+    translation_model: str = "ai4bharat/indictrans2-indic-en-dist-200M"
+    translation_revision: str = "d66a2122ad6d28184f3dc3797b652bd80ae3f65f"
     # Cosine similarity below which a search result does not count as relevant (retrieval-interface.md rule 1).
-    # Measured on data/eval; see docs/AI-SERVICE.md.
-    concept_threshold: float = 0.45
-    passage_threshold: float = 0.45
+    # Chosen from data/eval: real questions score above it, off-topic ones below (docs/AI-SERVICE.md).
+    concept_threshold: float = 0.55
+    passage_threshold: float = 0.6
 
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"

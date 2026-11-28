@@ -7,6 +7,7 @@ import logging
 
 from app.retrieval.embedding import CONCEPT_TASK, PASSAGE_TASK, Embedder
 from app.retrieval.graph import Graph
+from app.retrieval.translate import Translator
 from app.retrieval.types import Concept, ConceptMatch, ConceptNotFound, CurriculumContext, Passage, RetrievalError
 from app.retrieval.vectors import CONCEPTS, PASSAGES, Vectors, where
 
@@ -14,10 +15,15 @@ log = logging.getLogger(__name__)
 
 
 class Neo4jChromaRetriever:
-    def __init__(self, graph: Graph, vectors: Vectors, embedder: Embedder, concept_threshold: float,
+    def __init__(self, graph: Graph, vectors: Vectors, embedder: Embedder, translator: Translator, concept_threshold: float,
                  passage_threshold: float) -> None:
-        self.graph, self.vectors, self.embedder = graph, vectors, embedder
+        self.graph, self.vectors, self.embedder, self.translator = graph, vectors, embedder, translator
         self.concept_threshold, self.passage_threshold = concept_threshold, passage_threshold
+
+    async def _vector(self, text: str, task: str) -> list[float]:
+        """Translate an Indian-language query to English, then embed it. Both are local models on the GPU."""
+        english = await asyncio.to_thread(self.translator.to_english, text)
+        return await asyncio.to_thread(self.embedder.query, english, task)
 
     async def _guard(self, work):
         # Rule 5: a store failure is a RetrievalError, never partial data.
@@ -44,7 +50,7 @@ class Neo4jChromaRetriever:
 
     async def find_concepts(self, text: str, grade: int | None, subject: str | None, k: int) -> list[ConceptMatch]:
         async def run() -> list[ConceptMatch]:
-            vector = await asyncio.to_thread(self.embedder.query, text, CONCEPT_TASK)
+            vector = await self._vector(text, CONCEPT_TASK)
             hits = await self.vectors.nearest(CONCEPTS, vector, k, where(grade=grade, subject=subject))
             hits = [h for h in hits if h["score"] >= self.concept_threshold]
             concepts = await self.graph.concepts([h["id"] for h in hits])
@@ -54,12 +60,12 @@ class Neo4jChromaRetriever:
         return await self._guard(run())
 
     async def passages(self, query: str, concept_ids: list[str], language: str, k: int) -> list[Passage]:
-        # `language` needs no branch: the model embeds every supported language into the same space.
+        # `language` is not needed: the translator reads the language from the script, as find_concepts must.
         async def run() -> list[Passage]:
             chapters = await self.graph.chapters_of(concept_ids) if concept_ids else []
             if concept_ids and not chapters:
                 return []
-            vector = await asyncio.to_thread(self.embedder.query, query, PASSAGE_TASK)
+            vector = await self._vector(query, PASSAGE_TASK)
             filters = {"chapter_id": {"$in": chapters}} if chapters else None
             hits = await self.vectors.nearest(PASSAGES, vector, k, filters)
             return [

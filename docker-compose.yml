@@ -67,8 +67,9 @@ services:
     image: mosaic-ai-service:local
     env_file: ./ai-service/.env
     environment:
-      # Shared with the neo4j service, so it comes from the root .env.
+      # Shared with other services, so these come from the root .env. HF_TOKEN downloads the gated translation model.
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-mosaic-dev-password}
+      HF_TOKEN:
     volumes:
       # The embedding model, downloaded once (about 1.2 GB).
       - embedding-models:/models

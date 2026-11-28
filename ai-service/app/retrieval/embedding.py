@@ -20,7 +20,7 @@ class Embedder:
             model_name,
             device="cuda" if cuda else "cpu",
             model_kwargs={"dtype": torch.float16} if cuda else {},
-            processor_kwargs={"padding_side": "left"},
+            tokenizer_kwargs={"padding_side": "left"},
         )
         # One model shared by every request thread; the GPU runs one batch at a time anyway.
         self.lock = threading.Lock()

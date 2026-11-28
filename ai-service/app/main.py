@@ -25,11 +25,14 @@ async def make_retriever(settings: Settings):
     from app.retrieval.embedding import Embedder
     from app.retrieval.graph import Graph
     from app.retrieval.neo4j_chroma import Neo4jChromaRetriever
+    from app.retrieval.translate import Translator
     from app.retrieval.vectors import Vectors
 
     graph = Graph(settings.neo4j_url, settings.neo4j_user, settings.neo4j_password.get_secret_value())
     retriever = Neo4jChromaRetriever(graph, Vectors(settings.chroma_host, settings.chroma_port),
-                                     Embedder(settings.embedding_model), settings.concept_threshold, settings.passage_threshold)
+                                     Embedder(settings.embedding_model),
+                                     Translator(settings.translation_model, settings.translation_revision),
+                                     settings.concept_threshold, settings.passage_threshold)
     return retriever, graph
 
 
