@@ -9,6 +9,8 @@ export interface CharacterProps {
   mood: Mood;
   /** False when the person asked for reduced motion: draw the mood as a still picture and run no animation. */
   animate: boolean;
+  /** The eyes and head follow the pointer, for the character that stands beside the page's main picture. */
+  follow?: boolean;
 }
 
 /** A character is one folder under `characters/`. It draws itself as an `<svg>` and moves itself. */

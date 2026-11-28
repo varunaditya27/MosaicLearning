@@ -13,13 +13,13 @@ const subscribe = (notify: () => void) => {
 };
 
 /** The mascot. Screens use only this: they say what the mascot feels, never how it is drawn. It is decoration, so it is hidden from screen readers. */
-export function Companion({ mood = "idle", className }: { mood?: Mood; className?: string }) {
+export function Companion({ mood = "idle", className, follow = false }: { mood?: Mood; className?: string; follow?: boolean }) {
   const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => true);
   const allowed = useMascotAllowed();
   if (!allowed) return null;
   return (
     <span className={className ? `companion ${className}` : "companion"}>
-      <character.Component mood={mood} animate={!reduced} />
+      <character.Component mood={mood} animate={!reduced} follow={follow} />
     </span>
   );
 }

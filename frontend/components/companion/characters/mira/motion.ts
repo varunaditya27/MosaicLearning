@@ -6,7 +6,7 @@ type Gsap = typeof import("gsap").gsap;
 type Timeline = ReturnType<Gsap["timeline"]>;
 
 const part = (name: string) => `[data-part="${name}"]`;
-const PIVOTED = ["figure", "body", "head-sway", "head", "lock", "lanyard", "brow-l", "brow-r", "arm-l", "fore-l", "hand-l", "arm-r", "fore-r", "hand-r", "eye"];
+const PIVOTED = ["figure", "body", "turn", "head-sway", "head", "lock", "lanyard", "brow-l", "brow-r", "arm-l", "fore-l", "hand-l", "arm-r", "fore-r", "hand-r", "eye"];
 const CONFETTI = ["read", "practice", "present", "watch"];
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -17,9 +17,10 @@ const load = () =>
     return gsap;
   });
 
-function createMotion(gsap: Gsap, svg: SVGSVGElement) {
+function createMotion(gsap: Gsap, svg: SVGSVGElement, follow: boolean) {
   let moodTimeline: Timeline | null = null;
   let current: Mood = "idle";
+  let stopFollowing = () => {};
   const clearConfetti = () => svg.querySelectorAll(".companion-confetti").forEach((el) => el.remove());
 
   const ctx = gsap.context(() => {
@@ -39,13 +40,29 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
     gsap.delayedCall(1.6, blink);
     // Now and then the eyes wander and come back, so Mira never stares.
     const glance = () => {
-      if (current === "idle") {
+      if (current === "idle" && !follow) {
         const x = (Math.random() - 0.5) * 7, y = (Math.random() - 0.6) * 4;
         gsap.timeline().to(part("pupil"), { x, y, duration: 0.2, ease: "power3.out" }).to(part("pupil"), { x: 0, y: 0, duration: 0.3, ease: "power2.inOut" }, "+=0.9");
       }
       gsap.delayedCall(3 + Math.random() * 4, glance);
     };
     gsap.delayedCall(3.2, glance);
+
+    // The eyes and then the head follow the pointer, which makes her feel like she is watching the page with you.
+    if (follow) {
+      const eyesX = gsap.quickTo(part("gaze"), "x", { duration: 0.35, ease: "power3" });
+      const eyesY = gsap.quickTo(part("gaze"), "y", { duration: 0.35, ease: "power3" });
+      const turn = gsap.quickTo(part("turn"), "rotation", { duration: 0.8, ease: "power3" });
+      const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+      const look = (e: PointerEvent) => {
+        const box = svg.getBoundingClientRect();
+        const dx = clamp((e.clientX - (box.left + box.width / 2)) / (window.innerWidth * 0.3));
+        const dy = clamp((e.clientY - (box.top + box.height * 0.35)) / (window.innerHeight * 0.3));
+        eyesX(dx * 4.4); eyesY(dy * 3); turn(dx * 4);
+      };
+      window.addEventListener("pointermove", look, { passive: true });
+      stopFollowing = () => window.removeEventListener("pointermove", look);
+    }
   }, svg);
 
   /** One mood: settle into its pose, then play its one-off gesture. A new mood replaces the old one in mid-motion. */
@@ -161,11 +178,11 @@ function createMotion(gsap: Gsap, svg: SVGSVGElement) {
     });
   }
 
-  return { go, hop, dispose: () => { moodTimeline?.kill(); clearConfetti(); ctx.revert(); } };
+  return { go, hop, dispose: () => { stopFollowing(); moodTimeline?.kill(); clearConfetti(); ctx.revert(); } };
 }
 
 /** Starts Mira's motion once the drawing is on the page, follows the requested mood, and stops cleanly when it leaves. */
-export function useMiraMotion(root: RefObject<SVGSVGElement | null>, mood: Mood, animate: boolean): () => void {
+export function useMiraMotion(root: RefObject<SVGSVGElement | null>, mood: Mood, animate: boolean, follow = false): () => void {
   const motion = useRef<ReturnType<typeof createMotion> | null>(null);
   const wanted = useRef(mood);
 
@@ -180,7 +197,7 @@ export function useMiraMotion(root: RefObject<SVGSVGElement | null>, mood: Mood,
     let stopped = false;
     void load().then((gsap) => {
       if (stopped) return;
-      motion.current = createMotion(gsap, svg);
+      motion.current = createMotion(gsap, svg, follow);
       motion.current.go(wanted.current, true);
     });
     return () => {
@@ -188,7 +205,7 @@ export function useMiraMotion(root: RefObject<SVGSVGElement | null>, mood: Mood,
       motion.current?.dispose();
       motion.current = null;
     };
-  }, [root, animate]);
+  }, [root, animate, follow]);
 
   return () => motion.current?.hop();
 }

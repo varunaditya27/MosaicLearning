@@ -90,6 +90,7 @@ export function Rig({ pose }: { pose: Pose }) {
           </Pivot>
           <Arm side="r" at={[176, 184]} angle={pose.armR} elbow={pose.elbowR} hand={pose.handR} />
           <Arm side="l" at={[104, 184]} angle={pose.armL} elbow={pose.elbowL} hand={pose.handL} />
+          <Pivot at={[140, 166]} part="turn">
           <Pivot at={[140, 166]} part="head-sway">
             <Pivot at={[140, 166]} part="head" transform={pose.tilt ? `rotate(${pose.tilt})` : undefined}>
               <path d="M88 112 C84 56 118 36 142 38 C176 36 198 62 192 112 C192 136 196 154 188 164 C176 168 166 160 162 150 L118 150 C114 160 104 168 92 164 C84 154 88 134 88 112 Z" fill={HAIR} />
@@ -104,10 +105,12 @@ export function Rig({ pose }: { pose: Pose }) {
                 {[122, 158].map((cx) => (
                   <Pivot key={cx} at={[cx, 114]} part="eye" transform={wide ? "scale(1.12)" : undefined}>
                     <ellipse cx={cx} cy={114} rx={9} ry={10} fill={PAPER} />
-                    <g data-part="pupil" transform={`translate(${pose.look[0]} ${pose.look[1]})`}>
-                      <circle cx={cx} cy={114} r={6.2} fill={IRIS} />
-                      <circle cx={cx} cy={114} r={3.1} fill={INK} />
-                      <circle cx={cx + 2.2} cy={111.5} r={1.8} fill={PAPER} />
+                    <g data-part="gaze">
+                      <g data-part="pupil" transform={`translate(${pose.look[0]} ${pose.look[1]})`}>
+                        <circle cx={cx} cy={114} r={6.2} fill={IRIS} />
+                        <circle cx={cx} cy={114} r={3.1} fill={INK} />
+                        <circle cx={cx + 2.2} cy={111.5} r={1.8} fill={PAPER} />
+                      </g>
                     </g>
                   </Pivot>
                 ))}
@@ -138,6 +141,7 @@ export function Rig({ pose }: { pose: Pose }) {
                 <path d="M138 52 C128 26 162 16 168 38 C158 36 152 44 154 54 Z" fill={HAIR} />
               </Pivot>
             </Pivot>
+          </Pivot>
           </Pivot>
         </g>
       </g>
