@@ -7,6 +7,7 @@ import { Glyph } from "@/components/brand/Glyph";
 import { Companion } from "@/components/companion/Companion";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Failed } from "@/components/ui/Failed";
 import { Loading } from "@/components/ui/Loading";
 import { shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
@@ -20,8 +21,14 @@ const PRIVATE = "private";
 const EXAMPLES = ["Why do leaves look green?", "How does a magnetic compass work?", "What is the difference between a physical and a chemical change?"];
 
 /** Context from GET /context, or a starting guess when the student has not set one. */
+/** Used until the student saves their own: the backend answers 404 while nothing is set (contract). */
+export const NO_CONTEXT: Schemas["LearningContext"] = { grade: 7, subject: "science", language: "en" };
+
 export function useLearningContext() {
-  return useAsync(() => call(backend.GET("/api/v1/context", {})).catch(() => ({ grade: 7, subject: "science", language: "en" as const })));
+  return useAsync(() => call(backend.GET("/api/v1/context", {})).catch((e) => {
+    if (asApiError(e).code === "not_found") return NO_CONTEXT;
+    throw e;
+  }));
 }
 
 /** The student's chats with Mira, newest first, and a box to ask a new question. */
@@ -82,6 +89,9 @@ export function StudentChats() {
         <Companion mood={busy ? "thinking" : "curious"} className="page-head__companion" />
       </div>
 
+      {classes.error && <Failed error={classes.error} retry={classes.reload} />}
+      {context.error && <Failed error={context.error} retry={context.reload} />}
+      {!classes.error && !context.error && !(context.data && classes.data) && <div className="skeleton" aria-busy="true" aria-label="Loading" />}
       {context.data && classes.data && (
         <form className="panel ask-form kind-present" onSubmit={(e) => void ask(e)}>
           <label className="ask-form__label" htmlFor="ask-text">
@@ -117,14 +127,14 @@ export function StudentChats() {
                 {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
             </div>
-            <Button type="submit" variant="kind" disabled={busy || !draft.trim()}>{busy ? "Asking…" : "Ask Mira"}</Button>
+            <Button type="submit" variant="kind" busy={busy} disabled={!draft.trim()}>{busy ? "Asking…" : "Ask Mira"}</Button>
           </div>
           {cls && <p className="notice-line"><Glyph name="eye" className="inline-glyph" /> Your teacher can read this chat and sees your name. You can make it private at any time.</p>}
           {error && <p className="field-error" role="alert">{error}</p>}
         </form>
       )}
 
-      {chats.error && <p className="field-error" role="alert">{portalMessage(chats.error)}</p>}
+      {chats.error && <Failed error={chats.error} retry={chats.reload} />}
       {chats.loading && <Loading />}
       {chats.data && asked.length === 0 && (
         <EmptyState art="missing" kind="read" title="No questions yet">Your chats with Mira will be kept here, so you can come back to them.</EmptyState>

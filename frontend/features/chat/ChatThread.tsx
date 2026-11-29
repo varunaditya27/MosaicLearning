@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Failed } from "@/components/ui/Failed";
 import { Loading } from "@/components/ui/Loading";
 import { JobProgress, type Outcome } from "@/features/jobs/JobProgress";
 import { useAsync } from "@/hooks/useAsync";
@@ -62,6 +63,7 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
   const [language, setLanguage] = useState<Schemas["Language"] | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [changing, setChanging] = useState(false);
   const key = useRef<string | null>(null);
   useDocumentTitle(conv.data?.title);
   // A follow-up continues in the language of the last answer unless the student picks another.
@@ -103,21 +105,38 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
     if (text) void send(text).then(() => form.reset());
   }
 
-  async function share(visibility: "class" | "private") {
+  async function change(run: () => Promise<unknown>) {
+    setNote(null);
+    setChanging(true);
+    try {
+      await run();
+    } catch (e) {
+      setNote(portalMessage(asApiError(e)));
+    } finally {
+      setChanging(false);
+    }
+  }
+
+  const share = (visibility: "class" | "private") => change(async () => {
     await call(backend.PATCH("/api/v1/conversations/{conversation_id}", { params: { path: { conversation_id: conversationId }, header: CSRF }, body: { visibility } }));
     reloadConv();
-  }
+  });
 
-  async function remove() {
+  const remove = () => change(async () => {
     await call(backend.DELETE("/api/v1/conversations/{conversation_id}", { params: { path: { conversation_id: conversationId }, header: CSRF } }));
     router.replace("/student/ask");
-  }
+  });
 
+  if (messages.error && !conv.error) {
+    return <main id="main" className="container page"><Failed error={messages.error} retry={messages.reload} /></main>;
+  }
   if (conv.error) {
     return (
       <main id="main" className="container page">
         <EmptyState art="missing" mood="unsure" kind="read" role="alert" title="We could not open this chat"
-          actions={<Link className="btn btn--secondary" href="/student/ask">Back to my questions</Link>}>{portalMessage(conv.error)}</EmptyState>
+          actions={<>{conv.error.code !== "not_found" && <Button onClick={conv.reload}>Try again</Button>}<Link className="btn btn--secondary" href="/student/ask">Back to my questions</Link></>}>
+          {portalMessage(conv.error, { not_found: "This chat was deleted, or it is not yours." })}
+        </EmptyState>
       </main>
     );
   }
@@ -139,15 +158,15 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
         <span className="actions">
           {conv.data.class_id && (
             <div className="tabs-pill" role="group" aria-label="Who can read this chat">
-              <button type="button" aria-pressed={conv.data.visibility === "class"} onClick={() => void share("class")}><Glyph name="eye" className="inline-glyph" /> Teacher can read</button>
-              <button type="button" aria-pressed={conv.data.visibility === "private"} onClick={() => void share("private")}><Glyph name="lock" className="inline-glyph" /> Only me</button>
+              <button type="button" disabled={changing} aria-pressed={conv.data.visibility === "class"} onClick={() => void share("class")}><Glyph name="eye" className="inline-glyph" /> Teacher can read</button>
+              <button type="button" disabled={changing} aria-pressed={conv.data.visibility === "private"} onClick={() => void share("private")}><Glyph name="lock" className="inline-glyph" /> Only me</button>
             </div>
           )}
           {confirmDelete ? (
             <>
               <span className="meta">Delete this chat? Your teacher will not see it either.</span>
-              <Button small variant="primary" onClick={() => void remove()}>Delete</Button>
-              <Button small onClick={() => setConfirmDelete(false)}>Keep it</Button>
+              <Button small variant="primary" busy={changing} onClick={() => void remove()}>{changing ? "Deleting…" : "Delete"}</Button>
+              <Button small disabled={changing} onClick={() => setConfirmDelete(false)}>Keep it</Button>
             </>
           ) : <Button small onClick={() => setConfirmDelete(true)}><Glyph name="trash" className="inline-glyph" /> Delete chat</Button>}
         </span>

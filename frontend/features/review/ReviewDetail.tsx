@@ -4,6 +4,7 @@ import { Glyph, glyphOf } from "@/components/brand/Glyph";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Failed } from "@/components/ui/Failed";
 import { Notice } from "@/components/ui/Notice";
 import { FORMAT, shortDate } from "@/features/materials/format";
 import { toMaterial } from "@/features/materials/adapt";
@@ -30,7 +31,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
     try { await action(); detail.reload(); setChosen([]); } catch (e) { setError(asApiError(e)); } finally { setBusy(false); }
   }
 
-  if (detail.error && !detail.data) return <main id="main" className="container page"><Notice message={portalMessage(detail.error)}><Link className="btn btn--secondary" href="/teacher/reviews">Back to reviews</Link></Notice></main>;
+  if (detail.error && !detail.data) return <main id="main" className="container page"><Failed error={detail.error} retry={detail.reload} messages={{ not_found: "This review no longer exists." }}><Link className="btn btn--secondary btn--small" href="/teacher/reviews">Back to reviews</Link></Failed></main>;
   if (!detail.data) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   const { review, version, published_class_ids: published } = detail.data;
@@ -52,6 +53,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
         </div>
       </div>
 
+      {detail.error && <Failed error={detail.error} retry={detail.reload} />}
       <section className="panel decision" aria-labelledby="decide-title">
         <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : review.status === "draft" ? "Not sent for review yet" : "Changes asked for"}</h2>
         {!review.ai_review_passed && review.status === "pending" && (
@@ -59,6 +61,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
         )}
         {review.status === "pending" && (
           <>
+            {classes.error && <Failed error={classes.error} retry={classes.reload} />}
             {allClasses.length === 0 && classes.data && <p className="meta">You have no classes yet. <Link href="/teacher">Create one</Link> to share this.</p>}
             <div className="choices">
               {allClasses.map((c) => (
@@ -70,7 +73,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
               ))}
             </div>
             <div className="actions kind-present">
-              <Button variant="kind" disabled={busy || chosen.length === 0}
+              <Button variant="kind" busy={busy} disabled={chosen.length === 0}
                 onClick={() => void run(() => call(backend.POST("/api/v1/teacher/reviews/{review_id}/approve", { params: { path: { review_id: reviewId }, header: CSRF }, body: { class_ids: chosen } })))}>
                 <Glyph name="check" />Approve and share
               </Button>
@@ -83,7 +86,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
             <p>{published.length > 0 ? `Shared with ${names(published)}.` : "Approved, and not shared with any class right now."}</p>
             {published.length > 0 && (
               <div className="actions">
-                <Button disabled={busy}
+                <Button busy={busy}
                   onClick={() => void run(() => call(backend.POST("/api/v1/teacher/materials/{content_id}/unpublish", { params: { path: { content_id: review.content_id }, header: CSRF }, body: { class_ids: published } })))}>
                   <Glyph name="cross" />Stop sharing
                 </Button>

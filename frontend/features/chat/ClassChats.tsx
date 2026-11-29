@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Loading } from "@/components/ui/Loading";
 import { initials } from "@/features/auth/AccountMenu";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Failed } from "@/components/ui/Failed";
 import { shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -20,7 +21,7 @@ export function ClassChats({ classId }: { classId: string }) {
         <h2 id="chats-title">Students&apos; questions to Mira</h2>
         <p className="meta">Chats your students chose to share with this class. Private chats are never shown.</p>
       </div>
-      {chats.error && <p className="field-error" role="alert">{portalMessage(chats.error)}</p>}
+      {chats.error && <Failed error={chats.error} retry={chats.reload} />}
       {chats.loading && <Loading />}
       {chats.data?.items.length === 0 && <p className="meta">No shared questions yet.</p>}
       {chats.data && chats.data.items.length > 0 && (
@@ -48,6 +49,10 @@ export function TeacherChat({ classId, conversationId }: { classId: string; conv
   const chat = chats.data?.items.find((c) => c.id === conversationId);
   useDocumentTitle(chat?.title);
 
+  // Only a missing chat means it is not shared; anything else is a failure worth trying again.
+  if (messages.error && messages.error.code !== "not_found") {
+    return <main id="main" className="container page"><Failed error={messages.error} retry={messages.reload} /></main>;
+  }
   if (messages.error) {
     return (
       <main id="main" className="container page">

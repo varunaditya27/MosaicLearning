@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { Offline } from "@/components/ui/Offline";
 import { PortalHeader } from "./PortalHeader";
 import { homeFor, useSession } from "./session";
 
@@ -23,5 +24,5 @@ export function Gate({ role, children }: { role: "teacher" | "student"; children
       </main>
     );
   }
-  return <><PortalHeader />{children}</>;
+  return <><PortalHeader /><Offline />{children}</>;
 }

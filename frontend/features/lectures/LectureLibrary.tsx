@@ -58,7 +58,7 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
         {confirming ? (
           <>
             <span className="meta">Delete this lecture?</span>
-            <Button variant="primary" small disabled={busy} onClick={() => void remove()}>Delete</Button>
+            <Button variant="primary" small busy={busy} onClick={() => void remove()}>{busy ? "Deleting…" : "Delete"}</Button>
             <Button small disabled={busy} onClick={() => setConfirming(false)}>Keep it</Button>
           </>
         ) : (

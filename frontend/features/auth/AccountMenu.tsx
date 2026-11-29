@@ -5,7 +5,9 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { backend, call, CSRF, type Schemas } from "@/lib/api/client";
+import { asApiError } from "@/lib/api/engine";
 import { LANGUAGES } from "@/lib/copy";
+import { NO_CONTEXT } from "@/features/chat/StudentChats";
 import { useSession, type User } from "./session";
 
 const ROLE = { teacher: { label: "Teacher", kind: "present" }, student: { label: "Student", kind: "practice" } } as const;
@@ -69,27 +71,43 @@ export function AccountMenu({ user }: { user: User }) {
 /** The class Learn opens on and the language Mira answers in by default. Saved to the account, so it follows the student. */
 function LearningSettings() {
   const [context, setContext] = useState<Schemas["LearningContext"] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
 
+  // Without the saved values the form would show defaults, and saving them would overwrite the student's choice.
   useEffect(() => {
-    call(backend.GET("/api/v1/context", {})).then(setContext, () => setContext({ grade: 7, subject: "science", language: "en" }));
-  }, []);
+    call(backend.GET("/api/v1/context", {})).then(setContext, (e) => (asApiError(e).code === "not_found" ? setContext(NO_CONTEXT) : setLoadFailed(true)));
+  }, [tries]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const body = { grade: Number(form.get("grade")), subject: "science", language: String(form.get("language")) as Schemas["Language"] };
     setError(false);
+    setSaving(true);
     try {
       setContext(await call(backend.PUT("/api/v1/context", { params: { header: CSRF }, body })));
       setSaved(true);
     } catch {
       setError(true);
+    } finally {
+      setSaving(false);
     }
   }
 
-  if (!context) return null;
+  if (loadFailed) {
+    return (
+      <div className="account__settings">
+        <p className="account__label"><Glyph name="sliders" /> How you learn</p>
+        <p className="field-error" role="alert">Your settings did not load.</p>
+        <Button small onClick={() => { setLoadFailed(false); setTries((n) => n + 1); }}>Try again</Button>
+      </div>
+    );
+  }
+  if (!context) return <div className="account__settings skeleton" aria-busy="true" aria-label="Loading your settings" />;
   return (
     <form className="account__settings" onSubmit={(e) => void save(e)} onChange={() => setSaved(false)}>
       <p className="account__label"><Glyph name="sliders" /> How you learn</p>
@@ -108,7 +126,7 @@ function LearningSettings() {
         </div>
       </div>
       <div className="actions">
-        <Button type="submit" small variant="primary">Save</Button>
+        <Button type="submit" small variant="primary" busy={saving}>{saving ? "Saving…" : "Save"}</Button>
         {saved && <span className="meta" role="status"><Glyph name="check" className="inline-glyph" /> Saved</span>}
         {error && <span className="field-error" role="alert">Could not save. Try again.</span>}
       </div>

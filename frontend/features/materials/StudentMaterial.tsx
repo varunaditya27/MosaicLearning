@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Companion } from "@/components/companion/Companion";
+import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Loading } from "@/components/ui/Loading";
 import { Notice } from "@/components/ui/Notice";
@@ -20,7 +21,7 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
     return (
       <main id="main" className="container page">
         <EmptyState art="missing" mood="oops" kind="read" role="alert" title="We could not open this material"
-          actions={<Link className="btn btn--secondary" href="/student">Back to my classes</Link>}>
+          actions={<>{item.error.code !== "not_found" && <Button onClick={item.reload}>Try again</Button>}<Link className="btn btn--secondary" href="/student">Back to my classes</Link></>}>
           {portalMessage(item.error, { not_found: "This material is no longer shared with you." })}
         </EmptyState>
       </main>

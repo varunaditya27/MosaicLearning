@@ -75,7 +75,7 @@ export function SendToReview({ jobId }: { jobId: string }) {
   }
   return (
     <div className="actions kind-present">
-      <Button variant="kind" disabled={sending} onClick={() => void send()}>Send to my review queue</Button>
+      <Button variant="kind" busy={sending} onClick={() => void send()}>{sending ? "Sending…" : "Send to my review queue"}</Button>
       <span className="meta">Saved to your account. Notes, quiz, slides and explanation. Videos are not reviewed yet.</span>
       {problem && <p className="field-error" role="alert">{problem}</p>}
     </div>

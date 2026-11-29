@@ -52,7 +52,7 @@ function NewClass({ onCreated }: { onCreated: () => void }) {
         <label htmlFor="class-subject">Subject</label>
         <input id="class-subject" name="subject" type="text" required placeholder="science" />
       </div>
-      <Button type="submit" variant="primary" disabled={busy}><Glyph name="plus" />Create class</Button>
+      <Button type="submit" variant="primary" busy={busy}><Glyph name="plus" />{busy ? "Creating…" : "Create class"}</Button>
       {error && <p className="field-error" role="alert">{portalMessage(error)}</p>}
     </form>
   );

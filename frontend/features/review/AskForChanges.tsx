@@ -123,7 +123,7 @@ export function AskForChanges({ reviewId, status, onChanged }: { reviewId: strin
             <span className="meta num">{text.length} / 2000</span>
           </div>
           <div className="actions">
-            <Button type="submit" variant="kind" disabled={busy || text.trim().length === 0}>Send feedback</Button>
+            <Button type="submit" variant="kind" busy={busy} disabled={text.trim().length === 0}>{busy ? "Sending…" : "Send feedback"}</Button>
             <Button disabled={busy} onClick={() => setOpen(false)}>Cancel</Button>
           </div>
         </form>

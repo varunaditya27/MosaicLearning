@@ -21,26 +21,40 @@ export function StudentClass({ classId }: { classId: string }) {
   const classes = useAsync(() => call(backend.GET("/api/v1/classes", { params: { query: { limit: 100 } } })));
   const materials = useAsync(() => call(backend.GET("/api/v1/classes/{class_id}/materials", { params: { path: { class_id: classId }, query: { limit: 100 } } })));
   const [leaving, setLeaving] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const cls = classes.data?.items.find((c) => c.id === classId);
   useDocumentTitle(cls?.name);
 
   async function leave() {
     setError(null);
+    setBusy(true);
     try {
       await call(backend.DELETE("/api/v1/classes/{class_id}/members/{user_id}", { params: { path: { class_id: classId, user_id: user!.id }, header: CSRF } }));
       router.replace("/student");
     } catch (e) {
       setError(asApiError(e));
+      setBusy(false);
     }
   }
 
-  if (materials.error) {
+  const failed = classes.error ?? materials.error;
+  if (failed?.code === "not_found" || (classes.data && !cls)) {
+    return (
+      <main id="main" className="container page">
+        <EmptyState art="missing" mood="unsure" kind="read" role="alert" title="You are not in this class"
+          actions={<Link className="btn btn--secondary" href="/student">Back to my classes</Link>}>
+          You may have left it, or your teacher removed you. Ask them for the join code to come back.
+        </EmptyState>
+      </main>
+    );
+  }
+  if (failed) {
     return (
       <main id="main" className="container page">
         <EmptyState art="broken" mood="oops" kind="read" role="alert" title="We could not load this class"
-          actions={<Link className="btn btn--secondary" href="/student">Back to my classes</Link>}>
-          {portalMessage(materials.error)}
+          actions={<><Button onClick={() => { classes.reload(); materials.reload(); }}>Try again</Button><Link className="btn btn--secondary" href="/student">Back to my classes</Link></>}>
+          {portalMessage(failed)}
         </EmptyState>
       </main>
     );
@@ -58,8 +72,8 @@ export function StudentClass({ classId }: { classId: string }) {
         {leaving ? (
           <span className="actions">
             <span className="meta">Leave this class?</span>
-            <Button small variant="primary" onClick={() => void leave()}>Leave</Button>
-            <Button small onClick={() => setLeaving(false)}>Stay</Button>
+            <Button small variant="primary" busy={busy} onClick={() => void leave()}>{busy ? "Leaving…" : "Leave"}</Button>
+            <Button small disabled={busy} onClick={() => setLeaving(false)}>Stay</Button>
           </span>
         ) : <Button small onClick={() => setLeaving(true)}>Leave class</Button>}
       </div>

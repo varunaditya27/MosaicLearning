@@ -182,7 +182,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 {message("password")}
               </div>
               {formError && <p className="field-error" role="alert">{formError}</p>}
-              <Button type="submit" variant="primary" className="btn--wide" disabled={busy || status === "loading"}>
+              <Button type="submit" variant="primary" className="btn--wide" busy={busy} disabled={status === "loading"}>
                 {busy ? (creating ? "Creating your account…" : "Signing in…") : creating ? "Create account" : "Sign in"}
               </Button>
               {!creating && (

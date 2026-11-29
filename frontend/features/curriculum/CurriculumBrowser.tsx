@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { MakeMaterial } from "./MakeMaterial";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Failed } from "@/components/ui/Failed";
 import { Loading } from "@/components/ui/Loading";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call, type Schemas } from "@/lib/api/client";
+import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, type Kind } from "@/lib/copy";
 
 export type Concept = Schemas["concept"];
@@ -25,18 +27,35 @@ export function CurriculumBrowser({ startGrade, startConcept, language = "en", o
   const [conceptId, setConceptId] = useState<string | null>(startConcept ?? null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<{ concept: Concept; score: number }[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<ApiError | null>(null);
 
   async function search(event: FormEvent) {
     event.preventDefault();
+    setSearchError(null);
     if (!query.trim()) return setHits(null);
-    const found = await call(backend.GET("/api/v1/curriculum/search", { params: { query: { q: query.trim(), subject: SUBJECT, limit: 8 } } }));
-    setHits(found.items);
+    setSearching(true);
+    try {
+      const found = await call(backend.GET("/api/v1/curriculum/search", { params: { query: { q: query.trim(), subject: SUBJECT, limit: 8 } } }));
+      setHits(found.items);
+    } catch (e) {
+      setSearchError(asApiError(e));
+    } finally {
+      setSearching(false);
+    }
   }
 
   if (subjects.error) {
-    return <EmptyState art="broken" kind="read" role="alert" title="The curriculum is not available">{portalMessage(subjects.error)}</EmptyState>;
+    return (
+      <EmptyState art="broken" kind="read" role="alert" title="The textbook chapters did not load" actions={<Button onClick={subjects.reload}>Try again</Button>}>
+        {portalMessage(subjects.error)}
+      </EmptyState>
+    );
   }
-  if (!shown) return <Loading />;
+  if (!subjects.data) return <Loading />;
+  if (!shown) {
+    return <EmptyState art="missing" kind="read" title="No chapters yet">The science textbooks have not been loaded into Mosaic yet.</EmptyState>;
+  }
 
   return (
     <div className="curr">
@@ -51,9 +70,10 @@ export function CurriculumBrowser({ startGrade, startConcept, language = "en", o
           <Glyph name="search" className="curr__search-glyph" />
           <input id="curr-q" type="search" maxLength={500} value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Search a topic in English, हिंदी, ಕನ್ನಡ, తెలుగు or தமிழ்" />
-          <Button type="submit" small>Search</Button>
+          <Button type="submit" small busy={searching}>{searching ? "Searching…" : "Search"}</Button>
         </form>
       </div>
+      {searchError && <p className="field-error" role="alert">{portalMessage(searchError)}</p>}
 
       <div className="curr__body">
         {hits ? <SearchHits hits={hits} onPick={setConceptId} onClear={() => { setHits(null); setQuery(""); }} />
@@ -92,7 +112,7 @@ function Chapters({ grade, selected, onPick }: { grade: number; selected: string
   const open = chosen === undefined ? holding : chosen;
   const setOpen = setChosen;
 
-  if (tree.error) return <p className="field-error" role="alert">{portalMessage(tree.error)}</p>;
+  if (tree.error) return <Failed error={tree.error} retry={tree.reload} />;
   if (!tree.data) return <Loading />;
   return (
     <ol className="curr__chapters">
@@ -120,17 +140,6 @@ function Chapters({ grade, selected, onPick }: { grade: number; selected: string
 function ConceptPanel({ conceptId, onPick, onAsk, language }: {
   conceptId: string | null; onPick: (id: string) => void; onAsk?: (c: Concept) => void; language: Schemas["Language"];
 }) {
-  const [state, setState] = useState<{ id: string; data?: Schemas["curriculum-context"]; error?: string } | null>(null);
-  useEffect(() => {
-    if (!conceptId) return;
-    let live = true;
-    call(backend.GET("/api/v1/curriculum/concepts/{concept_id}", { params: { path: { concept_id: conceptId } } })).then(
-      (data) => live && setState({ id: conceptId, data }),
-      (e) => live && setState({ id: conceptId, error: portalMessage(e) }),
-    );
-    return () => { live = false; };
-  }, [conceptId]);
-
   if (!conceptId) {
     return (
       <aside className="curr__panel curr__panel--empty">
@@ -139,9 +148,18 @@ function ConceptPanel({ conceptId, onPick, onAsk, language }: {
       </aside>
     );
   }
-  if (state?.id !== conceptId) return <aside className="curr__panel"><Loading /></aside>;
-  if (!state.data) return <aside className="curr__panel"><p className="field-error" role="alert">{state.error}</p></aside>;
-  const { concept, position, prerequisites, related_concepts } = state.data;
+  return <ConceptDetail key={conceptId} conceptId={conceptId} onPick={onPick} onAsk={onAsk} language={language} />;
+}
+
+function ConceptDetail({ conceptId, onPick, onAsk, language }: {
+  conceptId: string; onPick: (id: string) => void; onAsk?: (c: Concept) => void; language: Schemas["Language"];
+}) {
+  const detail = useAsync(() => call(backend.GET("/api/v1/curriculum/concepts/{concept_id}", { params: { path: { concept_id: conceptId } } })));
+  if (detail.error) {
+    return <aside className="curr__panel"><Failed error={detail.error} retry={detail.reload} messages={{ not_found: "This idea is no longer in the curriculum. Pick another one." }} /></aside>;
+  }
+  if (!detail.data) return <aside className="curr__panel"><Loading /></aside>;
+  const { concept, position, prerequisites, related_concepts } = detail.data;
   const links = (title: string, items: Concept[]) => items.length > 0 && (
     <div className="stack">
       <h3>{title}</h3>

@@ -20,28 +20,34 @@ export function JobProgress({ jobId, steps, onEnd }: { jobId: string; steps: { s
   const [stage, setStage] = useState<Stage | null>(null);
   const [stopping, setStopping] = useState(false);
   const [lost, setLost] = useState(false);
+  const [closed, setClosed] = useState(false);
+  const [stopFailed, setStopFailed] = useState(false);
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     return listen(
       `/api/v1/jobs/${jobId}/stream`,
       {
-        snapshot: (data) => setStage((data as Schemas["JobSnapshotEvent"]).job.stage),
+        // A reconnect always starts with a snapshot, so it also means the connection is back.
+        snapshot: (data) => { setLost(false); setStage((data as Schemas["JobSnapshotEvent"]).job.stage); },
         stage: (data) => setStage((data as Schemas["JobStageEvent"]).stage),
         completed: (data, close) => { close(); onEnd({ status: "completed", result: (data as Schemas["JobCompletedEvent"]).result }); },
         failed: (data, close) => { close(); onEnd({ status: "failed", error: (data as Schemas["JobFailedEvent"]).error as Problem }); },
         cancelled: (_, close) => { close(); onEnd({ status: "cancelled" }); },
       },
-      () => setLost(true),
+      () => setClosed(true),
       (failures) => setLost(failures >= 3),
     );
-  }, [jobId, onEnd]);
+  }, [jobId, onEnd, tries]);
 
   async function stop() {
     setStopping(true);
+    setStopFailed(false);
     try {
       await call(backend.POST("/api/v1/jobs/{job_id}/cancel", { params: { path: { job_id: jobId }, header: CSRF } }));
     } catch {
       setStopping(false);
+      setStopFailed(true);
     }
   }
 
@@ -53,8 +59,14 @@ export function JobProgress({ jobId, steps, onEnd }: { jobId: string; steps: { s
           <li key={s.stage} data-state={i < at ? "done" : i === at ? "now" : "next"}>{s.label}</li>
         ))}
       </ol>
-      {lost ? <span className="meta">Reconnecting…</span>
-        : <Button small onClick={() => void stop()} disabled={stopping}>{stopping ? "Stopping…" : "Stop"}</Button>}
+      {closed ? (
+        <span className="actions">
+          <span className="meta">Lost touch with this. It may still be running.</span>
+          <Button small onClick={() => { setClosed(false); setLost(false); setTries((n) => n + 1); }}>Check again</Button>
+        </span>
+      ) : lost ? <span className="meta">Reconnecting…</span>
+        : <Button small onClick={() => void stop()} busy={stopping}>{stopping ? "Stopping…" : "Stop"}</Button>}
+      {stopFailed && <span className="field-error" role="alert">It could not be stopped. Try again.</span>}
     </div>
   );
 }

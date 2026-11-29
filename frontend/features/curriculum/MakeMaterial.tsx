@@ -29,10 +29,12 @@ export function MakeMaterial({ concept, language }: { concept: Schemas["concept"
   const [lang, setLang] = useState(language);
   const [job, setJob] = useState<{ id: string; fmt: Fmt } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState<Fmt | null>(null);
   const key = useRef<{ fmt: Fmt; lang: string; value: string } | null>(null);
 
   async function make(fmt: Fmt) {
     setError(null);
+    setStarting(fmt);
     // One key per choice: pressing the same button again (after a failure) retries, a different choice is new.
     if (key.current?.fmt !== fmt || key.current.lang !== lang) key.current = { fmt, lang, value: crypto.randomUUID() };
     const body = { concept_id: concept.id, grade: concept.grade, subject: concept.subject, output_language: lang };
@@ -47,6 +49,8 @@ export function MakeMaterial({ concept, language }: { concept: Schemas["concept"
       setJob({ id: started.id, fmt });
     } catch (e) {
       setError(portalMessage(asApiError(e)));
+    } finally {
+      setStarting(null);
     }
   }
 
@@ -58,8 +62,9 @@ export function MakeMaterial({ concept, language }: { concept: Schemas["concept"
     if (o.result.kind !== "content") return;
     const contentId = o.result.items[0].content_id;
     if (user?.role === "student") return router.push(`/student/materials/${contentId}`);
-    const pending = await call(backend.GET("/api/v1/teacher/reviews", { params: { query: { status: "pending", limit: 100 } } }));
-    const review = pending.items.find((r) => r.content_id === contentId);
+    // The material is made either way; if its review cannot be found, the queue still lists it.
+    const pending = await call(backend.GET("/api/v1/teacher/reviews", { params: { query: { status: "pending", limit: 100 } } })).catch(() => null);
+    const review = pending?.items.find((r) => r.content_id === contentId);
     router.push(review ? `/teacher/reviews/${review.id}` : "/teacher/reviews");
   }, [router, user?.role]);
 
@@ -78,7 +83,7 @@ export function MakeMaterial({ concept, language }: { concept: Schemas["concept"
         <ul className="make__grid">
           {FORMATS.map((f) => (
             <li key={f.id}>
-              <button type="button" className={`make__option kind-${f.kind}`} onClick={() => void make(f.id)}>
+              <button type="button" className={`make__option kind-${f.kind}`} disabled={!!starting} aria-busy={starting === f.id || undefined} onClick={() => void make(f.id)}>
                 <span className="glyph-tile glyph-tile--small" aria-hidden="true"><Glyph name={f.glyph} /></span>
                 <span className="make__text"><strong>{f.label}</strong><span>{f.hint}</span></span>
               </button>
