@@ -12,12 +12,17 @@ interface Session {
   leaving: boolean;
   login(email: string, password: string): Promise<User>;
   register(input: Schemas["RegisterRequest"]): Promise<User>;
+  /** Ends this browser's session. The page forgets the person even if the server cannot be reached. */
   logout(): Promise<void>;
+  /** Ends every session of the person, on every device. */
+  logoutAll(): Promise<void>;
 }
 
 export const homeFor = (role: User["role"]) => (role === "teacher" ? "/teacher" : "/student");
 
 const Ctx = createContext<Session | null>(null);
+// Tabs of this site tell each other about a sign-out, so a tab left open does not keep showing the account.
+const CHANNEL = "mosaic-session";
 
 /** The mascot is for students and visitors, never for a signed-in teacher. Outside a SessionProvider (the landing page) nobody is known, so it shows. */
 export function useMascotAllowed(): boolean {
@@ -45,9 +50,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let live = true;
-    // The client renews an expired session by itself, so a plain call is enough.
     call(backend.GET("/api/v1/users/me")).then((u) => live && settle(u), () => live && settle(null));
     return () => { live = false; };
+  }, [settle]);
+
+  useEffect(() => {
+    const channel = new BroadcastChannel(CHANNEL);
+    channel.onmessage = () => settle(null);
+    return () => channel.close();
+  }, [settle]);
+
+  const signOut = useCallback(async (path: "/api/v1/auth/logout" | "/api/v1/auth/logout-all") => {
+    setLeaving(true);
+    try {
+      await call(backend.POST(path, { params: { header: CSRF } }));
+    } finally {
+      settle(null);
+      const channel = new BroadcastChannel(CHANNEL);
+      channel.postMessage("signed-out");
+      channel.close();
+    }
   }, [settle]);
 
   const value = useMemo<Session>(() => ({
@@ -56,8 +78,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     leaving,
     login: async (email, password) => settle(await call(backend.POST("/api/v1/auth/login", { params: { header: CSRF }, body: { email, password } })))!,
     register: async (input) => settle(await call(backend.POST("/api/v1/auth/register", { params: { header: CSRF }, body: input })))!,
-    logout: async () => { setLeaving(true); await call(backend.POST("/api/v1/auth/logout", { params: { header: CSRF } })); settle(null); },
-  }), [user, status, leaving, settle]);
+    logout: () => signOut("/api/v1/auth/logout"),
+    logoutAll: () => signOut("/api/v1/auth/logout-all"),
+  }), [user, status, leaving, settle, signOut]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

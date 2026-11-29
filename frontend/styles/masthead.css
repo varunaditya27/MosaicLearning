@@ -52,6 +52,11 @@
 .account__label .glyph { width: 1rem; height: 1rem; }
 .account__fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
 .account__settings .actions { display: flex; align-items: center; gap: var(--space-sm); }
+.account__signouts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+/* The rare action, so it reads as a link beside the button; still a 44px target. */
+.account__signout-all { min-height: 2.75rem; padding: 0 var(--space-2xs); border: 0; background: none; color: var(--color-ink-2); font: 600 var(--text-sm)/1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.account__signout-all:hover:not(:disabled) { color: var(--color-ink); }
+.account__signout-all:disabled { cursor: not-allowed; opacity: 0.5; }
 .account__signout { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-xs); }
 .account__signout .glyph { width: 1.1rem; height: 1.1rem; }
 .inline-glyph { display: inline-block; width: 0.95rem; height: 0.95rem; vertical-align: -0.15em; }

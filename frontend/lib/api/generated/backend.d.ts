@@ -52,7 +52,7 @@ export interface paths {
         put?: never;
         /**
          * Sign in
-         * @description Sets the session cookies. Wrong email or password is 401 `unauthenticated` (never says which).
+         * @description Starts a new session for this browser and sets its cookie; a session the browser already had ends. Wrong email or password is 401 `unauthenticated` (never says which). After 10 wrong passwords for one email within 15 minutes, sign-in for that email is paused: 429 `rate_limited` with `retry_after_seconds` and a `Retry-After` header, even with the right password (P31).
          */
         post: operations["login"];
         delete?: never;
@@ -72,7 +72,7 @@ export interface paths {
         put?: never;
         /**
          * Sign out
-         * @description Clears both cookies and ends every session of this person on every device, so copies of earlier cookies stop working (P30). Succeeds even without a session.
+         * @description Ends this browser's session on the server and clears its cookie, so a copy of the cookie stops working too. Other browsers stay signed in. Succeeds even without a session (P31).
          */
         post: operations["logout"];
         delete?: never;
@@ -81,7 +81,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/refresh": {
+    "/api/v1/auth/logout-all": {
         parameters: {
             query?: never;
             header?: never;
@@ -91,10 +91,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Rotate the session cookies
-         * @description Uses the refresh cookie (sent only to this path). 401 `unauthenticated` if it is missing or expired.
+         * Sign out on every device
+         * @description Ends every session of the signed-in person, this browser's included, and clears its cookie (P31).
          */
-        post: operations["refresh"];
+        post: operations["logoutAll"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1813,7 +1813,7 @@ export interface components {
     };
     requestBodies: never;
     headers: {
-        /** @description `mosaic_session` (httpOnly, Secure, SameSite=Lax, path `/`) and `mosaic_refresh` (httpOnly, Secure, SameSite=Strict, path `/api/v1/auth/refresh`). */
+        /** @description `mosaic_session` (httpOnly, Secure, SameSite=Lax, path `/`, Max-Age 14 days): a random token for one server-side session. The session ends after 2 days unused or 14 days in all (P31). */
         SetCookie: string;
     };
     pathItems: never;
@@ -1902,6 +1902,18 @@ export interface operations {
                 };
             };
             400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            /** @description `rate_limited`: too many wrong passwords for this email recently. */
+            429: {
+                headers: {
+                    /** @description Seconds until sign-in for this email is allowed again. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["error"];
+                };
+            };
             500: components["responses"]["Problem500"];
         };
     };
@@ -1927,7 +1939,7 @@ export interface operations {
             500: components["responses"]["Problem500"];
         };
     };
-    refresh: {
+    logoutAll: {
         parameters: {
             query?: never;
             header: {
@@ -1939,10 +1951,9 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description New cookies set. */
+            /** @description Signed out everywhere. */
             204: {
                 headers: {
-                    "Set-Cookie": components["headers"]["SetCookie"];
                     [name: string]: unknown;
                 };
                 content?: never;

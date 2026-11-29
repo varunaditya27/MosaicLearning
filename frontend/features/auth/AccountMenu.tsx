@@ -21,7 +21,8 @@ export const initials = (name: string) =>
  * Sign out. A disclosure (a button with aria-expanded), not an ARIA menu: the panel holds a form, which a menu cannot.
  */
 export function AccountMenu({ user }: { user: User }) {
-  const { logout } = useSession();
+  const { logout, logoutAll } = useSession();
+  const [leaving, setLeaving] = useState(false);
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -59,9 +60,16 @@ export function AccountMenu({ user }: { user: User }) {
             </div>
           </div>
           {user.role === "student" && <LearningSettings />}
-          <Button className="account__signout" onClick={() => void logout().then(() => router.replace("/login?signedout=1"))}>
-            <Glyph name="signout" /> Sign out
-          </Button>
+          <div className="account__signouts">
+            <Button className="account__signout" busy={leaving}
+              onClick={() => { setLeaving(true); void logout().then(() => router.replace("/login?signedout=1")); }}>
+              <Glyph name="signout" /> Sign out
+            </Button>
+            <button type="button" className="account__signout-all" disabled={leaving}
+              onClick={() => { setLeaving(true); void logoutAll().then(() => router.replace("/login?signedout=all")); }}>
+              Sign out on all devices
+            </button>
+          </div>
         </div>
       )}
     </div>

@@ -114,13 +114,17 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       if (Object.keys(perField).length) fail(perField);
       else setFormError(portalMessage(problem, creating
         ? { conflict: "An account with this email already exists. Sign in instead." }
-        : { unauthenticated: "Wrong email or password. Check them and try again." }));
+        : {
+          unauthenticated: "Wrong email or password. Check them and try again.",
+          rate_limited: `Too many wrong passwords for this account. Try again in ${Math.ceil((problem.problem.retry_after_seconds ?? 900) / 60)} minutes.`,
+        }));
       setBusy(false);
       signingIn.current = false;
     }
   }
 
-  const note = params.get("signedout") ? "You have been signed out." : next ? "Please sign in to continue." : null;
+  const signedOut = params.get("signedout");
+  const note = signedOut === "all" ? "You have been signed out on all your devices." : signedOut ? "You have been signed out." : next ? "Please sign in to continue." : null;
   const bind = (field: string) => (errors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {});
   const message = (field: string) => (errors[field] ? <p className="field-error" id={`${field}-error`}>{errors[field]}</p> : null);
 
