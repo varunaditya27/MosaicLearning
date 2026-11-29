@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
@@ -23,7 +22,6 @@ export const initials = (name: string) =>
 export function AccountMenu({ user }: { user: User }) {
   const { logout, logoutAll } = useSession();
   const [leaving, setLeaving] = useState(false);
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -62,11 +60,11 @@ export function AccountMenu({ user }: { user: User }) {
           {user.role === "student" && <LearningSettings />}
           <div className="account__signouts">
             <Button className="account__signout" busy={leaving}
-              onClick={() => { setLeaving(true); void logout().then(() => router.replace("/login?signedout=1")); }}>
+              onClick={() => { setLeaving(true); void logout(); }}>
               <Glyph name="signout" /> Sign out
             </Button>
             <button type="button" className="account__signout-all" disabled={leaving}
-              onClick={() => { setLeaving(true); void logoutAll().then(() => router.replace("/login?signedout=all")); }}>
+              onClick={() => { setLeaving(true); void logoutAll(); }}>
               Sign out on all devices
             </button>
           </div>

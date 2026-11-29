@@ -35,7 +35,9 @@ export function JobProgress({ jobId, steps, onEnd }: { jobId: string; steps: { s
         failed: (data, close) => { close(); onEnd({ status: "failed", error: (data as Schemas["JobFailedEvent"]).error as Problem }); },
         cancelled: (_, close) => { close(); onEnd({ status: "cancelled" }); },
       },
-      () => setClosed(true),
+      // The browser gives up on a stream after a 401 too. Asking for the job's status tells the two apart: an ended
+      // session sends the person to sign in (renew.ts), anything else leaves the "lost touch" message.
+      () => { void call(backend.GET("/api/v1/jobs/{job_id}/status", { params: { path: { job_id: jobId } } })).finally(() => setClosed(true)); },
       (failures) => setLost(failures >= 3),
     );
   }, [jobId, onEnd, tries]);

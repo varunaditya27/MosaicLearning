@@ -108,7 +108,7 @@ async function request<T>(path: string, init?: RequestInit & { json?: unknown })
       headers: init?.json === undefined ? init?.headers : { "content-type": "application/json" },
       cache: "no-store",
     });
-    res = signInAgainOn401(await send());
+    res = await signInAgainOn401(await send());
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ApiError(networkProblem);

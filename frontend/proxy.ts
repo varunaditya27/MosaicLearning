@@ -18,8 +18,8 @@ async function whoIsSignedIn(request: NextRequest): Promise<{ role: "teacher" | 
 
 /** The door of the studio: only a signed-in teacher gets past it, for its pages and for the requests behind them. */
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const decision = decideAccess(pathname, await whoIsSignedIn(request));
+  const { pathname, search } = request.nextUrl;
+  const decision = decideAccess(pathname, await whoIsSignedIn(request), search);
   if (decision.action === "redirect") return NextResponse.redirect(new URL(decision.to, request.url));
   if (decision.action === "deny") {
     const title = decision.status === 401 ? "Unauthenticated" : "Forbidden";
@@ -32,5 +32,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/studio", "/lectures", "/teacher/:path*", "/student/:path*", "/api/v1/jobs/:path*", "/api/v1/lectures/:path*", "/api/v1/health"],
+  matcher: ["/login", "/register", "/studio", "/lectures", "/teacher/:path*", "/student/:path*", "/api/v1/jobs/:path*", "/api/v1/lectures/:path*", "/api/v1/health"],
 };

@@ -49,7 +49,11 @@ The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are 
 - Uploads recordings for transcription, shows quality and estimated speaker labels, and lets you edit and save the transcript. Saved recordings and their generated results can be reopened or deleted.
 - Keeps the job id and open tab in the URL. Standalone jobs expire after 24 hours; results linked to a saved recording persist until deleted.
 - Shows the automatic check for every result and marks the ones that did not pass.
-- Keeps the session in an httpOnly cookie the page cannot read. When a call in a signed-in area comes back 401, the person is sent to sign in and then back to the page. Signing out in one tab signs out the other open tabs at once. State-changing backend calls carry the `X-Requested-With: mosaic` header; the types enforce it.
+- Keeps the session in an httpOnly cookie the page cannot read. `features/auth/session.tsx` is the one place that knows who is signed in, and why someone stopped being signed in (signed out here or in another tab, on all devices, or the session ended). `Gate` turns that into one address: the sign-in page with the matching message, or with `next` (path and query) to come back to.
+  - A call that comes back 401 in a signed-in area leaves for sign-in without settling, so no error flashes first.
+  - The session is checked again when the tab comes back into view and when the browser restores a page from its back-forward cache.
+  - If the backend cannot be reached when a page opens, the page says so with Try again instead of signing the person out.
+  - The proxy sends a signed-in visitor of `/login` or `/register` on before the form is drawn; `next` must be a path on this site (`safeNext` in `lib/access.mjs`). State-changing backend calls carry the `X-Requested-With: mosaic` header; the types enforce it.
 - Renders the model's Markdown as plain text structure only. Images, links and HTML are dropped.
 - Follows backend jobs (Mira's answers, material from a concept) with `JobProgress`: the steps, Stop, "Reconnecting…" after three failed reconnects, and "Check again" if the browser gives up on the stream. A chat answer in progress is picked up again when the chat is reopened.
 - Slide headings (Example, Check, Watch out, ...) are printed in the deck's language, on screen (`features/studio/slideLabels.ts`) and in the PDF.

@@ -7,6 +7,7 @@ import { Companion } from "@/components/companion/Companion";
 import { Masthead } from "@/components/layout/Masthead";
 import { Button } from "@/components/ui/Button";
 import { asApiError } from "@/lib/api/engine";
+import { safeNext } from "@/lib/access.mjs";
 import { fieldMessages, portalMessage } from "@/lib/copy";
 import { homeFor, useSession, type User } from "./session";
 
@@ -41,7 +42,6 @@ const DEMO: Record<Role, { email: string; password: string }> = {
 const TILES = [{ name: "Notes", kind: "kind-read" }, { name: "Quiz", kind: "kind-practice" }, { name: "Slides", kind: "kind-present" }, { name: "Video", kind: "kind-watch" }];
 
 /** Only same-site paths are followed after sign-in, so a crafted link cannot send someone elsewhere. */
-const safeNext = (next: string | null) => (next && next.startsWith("/") && !next.startsWith("//") ? next : null);
 
 /** Sign-in and sign-up: the form on one side, and on the other what the app does for the chosen kind of person. */
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
@@ -124,7 +124,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   const signedOut = params.get("signedout");
-  const note = signedOut === "all" ? "You have been signed out on all your devices." : signedOut ? "You have been signed out." : next ? "Please sign in to continue." : null;
+  const note = signedOut === "all" ? "You have been signed out on all your devices."
+    : signedOut ? "You have been signed out."
+      : params.get("expired") ? "Your session ended. Sign in again to carry on where you were."
+        : next ? "Please sign in to continue." : null;
   const bind = (field: string) => (errors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {});
   const message = (field: string) => (errors[field] ? <p className="field-error" id={`${field}-error`}>{errors[field]}</p> : null);
 
