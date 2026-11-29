@@ -119,7 +119,7 @@ def test_upload_validation(lecture_app, monkeypatch):
 def test_generated_files_survive_restart_and_can_be_deleted(lecture_app, monkeypatch):
     from app.jobs import pipeline
 
-    def render(_body, _grade, _subject, path):
+    def render(_body, _grade, _subject, path, _language="en"):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"%PDF-test")
 

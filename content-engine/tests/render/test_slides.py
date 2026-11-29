@@ -192,9 +192,12 @@ def test_every_page_of_the_pdf_is_light(tmp_path):
     images = sorted(tmp_path.glob("pg-*.png"))
     assert len(images) == len(body["slides"]) + 1
     for path in images:
-        pixels = list(Image.open(path).convert("L").getdata())
-        assert sum(pixels) / len(pixels) > 225, f"{path.name} is not a light page"
-        assert min(Image.open(path).convert("L").getpixel((x, y)) for x in (5, 50) for y in (40, 60)) > 200  # page corners
+        # The median is the background: coloured panels and a dark key line may cover part of a page without making it dark.
+        pixels = sorted(Image.open(path).convert("L").tobytes())
+        assert pixels[len(pixels) // 2] > 225, f"{path.name} is not a light page"
+        page = Image.open(path).convert("L")
+        w, h = page.size
+        assert min(page.getpixel((x, y)) for x in (3, w - 4) for y in (15, h - 4)) > 200  # page corners, below the top bar
 
 
 
