@@ -4,41 +4,26 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Request
 from fastapi import Response as HttpResponse
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.db import get_db
-from app.deps import REFRESH_COOKIE, SESSION_COOKIE, current_user, get_settings_dep
+from app.deps import current_user, get_settings_dep
 from app.errors import ProblemError
 from app.ids import new_id
-from app.models import User
+from app.models import LoginFailure, User
+from app.models.base import now
 from app.schemas.auth import LoginRequest, RegisterRequest, UserOut
-from app.security import hash_password, make_token, read_token, verify_password
+from app.security import hash_password, needs_rehash, verify_password
+from app.services import sessions
 
 router = APIRouter(tags=["auth"])
-REFRESH_PATH = "/api/v1/auth/refresh"
-
-
-def _set_cookies(response: HttpResponse, user: User, settings: Settings) -> None:
-    user_id, epoch = user.id, user.session_epoch
-    secret = settings.secret_key.get_secret_value()
-    session = timedelta(minutes=settings.session_minutes)
-    refresh = timedelta(days=settings.refresh_days)
-    response.set_cookie(SESSION_COOKIE, make_token(user_id, "session", session, secret, epoch), max_age=int(session.total_seconds()),
-                        httponly=True, secure=settings.cookie_secure, samesite="lax", path="/")
-    response.set_cookie(REFRESH_COOKIE, make_token(user_id, "refresh", refresh, secret, epoch), max_age=int(refresh.total_seconds()),
-                        httponly=True, secure=settings.cookie_secure, samesite="strict", path=REFRESH_PATH)
-
-
-def _clear_cookies(response: HttpResponse) -> None:
-    response.delete_cookie(SESSION_COOKIE, path="/")
-    response.delete_cookie(REFRESH_COOKIE, path=REFRESH_PATH)
 
 
 @router.post("/auth/register", response_model=UserOut, status_code=201)
-def register(body: RegisterRequest, response: HttpResponse, db: Session = Depends(get_db),
+def register(body: RegisterRequest, request: Request, response: HttpResponse, db: Session = Depends(get_db),
              settings: Settings = Depends(get_settings_dep)) -> User:
     email = body.email.lower()
     user = User(id=new_id("usr"), email=email, password_hash=hash_password(body.password),
@@ -51,41 +36,56 @@ def register(body: RegisterRequest, response: HttpResponse, db: Session = Depend
     except IntegrityError:
         db.rollback()
         raise ProblemError(409, "conflict", "An account with this email already exists.") from None
-    _set_cookies(response, user, settings)
+    sessions.end(db, request.cookies.get(sessions.COOKIE))
+    sessions.start(db, user, response, settings)
     return user
 
 
+def _throttle(db: Session, email: str, settings: Settings) -> None:
+    """Too many wrong passwords for one email in the window pauses sign-in for it, even with the right password, so
+    guessing cannot continue. Counted per email, not per address: every request reaches the backend through the proxy."""
+    window = timedelta(minutes=settings.login_failure_window_minutes)
+    since = now() - window
+    db.execute(delete(LoginFailure).where(LoginFailure.failed_at < since))
+    failures = db.scalars(select(LoginFailure.failed_at).where(LoginFailure.email == email, LoginFailure.failed_at >= since)
+                          .order_by(LoginFailure.failed_at)).all()
+    if len(failures) >= settings.login_failures_allowed:
+        wait = int((failures[0] + window - now()).total_seconds()) + 1
+        raise ProblemError(429, "rate_limited", "Too many wrong passwords. Wait a few minutes, then try again.",
+                           retryable=True, retry_after_seconds=max(wait, 1))
+
+
 @router.post("/auth/login", response_model=UserOut)
-def login(body: LoginRequest, response: HttpResponse, db: Session = Depends(get_db),
+def login(body: LoginRequest, request: Request, response: HttpResponse, db: Session = Depends(get_db),
           settings: Settings = Depends(get_settings_dep)) -> User:
-    user = db.scalar(select(User).where(User.email == body.email.lower()))
+    email = body.email.lower()
+    _throttle(db, email, settings)
+    user = db.scalar(select(User).where(User.email == email))
     if not verify_password(body.password, user.password_hash if user else None):
+        db.add(LoginFailure(email=email, failed_at=now()))
+        db.commit()
         raise ProblemError(401, "unauthenticated", "Wrong email or password.")
-    _set_cookies(response, user, settings)
+    db.execute(delete(LoginFailure).where(LoginFailure.email == email))
+    if needs_rehash(user.password_hash):
+        user.password_hash = hash_password(body.password)
+    sessions.end(db, request.cookies.get(sessions.COOKIE))  # the browser's earlier session, if any, ends here
+    sessions.start(db, user, response, settings)
     return user
 
 
 @router.post("/auth/logout", status_code=204)
-def logout(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_settings_dep)) -> HttpResponse:
-    # Ends every session of this person, on every device: a copied cookie stops working too.
-    token = read_token(request.cookies.get(SESSION_COOKIE), "session", settings.secret_key.get_secret_value(), expired_ok=True)
-    user = db.get(User, token[0]) if token else None
-    if user is not None and user.session_epoch == token[1]:
-        user.session_epoch += 1
-        db.commit()
+def logout(request: Request, db: Session = Depends(get_db)) -> HttpResponse:
+    sessions.end(db, request.cookies.get(sessions.COOKIE))
     response = HttpResponse(status_code=204)
-    _clear_cookies(response)
+    sessions.clear_cookie(response)
     return response
 
 
-@router.post("/auth/refresh", status_code=204)
-def refresh(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_settings_dep)) -> HttpResponse:
-    token = read_token(request.cookies.get(REFRESH_COOKIE), "refresh", settings.secret_key.get_secret_value())
-    user = db.get(User, token[0]) if token else None
-    if user is None or user.session_epoch != token[1]:
-        raise ProblemError(401, "unauthenticated", "Sign in to continue.")
+@router.post("/auth/logout-all", status_code=204)
+def logout_all(user: User = Depends(current_user), db: Session = Depends(get_db)) -> HttpResponse:
+    sessions.end_all(db, user.id)
     response = HttpResponse(status_code=204)
-    _set_cookies(response, user, settings)
+    sessions.clear_cookie(response)
     return response
 
 
@@ -99,5 +99,5 @@ def delete_me(user: User = Depends(current_user), db: Session = Depends(get_db))
     db.delete(user)  # the database cascades to classes, memberships, content and reviews
     db.commit()
     response = HttpResponse(status_code=204)
-    _clear_cookies(response)
+    sessions.clear_cookie(response)
     return response

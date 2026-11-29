@@ -100,7 +100,7 @@ module, one errors module, and one router module per resource. It has its own vi
 | `backend/app/errors.py` | problem+json, the 400 override for validation errors, handlers |
 | `backend/app/db.py` | engine, session factory, the per-request session |
 | `backend/app/deps.py` | shared dependencies: CSRF header check, current user, role guards |
-| `backend/app/security.py` | password hashing and signed session and refresh tokens |
+| `backend/app/security.py` | password hashing, session tokens and their hashes |
 | `backend/app/ids.py` | prefixed opaque id generation (`usr_`, `cls_`, ...) |
 | `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py`, `quiz.py`, `job.py`, `conversation.py`, `lecture.py` |
 | `backend/app/schemas/` | Pydantic request and response models that mirror `backend.yaml` |
@@ -222,7 +222,7 @@ using Next.js's own "store project files outside of `app`" strategy, so `app/` s
 | `frontend/lib/api/generated/backend.d.ts` | generated from `contracts/openapi/backend.yaml` by `npm run api`; NEVER edited by hand |
 | `frontend/lib/{copy.ts, url.ts}` | user-facing wording and error messages; address-bar helpers |
 | `frontend/lib/access.mjs` | who may open which address (the rules `proxy.ts` applies); tested in `tests/access.test.mjs` |
-| `frontend/lib/api/renew.ts` | renews an expired session once and retries; used by both clients |
+| `frontend/lib/api/renew.ts` | on a 401 in a signed-in area, sends the person to sign in and back; used by both clients |
 | `frontend/proxy.ts` | the door: before any studio, teacher or student page, and before any request to the content engine, it asks the backend who is signed in and applies `lib/access.mjs` |
 | `frontend/styles/` | plain CSS, one file per concern, all built on `tokens.css`; `app/globals.css` imports them |
 | `frontend/tests/` | `node --test` |

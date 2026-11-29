@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+import hashlib
+import secrets
 
-import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
@@ -22,20 +22,15 @@ def verify_password(password: str, password_hash: str | None) -> bool:
         return False
 
 
-def make_token(user_id: str, kind: str, lifetime: timedelta, secret: str, epoch: int) -> str:
-    now = datetime.now(UTC)
-    return jwt.encode({"sub": user_id, "typ": kind, "ver": epoch, "iat": now, "exp": now + lifetime}, secret, algorithm="HS256")
+def needs_rehash(password_hash: str) -> bool:
+    """True when the hash was made with weaker settings than the current ones, so it is replaced on the next sign-in."""
+    return _hasher.check_needs_rehash(password_hash)
 
 
-def read_token(token: str | None, kind: str, secret: str, *, expired_ok: bool = False) -> tuple[str, int] | None:
-    """The user id and session epoch inside a valid token of this kind, otherwise None. `expired_ok` accepts an expired
-    one, for signing out with a session that has just run out."""
-    if not token:
-        return None
-    try:
-        claims = jwt.decode(token, secret, algorithms=["HS256"], options={"verify_exp": not expired_ok})
-    except jwt.PyJWTError:
-        return None
-    if claims.get("typ") != kind or not isinstance(claims.get("ver"), int):
-        return None
-    return claims["sub"], claims["ver"]
+def new_session_token() -> str:
+    return secrets.token_urlsafe(32)  # 256 random bits
+
+
+def token_hash(token: str) -> str:
+    # A plain SHA-256 is enough: the token is random, so there is nothing to guess, unlike a password.
+    return hashlib.sha256(token.encode()).hexdigest()

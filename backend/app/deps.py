@@ -9,10 +9,8 @@ from app.config import Settings
 from app.db import get_db
 from app.errors import ProblemError
 from app.models import User
-from app.security import read_token
+from app.services import sessions
 
-SESSION_COOKIE = "mosaic_session"
-REFRESH_COOKIE = "mosaic_refresh"
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
@@ -37,9 +35,9 @@ def require_csrf(request: Request) -> None:
 def current_user(
     request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_settings_dep)
 ) -> User:
-    token = read_token(request.cookies.get(SESSION_COOKIE), "session", settings.secret_key.get_secret_value())
-    user = db.get(User, token[0]) if token else None
-    if user is None or user.session_epoch != token[1]:
+    session = sessions.find(db, request.cookies.get(sessions.COOKIE), settings)
+    user = db.get(User, session.user_id) if session else None
+    if user is None:
         raise ProblemError(401, "unauthenticated", "Sign in to continue.")
     return user
 

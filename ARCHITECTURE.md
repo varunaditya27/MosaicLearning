@@ -141,7 +141,7 @@ Key Principle: Vectors ground AI output in actual educational content. No fabric
 ### Backend API Service (FastAPI)
 
 Responsibilities:
-- User authentication & session management (JWT in httpOnly cookies)
+- User authentication & session management (server-side sessions, one httpOnly cookie)
 - Learning context management
 - Content storage, versioning and reads
 - Job orchestration (queuing generation tasks)
@@ -155,7 +155,7 @@ API structure under `/api/v1/`:
 
 | Path | Purpose |
 |---|---|
-| `/auth/` | Register, login, logout, refresh |
+| `/auth/` | Register, login, logout, logout on all devices |
 | `/users/me` | Current user, account deletion |
 | `/context/` | Learning context setup |
 | `/classes/` | Class creation and join by code |

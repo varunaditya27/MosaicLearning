@@ -40,12 +40,15 @@ def problem(
     *,
     retryable: bool = False,
     errors: list[dict[str, str]] | None = None,
+    retry_after_seconds: int | None = None,
 ) -> dict[str, Any]:
     body: dict[str, Any] = {"type": "about:blank", "title": TITLES[code], "status": status, "code": code, "retryable": retryable}
     if detail:
         body["detail"] = detail
     if errors:
         body["errors"] = errors
+    if retry_after_seconds is not None:
+        body["retry_after_seconds"] = retry_after_seconds
     return body
 
 
@@ -66,7 +69,8 @@ def validation_error(field: str, message: str) -> ProblemError:
 
 
 def _respond(body: dict[str, Any]) -> JSONResponse:
-    return JSONResponse(body, status_code=body["status"], media_type=PROBLEM_JSON)
+    headers = {"Retry-After": str(body["retry_after_seconds"])} if "retry_after_seconds" in body else None
+    return JSONResponse(body, status_code=body["status"], media_type=PROBLEM_JSON, headers=headers)
 
 
 def install_handlers(app: FastAPI) -> None:

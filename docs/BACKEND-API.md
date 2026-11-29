@@ -15,7 +15,7 @@ AI Service, and Transcription Service.
 ## Current state
 
 A first slice is built in `backend/` and matches `contracts/openapi/backend.yaml` for these endpoints: health;
-register, login, logout, refresh and `users/me` (get and delete); create, list and join classes, rotate a code, list and
+register, login, logout, logout on all devices and `users/me` (get and delete); create, list and join classes, rotate a code, list and
 remove members, list a class's materials; get one content item; list and get teacher reviews, approve a review,
 unpublish a material; the learning context (`GET`/`PUT /context`); `/curriculum/*` (passed through to the AI service for
 any signed-in user); conversations and messages with Mira, and the teacher's read-only list of class chats with each
@@ -65,7 +65,7 @@ screens have something to show. Decisions taken while building it:
 
 | Topic | Choice |
 |---|---|
-| Sessions | Two signed cookies, no server-side session table: `mosaic_session` (1 hour) and `mosaic_refresh` (7 days, sent only to the refresh path). The frontend renews an expired session once and retries the call, and sends the person to sign in if that fails. Each cookie carries the user's session number, and signing out raises it, so signing out ends every session of that person on every device, a copied cookie included (P30) |
+| Sessions | Server-side (P31). Signing in makes a random token; the browser keeps it in one httpOnly cookie, `mosaic_session`, and the `sessions` table keeps only its SHA-256, one row per browser. A session ends after 2 days unused or 14 days in all (`SESSION_IDLE_HOURS`, `SESSION_MAX_DAYS`). Signing out deletes the row, so a copied cookie dies with it; `POST /auth/logout-all` deletes every row of the person. Ten wrong passwords for one email in 15 minutes pause its sign-in with 429 `rate_limited` and `Retry-After`. A password hash made with older Argon2 settings is replaced at the next sign-in |
 | Passwords | Argon2 hashes. An unknown email costs the same time as a wrong password, and both give the same message |
 | Database access | Synchronous SQLAlchemy sessions, one per request; plain `def` endpoints run in FastAPI's thread pool |
 | Cursors | Opaque base64 of the last id. Ids are ULIDs, so they sort by creation time and serve as the sort key |

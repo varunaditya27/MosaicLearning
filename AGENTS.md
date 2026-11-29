@@ -140,7 +140,7 @@ Backend client, Docker Compose, pip.
 Each section lists what is non-obvious. The full detail is in the contract and your doc.
 
 ### Member A: Backend + Integration
-- Auth is **httpOnly cookies** (`mosaic_session`, `mosaic_refresh`). Every POST/PUT/PATCH/DELETE requires
+- Auth is **one httpOnly cookie** (`mosaic_session`). Every POST/PUT/PATCH/DELETE requires
   `X-Requested-With: mosaic`. No tokens in response bodies.
 - Jobs: Postgres `jobs` table + in-process tasks. On restart, mark running jobs `failed` with
   `retryable: true`. `Idempotency-Key` on job-creating POSTs (24 h). Run **exactly one** uvicorn worker
@@ -148,9 +148,9 @@ Each section lists what is non-obvious. The full detail is in the contract and y
 - Revision jobs ("ask for changes") run in a thread of the Backend process, call the generation service, and
   create a new version and a new `pending` review. If one fails, the review returns to `pending` so the teacher
   can ask again. `Idempotency-Key` is required on `POST /teacher/reviews/{id}/reject`.
-- Sessions are two signed cookies with no server-side table. The frontend renews an expired session once and
-  retries. Every cookie carries the user's session number; signing out raises it, which ends every session of that
-  person on every device, including a stolen copy (`contracts/DECISIONS.md` P30).
+- Sessions are server-side rows (`sessions` table, the cookie's SHA-256 only): 2 days idle, 14 days at most. Signing
+  out deletes this browser's row; "sign out on all devices" deletes them all. Ten wrong passwords for one email in 15
+  minutes pause its sign-in (`contracts/DECISIONS.md` P31).
 - SSE is Backend-defined (`snapshot`, `stage`, `retrying`, `completed`, `failed`, `cancelled`), never AI
   events passed through. Reconnect = new `snapshot`, no replay.
 - Backend sends the AI service the **last 6 messages** of a chat and an explicit `output_language`.

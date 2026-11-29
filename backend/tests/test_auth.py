@@ -1,14 +1,21 @@
+from datetime import timedelta
+
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select, update
 
-from tests.conftest import register
+from app.models import UserSession
+from app.models.base import now
+from tests.conftest import CSRF, make_client, register
 
 
-def test_register_sets_httponly_cookies_and_me_works(client):
+def test_register_sets_one_httponly_session_cookie_and_me_works(client):
     user = register(client, "teacher")
     assert "password" not in user and user["id"].startswith("usr_")
     cookies = client.post("/api/v1/auth/login", json={"email": "teacher@example.com", "password": "mosaic123"}).headers.get_list("set-cookie")
-    assert any(c.startswith("mosaic_session=") and "HttpOnly" in c for c in cookies)
-    assert any(c.startswith("mosaic_refresh=") and "Path=/api/v1/auth/refresh" in c and "SameSite=strict" in c for c in cookies)
+    session = [c for c in cookies if c.startswith("mosaic_session=")]
+    assert len(session) == 1 and "HttpOnly" in session[0] and "Path=/" in session[0] and "SameSite=lax" in session[0]
+    assert "Max-Age=1209600" in session[0]  # 14 days, the hard limit
     assert client.get("/api/v1/users/me").json()["email"] == "teacher@example.com"
 
 
@@ -41,20 +48,74 @@ def test_protected_routes_need_a_session_and_logout_clears_it(client):
     assert client.get("/api/v1/users/me").status_code == 401
 
 
-def test_logout_revokes_copied_cookies_on_every_device(client):
+def test_logout_ends_this_browser_only_and_a_copied_cookie_dies_with_it(client):
     register(client, "student")
-    copied = {c.name: c.value for c in client.cookies.jar}  # what someone who copied the cookies would hold
+    copied = TestClient(client.app, headers=CSRF, cookies={"mosaic_session": client.cookies["mosaic_session"]})
+    phone = make_client(client)
+    phone.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "mosaic123"})
     assert client.post("/api/v1/auth/logout").status_code == 204
-    other = TestClient(client.app, headers={"X-Requested-With": "mosaic"}, cookies=copied)
-    assert other.get("/api/v1/users/me").status_code == 401
-    assert other.post("/api/v1/auth/refresh").status_code == 401
+    assert copied.get("/api/v1/users/me").status_code == 401
+    assert phone.get("/api/v1/users/me").status_code == 200
+
+
+def test_logout_all_ends_every_session_of_the_person(client):
+    register(client, "student")
+    phone = make_client(client)
+    phone.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "mosaic123"})
+    assert client.post("/api/v1/auth/logout-all").status_code == 204
+    assert client.get("/api/v1/users/me").status_code == 401 and phone.get("/api/v1/users/me").status_code == 401
+
+
+def test_signing_in_again_replaces_the_browsers_session(client):
+    register(client, "student")
+    before = client.cookies["mosaic_session"]
     client.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "mosaic123"})
-    assert client.get("/api/v1/users/me").status_code == 200  # signing in again gives working cookies
+    assert client.cookies["mosaic_session"] != before
+    assert TestClient(client.app, cookies={"mosaic_session": before}).get("/api/v1/users/me").status_code == 401
 
 
-def test_refresh_issues_new_cookies_and_delete_me_removes_the_account(client):
+@pytest.mark.parametrize("column, age", [("last_seen_at", timedelta(hours=48)), ("expires_at", timedelta(seconds=-1))])
+def test_a_session_ends_when_idle_too_long_or_past_its_limit(client, column, age):
+    register(client, "student")
+    with client.app.state.sessions() as db:
+        moment = (now() - age) if column == "last_seen_at" else now() + age
+        db.execute(update(UserSession).values({column: moment}))
+        db.commit()
+    assert client.get("/api/v1/users/me").status_code == 401
+    with client.app.state.sessions() as db:
+        assert db.scalar(select(func.count()).select_from(UserSession)) == 0  # the dead session is removed
+
+
+def test_only_a_hash_of_the_cookie_is_stored(client):
+    register(client, "student")
+    with client.app.state.sessions() as db:
+        stored = db.scalar(select(UserSession.token_hash))
+    assert stored != client.cookies["mosaic_session"] and len(stored) == 64
+
+
+def test_ten_wrong_passwords_pause_sign_in_for_that_email(client):
+    register(client, "student")
+    wrong = {"email": "student@example.com", "password": "not-the-password"}
+    for _ in range(10):
+        assert client.post("/api/v1/auth/login", json=wrong).status_code == 401
+    paused = client.post("/api/v1/auth/login", json={**wrong, "password": "mosaic123"})
+    assert paused.status_code == 429 and paused.json()["code"] == "rate_limited"
+    assert int(paused.headers["retry-after"]) == paused.json()["retry_after_seconds"] > 0
+    register(client, "teacher")  # another email is not affected
+    assert client.post("/api/v1/auth/login", json={"email": "teacher@example.com", "password": "mosaic123"}).status_code == 200
+
+
+def test_a_right_password_clears_earlier_failures(client):
+    register(client, "student")
+    for _ in range(9):
+        client.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "nope-nope"})
+    assert client.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "mosaic123"}).status_code == 200
+    assert client.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "nope-nope"}).status_code == 401
+
+
+def test_the_old_refresh_endpoint_is_gone_and_delete_me_removes_the_account(client):
     register(client, "teacher")
-    assert client.post("/api/v1/auth/refresh").status_code == 204
+    assert client.post("/api/v1/auth/refresh").status_code == 404
     assert client.delete("/api/v1/users/me").status_code == 204
     assert client.post("/api/v1/auth/login", json={"email": "teacher@example.com", "password": "mosaic123"}).status_code == 401
 
@@ -68,3 +129,19 @@ def test_a_name_of_only_spaces_is_refused_and_names_are_trimmed(client):
     assert blank.status_code == 400 and blank.json()["errors"][0]["field"] == "/display_name"
     ok = client.post("/api/v1/auth/register", json={"email": "b@example.com", "password": "mosaic123", "display_name": "  Asha  ", "role": "student"})
     assert ok.json()["display_name"] == "Asha"
+
+
+def test_a_hash_made_with_weaker_settings_is_upgraded_at_sign_in(client):
+    from argon2 import PasswordHasher
+
+    from app.models import User
+
+    register(client, "student")
+    weak = PasswordHasher(time_cost=1, memory_cost=8192).hash("mosaic123")
+    with client.app.state.sessions() as db:
+        db.execute(update(User).values(password_hash=weak))
+        db.commit()
+    assert client.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "mosaic123"}).status_code == 200
+    with client.app.state.sessions() as db:
+        assert db.scalar(select(User.password_hash)) != weak
+    assert client.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "mosaic123"}).status_code == 200

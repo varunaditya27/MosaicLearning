@@ -193,7 +193,7 @@ def client(database_url: str, engine: FakeEngine, ai: FakeAI, tmp_path):
         yield c
         engine = create_engine(database_url)
         with engine.begin() as conn:
-            conn.execute(text("TRUNCATE users CASCADE"))
+            conn.execute(text("TRUNCATE users, login_failures CASCADE"))
         engine.dispose()
 
 

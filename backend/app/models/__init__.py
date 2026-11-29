@@ -5,6 +5,7 @@ from app.models.content import Content, ContentVersion, PublishedMaterial, Revie
 from app.models.job import Job
 from app.models.lecture import Lecture
 from app.models.quiz import QuizAttempt
+from app.models.session import LoginFailure, UserSession
 from app.models.user import User
 
-__all__ = ["Base", "Class", "ClassMember", "Content", "ContentVersion", "Conversation", "Job", "Lecture", "Message", "PublishedMaterial", "QuizAttempt", "Review", "User"]
+__all__ = ["Base", "Class", "ClassMember", "Content", "ContentVersion", "Conversation", "Job", "Lecture", "LoginFailure", "Message", "PublishedMaterial", "QuizAttempt", "Review", "User", "UserSession"]
