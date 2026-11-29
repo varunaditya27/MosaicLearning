@@ -15,7 +15,7 @@ import { backend, call, CSRF, type Schemas } from "@/lib/api/client";
 import { asApiError } from "@/lib/api/engine";
 import { errorMessage, LANGUAGES, portalMessage } from "@/lib/copy";
 import { Answer } from "./Answer";
-import { useLearningContext } from "./StudentChats";
+import { useLearningContext } from "@/hooks/useLearningContext";
 
 export const ANSWER_STEPS = [
   { stage: "curriculum" as const, label: "Finding it in your textbook" },

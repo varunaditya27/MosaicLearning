@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { backend, call, CSRF, type Schemas } from "@/lib/api/client";
 import { asApiError } from "@/lib/api/engine";
 import { LANGUAGES } from "@/lib/copy";
-import { NO_CONTEXT } from "@/features/chat/StudentChats";
+import { NO_CONTEXT } from "@/hooks/useLearningContext";
 import { useSession, type User } from "./session";
 
 const ROLE = { teacher: { label: "Teacher", kind: "present" }, student: { label: "Student", kind: "practice" } } as const;

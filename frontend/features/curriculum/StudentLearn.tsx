@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useLearningContext } from "@/features/chat/StudentChats";
+import { useLearningContext } from "@/hooks/useLearningContext";
 import Link from "next/link";
 import { Glyph, glyphOf } from "@/components/brand/Glyph";
 import { FORMAT, shortDate } from "@/features/materials/format";

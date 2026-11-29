@@ -11,6 +11,7 @@ import { Failed } from "@/components/ui/Failed";
 import { Loading } from "@/components/ui/Loading";
 import { shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
+import { useLearningContext } from "@/hooks/useLearningContext";
 import { backend, call, CSRF, type Schemas } from "@/lib/api/client";
 import { asApiError } from "@/lib/api/engine";
 import { LANGUAGES, portalMessage } from "@/lib/copy";
@@ -19,17 +20,6 @@ import { conceptName } from "./Answer";
 const PRIVATE = "private";
 /** Starting points, so the box is never blank. Each is answered by a chapter of the class 6 to 10 books. */
 const EXAMPLES = ["Why do leaves look green?", "How does a magnetic compass work?", "What is the difference between a physical and a chemical change?"];
-
-/** Context from GET /context, or a starting guess when the student has not set one. */
-/** Used until the student saves their own: the backend answers 404 while nothing is set (contract). */
-export const NO_CONTEXT: Schemas["LearningContext"] = { grade: 7, subject: "science", language: "en" };
-
-export function useLearningContext() {
-  return useAsync(() => call(backend.GET("/api/v1/context", {})).catch((e) => {
-    if (asApiError(e).code === "not_found") return NO_CONTEXT;
-    throw e;
-  }));
-}
 
 /** The student's chats with Mira, newest first, and a box to ask a new question. */
 export function StudentChats() {
