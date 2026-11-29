@@ -18,7 +18,7 @@ Curriculum search, grounded answers to students' questions, and study material a
 - `/generate/lecture-materials` is not built here. The content engine makes materials from lectures
   (`contracts/DECISIONS.md` P20, P21, P28).
 
-<p align="center"><img src="diagrams/ai-service.svg" alt="The backend calls the AI service. The AI service queries Neo4j for concepts, retrieves passages from ChromaDB and asks the language model to write." width="100%"></p>
+<p align="center"><img src="diagrams/ai-service.svg" alt="The backend calls the AI service. The AI service translates and embeds questions on the graphics card, queries Neo4j for concepts, retrieves textbook passages from ChromaDB and asks Gemini 3.5 Flash Lite to write and check." width="100%"></p>
 
 Ownership: agents, prompts and the language model client are Member B's; retrieval, the curriculum endpoints and
 `data/` are Member C's (`docs/TEAM-SPLIT.md`).

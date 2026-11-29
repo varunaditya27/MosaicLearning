@@ -59,7 +59,7 @@ The focus is STEM subjects for school students. Which classes and subjects are i
 
 ## Architecture
 
-<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend calls the backend API over REST and server-sent events. The backend calls the AI service and the transcription service, and reads and writes PostgreSQL. The AI service queries Neo4j for curriculum concepts and retrieves source passages from ChromaDB." width="100%"></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend talks to the backend over REST and server-sent events, and its studio talks to the content engine. The backend keeps its data in PostgreSQL and calls the AI service and the content engine. The AI service queries Neo4j for concepts and retrieves textbook passages from ChromaDB; the content engine sends lectures to the transcription service." width="100%"></p>
 
 The frontend talks only to the backend. The backend owns users, classes, jobs and PostgreSQL, and calls the AI service for generation and the transcription service for speech to text. Only the AI service touches Neo4j and ChromaDB. [`ARCHITECTURE.md`](ARCHITECTURE.md) explains the reasoning and the alternatives.
 

@@ -83,7 +83,7 @@ Why separate? Clear separation between user-facing API and AI processing
 
 ## Architecture
 
-<p align="center"><img src="diagrams/backend-api.svg" alt="The frontend calls the backend over HTTP and server-sent events. The backend calls the AI service and the transcription service, and reads and writes PostgreSQL." width="100%"></p>
+<p align="center"><img src="diagrams/backend-api.svg" alt="The frontend calls the backend over HTTP and server-sent events. The backend calls the AI service for the curriculum, answers and material, and the content engine for studio results and lectures, and reads and writes PostgreSQL." width="100%"></p>
 
 Backend does not access Neo4j or ChromaDB. All curriculum queries go through the AI service.
 
