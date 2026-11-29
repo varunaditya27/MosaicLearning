@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Companion } from "@/components/companion/Companion";
+import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Loading } from "@/components/ui/Loading";
@@ -38,6 +39,7 @@ export function StudentMaterial({ contentId }: { contentId: string }) {
         <div>
           <p className="meta">{own ? <Link href="/student/learn">Learn</Link> : <Link href="/student">My classes</Link>} / {item.data.content.title}</p>
           <h1>{item.data.content.title}</h1>
+          {own && <div className="lib-facts"><span className="chip chip--plain"><Glyph name="info" /> Made by AI, not checked by a teacher</span></div>}
         </div>
         <Companion mood={item.data.version.material.format === "quiz" ? "encouraging" : "explaining"} className="page-head__companion" />
       </div>

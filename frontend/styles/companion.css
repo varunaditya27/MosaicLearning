@@ -2,6 +2,8 @@
 .companion__svg { display: block; width: 100%; height: auto; overflow: visible; }
 @media (max-width: 40rem) { .companion { width: min(var(--companion-size, 9.5rem), 6rem); } }
 .page-head__companion { --companion-size: 6rem; order: 2; margin-block: calc(var(--space-sm) * -1); }
+/* On a phone the page title and the content matter more than the mascot beside them. */
+@media (max-width: 40rem) { .page-head__companion { display: none; } }
 .quiz-bar__companion { --companion-size: 4.5rem; }
 @media (max-width: 70rem) { .companion__svg { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lp-hero__companion .companion__svg { cursor: default; }
