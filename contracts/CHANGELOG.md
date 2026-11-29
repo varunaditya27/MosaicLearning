@@ -17,3 +17,4 @@ No entries yet: the contracts are still `1.0.0-draft`. Draft changes made before
 2026-11-17 - generated-content.json - added optional `layout` and `visual` on each slide of the slides body, later with timeline, table and terms layouts and facts and watch_out keys (P26) - no PR (direct, requested by the project owner)
 2026-11-29 - backend.yaml - `TeacherConversation.student_label` replaced by `student_name`; class chats are shown to the teacher with the student's name (P27) - no PR (direct, requested by the project owner)
 2026-11-29 - backend.yaml - optional `speakers_detected`, `generation_job_id` and `results_save_failed` on `Lecture`, optional `speaker_detection` on the lecture upload (P29) - no PR (direct, requested by the project owner)
+2026-11-29 - backend.yaml - `logout` now ends every session of the person, not only the cookies in this browser; no field or code changes (P30) - no PR (direct, requested by the project owner)

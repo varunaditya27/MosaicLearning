@@ -63,7 +63,7 @@ screens have something to show. Decisions taken while building it:
 
 | Topic | Choice |
 |---|---|
-| Sessions | Two signed cookies, no server-side session table: `mosaic_session` (1 hour) and `mosaic_refresh` (7 days, sent only to the refresh path). The frontend renews an expired session once and retries the call, and sends the person to sign in if that fails. Signing out clears the cookies but does not revoke a stolen one before it expires |
+| Sessions | Two signed cookies, no server-side session table: `mosaic_session` (1 hour) and `mosaic_refresh` (7 days, sent only to the refresh path). The frontend renews an expired session once and retries the call, and sends the person to sign in if that fails. Each cookie carries the user's session number, and signing out raises it, so signing out ends every session of that person on every device, a copied cookie included (P30) |
 | Passwords | Argon2 hashes. An unknown email costs the same time as a wrong password, and both give the same message |
 | Database access | Synchronous SQLAlchemy sessions, one per request; plain `def` endpoints run in FastAPI's thread pool |
 | Cursors | Opaque base64 of the last id. Ids are ULIDs, so they sort by creation time and serve as the sort key |

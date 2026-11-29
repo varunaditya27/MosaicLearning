@@ -148,8 +148,8 @@ Each section lists what is non-obvious. The full detail is in the contract and y
   create a new version and a new `pending` review. If one fails, the review returns to `pending` so the teacher
   can ask again. `Idempotency-Key` is required on `POST /teacher/reviews/{id}/reject`.
 - Sessions are two signed cookies with no server-side table. The frontend renews an expired session once and
-  retries. Signing out clears the cookies but does not revoke them before they expire; a stolen cookie is not
-  recoverable until then. Decide before launch whether that is acceptable.
+  retries. Every cookie carries the user's session number; signing out raises it, which ends every session of that
+  person on every device, including a stolen copy (`contracts/DECISIONS.md` P30).
 - SSE is Backend-defined (`snapshot`, `stage`, `retrying`, `completed`, `failed`, `cancelled`), never AI
   events passed through. Reconnect = new `snapshot`, no replay.
 - Backend sends the AI service the **last 6 messages** of a chat and an explicit `output_language`.

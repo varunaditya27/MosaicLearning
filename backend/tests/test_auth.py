@@ -41,6 +41,17 @@ def test_protected_routes_need_a_session_and_logout_clears_it(client):
     assert client.get("/api/v1/users/me").status_code == 401
 
 
+def test_logout_revokes_copied_cookies_on_every_device(client):
+    register(client, "student")
+    copied = {c.name: c.value for c in client.cookies.jar}  # what someone who copied the cookies would hold
+    assert client.post("/api/v1/auth/logout").status_code == 204
+    other = TestClient(client.app, headers={"X-Requested-With": "mosaic"}, cookies=copied)
+    assert other.get("/api/v1/users/me").status_code == 401
+    assert other.post("/api/v1/auth/refresh").status_code == 401
+    client.post("/api/v1/auth/login", json={"email": "student@example.com", "password": "mosaic123"})
+    assert client.get("/api/v1/users/me").status_code == 200  # signing in again gives working cookies
+
+
 def test_refresh_issues_new_cookies_and_delete_me_removes_the_account(client):
     register(client, "teacher")
     assert client.post("/api/v1/auth/refresh").status_code == 204

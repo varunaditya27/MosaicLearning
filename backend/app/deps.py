@@ -37,9 +37,9 @@ def require_csrf(request: Request) -> None:
 def current_user(
     request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_settings_dep)
 ) -> User:
-    user_id = read_token(request.cookies.get(SESSION_COOKIE), "session", settings.secret_key.get_secret_value())
-    user = db.get(User, user_id) if user_id else None
-    if user is None:
+    token = read_token(request.cookies.get(SESSION_COOKIE), "session", settings.secret_key.get_secret_value())
+    user = db.get(User, token[0]) if token else None
+    if user is None or user.session_epoch != token[1]:
         raise ProblemError(401, "unauthenticated", "Sign in to continue.")
     return user
 

@@ -22,17 +22,20 @@ def verify_password(password: str, password_hash: str | None) -> bool:
         return False
 
 
-def make_token(user_id: str, kind: str, lifetime: timedelta, secret: str) -> str:
+def make_token(user_id: str, kind: str, lifetime: timedelta, secret: str, epoch: int) -> str:
     now = datetime.now(UTC)
-    return jwt.encode({"sub": user_id, "typ": kind, "iat": now, "exp": now + lifetime}, secret, algorithm="HS256")
+    return jwt.encode({"sub": user_id, "typ": kind, "ver": epoch, "iat": now, "exp": now + lifetime}, secret, algorithm="HS256")
 
 
-def read_token(token: str | None, kind: str, secret: str) -> str | None:
-    """The user id inside a valid, unexpired token of this kind, otherwise None."""
+def read_token(token: str | None, kind: str, secret: str, *, expired_ok: bool = False) -> tuple[str, int] | None:
+    """The user id and session epoch inside a valid token of this kind, otherwise None. `expired_ok` accepts an expired
+    one, for signing out with a session that has just run out."""
     if not token:
         return None
     try:
-        claims = jwt.decode(token, secret, algorithms=["HS256"])
+        claims = jwt.decode(token, secret, algorithms=["HS256"], options={"verify_exp": not expired_ok})
     except jwt.PyJWTError:
         return None
-    return claims["sub"] if claims.get("typ") == kind else None
+    if claims.get("typ") != kind or not isinstance(claims.get("ver"), int):
+        return None
+    return claims["sub"], claims["ver"]

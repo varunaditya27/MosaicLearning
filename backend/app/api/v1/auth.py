@@ -21,13 +21,14 @@ router = APIRouter(tags=["auth"])
 REFRESH_PATH = "/api/v1/auth/refresh"
 
 
-def _set_cookies(response: HttpResponse, user_id: str, settings: Settings) -> None:
+def _set_cookies(response: HttpResponse, user: User, settings: Settings) -> None:
+    user_id, epoch = user.id, user.session_epoch
     secret = settings.secret_key.get_secret_value()
     session = timedelta(minutes=settings.session_minutes)
     refresh = timedelta(days=settings.refresh_days)
-    response.set_cookie(SESSION_COOKIE, make_token(user_id, "session", session, secret), max_age=int(session.total_seconds()),
+    response.set_cookie(SESSION_COOKIE, make_token(user_id, "session", session, secret, epoch), max_age=int(session.total_seconds()),
                         httponly=True, secure=settings.cookie_secure, samesite="lax", path="/")
-    response.set_cookie(REFRESH_COOKIE, make_token(user_id, "refresh", refresh, secret), max_age=int(refresh.total_seconds()),
+    response.set_cookie(REFRESH_COOKIE, make_token(user_id, "refresh", refresh, secret, epoch), max_age=int(refresh.total_seconds()),
                         httponly=True, secure=settings.cookie_secure, samesite="strict", path=REFRESH_PATH)
 
 
@@ -50,7 +51,7 @@ def register(body: RegisterRequest, response: HttpResponse, db: Session = Depend
     except IntegrityError:
         db.rollback()
         raise ProblemError(409, "conflict", "An account with this email already exists.") from None
-    _set_cookies(response, user.id, settings)
+    _set_cookies(response, user, settings)
     return user
 
 
@@ -60,12 +61,18 @@ def login(body: LoginRequest, response: HttpResponse, db: Session = Depends(get_
     user = db.scalar(select(User).where(User.email == body.email.lower()))
     if not verify_password(body.password, user.password_hash if user else None):
         raise ProblemError(401, "unauthenticated", "Wrong email or password.")
-    _set_cookies(response, user.id, settings)
+    _set_cookies(response, user, settings)
     return user
 
 
 @router.post("/auth/logout", status_code=204)
-def logout() -> HttpResponse:
+def logout(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_settings_dep)) -> HttpResponse:
+    # Ends every session of this person, on every device: a copied cookie stops working too.
+    token = read_token(request.cookies.get(SESSION_COOKIE), "session", settings.secret_key.get_secret_value(), expired_ok=True)
+    user = db.get(User, token[0]) if token else None
+    if user is not None and user.session_epoch == token[1]:
+        user.session_epoch += 1
+        db.commit()
     response = HttpResponse(status_code=204)
     _clear_cookies(response)
     return response
@@ -73,11 +80,12 @@ def logout() -> HttpResponse:
 
 @router.post("/auth/refresh", status_code=204)
 def refresh(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_settings_dep)) -> HttpResponse:
-    user_id = read_token(request.cookies.get(REFRESH_COOKIE), "refresh", settings.secret_key.get_secret_value())
-    if user_id is None or db.get(User, user_id) is None:
+    token = read_token(request.cookies.get(REFRESH_COOKIE), "refresh", settings.secret_key.get_secret_value())
+    user = db.get(User, token[0]) if token else None
+    if user is None or user.session_epoch != token[1]:
         raise ProblemError(401, "unauthenticated", "Sign in to continue.")
     response = HttpResponse(status_code=204)
-    _set_cookies(response, user_id, settings)
+    _set_cookies(response, user, settings)
     return response
 
 

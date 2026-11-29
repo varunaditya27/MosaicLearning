@@ -72,7 +72,7 @@ export interface paths {
         put?: never;
         /**
          * Sign out
-         * @description Clears both cookies. Succeeds even without a session.
+         * @description Clears both cookies and ends every session of this person on every device, so copies of earlier cookies stop working (P30). Succeeds even without a session.
          */
         post: operations["logout"];
         delete?: never;
