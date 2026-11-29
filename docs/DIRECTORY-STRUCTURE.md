@@ -6,7 +6,7 @@ Where every file goes: one layout, followed by everyone. Status: draft.
 
 </div>
 
-> Status. Most paths below exist. In `ai-service/`, the agent files other than `answer_agent.py` and the prompt files other than `answer.py` are planned; `docs/ASR-BENCHMARK.md` and the transcription engines `audiox_south.py` and `indic_whisper.py` are planned too. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
+> Status. Most paths below exist. In `ai-service/`, `app/agents/` holds `answer_agent.py`, `material_agent.py` and `review.py`, and `app/prompts/` holds `answer.py` and `material.py`; `docs/ASR-BENCHMARK.md` and the transcription engines `audiox_south.py` and `indic_whisper.py` are planned too. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
 
 The layout is derived from `docs/TEAM-SPLIT.md` (ownership) and the decisions in `contracts/DECISIONS.md`. Each owner reviews their own unit's section before it is binding. Tool and library choices that are not decided yet are marked as owner decides. If a rule here is wrong, say so; do not work around it (see `AGENTS.md`).
 
@@ -102,19 +102,18 @@ module, one errors module, and one router module per resource. It has its own vi
 | `backend/app/deps.py` | shared dependencies: CSRF header check, current user, role guards |
 | `backend/app/security.py` | password hashing and signed session and refresh tokens |
 | `backend/app/ids.py` | prefixed opaque id generation (`usr_`, `cls_`, ...) |
-| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py`, `quiz.py`, `job.py` |
+| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py`, `quiz.py`, `job.py`, `conversation.py`, `lecture.py` |
 | `backend/app/schemas/` | Pydantic request and response models that mirror `backend.yaml` |
-| `backend/app/clients/` | httpx clients to other services: `engine.py` (the generation service; the content engine until the AI service exists) |
-| `backend/app/services/` | business logic: `classes.py`, `content.py`, `materials.py` (slide PDFs), `submissions.py` (drafts, send, discard), `quiz.py` (quiz tries), `revisions.py` (the revision job and its thread), `pagination.py` |
-| `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `jobs`, `quiz`, `teacher` |
+| `backend/app/clients/` | httpx clients to other services: `engine.py` (the content engine: studio jobs, revisions of lecture material, lectures) and `ai.py` (the AI service: curriculum, answers, material from a concept) |
+| `backend/app/services/` | business logic: `classes.py`, `content.py`, `materials.py` (slide PDFs), `submissions.py` (drafts, send, discard), `quiz.py` (quiz tries), `revisions.py` (the revision job and its thread), `conversations.py` (chats with Mira), `generation.py` (material from a concept), `lectures.py` (lecture owners and processing), `pagination.py` |
+| `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `context`, `conversations`, `curriculum`, `generate`, `jobs`, `lectures`, `quiz`, `teacher` |
 | `backend/app/api/v1/__init__.py` | assembles the `/api/v1` router and applies the CSRF check to every route |
 | `backend/app/seed.py` | the small development seed the tests use: two demo accounts, one class, three example materials |
 | `backend/app/seed_demo.py` | the full development seed: three teachers, six classes, thirty students, example materials in every review state, quiz tries; `--reset` |
 | `backend/tests/` | integration tests against a real PostgreSQL in a throwaway database |
 
-Not built yet, and so not in the table: context, curriculum, generate, lectures and conversations routers, the job
-list, stream and cancel routes, the clients for the AI and transcription services, and the audio storage module. They are added beside the
-modules above when their work starts.
+Not in the table: a transcription client and an audio storage module. Lectures go through the content engine, which keeps
+the audio and talks to the transcription service (P29), so the backend needs neither yet.
 
 Rules:
 - Only the backend touches PostgreSQL.
@@ -207,16 +206,17 @@ using Next.js's own "store project files outside of `app`" strategy, so `app/` s
 | `frontend/app/` | ROUTING ONLY: layout, page, error, not-found, route files, `globals.css` |
 | `frontend/app/page.tsx` | the landing page |
 | `frontend/app/(auth)/{login, register}/` | sign-in and sign-up |
-| `frontend/app/(teacher)/{teacher/, studio/, lectures/}` | classes, class detail, review queue and detail; the studio and the recording library, which talk to the content engine. Teachers only |
-| `frontend/app/(student)/student/` | joined classes, class detail, material reader |
+| `frontend/app/(teacher)/{teacher/, studio/, lectures/}` | classes, class detail and its shared chats, review queue and detail, the curriculum; the studio and the lecture library. Teachers only |
+| `frontend/app/(student)/student/` | joined classes, class detail, material reader; `learn/` (the curriculum and the student's own material); `ask/` (chats with Mira) |
 | `frontend/app/(*)/layout.tsx` | wraps the group in `SessionProvider`; teacher and student groups also add `Gate` |
 | `frontend/features/` | one directory per product area; owns its components and hooks |
 | `frontend/features/{landing/, studio/, lectures/}` | the landing page (`Hero`, `Story`, `Tiles`, `samples.ts` and `languages.ts` of real engine output, `gsap.ts`); the studio (request form, results, job runner, quiz, slides); the recording library and audio input |
 | `frontend/features/{auth/, classes/, review/, materials/}` | session, the sign-in and sign-up page, the page guard; teacher and student class screens; review queue, decision and ask-for-changes; the student reader and the contract-to-reader adapter |
 | `frontend/features/studio/SendToReview.tsx` | the studio's "Send to my review queue" button for a signed-in teacher |
-| `frontend/components/ui/` | primitives with no product knowledge: `Button`, `Notice`, `EmptyState`, `Markdown` |
+| `frontend/features/{curriculum/, chat/, jobs/}` | the curriculum browser and "Make study material"; Mira chats for students and the teacher's read-only class chats; `JobProgress`, which follows a backend job |
+| `frontend/components/ui/` | primitives with no product knowledge: `Button`, `Notice`, `Failed`, `Offline`, `EmptyState`, `Loading`, `Markdown` |
 | `frontend/components/{brand/, layout/}` | the mark and wordmark, the `Glyph` icon set and the drawn `Art` scenes; `Masthead` |
-| `frontend/hooks/` | hooks shared by more than one feature: `useAsync` |
+| `frontend/hooks/` | hooks shared by more than one feature: `useAsync`, `useDocumentTitle`, `useLearningContext` |
 | `frontend/lib/api/engine.ts` | hand-written client and types for the content engine (the dev studio) |
 | `frontend/lib/api/client.ts` | the one typed client for the backend: `backend`, `call`, `CSRF` |
 | `frontend/lib/api/generated/backend.d.ts` | generated from `contracts/openapi/backend.yaml` by `npm run api`; NEVER edited by hand |
@@ -230,9 +230,10 @@ using Next.js's own "store project files outside of `app`" strategy, so `app/` s
 Rules:
 - Do not relocate or rename scaffold files. Add around them. `@/` is the import alias and points at the project root.
 - `app/` holds routing files only. Pages compose `features/`; `features/` use `components/`, `hooks/` and `lib/`;
-  features do not import each other (shared code moves to `components/`, `hooks/` or `lib/`); nothing in `lib/`
-  imports `features/`. Two exceptions: the review and student screens render the studio's `Reader`, and any feature may use `features/auth`
-  (the session).
+  a feature imports another only to embed one of its pieces in a screen (the review and student screens render the
+  studio's `Reader`, a class page shows its `ClassChats`, chats and the curriculum follow jobs with `JobProgress`), to
+  use the session from `features/auth`, or for the format names and dates in `features/materials/format.ts`. Code with no
+  single owner moves to `components/`, `hooks/` or `lib/`; nothing in `lib/` imports `features/`.
 - Backend types come from `lib/api/generated/`. It is committed, because the Docker build context is `frontend/` and
   cannot see `contracts/`. Run `npm run api` after any change to `backend.yaml`.
 - Every state-changing backend call passes `params: { header: CSRF }`. The contract makes the header required, so the

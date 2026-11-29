@@ -98,11 +98,12 @@ If something you need is missing, **stop and ask** (Section 5). Do not fill the 
 - The AI service and Transcription service are **internal**: no authentication, never published to the
   host or the internet by compose. Do not add auth, ports or public routes to them.
 - The AI service keeps **no state**: no job table, no database, no files of its own beyond ChromaDB.
-- **Until the AI service exists, the Backend uses the content engine as its generation service**: to fetch a
-  finished studio job (`POST /teacher/submissions`) and to regenerate a material from a teacher's feedback
-  (`revision`). The call is isolated in `backend/app/clients/engine.py`, so swapping in the AI service changes one
-  module (`contracts/DECISIONS.md` P20, P21). The content engine is internal like the other services and is never
-  published to the host.
+- **Two generation services.** Material from a lecture or the studio comes from the content engine: the Backend
+  fetches a finished studio job (`POST /teacher/submissions`), runs lectures through it (P29) and regenerates that
+  material from a teacher's feedback (`revision`), all in `backend/app/clients/engine.py` (`contracts/DECISIONS.md`
+  P20, P21). Material made from a concept, and Mira's answers, come from the AI service through
+  `backend/app/clients/ai.py` (P28). The content engine is internal like the other services and is never published to
+  the host.
 - **Passage text never leaves the AI service.** API responses carry citation references only.
 - Audio lives on the shared volume `/storage/lectures/{teacher_id}/{lecture_id}.{ext}`. Backend writes and
   deletes it; Transcription only reads it. Transcription never deletes audio.

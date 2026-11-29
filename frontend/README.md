@@ -26,15 +26,16 @@ npm run dev -- --port 3100
 |---|---|---|
 | `/` | everyone | the landing page: a hero with four live tiles and a subject picker, a pinned scroll story, the same lecture in four languages, and real screens |
 | `/studio` | teachers | the tool: request form, results, quiz, slides, print. Finished material can be sent to the review queue |
-| `/lectures` | teachers | recordings as cards with status; open one in the studio |
+| `/lectures` | teachers | the teacher's own lectures as cards with status (through the backend, P29); open one in the studio |
 | `/login`, `/register` | everyone | sign in or create an account. Teacher and Student tabs, a show-password button, messages under the field that needs fixing, and a panel that explains what the app does for each |
 | `/teacher`, `/teacher/classes/[id]` | teachers | classes, join codes, members, shared material |
 | `/teacher/reviews`, `/teacher/reviews/[id]` | teachers | the review queue; read, approve and share, stop sharing, ask for changes (a new version is made from your feedback) |
-| `/teacher/curriculum` | teachers | the curriculum by class, chapter and topic, search in five languages, and what each concept builds on |
+| `/teacher/curriculum` | teachers | the curriculum by class, chapter and topic, search in five languages, what each concept builds on, and material made from any concept straight into the review queue |
 | `/teacher/classes/[id]/chats/[id]` | teachers | a chat a student shared with the class, read-only, with the student's name |
 | `/student`, `/student/classes/[id]` | students | join with a code, a class's shared material |
 | `/student/materials/[id]` | students | read a material; take a quiz and check the answers (each try is saved, and the teacher can see it) |
-| `/student/learn` | students | the curriculum, opening on the student's class; any concept can start a question to Mira |
+| `/student/learn/materials/[id]` | students | material the student made for themselves from a concept: marked AI-made and not checked by a teacher, tries not saved |
+| `/student/learn` | students | the curriculum, opening on the student's class; any concept can start a question to Mira or make notes, an explanation, a quiz or slides; the student's own material is listed below |
 | `/student/ask`, `/student/ask/[id]` | students | questions to Mira: answers with textbook pages, "not in your textbook" with "Ask anyway", live steps with Stop, who can read the chat |
 
 Who can open what is decided once, in `proxy.ts` (using `lib/access.mjs`), before a page is drawn or a request reaches the content engine. Signed-out visitors are sent to sign in and, after signing in, back to where they were going; students are sent to their own area; requests to the studio's services get a 401 or 403. The backend's own jobs pass through for anyone signed in; the backend checks who owns each one. `Gate` repeats the check in the browser for pages that are already open.
@@ -50,6 +51,9 @@ The layout of folders is in `../docs/DIRECTORY-STRUCTURE.md`. Demo accounts are 
 - Shows the automatic check for every result and marks the ones that did not pass.
 - Keeps the session in httpOnly cookies the page cannot read; an expired session is renewed once and the call retried. State-changing backend calls carry the `X-Requested-With: mosaic` header; the types enforce it.
 - Renders the model's Markdown as plain text structure only. Images, links and HTML are dropped.
+- Follows backend jobs (Mira's answers, material from a concept) with `JobProgress`: the steps, Stop, "Reconnecting…" after three failed reconnects, and "Check again" if the browser gives up on the stream. A chat answer in progress is picked up again when the chat is reopened.
+- Slide headings (Example, Check, Watch out, ...) are printed in the deck's language, on screen (`features/studio/slideLabels.ts`) and in the PDF.
+- Every screen handles loading, failure with Try again, empty, busy buttons and being offline; see `docs/DESIGN-SYSTEM.md`.
 
 ## Notes
 
@@ -73,4 +77,4 @@ readable layout. The pictures in `public/landing/` are the engine's own scenes, 
 
 ## Design system
 
-The tokens, components, voice and accessibility rules are in [`docs/DESIGN-SYSTEM.md`](../docs/DESIGN-SYSTEM.md). The icons are `components/brand/Glyph.tsx`, the drawn scenes for empty, finished and failed screens are `components/brand/Art.tsx`, and `components/ui/EmptyState.tsx` is the one component that uses them.
+The tokens, components, voice and accessibility rules are in [`docs/DESIGN-SYSTEM.md`](../docs/DESIGN-SYSTEM.md). The icons are `components/brand/Glyph.tsx`, the drawn scenes for empty, finished and failed screens are `components/brand/Art.tsx`, and `components/ui/EmptyState.tsx` is the one component that uses them. `components/ui/Failed.tsx`, `Offline.tsx` and the `busy` prop of `Button.tsx` cover the other states.

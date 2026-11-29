@@ -71,7 +71,9 @@ Also built, as a first slice of the backend on PostgreSQL: sign-up and sign-in, 
 
 Also built: the curriculum and Mira. The AI service holds the science curriculum for classes 6 to 10 as a hand-written concept map in Neo4j and the textbook passages in ChromaDB. Questions can be asked in English, Hindi, Kannada, Telugu or Tamil; they are translated and embedded on this computer's graphics card. Students browse the curriculum, ask Mira questions and get answers from their textbook with the pages to read, or a clear "not in your textbook". A chat started in a class is shown to its teacher with the student's name unless the student makes it private. How it works and the measured search results are in [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md).
 
-Designed, not built yet: lectures through the backend, and generation of notes, quizzes and slides by the AI service's agents (the content engine makes them today). Their interfaces are described in `contracts/`.
+Also built: study material from the curriculum and lectures through the backend. A student or teacher picks any concept and gets notes, an explanation, a quiz or slides written by the AI service from the textbook and checked before it is shown; a student's copy is theirs alone, a teacher's goes to their review queue. Each teacher sees only their own lectures, and processing a lecture puts its materials in the review queue. Signing out ends every session of that person on every device.
+
+Designed, not built yet: `/generate/lecture-materials` in the AI service (the content engine still makes lecture materials) and two of the three Indian-language speech engines. Their interfaces are described in `contracts/`.
 
 The plan has five phases, each finished when its exit checks are met, not on a date:
 

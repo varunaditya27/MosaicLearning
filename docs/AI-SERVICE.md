@@ -2,7 +2,7 @@
 
 # AI service
 
-Curriculum search and grounded answers to students' questions. Internal to the compose network.
+Curriculum search, grounded answers to students' questions, and study material about one concept. Internal to the compose network.
 
 </div>
 
@@ -12,8 +12,11 @@ Curriculum search and grounded answers to students' questions. Internal to the c
   concept a student must learn first), and search over it in English, Hindi, Kannada, Telugu and Tamil.
 - `/generate/answer`: Mira's answers to students. The answer is written from textbook passages and checked before it
   is returned. When the textbook does not cover the question, the service declines instead of guessing.
-- The other `/generate/*` endpoints (explanation, notes, quiz, slides, lecture materials) are not built here. The content
-  engine makes those materials (`contracts/DECISIONS.md` P20, P21, P28).
+- `/generate/explanation`, `/generate/notes`, `/generate/quiz` and `/generate/slides`: study material about one concept,
+  written from its place in the graph and its textbook passages, checked, and rewritten from the review's issues at most
+  5 times. A `revision {previous_body, feedback}` makes a new version from a teacher's feedback.
+- `/generate/lecture-materials` is not built here. The content engine makes materials from lectures
+  (`contracts/DECISIONS.md` P20, P21, P28).
 
 <p align="center"><img src="diagrams/ai-service.svg" alt="The backend calls the AI service. The AI service queries Neo4j for concepts, retrieves passages from ChromaDB and asks the language model to write." width="100%"></p>
 
@@ -121,10 +124,20 @@ nothing to review, so its `review` block reports a pass with full scores and one
 Questions, history and passages are fenced in the prompts and named as data, so text inside them cannot change the
 instructions.
 
-## Planned: the four-agent pipeline
+## How study material is made
 
-Member B's design for the other `/generate/*` endpoints, not built yet: a Curriculum Agent (finds the concept's context
-through the retriever), a Teaching Agent (chooses how to teach it), a Content Agent (writes the material) and a Review
-Agent (scores it on the same six criteria and sends it back, at most 5 generations). Agents receive a `Retriever` by
-constructor injection and never import `neo4j` or `chromadb`.
+`app/agents/material_agent.py` runs three steps, each reported as a stage event.
+
+1. Curriculum: the retriever returns the concept, its chapter and topic, what to learn first, and up to 6 textbook
+   passages found by the concept's name and definition.
+2. Content: the language model fills a fixed shape for the format (sections for notes and explanations, questions for a
+   quiz, slides for a deck). Code then turns it into the contract's shape: a question with a missing or impossible
+   answer is dropped, and slide text is cut to the contract's lengths.
+3. Review: the same reviewer as for answers scores it on six criteria. If it fails, its issues go back into the next
+   content step, at most 5 generations in all. If the last one still fails, the result says so (`review.passed=false`)
+   instead of raising an error. An empty draft is not reviewed and counts as a failure.
+
+The result cites the passages by reference only. Agents receive a `Retriever` by constructor injection and never import
+`neo4j` or `chromadb`. Member B's earlier design had a separate Teaching Agent that chose how to teach a concept; the
+content step's prompt does that job, so it is not a separate agent.
 

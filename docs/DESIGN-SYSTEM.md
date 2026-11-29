@@ -24,11 +24,15 @@ All tokens live in `frontend/styles/tokens.css`. No stylesheet uses a raw colour
 
 ## Components
 
-- Buttons: `primary` (ink), `kind` (the colour of the nearest `.kind-*`), `paper`, `secondary`. A control is at least 44px tall.
+- Buttons: `primary` (ink), `kind` (the colour of the nearest `.kind-*`), `paper`, `secondary`. A control is at least 44px tall. While its work runs a button is `busy`: disabled, and its label says what is happening (Saving…, Joining…).
 - Tiles and cards carry their kind colour, a label and one action. A card inside a card is never used.
 - `Glyph` and `GlyphTile` are the icons: round-capped strokes on a 24 grid. A glyph never stands alone; words beside it carry the meaning.
 - `EmptyState` is the one screen for nothing here, finished, or failed. It pairs a drawn scene from `Art` (the mosaic, a missing tile, done, listening, broken) with what happened and what to do.
-- `Notice` is a message with its actions, with a warning or info glyph.
+- `Notice` is a message with its actions, with a warning or info glyph. `Failed` is a `Notice` for a part of a page that did not load, with Try again. A part that failed reloads by itself when the device comes back online.
+- Every page that loads data shows a grey skeleton while it loads, `Failed` or `EmptyState` if the load fails, and an `EmptyState` when there is nothing yet. A missing item (404) gets a way back, not Try again.
+- `Offline` is a strip under the header while the device has no connection.
+- The signed-in header: the pages as pills with an icon each, the current one filled, and the account as initials in a tile that opens a small panel (the account, a student's class and answer language, Sign out). On a phone the pills become a tab bar, icon over label.
+- A review puts the material in the main column and the decision in a panel beside it that stays in view; on a phone the decision comes first.
 
 ## Voice
 
@@ -43,4 +47,4 @@ All tokens live in `frontend/styles/tokens.css`. No stylesheet uses a raw colour
 - Text contrast is at least 4.5 to 1 and the worst pairing today is 5.46 to 1. Control outlines are at least 3 to 1.
 - Every page has a skip link and a main landmark. Focus is always visible.
 - Moving content stops under reduced motion, and the landing page is complete without script.
-- Desktop and tablet are designed. Phones are only kept from breaking.
+- Desktop and tablet are designed. Phones get a tab bar for the pages and single-column layouts, and no page scrolls sideways.
