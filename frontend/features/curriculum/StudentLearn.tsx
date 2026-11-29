@@ -49,7 +49,7 @@ function OwnMaterial() {
         {mine.data.items.map((c) => (
           <li key={c.id} className="row">
             <span className={`glyph-tile glyph-tile--small kind-${FORMAT[c.format].kind}`} aria-hidden="true"><Glyph name={glyphOf(c.format)} /></span>
-            <Link className="row-title" href={`/student/materials/${c.id}`}>{c.title}</Link>
+            <Link className="row-title" href={`/student/learn/materials/${c.id}`}>{c.title}</Link>
             <span className="chip chip--plain">{FORMAT[c.format].label}</span>
             <span className="meta">{shortDate(c.created_at)}</span>
           </li>

@@ -61,7 +61,7 @@ export function MakeMaterial({ concept, language }: { concept: Schemas["concept"
     if (o.status === "cancelled") return setError("Stopped. Nothing was made.");
     if (o.result.kind !== "content") return;
     const contentId = o.result.items[0].content_id;
-    if (user?.role === "student") return router.push(`/student/materials/${contentId}`);
+    if (user?.role === "student") return router.push(`/student/learn/materials/${contentId}`);
     // The material is made either way; if its review cannot be found, the queue still lists it.
     const pending = await call(backend.GET("/api/v1/teacher/reviews", { params: { query: { status: "pending", limit: 100 } } })).catch(() => null);
     const review = pending?.items.find((r) => r.content_id === contentId);

@@ -59,3 +59,8 @@
 
 @media (max-width: 60rem) { .account__who, .account__chevron { display: none; } .account__trigger { padding: var(--space-3xs); } .masthead-nav a { padding-inline: var(--space-sm); } }
 @media (max-width: 40rem) { .masthead--tabs .masthead-nav { background: none; padding: 0 0 var(--space-xs); border-radius: 0; } .account__fields { grid-template-columns: 1fr; } }
+/* On a phone the links share the row as a tab bar, icon over label, so all five teacher pages fit without scrolling. */
+@media (max-width: 40rem) {
+  .masthead--tabs .masthead-nav { gap: var(--space-3xs); overflow: visible; }
+  .masthead--tabs .masthead-nav a { flex: 1 1 0; min-width: 0; flex-direction: column; gap: var(--space-3xs); min-height: 3rem; padding: var(--space-3xs); border-radius: var(--radius-stock); font-size: var(--text-xs); }
+}
