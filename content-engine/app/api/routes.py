@@ -5,8 +5,15 @@ import json
 import shutil
 import time
 
+import tempfile
+from pathlib import Path
+from typing import Literal
+
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.render.slides import render_slides_pdf
 
 from app.errors import AppError
 from app.jobs import JobManager
@@ -107,3 +114,24 @@ async def get_file(job_id: str, name: str, request: Request) -> FileResponse:
     if name not in _FILES or job.status != "completed" or not path.is_file():
         raise AppError(404, "not_found", "File not found")
     return FileResponse(path, media_type=_FILES[name])
+
+
+class RenderSlides(BaseModel):
+    """A slides body in the contract's shape (contracts/schemas/generated-content.json), from any generator."""
+
+    model_config = ConfigDict(extra="forbid")
+    body: dict
+    grade: int = Field(ge=1, le=12)
+    subject: str = Field(min_length=1, max_length=120)
+    language: Literal["en", "hi", "kn", "te", "ta"] = "en"
+
+
+@router.post("/render/slides-pdf", response_class=Response)
+async def render_slides(spec: RenderSlides) -> Response:
+    """The deck as the same 16:9 PDF the studio makes, for slides written elsewhere (the AI service)."""
+    if not spec.body.get("slides"):
+        raise AppError(400, "validation_failed", "The deck has no slides.")
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / "slides.pdf"
+        await asyncio.to_thread(render_slides_pdf, spec.body, spec.grade, spec.subject, out, spec.language)
+        return Response(out.read_bytes(), media_type="application/pdf")

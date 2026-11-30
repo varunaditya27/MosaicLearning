@@ -266,3 +266,13 @@ def test_a_revision_needs_exactly_one_text_format():
             JobRequest(**{**BODY, "formats": formats, "revision": revision})
     with pytest.raises(ValidationError):
         JobRequest(**{**BODY, "formats": ["notes"], "revision": {**revision, "feedback": ""}})
+
+
+def test_a_deck_written_elsewhere_renders_to_a_pdf(client):
+    slide = {"title": "Leaves make food", "bullets": ["Sunlight", "Water"], "explanation": "Plants cook with light.",
+             "example": "A leaf in the sun.", "question": "What do leaves need?", "answer": "Light and water."}
+    r = client.post("/api/v1/render/slides-pdf", json={"body": {"deck_title": "Plants", "slides": [slide]}, "grade": 7,
+                                                       "subject": "science", "language": "hi"})
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf" and r.content.startswith(b"%PDF")
+    assert client.post("/api/v1/render/slides-pdf", json={"body": {"deck_title": "x", "slides": []}, "grade": 7,
+                                                           "subject": "science"}).status_code == 400
