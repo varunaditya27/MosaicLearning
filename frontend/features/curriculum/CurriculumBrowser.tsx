@@ -117,32 +117,44 @@ function Chapters({ grade, selected, onPick }: { grade: number; selected: string
 
   if (tree.error) return <Failed error={tree.error} retry={tree.reload} />;
   if (!tree.data) return <Loading />;
+  const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  const ideas = (ch: (typeof tree.data.chapters)[number]) => ch.topics.reduce((n, t) => n + t.concepts.length, 0);
+  const total = tree.data.chapters.reduce((n, ch) => n + ideas(ch), 0);
   return (
-    <ol className="curr__chapters">
-      {tree.data.chapters.map((ch, i) => (
-        <li key={ch.id} className={`curr__chapter kind-${KINDS[i % 4]}`}>
-          <div className="curr__chapter-head">
-            <button type="button" className="curr__chapter-title" aria-expanded={open === ch.id} onClick={() => setOpen(open === ch.id ? null : ch.id)}>
-              <span className="curr__num num">{i + 1}</span> {ch.name}
-            </button>
-            <button type="button" className="curr__read" onClick={() => setReading({ id: ch.id, name: ch.name })} aria-label={`Read chapter ${i + 1}, ${ch.name}`}>
-              <Glyph name="book" /><span>Read</span>
-            </button>
-          </div>
-          {open === ch.id && ch.topics.map((t) => (
-            <div key={t.id} className="curr__topic">
-              <h3>{t.name}</h3>
-              <ul className="curr__chips">
-                {t.concepts.map((c) => (
-                  <li key={c.id}><button type="button" className="curr__concept" aria-pressed={selected === c.id} onClick={() => onPick(c.id)}>{c.name}</button></li>
-                ))}
-              </ul>
+    <div className="curr__main">
+      <p className="curr__summary"><strong>Class {grade}</strong> <span>{count(tree.data.chapters.length, "chapter")} · {count(total, "idea")}</span></p>
+      <ol className="curr__chapters">
+        {tree.data.chapters.map((ch, i) => (
+          <li key={ch.id} className={`curr__chapter kind-${KINDS[i % 4]}`} data-open={open === ch.id}>
+            <div className="curr__chapter-head">
+              <button type="button" className="curr__chapter-title" aria-expanded={open === ch.id} onClick={() => setOpen(open === ch.id ? null : ch.id)}>
+                <span className="curr__num num">{i + 1}</span>
+                <span className="curr__chapter-name">{ch.name}</span>
+                <span className="curr__chapter-meta">{count(ch.topics.length, "topic")} · {count(ideas(ch), "idea")}</span>
+              </button>
+              <button type="button" className="curr__read" onClick={() => setReading({ id: ch.id, name: ch.name })} aria-label={`Read chapter ${i + 1}, ${ch.name}`}>
+                <Glyph name="book" /><span>Read</span>
+              </button>
             </div>
-          ))}
-        </li>
-      ))}
+            {open === ch.id && (
+              <div className="curr__topics">
+                {ch.topics.map((t) => (
+                  <section key={t.id} className="curr__topic" aria-label={t.name}>
+                    <h3>{t.name}</h3>
+                    <ul className="curr__chips">
+                      {t.concepts.map((c) => (
+                        <li key={c.id}><button type="button" className="curr__concept" aria-pressed={selected === c.id} onClick={() => onPick(c.id)}>{c.name}</button></li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
       {reading && <TextbookViewer sourceId={reading.id} title={`NCERT Science, Class ${grade}`} chapter={reading.name} onClose={() => setReading(null)} />}
-    </ol>
+    </div>
   );
 }
 
