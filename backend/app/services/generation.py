@@ -64,6 +64,13 @@ def follow(sessions: sessionmaker, job_id: str, events) -> dict | None:
     raise ProblemError(503, "upstream_unavailable", "The AI service stream ended early.", retryable=True)
 
 
+def _concept_name(ai: AiClient, body: dict) -> str:
+    try:
+        return ai.get(f"context/{body['concept_id']}", {"grade": body["grade"]})["concept"]["name"]
+    except ProblemError:
+        return body["concept_id"]
+
+
 def _run(sessions: sessionmaker, ai: AiClient, engine: EngineClient, settings: Settings, job_id: str, fmt: str, body: dict) -> None:
     try:
         with sessions() as db:
@@ -79,7 +86,7 @@ def _run(sessions: sessionmaker, ai: AiClient, engine: EngineClient, settings: S
                 return
             owner = db.get(User, job.owner_id)
             material = data["materials"][0]
-            title = title_of(material) or body["concept_id"]
+            title = title_of(material) or _concept_name(ai, body)
             content = Content(id=new_id("cnt"), owner_id=owner.id, origin="self_generated", format=fmt,
                               title=f"Quiz: {title}" if fmt == "quiz" and not title.lower().startswith("quiz") else title,
                               source={k: body[k] for k in ("concept_id", "grade", "subject", "output_language")} | {"job_id": job_id})

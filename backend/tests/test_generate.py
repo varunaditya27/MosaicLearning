@@ -29,7 +29,7 @@ def test_a_teachers_material_waits_for_review_and_can_be_revised_through_the_ai_
     job = wait_for_job(client, generate(client, "quiz", BODY | {"question_count": 3}).json()["id"])
     content_id = client.get(f"/api/v1/jobs/{job['id']}/result").json()["items"][0]["content_id"]
     review = next(r for r in client.get("/api/v1/teacher/reviews").json()["items"] if r["content_id"] == content_id)
-    assert review["status"] == "pending" and review["title"].startswith("Quiz")
+    assert review["status"] == "pending" and review["title"] == "Quiz: Photosynthesis"
 
     revision = client.post(f"/api/v1/teacher/reviews/{review['id']}/reject", json={"feedback": "Make it harder."},
                            headers={"Idempotency-Key": str(uuid.uuid4())}).json()
