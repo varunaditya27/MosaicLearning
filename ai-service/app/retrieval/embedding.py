@@ -3,6 +3,7 @@ go through this module."""
 
 from __future__ import annotations
 
+import logging
 import threading
 
 import torch
@@ -13,15 +14,26 @@ PASSAGE_TASK = "Given a student's question, in any language, retrieve the textbo
 CONCEPT_TASK = "Given a student's question or a lecture excerpt, in any language, retrieve the curriculum concepts it is about"
 
 
+log = logging.getLogger(__name__)
+
+
 class Embedder:
     def __init__(self, model_name: str) -> None:
-        cuda = torch.cuda.is_available()
-        self.model = SentenceTransformer(
-            model_name,
-            device="cuda" if cuda else "cpu",
-            model_kwargs={"dtype": torch.float16} if cuda else {},
-            tokenizer_kwargs={"padding_side": "left"},
-        )
+        def load(cuda: bool) -> SentenceTransformer:
+            return SentenceTransformer(
+                model_name,
+                device="cuda" if cuda else "cpu",
+                model_kwargs={"dtype": torch.float16} if cuda else {},
+                tokenizer_kwargs={"padding_side": "left"},
+            )
+
+        try:
+            self.model = load(torch.cuda.is_available())
+        except torch.OutOfMemoryError:
+            # The card is shared with the speech models; slower on the processor beats not starting.
+            log.warning("graphics card full, loading the embedding model on the processor")
+            torch.cuda.empty_cache()
+            self.model = load(False)
         # One model shared by every request thread; the GPU runs one batch at a time anyway.
         self.lock = threading.Lock()
 

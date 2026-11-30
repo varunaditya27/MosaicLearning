@@ -27,13 +27,21 @@ def script_of(text: str) -> str | None:
 
 class Translator:
     def __init__(self, model_name: str, revision: str) -> None:
-        cuda = torch.cuda.is_available()
-        self.device = "cuda" if cuda else "cpu"
         # trust_remote_code runs the model's own Python code from its repository; pinning the revision fixes that code.
         self.tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision, trust_remote_code=True)
-        self.model = AutoModelForSeq2SeqLM.from_pretrained(
-            model_name, revision=revision, trust_remote_code=True, dtype=torch.float16 if cuda else torch.float32,
-        ).to(self.device).eval()
+
+        def load(cuda: bool) -> None:
+            self.device = "cuda" if cuda else "cpu"
+            self.model = AutoModelForSeq2SeqLM.from_pretrained(
+                model_name, revision=revision, trust_remote_code=True, dtype=torch.float16 if cuda else torch.float32,
+            ).to(self.device).eval()
+
+        try:
+            load(torch.cuda.is_available())
+        except torch.OutOfMemoryError:
+            # The card is shared with the speech models; slower on the processor beats not starting.
+            torch.cuda.empty_cache()
+            load(False)
         self.processor = IndicProcessor(inference=True)
         self.lock = threading.Lock()
 
