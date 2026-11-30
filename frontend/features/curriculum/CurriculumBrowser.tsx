@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { MakeMaterial } from "./MakeMaterial";
@@ -177,10 +177,15 @@ function ConceptDetail({ conceptId, onPick, onAsk, language }: {
 }) {
   const detail = useAsync(() => call(backend.GET("/api/v1/curriculum/concepts/{concept_id}", { params: { path: { concept_id: conceptId } } })));
   const [reading, setReading] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  // On a narrow screen the panel sits below the chapters, so picking an idea would change nothing the reader can see.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 60rem)").matches) panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
   if (detail.error) {
-    return <aside className="curr__panel"><Failed error={detail.error} retry={detail.reload} messages={{ not_found: "This idea is no longer in the curriculum. Pick another one." }} /></aside>;
+    return <aside className="curr__panel" ref={panel}><Failed error={detail.error} retry={detail.reload} messages={{ not_found: "This idea is no longer in the curriculum. Pick another one." }} /></aside>;
   }
-  if (!detail.data) return <aside className="curr__panel"><Loading /></aside>;
+  if (!detail.data) return <aside className="curr__panel" ref={panel}><Loading /></aside>;
   const { concept, position, prerequisites, related_concepts } = detail.data;
   const links = (title: string, items: Concept[]) => items.length > 0 && (
     <div className="stack">
@@ -191,7 +196,7 @@ function ConceptDetail({ conceptId, onPick, onAsk, language }: {
     </div>
   );
   return (
-    <aside className="curr__panel kind-read" aria-live="polite">
+    <aside className="curr__panel kind-read" aria-live="polite" ref={panel}>
       <p className="meta">Class {concept.grade} / {position.chapter.name} / {position.topic.name}</p>
       <h2>{concept.name}</h2>
       {concept.definition && <p>{concept.definition}</p>}
