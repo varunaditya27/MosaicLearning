@@ -7,8 +7,11 @@ RUN apt-get update \
 
 WORKDIR /srv
 COPY requirements.txt .
-# CPU-only deployment: take torch from the CPU wheel index to avoid pulling CUDA libraries.
-RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+# torch with its CUDA libraries is about 3 GB, so it gets its own layer that a requirements change does not rebuild.
+# The Whisper-based Indic engines use the graphics card when compose gives one; everything else runs on the CPU.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install torch==2.15.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cu134
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
 
 COPY app ./app
 

@@ -32,6 +32,14 @@ services:
       - lecture-audio:/storage:ro
       - transcription-models:/var/lib/transcription/models
       - transcription-model-cache:/root/.cache/huggingface
+    # IndicWhisper and AudioX-South run in half precision on the graphics card (about 1.5 GB and 3 GB).
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     restart: unless-stopped
     expose: ["8002"]
 

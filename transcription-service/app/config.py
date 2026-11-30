@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     indic_conformer_dir: Path = Path("/var/lib/transcription/models/indic-conformer-600m-multilingual")
     # Longest chunk fed to IndicConformer. Longer chunks lose words (spike: 3.0% CER at 10 s, 29.5% at 30 s).
     indic_chunk_max_seconds: float = 10.0
+    # IndicWhisper: one folder per language code, each unpacked from AI4Bharat's release zip on first use.
+    indic_whisper_dir: Path = Path("/var/lib/transcription/models/indic-whisper")
+    # AudioX-South: downloaded on first load (gated: needs HF_TOKEN with the model's terms accepted).
+    audiox_dir: Path = Path("/var/lib/transcription/models/audiox-south-v1")
     # Comma-separated models to load at startup: faster-whisper, pyannote, or engine names.
     preload: str = "faster-whisper,pyannote"
 
