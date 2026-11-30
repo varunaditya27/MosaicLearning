@@ -14,14 +14,17 @@ carry none. The graphics card is used in half precision when there is one; other
 
 from __future__ import annotations
 
+import gc
 import logging
 import re
 import shutil
+import sys
 import threading
 import urllib.request
 import zipfile
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterator
 
 import numpy as np
 
@@ -47,6 +50,25 @@ INDIC_WHISPER_ZIPS = {
 AUDIOX_REPO = "jiviai/audioX-south-v1"
 AUDIOX_REVISION = "7545e3b9c55cff66b5a6f9a4fccb7e429c4405df"
 AUDIOX_LANGUAGES = ("kn", "te", "ta")
+
+
+@contextmanager
+def card_full() -> Iterator[None]:
+    """A full graphics card is a condition to retry, not a crash. The half-loaded model is dropped first, so the memory
+    is free again for the next try. Matched by class name so this module does not import torch."""
+    try:
+        yield
+    except Exception as exc:
+        if type(exc).__name__ != "OutOfMemoryError":
+            raise
+    else:
+        return
+    gc.collect()
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    raise TranscriptionFailed("The graphics card is full. Close other programs that use it, then try again.",
+                              retryable=True) from None
 
 
 class WhisperCheckpoint:
@@ -107,7 +129,8 @@ class Resident:
             if self._held:
                 self._held[1].close()
                 self._held = None
-            self._held = (key, load())
+            with card_full():
+                self._held = (key, load())
             return self._held[1]
 
 
@@ -122,7 +145,8 @@ def transcribe_chunks(model: WhisperCheckpoint, audio: np.ndarray, language: str
     for a, b in chunks:
         if cancel.is_set():
             raise JobCancelled()
-        text, confidence = model.transcribe(audio[a:b], language)
+        with card_full():
+            text, confidence = model.transcribe(audio[a:b], language)
         if text:
             out.append(RawSegment(text=text, start_ms=a * 1000 // SAMPLE_RATE, end_ms=b * 1000 // SAMPLE_RATE,
                                   confidence=confidence, words=None))

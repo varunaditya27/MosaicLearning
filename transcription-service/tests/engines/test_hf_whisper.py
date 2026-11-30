@@ -121,3 +121,33 @@ def test_the_two_engines_share_one_model_slot_so_loading_one_releases_the_other(
 def test_control_tokens_are_removed_from_the_text():
     from app.engines.hf_whisper import CONTROL_TOKEN
     assert CONTROL_TOKEN.sub("", "<|startoftranscript|><|kn|><|transcribe|><|notimestamps|> ಸಸ್ಯಗಳು").strip() == "ಸಸ್ಯಗಳು"
+
+
+class OutOfMemoryError(RuntimeError):
+    """Stands in for torch's error of the same name."""
+
+
+def test_a_full_graphics_card_on_load_is_a_retryable_failure_and_the_next_try_loads(tmp_path):
+    attempts = []
+
+    def load(folder):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise OutOfMemoryError("CUDA out of memory")
+        return FakeCheckpoint()
+
+    engine = AudioXSouthEngine(Settings(), regions=two_regions, load_checkpoint=load, resident=Resident(), folder=Path("."))
+    with pytest.raises(TranscriptionFailed) as failed:
+        run(engine, tmp_path)
+    assert failed.value.retryable and "graphics card is full" in failed.value.detail
+    out, _ = run(engine, tmp_path)
+    assert len(out.segments) == 1
+
+
+def test_other_errors_on_load_are_not_hidden(tmp_path):
+    def load(folder):
+        raise ValueError("bad weights")
+
+    engine = AudioXSouthEngine(Settings(), regions=two_regions, load_checkpoint=load, resident=Resident(), folder=Path("."))
+    with pytest.raises(ValueError):
+        run(engine, tmp_path)
