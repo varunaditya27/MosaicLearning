@@ -1,5 +1,4 @@
-"""/generate/*: answers to students, and study material about one concept. Lecture materials are made by the content
-engine (contracts/DECISIONS.md P20, P21, P28)."""
+"""/generate/*: answers to students, study material about one concept, and study material from a lecture."""
 
 from __future__ import annotations
 
@@ -7,9 +6,10 @@ from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
 from app.agents.answer_agent import AnswerAgent
+from app.agents.lecture_agent import LectureAgent
 from app.agents.material_agent import MaterialAgent
 from app.errors import ProblemError
-from app.generate.schemas import AnswerRequest, ConceptGenerateRequest, QuizGenerateRequest
+from app.generate.schemas import AnswerRequest, ConceptGenerateRequest, LectureMaterialsRequest, QuizGenerateRequest
 from app.generate.stream import ndjson
 
 router = APIRouter(prefix="/generate", tags=["generate"])
@@ -61,3 +61,9 @@ async def generate_slides(body: ConceptGenerateRequest, request: Request) -> Str
 @router.post("/quiz")
 async def generate_quiz(body: QuizGenerateRequest, request: Request) -> StreamingResponse:
     return await _material("quiz", body, request, body.question_count)
+
+
+@router.post("/lecture-materials")
+async def generate_lecture_materials(body: LectureMaterialsRequest, request: Request) -> StreamingResponse:
+    agent = LectureAgent(request.app.state.retriever, _llm(request))
+    return _stream(lambda emit: agent.run(body.model_dump(), emit))

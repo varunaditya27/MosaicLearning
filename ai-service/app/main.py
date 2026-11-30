@@ -42,6 +42,7 @@ def create_app(settings: Settings | None = None, retriever=None, llm=None) -> Fa
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         graph = None
+        app.state.settings = settings
         app.state.retriever = retriever
         if retriever is None:
             app.state.retriever, graph = await make_retriever(settings)

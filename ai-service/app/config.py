@@ -36,6 +36,8 @@ class Settings(BaseSettings):
 
     # "fixture" serves the invented one-chapter example data, so the service runs without Neo4j, ChromaDB or the model.
     retriever: str = "neo4j_chroma"
+    # The textbook chapter PDFs ingestion read (data/raw, mounted at /data in compose), served for the PDF viewer.
+    raw_dir: Path = Path("/data/raw")
 
 
 @lru_cache

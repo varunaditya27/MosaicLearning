@@ -7,11 +7,12 @@ in the contract's shape for that format; the review step scores it and sends its
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Literal
 
 from pydantic import BaseModel
 
-from app.agents.review import MAX_ATTEMPTS, review
+from app.agents.review import MAX_ATTEMPTS, Review, review
 from app.generate.stream import Emit
 from app.llm.gemini import Gemini, LLMUnavailable
 from app.prompts.material import material_prompt, system
@@ -97,6 +98,44 @@ def is_usable(fmt: str, body: dict) -> bool:
     return len(body[key]) > 0
 
 
+async def write_reviewed(llm: Gemini, fmt: str, grade: int, language: str, count: int, emit: Emit, task: str,
+                         prompt: Callable[[list[str]], str], sources: list[dict], first_feedback: list[str],
+                         index: int | None = None, system_prompt: str | None = None) -> tuple[dict, Review, int]:
+    """Write one material and review it, sending the review's issues back into the next draft, at most MAX_ATTEMPTS
+    times. `prompt(feedback)` builds the content prompt; `sources` are what the reviewer checks the facts against.
+    Stage events carry `material_index` when `index` is given."""
+    tag = {} if index is None else {"material_index": index}
+    feedback, checked, body = list(first_feedback), None, {}
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        if attempt > 1:
+            emit({"event": "content.retry", "attempt": attempt, "max_attempts": MAX_ATTEMPTS} | tag)
+        emit({"event": "content.started"} | tag)
+        body = to_body(fmt, await llm.json(system_prompt or system(fmt, grade, language, count), prompt(feedback), SHAPES[fmt]))
+        emit({"event": "content.done"} | tag)
+        emit({"event": "review.started"} | tag)
+        if is_usable(fmt, body):
+            checked = await review(llm, grade, language, task, json.dumps(body, ensure_ascii=False), sources)
+            passed = checked.passed
+        else:
+            passed = False
+        emit({"event": "review.done", "passed": passed} | tag)
+        if passed:
+            return body, checked, attempt
+        feedback = list(first_feedback) + (checked.feedback() if is_usable(fmt, body) else ["The draft was empty."])
+    if checked is None:
+        raise LLMUnavailable("The language model did not write usable material.")
+    return body, checked, MAX_ATTEMPTS
+
+
+def citations_of(passages: list[dict]) -> list[dict]:
+    citations, seen = [], set()
+    for p in passages:
+        if p["chunk_id"] not in seen:
+            seen.add(p["chunk_id"])
+            citations.append({k: p[k] for k in ("source_id", "title", "chapter", "page_range", "chunk_id") if p.get(k)})
+    return citations
+
+
 class MaterialAgent:
     def __init__(self, retriever: Retriever, llm: Gemini) -> None:
         self.retriever, self.llm = retriever, llm
@@ -112,34 +151,11 @@ class MaterialAgent:
 
         prerequisites = [p.name for p in context.prerequisites]
         previous = json.dumps(revision["previous_body"], ensure_ascii=False) if revision else None
-        feedback = [revision["feedback"]] if revision else []
-        task = f"{fmt} about {concept['name']} for grade {grade}"
-        for attempt in range(1, MAX_ATTEMPTS + 1):
-            if attempt > 1:
-                emit({"event": "content.retry", "attempt": attempt, "max_attempts": MAX_ATTEMPTS})
-            emit({"event": "content.started"})
-            prompt = material_prompt(concept, context.position.model_dump(), prerequisites, passages, previous, feedback)
-            body = to_body(fmt, await self.llm.json(system(fmt, grade, language, count), prompt, SHAPES[fmt]))
-            emit({"event": "content.done"})
-            emit({"event": "review.started"})
-            if is_usable(fmt, body):
-                checked = await review(self.llm, grade, language, task, json.dumps(body, ensure_ascii=False), passages)
-                passed = checked.passed
-            else:
-                checked, passed = None, False
-            emit({"event": "review.done", "passed": passed})
-            if passed:
-                break
-            feedback = ([revision["feedback"]] if revision else []) + (checked.feedback() if checked else ["The draft was empty."])
-        if checked is None:
-            raise LLMUnavailable("The language model did not write usable material.")
-
-        citations, seen = [], set()
-        for p in passages:
-            if p["chunk_id"] not in seen:
-                seen.add(p["chunk_id"])
-                citations.append({k: p[k] for k in ("source_id", "title", "chapter", "page_range", "chunk_id") if p.get(k)})
+        body, checked, attempt = await write_reviewed(
+            self.llm, fmt, grade, language, count, emit, f"{fmt} about {concept['name']} for grade {grade}",
+            lambda feedback: material_prompt(concept, context.position.model_dump(), prerequisites, passages, previous, feedback),
+            passages, [revision["feedback"]] if revision else [])
         return {"materials": [{
             "format": fmt, "output_language": language, "grounded": bool(passages), "concept_ids": [concept_id] if passages else [],
-            "citations": citations, "review": checked.block(attempt), "body": body,
+            "citations": citations_of(passages), "review": checked.block(attempt), "body": body,
         }]}

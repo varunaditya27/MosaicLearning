@@ -44,3 +44,9 @@ class SearchOut(BaseModel):
 
 
 ContextOut = CurriculumContext
+
+
+class SourceOut(BaseModel):
+    source_id: str
+    page_count: int
+    first_page: int  # the page number printed on the PDF's first page; citations use printed numbers

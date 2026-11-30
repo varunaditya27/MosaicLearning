@@ -5,8 +5,10 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Request
+from fastapi.responses import FileResponse
 
-from app.curriculum.schemas import BrowseOut, ContextOut, SearchOut, SubjectsOut
+from app.curriculum.schemas import BrowseOut, ContextOut, SearchOut, SourceOut, SubjectsOut
+from app.curriculum.sources import chapter_pdf, describe
 from app.errors import ProblemError
 
 router = APIRouter(prefix="/curriculum", tags=["curriculum"])
@@ -43,3 +45,20 @@ async def search(q: Annotated[str, Query(min_length=1, max_length=500)], grade: 
 async def context(concept_id: Annotated[str, Path(pattern=SLUG, max_length=120)], grade: Grade | None = None,
                   r=Depends(retriever)):
     return await r.curriculum_context(concept_id, grade)
+
+
+def _pdf(request: Request, source_id: str):
+    path = chapter_pdf(request.app.state.settings.raw_dir, source_id)
+    if path is None:
+        raise ProblemError(404, "not_found", "No textbook file for that source.")
+    return path
+
+
+@router.get("/sources/{source_id}", response_model=SourceOut)
+async def get_source(request: Request, source_id: Annotated[str, Path(pattern=SLUG, max_length=120)]) -> dict:
+    return {"source_id": source_id, **describe(_pdf(request, source_id))}
+
+
+@router.get("/sources/{source_id}/pdf", response_class=FileResponse)
+async def get_source_pdf(request: Request, source_id: Annotated[str, Path(pattern=SLUG, max_length=120)]) -> FileResponse:
+    return FileResponse(_pdf(request, source_id), media_type="application/pdf")
