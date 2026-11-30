@@ -52,7 +52,7 @@ export interface paths {
         put?: never;
         /**
          * Sign in
-         * @description Sets the session cookies. Wrong email or password is 401 `unauthenticated` (never says which).
+         * @description Starts a new session for this browser and sets its cookie; a session the browser already had ends. Wrong email or password is 401 `unauthenticated` (never says which). After 10 wrong passwords for one email within 15 minutes, sign-in for that email is paused: 429 `rate_limited` with `retry_after_seconds` and a `Retry-After` header, even with the right password (P31).
          */
         post: operations["login"];
         delete?: never;
@@ -72,7 +72,7 @@ export interface paths {
         put?: never;
         /**
          * Sign out
-         * @description Clears both cookies. Succeeds even without a session.
+         * @description Ends this browser's session on the server and clears its cookie, so a copy of the cookie stops working too. Other browsers stay signed in. Succeeds even without a session (P31).
          */
         post: operations["logout"];
         delete?: never;
@@ -81,7 +81,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/refresh": {
+    "/api/v1/auth/logout-all": {
         parameters: {
             query?: never;
             header?: never;
@@ -91,10 +91,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Rotate the session cookies
-         * @description Uses the refresh cookie (sent only to this path). 401 `unauthenticated` if it is missing or expired.
+         * Sign out on every device
+         * @description Ends every session of the signed-in person, this browser's included, and clears its cookie (P31).
          */
-        post: operations["refresh"];
+        post: operations["logoutAll"];
         delete?: never;
         options?: never;
         head?: never;
@@ -319,6 +319,46 @@ export interface paths {
          * @description Proxied to the AI service. The query may be in any supported language. Top-k bounded by `limit`; not paginated.
          */
         get: operations["searchConcepts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A textbook chapter behind citations
+         * @description Proxied to the AI service. `first_page` is the page number printed on the PDF's first page, so a citation's printed page N is PDF page N - first_page + 1 (P32).
+         */
+        get: operations["getTextbookSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/sources/{source_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The textbook chapter as a PDF
+         * @description Any signed-in user, for reading the pages a citation points at (P32).
+         */
+        get: operations["getTextbookSourcePdf"];
         put?: never;
         post?: never;
         delete?: never;
@@ -961,7 +1001,7 @@ export interface paths {
         put?: never;
         /**
          * Start a Q&A chat (student)
-         * @description `visibility` defaults to `class` when `class_id` is given (the student must be a member) and to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only and anonymised** with that class's teacher; a student can switch it to private at any time.
+         * @description `visibility` defaults to `class` when `class_id` is given (the student must be a member) and to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only, with the student's name,** with that class's teacher; a student can switch it to private at any time.
          */
         post: operations["createConversation"];
         delete?: never;
@@ -1027,7 +1067,7 @@ export interface paths {
         };
         /**
          * Class-visible student chats (owning teacher)
-         * @description Only chats with `visibility: class` for this class. Students appear as a stable per-class label (`Student 7`), never a name. Private chats are never returned. In a small class a teacher may still be able to guess who asked.
+         * @description Only chats with `visibility: class` for this class, each with the student's display name (P27). Private chats are never returned.
          */
         get: operations["listClassConversations"];
         put?: never;
@@ -1062,6 +1102,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TextbookSource: {
+            source_id: components["schemas"]["Slug"];
+            page_count: number;
+            /** @description The page number printed on the PDF's first page. */
+            first_page: number;
+        };
         Slug: string;
         Grade: number;
         /** @enum {string} */
@@ -1254,6 +1300,11 @@ export interface components {
              */
             engine?: "indic-conformer" | "indic-whisper" | "audiox-south";
             title?: string;
+            /**
+             * @description Studio field (P29). Ask the transcription service to label who is speaking (a heuristic hint).
+             * @default false
+             */
+            speaker_detection: boolean;
         };
         /** @description `progress`/`message` while transcribing; `duration_seconds`, `quality_flag`, `overall_confidence` once transcribed; `error` when failed. */
         Lecture: {
@@ -1275,6 +1326,12 @@ export interface components {
             transcript_edited: boolean;
             /** Format: date-time */
             created_at: string;
+            /** @description Studio field (P29). How many speakers the optional speaker detection found. */
+            speakers_detected?: number;
+            /** @description Studio field (P29). The content-engine job last started from this lecture in the studio. */
+            generation_job_id?: string;
+            /** @description Studio field (P29). The studio's last results could not be saved with the lecture. */
+            results_save_failed?: boolean;
         };
         /** @description `original` is null only for a pasted transcript on a lecture whose transcription failed. */
         LectureTranscript: {
@@ -1392,8 +1449,8 @@ export interface components {
         };
         TeacherConversation: {
             id: string;
-            /** @description Stable per (class, student), e.g. `Student 7`. Never reused. */
-            student_label: string;
+            /** @description The student's display name (P27). */
+            student_name: string;
             title: string;
             concept_id?: components["schemas"]["Slug"];
             message_count: number;
@@ -1802,7 +1859,7 @@ export interface components {
     };
     requestBodies: never;
     headers: {
-        /** @description `mosaic_session` (httpOnly, Secure, SameSite=Lax, path `/`) and `mosaic_refresh` (httpOnly, Secure, SameSite=Strict, path `/api/v1/auth/refresh`). */
+        /** @description `mosaic_session` (httpOnly, Secure, SameSite=Lax, path `/`, Max-Age 14 days): a random token for one server-side session. The session ends after 2 days unused or 14 days in all (P31). */
         SetCookie: string;
     };
     pathItems: never;
@@ -1891,6 +1948,18 @@ export interface operations {
                 };
             };
             400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            /** @description `rate_limited`: too many wrong passwords for this email recently. */
+            429: {
+                headers: {
+                    /** @description Seconds until sign-in for this email is allowed again. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["error"];
+                };
+            };
             500: components["responses"]["Problem500"];
         };
     };
@@ -1916,7 +1985,7 @@ export interface operations {
             500: components["responses"]["Problem500"];
         };
     };
-    refresh: {
+    logoutAll: {
         parameters: {
             query?: never;
             header: {
@@ -1928,10 +1997,9 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description New cookies set. */
+            /** @description Signed out everywhere. */
             204: {
                 headers: {
-                    "Set-Cookie": components["headers"]["SetCookie"];
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -2345,6 +2413,56 @@ export interface operations {
             400: components["responses"]["Problem400"];
             401: components["responses"]["Problem401"];
             500: components["responses"]["Problem500"];
+            503: components["responses"]["Problem503"];
+        };
+    };
+    getTextbookSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: components["schemas"]["Slug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The chapter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookSource"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            404: components["responses"]["Problem404"];
+            503: components["responses"]["Problem503"];
+        };
+    };
+    getTextbookSourcePdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: components["schemas"]["Slug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Problem401"];
+            404: components["responses"]["Problem404"];
             503: components["responses"]["Problem503"];
         };
     };

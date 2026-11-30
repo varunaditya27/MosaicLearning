@@ -98,18 +98,19 @@ If something you need is missing, **stop and ask** (Section 5). Do not fill the 
 - The AI service and Transcription service are **internal**: no authentication, never published to the
   host or the internet by compose. Do not add auth, ports or public routes to them.
 - The AI service keeps **no state**: no job table, no database, no files of its own beyond ChromaDB.
-- **Until the AI service exists, the Backend uses the content engine as its generation service**: to fetch a
-  finished studio job (`POST /teacher/submissions`) and to regenerate a material from a teacher's feedback
-  (`revision`). The call is isolated in `backend/app/clients/engine.py`, so swapping in the AI service changes one
-  module (`contracts/DECISIONS.md` P20, P21). The content engine is internal like the other services and is never
-  published to the host.
+- **Two generation services.** Material from a lecture or the studio comes from the content engine: the Backend
+  fetches a finished studio job (`POST /teacher/submissions`), runs lectures through it (P29) and regenerates that
+  material from a teacher's feedback (`revision`), all in `backend/app/clients/engine.py` (`contracts/DECISIONS.md`
+  P20, P21). Material made from a concept, and Mira's answers, come from the AI service through
+  `backend/app/clients/ai.py` (P28). The content engine is internal like the other services and is never published to
+  the host.
 - **Passage text never leaves the AI service.** API responses carry citation references only.
 - Audio lives on the shared volume `/storage/lectures/{teacher_id}/{lecture_id}.{ext}`. Backend writes and
   deletes it; Transcription only reads it. Transcription never deletes audio.
 
 ### 3.4 Technology is fixed
 FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.26 (LTS), ChromaDB 0.4+, Gemini (decision 3.15 in
-`contracts/DECISIONS.md`; the recommended model is **`gemini-3.6-flash`**), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, plain CSS
+`contracts/DECISIONS.md`; the default model is **`gemini-3.5-flash-lite`**), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, plain CSS
 (a hand-built design system in `frontend/styles/`; **not** Tailwind), openapi-typescript and openapi-fetch for the
 Backend client, Docker Compose, pip.
 
@@ -121,8 +122,8 @@ Backend client, Docker Compose, pip.
 - Students are minors. **No real student, teacher, chat, audio or transcript data in the repository, in
   tests, in logs, in prompts or in screenshots.** Use fictional data only.
 - Never log request bodies, transcripts, chat text or audio paths of real users.
-- Private chats are never returned by any teacher endpoint. Teachers see class-visible chats **anonymised**
-  (stable per-class label such as "Student 7", never a name).
+- Private chats are never returned by any teacher endpoint. Teachers see class-visible chats with the student's
+  display name (`contracts/DECISIONS.md` P27); the student is told so before a class chat starts.
 - Secrets (`GEMINI_API_KEY`, `HF_TOKEN`, database passwords, `SECRET_KEY`) live in `.env`, which is never
   committed. Never print or echo them.
 
@@ -139,7 +140,7 @@ Backend client, Docker Compose, pip.
 Each section lists what is non-obvious. The full detail is in the contract and your doc.
 
 ### Member A: Backend + Integration
-- Auth is **httpOnly cookies** (`mosaic_session`, `mosaic_refresh`). Every POST/PUT/PATCH/DELETE requires
+- Auth is **one httpOnly cookie** (`mosaic_session`). Every POST/PUT/PATCH/DELETE requires
   `X-Requested-With: mosaic`. No tokens in response bodies.
 - Jobs: Postgres `jobs` table + in-process tasks. On restart, mark running jobs `failed` with
   `retryable: true`. `Idempotency-Key` on job-creating POSTs (24 h). Run **exactly one** uvicorn worker
@@ -147,9 +148,9 @@ Each section lists what is non-obvious. The full detail is in the contract and y
 - Revision jobs ("ask for changes") run in a thread of the Backend process, call the generation service, and
   create a new version and a new `pending` review. If one fails, the review returns to `pending` so the teacher
   can ask again. `Idempotency-Key` is required on `POST /teacher/reviews/{id}/reject`.
-- Sessions are two signed cookies with no server-side table. The frontend renews an expired session once and
-  retries. Signing out clears the cookies but does not revoke them before they expire; a stolen cookie is not
-  recoverable until then. Decide before launch whether that is acceptable.
+- Sessions are server-side rows (`sessions` table, the cookie's SHA-256 only): 2 days idle, 14 days at most. Signing
+  out deletes this browser's row; "sign out on all devices" deletes them all. Ten wrong passwords for one email in 15
+  minutes pause its sign-in (`contracts/DECISIONS.md` P31).
 - SSE is Backend-defined (`snapshot`, `stage`, `retrying`, `completed`, `failed`, `cancelled`), never AI
   events passed through. Reconnect = new `snapshot`, no replay.
 - Backend sends the AI service the **last 6 messages** of a chat and an explicit `output_language`.
@@ -289,7 +290,7 @@ depends on one, use Section 5.
 | Next.js proxy limits for SSE and 200 MB uploads | Member E runs the spike and reports to the group |
 | Multilingual embedding model | Member C proposes in Phase 1; the group is told |
 | Default Indic ASR engine | Member D's measured benchmark; the group is told |
-| `gemini-3.6-flash` quality in hi/kn/te/ta | Member B measures and reports |
+| `gemini-3.5-flash-lite` quality in hi/kn/te/ta | Member B measures and reports |
 | Timeout values beyond those in the contract | Member A, in configuration |
 
 ---

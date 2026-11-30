@@ -44,9 +44,18 @@ def default_factories(settings: Settings) -> dict[str, Callable[[], Any]]:
 
         return IndicConformerEngine(settings)
 
-    # indic-whisper and audiox-south are not built yet. Without a factory they report "failed" and
-    # requests for them get 503.
-    return {ENGLISH_ENGINE: whisper, DIARIZER: pyannote, "indic-conformer": indic_conformer}
+    def indic_whisper() -> Any:
+        from app.engines.hf_whisper import IndicWhisperEngine
+
+        return IndicWhisperEngine(settings)
+
+    def audiox_south() -> Any:
+        from app.engines.hf_whisper import AudioXSouthEngine
+
+        return AudioXSouthEngine(settings)
+
+    return {ENGLISH_ENGINE: whisper, DIARIZER: pyannote, "indic-conformer": indic_conformer,
+            "indic-whisper": indic_whisper, "audiox-south": audiox_south}
 
 
 class ModelRegistry:

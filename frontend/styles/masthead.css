@@ -20,6 +20,52 @@
   .masthead--tabs { height: auto; }
   .masthead--tabs .masthead-row { flex-wrap: wrap; height: auto; padding-block: var(--space-2xs) 0; row-gap: 0; }
   .masthead--tabs .masthead-end { display: contents; }
-  .masthead--tabs .who { display: none; }
   .masthead--tabs .masthead-nav { order: 3; flex: 1 0 100%; gap: var(--space-md); overflow-x: auto; scrollbar-width: none; }
+}
+
+/* The signed-in header: the pages as a row of pills with an icon each, the current one filled, then the account. */
+.masthead-nav { display: flex; align-items: center; gap: var(--space-2xs); padding: var(--space-3xs); border-radius: var(--radius-pill); background: var(--color-paper-2); }
+.masthead-nav a { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 2.5rem; padding-inline: var(--space-md); border-radius: var(--radius-pill); color: var(--color-ink-2); font: 600 var(--text-sm)/1 var(--font-display); text-decoration: none; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.masthead-nav a .glyph { width: 1.05rem; height: 1.05rem; }
+.masthead-nav a:hover { background: var(--color-paper-3); color: var(--color-ink); }
+.masthead-nav a[aria-current="page"] { background: var(--color-ink); color: var(--color-paper); }
+
+.account { position: relative; }
+.account__trigger { display: flex; align-items: center; gap: var(--space-sm); min-height: 2.75rem; padding: var(--space-3xs) var(--space-sm) var(--space-3xs) var(--space-3xs); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); text-align: left; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.account__trigger:hover, .account__trigger[aria-expanded="true"] { background: var(--color-paper-2); }
+.account__who { display: grid; line-height: 1.15; }
+.account__name { font: 600 var(--text-sm)/1.2 var(--font-display); max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account__role { font-size: var(--text-xs); color: var(--color-muted); }
+.account__chevron { width: 1rem; height: 1rem; color: var(--color-muted); transition: rotate var(--dur-short) var(--ease-out); }
+.account__trigger[aria-expanded="true"] .account__chevron { rotate: 180deg; }
+
+/* Initials on a tile in the role's colour, on the same hard edge as every tile. */
+.avatar { display: inline-grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-sm); background: var(--kind); color: var(--kind-ink); box-shadow: 0 var(--lift-1) 0 0 var(--kind-edge); font: var(--weight-display) var(--text-sm)/1 var(--font-display); letter-spacing: 0.02em; }
+.avatar--large { width: 3rem; height: 3rem; border-radius: var(--radius-stock); font-size: var(--text-lg); }
+
+.account__panel { position: absolute; right: 0; top: calc(100% + var(--space-xs)); z-index: var(--z-dropdown); display: grid; gap: var(--space-md); width: min(22rem, calc(100vw - 2 * var(--gutter))); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-card); box-shadow: var(--shadow-card), 0 0 0 1px var(--color-rule); animation: account-in var(--dur-short) var(--ease-out) both; }
+.account__head { display: flex; align-items: center; gap: var(--space-md); padding-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.account__head strong { font-family: var(--font-display); overflow-wrap: anywhere; }
+.account__head .meta { overflow-wrap: anywhere; }
+.account__settings { display: grid; gap: var(--space-sm); padding-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.account__label { display: flex; align-items: center; gap: var(--space-xs); font: 600 var(--text-sm)/1 var(--font-display); }
+.account__label .glyph { width: 1rem; height: 1rem; }
+.account__fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+.account__settings .actions { display: flex; align-items: center; gap: var(--space-sm); }
+.account__signouts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+/* The rare action, so it reads as a link beside the button; still a 44px target. */
+.account__signout-all { min-height: 2.75rem; padding: 0 var(--space-2xs); border: 0; background: none; color: var(--color-ink-2); font: 600 var(--text-sm)/1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.account__signout-all:hover:not(:disabled) { color: var(--color-ink); }
+.account__signout-all:disabled { cursor: not-allowed; opacity: 0.5; }
+.account__signout { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-xs); }
+.account__signout .glyph { width: 1.1rem; height: 1.1rem; }
+.inline-glyph { display: inline-block; width: 0.95rem; height: 0.95rem; vertical-align: -0.15em; }
+@keyframes account-in { from { opacity: 0; translate: 0 -0.4rem; } }
+
+@media (max-width: 60rem) { .account__who, .account__chevron { display: none; } .account__trigger { padding: var(--space-3xs); } .masthead-nav a { padding-inline: var(--space-sm); } }
+@media (max-width: 40rem) { .masthead--tabs .masthead-nav { background: none; padding: 0 0 var(--space-xs); border-radius: 0; } .account__fields { grid-template-columns: 1fr; } }
+/* On a phone the links share the row as a tab bar, icon over label, so all five teacher pages fit without scrolling. */
+@media (max-width: 40rem) {
+  .masthead--tabs .masthead-nav { gap: var(--space-3xs); overflow: visible; }
+  .masthead--tabs .masthead-nav a { flex: 1 1 0; min-width: 0; flex-direction: column; gap: var(--space-3xs); min-height: 3rem; padding: var(--space-3xs); border-radius: var(--radius-stock); font-size: var(--text-xs); }
 }

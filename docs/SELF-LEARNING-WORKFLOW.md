@@ -123,7 +123,7 @@ Student sees:
 Follow-ups and history:
 - Questions are multi-turn: Backend sends the last 6 turns with each question
 - Conversations are saved so the student can return to them, and can delete any of them
-- A chat started inside a class is shared with that class's teacher by default (read-only, anonymised as e.g. "Student 7"). The student can switch a chat to private at any time, and private chats are never visible to teachers
+- A chat started inside a class is shared with that class's teacher by default (read-only, with the student's name; P27). The student can switch a chat to private at any time, and private chats are never visible to teachers
 
 If the question is outside the loaded curriculum:
 - The system says so and suggests nearby topics instead of guessing

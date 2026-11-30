@@ -4,6 +4,7 @@ import { Glyph, glyphOf, type GlyphName } from "@/components/brand/Glyph";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Failed } from "@/components/ui/Failed";
 import { Notice } from "@/components/ui/Notice";
 import { FORMAT, shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
@@ -11,6 +12,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/engine";
 import { portalMessage, subjectLabel } from "@/lib/copy";
+import { ClassChats } from "@/features/chat/ClassChats";
 import { JoinCode } from "./JoinCode";
 
 /** A button that asks "sure?" in place before doing something that cannot be undone. */
@@ -21,7 +23,7 @@ function Confirm({ label, question, icon, onConfirm }: { label: string; question
   return (
     <span className="actions">
       <span className="meta">{question}</span>
-      <Button small variant="primary" disabled={busy} onClick={() => { setBusy(true); void onConfirm().finally(() => { setBusy(false); setAsking(false); }); }}>Yes</Button>
+      <Button small variant="primary" busy={busy} onClick={() => { setBusy(true); void onConfirm().finally(() => { setBusy(false); setAsking(false); }); }}>Yes</Button>
       <Button small disabled={busy} onClick={() => setAsking(false)}>No</Button>
     </span>
   );
@@ -42,7 +44,7 @@ export function TeacherClass({ classId }: { classId: string }) {
   };
   const reloadAll = () => { classes.reload(); members.reload(); materials.reload(); };
 
-  if (classes.error) return <main id="main" className="container page"><Notice message={portalMessage(classes.error)} /></main>;
+  if (classes.error) return <main id="main" className="container page"><Failed error={classes.error} retry={classes.reload} /></main>;
   if (classes.data && !cls) return <main id="main" className="container page"><Notice message="That class could not be found." alert={false}><Link className="btn btn--secondary" href="/teacher">Back to classes</Link></Notice></main>;
   if (!cls) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
@@ -66,6 +68,8 @@ export function TeacherClass({ classId }: { classId: string }) {
 
       <section aria-labelledby="mat-title" className="panel">
         <h2 id="mat-title">Shared with this class</h2>
+        {materials.error && <Failed error={materials.error} retry={materials.reload} />}
+        {materials.loading && <div className="skeleton" aria-busy="true" />}
         {materials.data?.items.length === 0 && <p className="meta">Nothing is shared yet. Approve a material in <Link href="/teacher/reviews">Reviews</Link> to share it.</p>}
         <ul className="rows">
           {materials.data?.items.map((m) => (
@@ -80,8 +84,12 @@ export function TeacherClass({ classId }: { classId: string }) {
         </ul>
       </section>
 
+      <ClassChats classId={classId} />
+
       <section aria-labelledby="mem-title" className="panel">
         <h2 id="mem-title">Students <span className="meta num">({cls.member_count})</span></h2>
+        {members.error && <Failed error={members.error} retry={members.reload} />}
+        {members.loading && <div className="skeleton" aria-busy="true" />}
         {members.data?.items.length === 0 && <p className="meta">No one has joined yet. Give students the join code above.</p>}
         <ul className="rows">
           {members.data?.items.map((m) => (

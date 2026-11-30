@@ -1,13 +1,12 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  ApiError, asApiError, createJob, createLectureJob, deleteJob, getHealth, getJob, saveLectureTranscript,
-  type Format, type Health, type Job, type JobRequest, type Problem,
-} from "@/lib/api/engine";
+import { ApiError, asApiError, createJob, createLectureJob, deleteJob, getHealth, getJob, type Format, type Health, type Job, type JobRequest, type Problem } from "@/lib/api/engine";
+import { saveLectureTranscript } from "@/lib/api/lectures";
 import { backend, call, CSRF } from "@/lib/api/client";
 import { listen } from "@/lib/api/stream";
-import { setUrl, urlParam } from "@/lib/url";
+import { setUrl } from "@/lib/url";
 
 const MAX_RECONNECT_FAILURES = 3;
 const streamStopped: Problem = { title: "Live updates stopped", status: 0, code: "network", retryable: true };
@@ -29,9 +28,10 @@ async function forgetDrafts(jobId: string) {
 export function useJobRunner() {
   const [health, setHealth] = useState<Health | null>(null);
   // Read once from the URL so a reload resumes the same edition. It is never rendered directly, so server and client markup match.
-  const [jobId, setJobId] = useState<string | null>(() => urlParam("job"));
+  const params = useSearchParams();
+  const [jobId, setJobId] = useState<string | null>(() => params.get("job"));
   const [job, setJob] = useState<Job | null>(null);
-  const [tab, setTab] = useState<Format | null>(() => urlParam("tab") as Format | null);
+  const [tab, setTab] = useState<Format | null>(() => params.get("tab") as Format | null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<ApiError | null>(null);
   const [pollError, setPollError] = useState<ApiError | null>(null);

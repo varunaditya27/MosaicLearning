@@ -1,13 +1,11 @@
 "use client";
 
 import { Glyph, GlyphTile } from "@/components/brand/Glyph";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ApiError, deleteLecture, getLecture, getLectureTranscript, getTranscriptionHealth, listLectures, uploadLecture,
-  type Language, type Lecture, type LectureTranscript,
-} from "@/lib/api/engine";
+import { ApiError, getTranscriptionHealth, type Language } from "@/lib/api/engine";
+import { deleteLecture, getLecture, getLectureTranscript, listLectures, uploadLecture, type Lecture, type LectureTranscript } from "@/lib/api/lectures";
 import { LANGUAGES } from "@/lib/copy";
-import { urlParam } from "@/lib/url";
 import { TranscriptConfidence } from "./TranscriptConfidence";
 
 const QUALITY = { good: "clear", fair: "fair", poor: "poor" } as const;
@@ -36,8 +34,12 @@ function message(error: unknown): string {
 
 export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady, onViewJob, refreshKey, onUploadingChange, onLoadingChange, currentJobId }: Props) {
   const [items, setItems] = useState<Lecture[]>([]);
-  const [selected, setSelected] = useState(() => urlParam("lecture") ?? "");
+  // From the router, not window.location: on an in-app link the address bar may not show the new URL yet.
+  const params = useSearchParams();
+  const [selected, setSelected] = useState(() => params.get("lecture") ?? "");
   const [lecture, setLecture] = useState<Lecture | null>(null);
+  // One Idempotency-Key per file: retrying the same file does not make a second lecture; another file gets a new key.
+  const uploadKey = useRef<{ file: string; key: string } | null>(null);
   const [original, setOriginal] = useState<LectureTranscript["original"]>(null);
   const [language, setLanguage] = useState<Language>("en");
   const [title, setTitle] = useState("");
@@ -119,13 +121,19 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
     setSelected(id);
   }
 
+  function keyFor(file: File) {
+    const id = `${file.name}:${file.size}:${file.lastModified}`;
+    if (uploadKey.current?.file !== id) uploadKey.current = { file: id, key: crypto.randomUUID() };
+    return uploadKey.current.key;
+  }
+
   async function upload(file: File) {
     if (file.size > 200 * 1024 * 1024) { setError("The audio file must be under 200 MB."); return; }
     setUploading(true);
     onUploadingChange(true);
     setError(null);
     try {
-      const created = await uploadLecture(file, language, detectSpeakers, title.trim(), engine);
+      const created = await uploadLecture(file, language, detectSpeakers, title.trim(), engine, keyFor(file));
       setItems((current) => [created, ...current]);
       setLecture(created);
       setOriginal(null);
@@ -133,6 +141,7 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
       onSelect(created);
       setSelected(created.id);
       setTitle("");
+      uploadKey.current = null;
     } catch (e) { setError(message(e)); }
     finally { setUploading(false); onUploadingChange(false); }
   }
@@ -201,8 +210,8 @@ export function LectureAudio({ disabled, canChange, onSelect, onUpdate, onReady,
       <p className="meta">Lectures can be up to 90 minutes and 200 MB. Your lecture and its text stay on this computer until you delete them. When you press Create, the text is sent to the AI service that writes your material.</p>
       {lecture && <div className="lecture-input__status" aria-live="polite">
         <div className="field-row"><strong>{lecture.title}</strong><span className="meta">{lecture.status === "transcribing" ? "Turning it into text" : lecture.status === "transcribed" ? "Ready to read" : "Could not be turned into text"}</span></div>
-        {lecture.status === "transcribing" && <><progress max={100} value={lecture.progress} aria-label="Transcription progress" />
-          <p className="meta">{lecture.progress}% done</p></>}
+        {lecture.status === "transcribing" && <><progress max={100} value={lecture.progress ?? 0} aria-label="Transcription progress" />
+          <p className="meta">{lecture.progress ?? 0}% done</p></>}
         {lecture.status === "failed" && <p className="field-error">The audio could not be turned into text. You can paste the lecture text below instead.</p>}
         {lecture.status === "transcribed" && <p className="meta">Sound quality: {lecture.quality_flag ? QUALITY[lecture.quality_flag] : "unknown"}{lecture.overall_confidence != null && `, ${Math.round(lecture.overall_confidence * 100)}% sure of the words`}{lecture.speakers_detected != null && `, ${lecture.speakers_detected} ${lecture.speakers_detected === 1 ? "speaker" : "speakers"} heard`}</p>}
         {lecture.results_save_failed && <p className="field-error">We could not save these results with the lecture. Save or print what you need before you leave.</p>}

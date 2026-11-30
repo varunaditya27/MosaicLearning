@@ -57,6 +57,13 @@ The terms used across the docs, in plain words. Where a term names a tool or a s
 | Concept | One idea in the curriculum, such as photosynthesis, with a stable short name (a slug) that survives re-ingestion. |
 | Ingestion | The offline job that reads the textbooks, cuts them into chunks, makes embeddings and loads them into the stores. |
 | Citation | A reference to a textbook source (title, chapter, page). The passage text itself never leaves the AI service. |
+| Chunk | A piece of a chapter, here about 200 words ending on a sentence, that is embedded and searched as one unit. |
+| Cosine similarity | How alike two embeddings are, from about 0 (unrelated) to 1 (same meaning). Search scores here are cosine similarities. |
+| Relevance threshold | The score below which a search result is treated as no match, so the app says "not in your textbook" instead of guessing. Chosen from measurements (`docs/AI-SERVICE.md`). |
+| Query translation | Turning a question in Hindi, Kannada, Telugu or Tamil into English before searching the English textbooks. Here: IndicTrans2 from AI4Bharat, run locally. [huggingface.co/ai4bharat](https://huggingface.co/ai4bharat/indictrans2-indic-en-dist-200M) |
+| Qwen3-Embedding | The embedding model used here, 0.6 billion parameters, run on the local graphics card. [huggingface.co/Qwen](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) |
+| Grounded | An answer built from textbook passages, with citations. An ungrounded answer is general knowledge and is labelled "Not from your textbook". |
+| Gated model | A model whose download needs an account that has accepted its terms; the account's token goes in `HF_TOKEN`. |
 
 ## Speech
 

@@ -19,11 +19,11 @@ How the system fits together, and why it is built this way. The design is settle
 
 ## 1. Architectural Overview
 
-### Core design: three services
+### Core design: three services and the content engine
 
-Mosaic Learning uses three services (the backend API, the AI agent service and the transcription service), designed so a team can work in parallel and each concern stays separate:
+Mosaic Learning uses three services (the backend API, the AI agent service and the transcription service), designed so a team can work in parallel and each concern stays separate. A fourth, the content engine, began as a standalone studio and still makes material from lectures, which it sends to the transcription service (`contracts/DECISIONS.md` P20, P29):
 
-<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend calls the backend over REST and server-sent events. The backend calls the AI service and the transcription service and keeps its data in PostgreSQL. The AI service queries Neo4j for concepts and retrieves passages from ChromaDB." width="100%"></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend talks to the backend over REST and server-sent events, and its studio talks to the content engine. The backend keeps its data in PostgreSQL and calls the AI service and the content engine. The AI service queries Neo4j for concepts and retrieves textbook passages from ChromaDB; the content engine sends lectures to the transcription service." width="100%"></p>
 
 Backend never queries Neo4j or ChromaDB directly. Curriculum browse/search goes through the AI service.
 
@@ -34,6 +34,7 @@ Backend never queries Neo4j or ChromaDB directly. Curriculum browse/search goes 
 | Backend API | User interactions, content management, orchestration | Handles all user-facing APIs |
 | AI Agent Service | Agentic generation, language model calls, evaluations | Can be slow/resource-intensive without blocking API |
 | Transcription Service | Speech-to-text, speaker diarization | Can scale independently, flexible ASR models |
+| Content engine | The studio: material and videos from a lecture, lecture audio and transcripts | Kept apart from the AI service, so the studio works on its own |
 
 This structure gives the team four things:
 
@@ -68,7 +69,7 @@ This structure gives the team four things:
 - Storage: Local filesystem (lecture audio). Generated content is typed JSON in PostgreSQL
 
 ### AI/LLM
-- Language model: Gemini, with `gemini-3.6-flash` recommended. The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`. The Groq client is kept but not tested (decision 3.15 in `contracts/DECISIONS.md`)
+- Language model: Gemini, with `gemini-3.5-flash-lite` the default (chosen by the project owner on 2026-11-29; the free tier allows 15 requests a minute per model). The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`. The Groq client is kept but not tested (decision 3.15 in `contracts/DECISIONS.md`)
 - ASR Models: faster-whisper large-v3 (English); IndicConformer-600M / IndicWhisper / AudioX-South (Indian languages, default chosen by benchmark)
 - Diarization: pyannote.audio
 - Embeddings: Multilingual sentence transformers (for ChromaDB; exact model chosen in Phase 1)
@@ -93,7 +94,7 @@ Core Tables:
 - `generated_content` — AI-generated materials (notes, quizzes, slides, etc.)
 - `generated_content_versions` — Full version history
 - `jobs` — Generation job state (status, stage, result reference, error); source of truth for `/jobs/*` and SSE resume
-- `conversations`, `messages` — Student Q&A history; each conversation is `class` (shared with the class teacher, anonymised) or `private`
+- `conversations`, `messages` — Student Q&A history; each conversation is `class` (shared with the class teacher, with the student's name; P27) or `private`
 - `teacher_reviews` — Teacher approval/rejection workflow
 - `approved_materials` — Published materials for students (visible to the class they were published to)
 
@@ -140,7 +141,7 @@ Key Principle: Vectors ground AI output in actual educational content. No fabric
 ### Backend API Service (FastAPI)
 
 Responsibilities:
-- User authentication & session management (JWT in httpOnly cookies)
+- User authentication & session management (server-side sessions, one httpOnly cookie)
 - Learning context management
 - Content storage, versioning and reads
 - Job orchestration (queuing generation tasks)
@@ -154,7 +155,7 @@ API structure under `/api/v1/`:
 
 | Path | Purpose |
 |---|---|
-| `/auth/` | Register, login, logout, refresh |
+| `/auth/` | Register, login, logout, logout on all devices |
 | `/users/me` | Current user, account deletion |
 | `/context/` | Learning context setup |
 | `/classes/` | Class creation and join by code |
@@ -312,9 +313,9 @@ See [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md) Section 7 for the plan per team m
 
 ### MVP Deployment Target
 
-<p align="center"><img src="docs/diagrams/deployment.svg" alt="One Linux server runs the frontend and backend, published to users, and the AI and transcription services, reachable only on the internal network. PostgreSQL, Neo4j and ChromaDB run on the same server, and lecture audio sits on a shared volume." width="100%"></p>
+<p align="center"><img src="docs/diagrams/deployment.svg" alt="One Linux server runs the frontend, the only part published to users, and the backend, content engine, transcription service and AI service on an internal network. The AI service uses the graphics card. PostgreSQL, Neo4j and ChromaDB run on the same server, and slide PDFs, lecture audio and the lecture list sit on volumes." width="100%"></p>
 
-The frontend is a Next.js server, not a static export. It proxies `/api/*` to the backend so the browser sees one origin. Only the backend (port 8000) and the frontend are published. The AI service (8001) and the transcription service (8002) are reachable only on the internal network.
+The frontend is a Next.js server, not a static export. It proxies `/api/*` to the backend, and the studio's requests to the content engine, so the browser sees one origin. Only the frontend is published. The backend (8000), the content engine (8000), the AI service (8001) and the transcription service (8002) are reachable only on the internal network.
 
 ### Why this model
 
@@ -374,7 +375,7 @@ Rationale:
 
 ### Gemini vs other language models
 
-Decision: Gemini, with `gemini-3.6-flash` recommended (decision 3.15 in `contracts/DECISIONS.md`). Groq was the first choice and its client code is kept, but it is not tested.
+Decision: Gemini, with `gemini-3.5-flash-lite` the default (decision 3.15 in `contracts/DECISIONS.md`). Groq was the first choice and its client code is kept, but it is not tested.
 
 Rationale:
 - Every flash model on the tested key has the same limits (1,048,576 input tokens and 65,536 output tokens), so the choice rests on quality and reliability, not context size.
@@ -414,7 +415,7 @@ Rationale:
 | Communication | REST API + SSE | Clean APIs, real-time progress streaming |
 | Frontend | Next.js + React | Modern, performant, SSR capable |
 | Databases | PostgreSQL + Neo4j + ChromaDB | Relational + graph + vector coverage |
-| LLM | Gemini, `gemini-3.6-flash` recommended (Groq client kept, untested) | Quality and reliability, measured on the project key |
+| LLM | Gemini, `gemini-3.5-flash-lite` by default (Groq client kept, untested) | Quality and reliability, measured on the project key |
 | ASR Models | English: faster-whisper large-v3. Indic: pluggable (IndicConformer / IndicWhisper / AudioX), default chosen by the benchmark | Free, independent engines, teacher toggle |
 | Content Generation | Async with SSE | Good UX, non-blocking |
 | Job Queue | Postgres `jobs` table + in-process tasks (restart marks running jobs failed, retryable) | MVP simplicity; Redis/worker later with no contract change |

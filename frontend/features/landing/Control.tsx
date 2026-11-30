@@ -5,7 +5,7 @@ import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 
 const STEPS = [
   { kind: "read", title: "A draft is made", text: "Notes, quiz, slides and video start as drafts. Students cannot see them." },
-  { kind: "practice", title: "A second look", text: "An automatic check scores each draft. One that falls short is rewritten." },
+  { kind: "practice", title: "A quick check", text: "Each draft is scored for facts, fit and clarity. One that falls short is rewritten." },
   { kind: "watch", title: "You read it", text: "Open each piece from your review list." },
   { kind: "present", title: "Ask for changes", text: "Say what to fix. You get a new version and the old one is kept." },
   { kind: "read", title: "Approve and share", text: "Choose the classes. You can take it down again at any time." },

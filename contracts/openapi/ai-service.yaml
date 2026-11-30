@@ -270,6 +270,48 @@ paths:
         "400": { $ref: "#/components/responses/Problem400" }
         "503": { $ref: "#/components/responses/Problem503" }
 
+  /api/v1/curriculum/sources/{source_id}:
+    get:
+      tags: [curriculum]
+      operationId: getSource
+      summary: A textbook chapter, with how its PDF pages map to printed page numbers
+      parameters:
+        - name: source_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Slug" }
+      responses:
+        "200":
+          description: The chapter.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [source_id, page_count, first_page]
+                properties:
+                  source_id: { $ref: "#/components/schemas/Slug" }
+                  page_count: { type: integer, minimum: 1 }
+                  first_page: { type: integer, description: "The page number printed on the PDF's first page." }
+        "404": { $ref: "#/components/responses/Problem404" }
+
+  /api/v1/curriculum/sources/{source_id}/pdf:
+    get:
+      tags: [curriculum]
+      operationId: getSourcePdf
+      summary: The textbook chapter PDF that ingestion read
+      parameters:
+        - name: source_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Slug" }
+      responses:
+        "200":
+          description: The PDF.
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+        "404": { $ref: "#/components/responses/Problem404" }
+
   /api/v1/curriculum/context/{concept_id}:
     get:
       tags: [curriculum]

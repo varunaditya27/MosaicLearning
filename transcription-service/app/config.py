@@ -25,9 +25,10 @@ class Settings(BaseSettings):
     hf_token: SecretStr | None = None
 
     # ASR
-    device: Literal["cpu"] = "cpu"  # The deployment target is CPU only.
+    # "auto" uses the graphics card for English Whisper and speaker labels when there is one; "cpu" never does.
+    device: Literal["auto", "cpu"] = "auto"
     cpu_threads: int = 0  # 0 lets the library decide.
-    whisper_model: str = "large-v3"  # Default size is decided by the CPU benchmark.
+    whisper_model: str = "large-v3"  # Default size is decided by the benchmark.
     indic_engine: IndicEngineName = "indic-conformer"  # Default is decided by the benchmark.
     # Default pipeline of pyannote.audio 4.x (gated on Hugging Face: accept its terms, set HF_TOKEN).
     diarization_model: str = "pyannote/speaker-diarization-community-1"
@@ -36,6 +37,10 @@ class Settings(BaseSettings):
     indic_conformer_dir: Path = Path("/var/lib/transcription/models/indic-conformer-600m-multilingual")
     # Longest chunk fed to IndicConformer. Longer chunks lose words (spike: 3.0% CER at 10 s, 29.5% at 30 s).
     indic_chunk_max_seconds: float = 10.0
+    # IndicWhisper: one folder per language code, each unpacked from AI4Bharat's release zip on first use.
+    indic_whisper_dir: Path = Path("/var/lib/transcription/models/indic-whisper")
+    # AudioX-South: downloaded on first load (gated: needs HF_TOKEN with the model's terms accepted).
+    audiox_dir: Path = Path("/var/lib/transcription/models/audiox-south-v1")
     # Comma-separated models to load at startup: faster-whisper, pyannote, or engine names.
     preload: str = "faster-whisper,pyannote"
 

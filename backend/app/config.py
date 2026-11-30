@@ -19,14 +19,20 @@ class Settings(BaseSettings):
 
     # The generation service. Until the AI service exists, this is the content engine (contracts/DECISIONS.md P21).
     engine_url: str = "http://127.0.0.1:8000"
+    # The AI service: curriculum reads and chat answers. Generation of materials still goes to the content engine.
+    ai_service_url: str = "http://127.0.0.1:8001"
     job_poll_seconds: float = 2.0
     job_timeout_seconds: float = 900.0
 
     # Where slide PDFs are kept for students. In compose this is the backend's own volume (the engine's files are temporary).
     materials_dir: Path = ROOT / "storage" / "materials"
 
-    session_minutes: int = 60
-    refresh_days: int = 7
+    # A session ends after this long unused, and after session_max_days whatever happens (contracts/DECISIONS.md P31).
+    session_idle_hours: int = 48
+    session_max_days: int = 14
+    # Wrong passwords allowed for one email within the window before sign-in for it pauses.
+    login_failures_allowed: int = 10
+    login_failure_window_minutes: int = 15
     # The contract asks for Secure cookies. Browsers accept them on localhost over plain http.
     cookie_secure: bool = True
 

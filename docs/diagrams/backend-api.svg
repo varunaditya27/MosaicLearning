@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 500" width="1040" height="500" role="img" aria-labelledby="backend-api-title backend-api-desc">
 <title id="backend-api-title">The backend API and its neighbours</title>
-<desc id="backend-api-desc">The frontend calls the backend over HTTP and server-sent events. Today the backend calls the content engine to fetch and regenerate material, and keeps slide PDFs in its own volume. The AI service and the transcription service are reached through the contract. It reads and writes PostgreSQL.</desc>
+<desc id="backend-api-desc">The frontend calls the backend over HTTP and server-sent events. The backend calls the AI service for the curriculum, answers and material about a concept, and the content engine for studio results and lectures. It keeps slide PDFs in its own volume and reads and writes PostgreSQL.</desc>
 <defs><marker id="backend-api-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#0d172f"/></marker></defs>
 <rect width="1040" height="500" fill="#fbfbf5"/>
 <path d="M240 236 L360 236" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#backend-api-arrow)"/>
@@ -23,10 +23,10 @@
 <text x="480" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">FastAPI</text>
 <rect x="800" y="68" width="200" height="72" rx="8" fill="#033ba6"/><rect x="800" y="64" width="200" height="72" rx="8" fill="#245fd4"/>
 <text x="900" y="92" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">AI service</text>
-<text x="900" y="110" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">today: the content engine</text>
+<text x="900" y="110" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">curriculum, answers, material</text>
 <rect x="800" y="204" width="200" height="72" rx="8" fill="#033ba6"/><rect x="800" y="200" width="200" height="72" rx="8" fill="#245fd4"/>
-<text x="900" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">Transcription service</text>
-<text x="900" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">speech to text</text>
+<text x="900" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">Content engine</text>
+<text x="900" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">studio results and lectures</text>
 <rect x="800" y="340" width="200" height="72" rx="8" fill="#d2a400"/><rect x="800" y="336" width="200" height="72" rx="8" fill="#ffdc3a"/>
 <text x="900" y="364" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">PostgreSQL</text>
 <text x="900" y="382" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">the only database it touches</text>

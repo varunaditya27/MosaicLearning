@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 500" width="1040" height="500" role="img" aria-labelledby="ai-service-title ai-service-desc">
 <title id="ai-service-title">The AI service and what it talks to</title>
-<desc id="ai-service-desc">The backend calls the AI service. The AI service queries Neo4j for concepts, retrieves passages from ChromaDB and asks the language model to write.</desc>
+<desc id="ai-service-desc">The backend calls the AI service. The AI service translates and embeds questions on the graphics card, queries Neo4j for concepts, retrieves textbook passages from ChromaDB and asks Gemini to write and check.</desc>
 <defs><marker id="ai-service-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#0d172f"/></marker></defs>
 <rect width="1040" height="500" fill="#fbfbf5"/>
 <path d="M240 236 L360 236" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#ai-service-arrow)"/>
@@ -17,19 +17,19 @@
 <text x="680.0" y="317" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">RETRIEVE</text>
 <rect x="40" y="204" width="200" height="72" rx="8" fill="#033ba6"/><rect x="40" y="200" width="200" height="72" rx="8" fill="#245fd4"/>
 <text x="140" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">Backend API</text>
-<text x="140" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">calls the AI service</text>
+<text x="140" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">answers and material jobs</text>
 <rect x="360" y="204" width="240" height="72" rx="8" fill="#033ba6"/><rect x="360" y="200" width="240" height="72" rx="8" fill="#245fd4" stroke="#d9453f" stroke-width="3"/>
 <text x="480" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">AI service</text>
-<text x="480" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">FastAPI, no state of its own</text>
+<text x="480" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">FastAPI, models on the GPU</text>
 <rect x="800" y="68" width="200" height="72" rx="8" fill="#16a56e"/><rect x="800" y="64" width="200" height="72" rx="8" fill="#6ce6ab"/>
 <text x="900" y="92" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Language model</text>
-<text x="900" y="110" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">Gemini, Groq code kept</text>
+<text x="900" y="110" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">Gemini 3.5 Flash Lite</text>
 <rect x="800" y="204" width="200" height="72" rx="8" fill="#d2a400"/><rect x="800" y="200" width="200" height="72" rx="8" fill="#ffdc3a"/>
 <text x="900" y="228" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Neo4j</text>
-<text x="900" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">curriculum concepts</text>
+<text x="900" y="246" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">the concept graph</text>
 <rect x="800" y="340" width="200" height="72" rx="8" fill="#d2a400"/><rect x="800" y="336" width="200" height="72" rx="8" fill="#ffdc3a"/>
 <text x="900" y="364" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">ChromaDB</text>
-<text x="900" y="382" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">source passages</text>
+<text x="900" y="382" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">textbook passages</text>
 <line x1="40" y1="444" x2="1000" y2="444" stroke="#c9cfdb"/>
 <rect x="40" y="458" width="16" height="16" rx="4" fill="#033ba6"/><rect x="40" y="454" width="16" height="16" rx="4" fill="#245fd4"/>
 <text x="64" y="467" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Service</text>

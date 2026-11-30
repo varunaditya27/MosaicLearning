@@ -9,7 +9,7 @@ import { asApiError } from "@/lib/api/engine";
 import { portalMessage } from "@/lib/copy";
 
 const AUTO_RETRIES = 3;
-const MESSAGES = { upstream_unavailable: "The generation service could not be reached. Try again in a moment." };
+const MESSAGES = { upstream_unavailable: "The service that makes your material is not reachable. Try again in a minute." };
 
 /**
  * A finished job is saved to the teacher's account as soon as it appears, so a restart of the generation service cannot
@@ -75,7 +75,7 @@ export function SendToReview({ jobId }: { jobId: string }) {
   }
   return (
     <div className="actions kind-present">
-      <Button variant="kind" disabled={sending} onClick={() => void send()}>Send to my review queue</Button>
+      <Button variant="kind" busy={sending} onClick={() => void send()}>{sending ? "Sending…" : "Send to my review queue"}</Button>
       <span className="meta">Saved to your account. Notes, quiz, slides and explanation. Videos are not reviewed yet.</span>
       {problem && <p className="field-error" role="alert">{problem}</p>}
     </div>

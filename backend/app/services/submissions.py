@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.clients.engine import EngineClient
 from app.errors import ProblemError
 from app.ids import new_id
-from app.models import Content, ContentVersion, Review, User
+from app.models import Content, ContentVersion, Lecture, Review, User
 from app.schemas.content import ReviewOut
 from app.schemas.submissions import SubmitMaterialsRequest
 from app.services.content import review_out
@@ -46,24 +46,7 @@ def submit(db: Session, teacher: User, body: SubmitMaterialsRequest, engine: Eng
     if not request:
         raise ProblemError(409, "conflict", "That job does not say what it was made from, so it cannot be sent for review.")
     source = {**{k: request[k] for k in ("transcript_text", "grade", "subject", "output_language")}, "job_id": body.job_id}
-    # The quiz borrows its name from the deck, whose title is the plainest of the three.
-    named = sorted((m for m in materials if m["format"] != "quiz"), key=lambda m: m["format"] != "slides")
-    base = next((t for m in named if (t := title_of(m))), source["subject"].title())
-    reviews = []
-    for material in materials:
-        content = Content(id=new_id("cnt"), owner_id=teacher.id, origin="lecture_derived", format=material["format"],
-                          title=f"Quiz: {base}" if material["format"] == "quiz" else title_of(material) or base, source=source)
-        version_id = new_id("ver")
-        version = ContentVersion(id=version_id, content_id=content.id, version_number=1, source="generated",
-                                 material=keep_pdf(material, content.id, version_id, engine, settings))
-        review = Review(id=new_id("rev"), teacher_id=teacher.id, content_id=content.id, version_id=version.id,
-                        status="draft", ai_review_passed=material["review"]["passed"])
-        db.add(content)
-        db.flush()  # no ORM relationships, so insert order is ours: content, version, then the review
-        db.add(version)
-        db.flush()
-        db.add(review)
-        reviews.append((review, content))
+    reviews = store(db, teacher, materials, source, "draft", engine, settings, lecture_of(engine, db, teacher, body.job_id))
     try:
         db.commit()
     except IntegrityError:  # a second submission of the same job got in between the check above and this commit
@@ -72,6 +55,39 @@ def submit(db: Session, teacher: User, body: SubmitMaterialsRequest, engine: Eng
             return _out(saved), False
         raise
     return [review_out(r, c) for r, c in reviews], True
+
+
+def lecture_of(engine: EngineClient, db: Session, teacher: User, job_id: str) -> str | None:
+    """The teacher's lecture a studio job was made from, if any, so the material stays linked to it."""
+    owned = set(db.scalars(select(Lecture.id).where(Lecture.owner_id == teacher.id)))
+    if not owned:
+        return None
+    return next((v["id"] for v in engine.lectures() if v["id"] in owned and v.get("generation_job_id") == job_id), None)
+
+
+def store(db: Session, teacher: User, materials: list[dict], source: dict, status: str, engine: EngineClient,
+          settings: Settings, lecture_id: str | None = None) -> list[tuple[Review, Content]]:
+    """Each material as a content item with version 1 and a review in `status`. Not committed: the caller does that."""
+    # The quiz borrows its name from the deck, whose title is the plainest of the three.
+    named = sorted((m for m in materials if m["format"] != "quiz"), key=lambda m: m["format"] != "slides")
+    base = next((t for m in named if (t := title_of(m))), source["subject"].title())
+    reviews = []
+    for material in materials:
+        content = Content(id=new_id("cnt"), owner_id=teacher.id, origin="lecture_derived", format=material["format"],
+                          title=f"Quiz: {base}" if material["format"] == "quiz" else title_of(material) or base,
+                          source=source, lecture_id=lecture_id)
+        version_id = new_id("ver")
+        version = ContentVersion(id=version_id, content_id=content.id, version_number=1, source="generated",
+                                 material=keep_pdf(material, content.id, version_id, engine, settings, source["grade"], source["subject"]))
+        review = Review(id=new_id("rev"), teacher_id=teacher.id, content_id=content.id, version_id=version.id,
+                        status=status, ai_review_passed=material["review"]["passed"])
+        db.add(content)
+        db.flush()  # no ORM relationships, so insert order is ours: content, version, then the review
+        db.add(version)
+        db.flush()
+        db.add(review)
+        reviews.append((review, content))
+    return reviews
 
 
 def send(db: Session, teacher: User, job_id: str) -> list[ReviewOut]:

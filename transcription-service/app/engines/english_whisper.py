@@ -1,4 +1,6 @@
-"""English engine: faster-whisper on CPU (int8). API checked against faster-whisper 1.2.1."""
+"""English engine: faster-whisper, on the graphics card (int8 weights, half-precision maths) when there is one, else
+the CPU (int8). The model is built for each job and released at its end, so the card's memory is held only while a
+job runs and the other services and engines can use it in between. API checked against faster-whisper 1.2.1."""
 
 from __future__ import annotations
 
@@ -9,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from app.config import Settings
-from app.engines.base import AsrOutput, ProgressFn, RawSegment, Word
+from app.engines.base import AsrOutput, ProgressFn, RawSegment, Word, free_memory
 from app.errors import JobCancelled
 from app.pipeline.preprocess import read_wav
 
@@ -19,17 +21,26 @@ class EnglishWhisperEngine:
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        self._model = None
+        self._path: str | None = None
 
     def load(self) -> None:
+        """Fetch the weights; the model itself goes into memory when a job needs it."""
+        from faster_whisper.utils import download_model
+
+        self._path = download_model(self._settings.whisper_model)
+
+    def _open(self):
+        import ctranslate2
         from faster_whisper import WhisperModel
 
-        self._model = WhisperModel(
-            self._settings.whisper_model,
-            device="cpu",
-            compute_type="int8",
-            cpu_threads=self._settings.cpu_threads,
-        )
+        if self._settings.device != "cpu" and ctranslate2.get_cuda_device_count() > 0:
+            try:
+                return WhisperModel(self._path, device="cuda", compute_type="int8_float16")
+            except RuntimeError as exc:  # CTranslate2 reports a full card as a RuntimeError
+                if "out of memory" not in str(exc).lower():
+                    raise
+                free_memory()
+        return WhisperModel(self._path, device="cpu", compute_type="int8", cpu_threads=self._settings.cpu_threads)
 
     def transcribe(
         self,
@@ -39,9 +50,18 @@ class EnglishWhisperEngine:
         on_progress: ProgressFn,
         cancel: threading.Event,
     ) -> AsrOutput:
-        assert self._model is not None, "load() was not called"
+        assert self._path is not None, "load() was not called"
         audio = read_wav(wav_path).astype(np.float32) / 32768.0
-        segments, info = self._model.transcribe(
+        model = self._open()
+        try:
+            return self._run(model, audio, language, duration_s, on_progress, cancel)
+        finally:
+            del model
+            free_memory()
+
+    def _run(self, model, audio, language: str, duration_s: float, on_progress: ProgressFn,
+             cancel: threading.Event) -> AsrOutput:
+        segments, info = model.transcribe(
             audio,
             language=language,
             task="transcribe",

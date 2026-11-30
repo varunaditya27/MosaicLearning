@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import String
+from sqlalchemy import SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, created_at
@@ -16,4 +16,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     display_name: Mapped[str] = mapped_column(String(80))
     role: Mapped[str] = mapped_column(String(10))  # "student" or "teacher"; self-selected and unverified
+    # The student's learning context (GET/PUT /context): what self-study and chat default to.
+    learning_grade: Mapped[int | None] = mapped_column(SmallInteger)
+    learning_subject: Mapped[str | None] = mapped_column(String(120))
+    learning_language: Mapped[str | None] = mapped_column(String(2))
     created_at: Mapped[datetime] = created_at()

@@ -5,7 +5,8 @@ import { LectureAudio } from "@/features/lectures/LectureAudio";
 import { RequestForm } from "./RequestForm";
 import { Edition } from "./Edition";
 import { useJobRunner } from "./useJobRunner";
-import { asApiError, saveLectureTranscript, type Format, type Lecture, type LectureTranscript } from "@/lib/api/engine";
+import { asApiError, type Format } from "@/lib/api/engine";
+import { saveLectureTranscript, type Lecture, type LectureTranscript } from "@/lib/api/lectures";
 import { errorMessage } from "@/lib/copy";
 import { setLectureUrl } from "@/lib/url";
 

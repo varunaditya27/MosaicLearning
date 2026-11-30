@@ -31,3 +31,4 @@
 @keyframes auth-in { from { opacity: 0; translate: 0 1rem; } }
 @keyframes auth-rise { from { opacity: 0; translate: 0 0.6rem; } }
 @keyframes auth-pop { from { opacity: 0; scale: 0.88; translate: 0 0.8rem; } }
+.auth-demo { justify-content: center; }

@@ -7,6 +7,7 @@ import { Companion } from "@/components/companion/Companion";
 import { Masthead } from "@/components/layout/Masthead";
 import { Button } from "@/components/ui/Button";
 import { asApiError } from "@/lib/api/engine";
+import { safeNext } from "@/lib/access.mjs";
 import { fieldMessages, portalMessage } from "@/lib/copy";
 import { homeFor, useSession, type User } from "./session";
 
@@ -28,8 +29,8 @@ const SIDES: Record<Role, { kind: string; name: string; headline: string; signIn
     signIn: "Sign in to study what your teacher shares.", signUp: "Join your teacher's class and study what they share.",
     steps: [
       { title: "Join your class", text: "Enter the code your teacher gives you." },
-      { title: "Open what is shared", text: "Notes, quizzes and slides from your teacher." },
-      { title: "Check what you know", text: "Take the quiz and see your score." },
+      { title: "Study what is shared", text: "Notes, slides and quizzes that mark your answers." },
+      { title: "Ask Mira", text: "Ask about your textbook in your language. Answers show the pages." },
     ],
   },
 };
@@ -41,7 +42,6 @@ const DEMO: Record<Role, { email: string; password: string }> = {
 const TILES = [{ name: "Notes", kind: "kind-read" }, { name: "Quiz", kind: "kind-practice" }, { name: "Slides", kind: "kind-present" }, { name: "Video", kind: "kind-watch" }];
 
 /** Only same-site paths are followed after sign-in, so a crafted link cannot send someone elsewhere. */
-const safeNext = (next: string | null) => (next && next.startsWith("/") && !next.startsWith("//") ? next : null);
 
 /** Sign-in and sign-up: the form on one side, and on the other what the app does for the chosen kind of person. */
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
@@ -114,13 +114,20 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       if (Object.keys(perField).length) fail(perField);
       else setFormError(portalMessage(problem, creating
         ? { conflict: "An account with this email already exists. Sign in instead." }
-        : { unauthenticated: "Wrong email or password. Check them and try again." }));
+        : {
+          unauthenticated: "Wrong email or password. Check them and try again.",
+          rate_limited: `Too many wrong passwords for this account. Try again in ${Math.ceil((problem.problem.retry_after_seconds ?? 900) / 60)} minutes.`,
+        }));
       setBusy(false);
       signingIn.current = false;
     }
   }
 
-  const note = params.get("signedout") ? "You have been signed out." : next ? "Please sign in to continue." : null;
+  const signedOut = params.get("signedout");
+  const note = signedOut === "all" ? "You have been signed out on all your devices."
+    : signedOut ? "You have been signed out."
+      : params.get("expired") ? "Your session ended. Sign in again to carry on where you were."
+        : next ? "Please sign in to continue." : null;
   const bind = (field: string) => (errors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {});
   const message = (field: string) => (errors[field] ? <p className="field-error" id={`${field}-error`}>{errors[field]}</p> : null);
 
@@ -182,11 +189,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 {message("password")}
               </div>
               {formError && <p className="field-error" role="alert">{formError}</p>}
-              <Button type="submit" variant="primary" className="btn--wide" disabled={busy || status === "loading"}>
+              <Button type="submit" variant="primary" className="btn--wide" busy={busy} disabled={status === "loading"}>
                 {busy ? (creating ? "Creating your account…" : "Signing in…") : creating ? "Create account" : "Sign in"}
               </Button>
               {!creating && (
-                <div className="actions">
+                <div className="actions auth-demo">
                   <Button small onClick={() => fillDemo("teacher")}>Demo teacher</Button>
                   <Button small onClick={() => fillDemo("student")}>Demo student</Button>
                 </div>

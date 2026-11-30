@@ -34,7 +34,7 @@ export function Trust() {
       <div className="container lp-trust__grid">
         <div className="lp-trust__copy" data-reveal>
           <h2 id="trust-title" className="lp-title">Checked before you see it</h2>
-          <p className="lp-lead">A second look scores every draft. If one falls short, it is rewritten. If it still falls short, you see a warning.</p>
+          <p className="lp-lead">A quick check scores every draft. If one falls short, it is rewritten. If it still falls short, you see a warning.</p>
           <p className="lp-hand">Every page says so: made by AI, not yet checked by a teacher.</p>
         </div>
         <div className="lp-check" data-reveal>

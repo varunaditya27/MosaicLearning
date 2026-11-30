@@ -37,3 +37,24 @@ test("everything else stays open: the landing page, sign-in and the backend's ow
     assert.deepEqual(decideAccess(path, null), { action: "allow" }, path);
   }
 });
+
+test("the backend's own jobs pass through for anyone; the backend checks the owner", () => {
+  for (const path of ["/api/v1/jobs/job_01ABC/stream", "/api/v1/jobs/job_01ABC/cancel", "/api/v1/jobs/job_01ABC/status"]) {
+    assert.deepEqual(decideAccess(path, student), { action: "allow" }, path);
+  }
+  assert.deepEqual(decideAccess("/api/v1/jobs/notajob", student), { action: "deny", status: 403, code: "forbidden" });
+});
+
+test("the address to come back to keeps its query string", () => {
+  assert.deepEqual(decideAccess("/studio", null, "?lecture=lec_1"), { action: "redirect", to: "/login?next=%2Fstudio%3Flecture%3Dlec_1" });
+});
+
+test("someone signed in skips the sign-in pages, to a safe next address or home", () => {
+  assert.deepEqual(decideAccess("/login", teacher), { action: "redirect", to: "/teacher" });
+  assert.deepEqual(decideAccess("/register", student), { action: "redirect", to: "/student" });
+  assert.deepEqual(decideAccess("/login", student, "?next=%2Fstudent%2Flearn"), { action: "redirect", to: "/student/learn" });
+  assert.deepEqual(decideAccess("/login", student, "?next=%2F%2Fevil.example"), { action: "redirect", to: "/student" });
+  assert.deepEqual(decideAccess("/login", student, "?next=%2F%5Cevil.example"), { action: "redirect", to: "/student" });
+  assert.deepEqual(decideAccess("/login", student, "?next=https%3A%2F%2Fevil.example"), { action: "redirect", to: "/student" });
+  assert.deepEqual(decideAccess("/login", null, "?next=%2Fteacher"), { action: "allow" });
+});

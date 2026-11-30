@@ -1,0 +1,57 @@
+/* Chats with Mira: the student's questions on the right in ink, Mira's answers on the left as cards with their sources. */
+.ask-form { gap: var(--space-sm); }
+.ask-form textarea, .chat__composer textarea { width: 100%; padding: var(--space-sm) var(--space-md); border: 2px solid var(--color-ink); border-radius: var(--radius-stock); background: var(--color-card); resize: vertical; }
+.ask-form__row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-md); }
+.ask-form__row .field { flex: 0 1 14rem; }
+.ask-form__row .field:first-child { flex-basis: 22rem; }
+
+.chat { display: grid; gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+.chat__mine { display: flex; justify-content: flex-end; }
+.chat__mira { display: flex; justify-content: flex-start; }
+.bubble { display: grid; gap: var(--space-sm); max-width: min(46rem, 88%); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-tile); animation: lib-in 360ms var(--ease-out) both; }
+.bubble--user { margin: 0; background: var(--color-ink); color: var(--color-paper); border-bottom-right-radius: var(--radius-2xs); white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble--mira { background: color-mix(in oklab, var(--kind-read) 26%, var(--color-card)); border-bottom-left-radius: var(--radius-2xs); box-shadow: 0 var(--lift-2) 0 0 color-mix(in oklab, var(--kind-read-edge) 60%, var(--color-paper)); }
+.bubble__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.bubble__warn { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); background: color-mix(in oklab, var(--kind-practice) 30%, var(--color-card)); font-weight: 600; }
+.cite { font-size: var(--text-xs); }
+
+.chat__composer { position: sticky; bottom: var(--space-md); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-card); box-shadow: var(--shadow-card); }
+.chat__composer select { width: auto; min-height: 2.75rem; }
+@media (max-width: 40rem) { .chat__composer { grid-template-columns: minmax(0, 1fr) auto; } .chat__composer textarea { grid-column: 1 / -1; } }
+
+/* A running job: its steps as a row of pills, the current one pulsing. */
+.job { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-tile); background: color-mix(in oklab, var(--kind-watch) 26%, var(--color-paper)); }
+.job__steps { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.job__steps li { padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
+.job__steps li[data-state="done"] { color: var(--color-ink); }
+.job__steps li[data-state="done"]::before { content: "✓ "; }
+.job__steps li[data-state="now"] { background: var(--kind-watch); color: var(--color-ink); box-shadow: 0 var(--lift-1) 0 0 var(--kind-watch-edge); animation: lib-pulse 1.4s ease-in-out infinite; }
+.bubble > .btn { justify-self: start; }
+
+/* Who is speaking, and what the answer stands on. Sources sit apart from the answer so they are seen and checked. */
+.bubble__who { display: flex; align-items: center; gap: var(--space-xs); font: var(--weight-display) var(--text-sm)/1 var(--font-display); }
+.tag { padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-ink) 8%, transparent); color: var(--color-ink-2); font: 600 var(--text-xs)/1.2 var(--font-body); }
+.bubble__title { font: var(--weight-display) var(--text-title)/1.25 var(--font-display); }
+.bubble--declined { background: var(--color-card); box-shadow: 0 var(--lift-2) 0 0 var(--color-rule), inset 0 0 0 1.5px var(--color-rule); }
+.bubble__warn { display: flex; align-items: center; gap: var(--space-xs); }
+.bubble__warn .glyph { width: 1.1rem; height: 1.1rem; }
+.sources { display: grid; gap: var(--space-xs); margin-top: var(--space-2xs); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-stock); background: color-mix(in oklab, var(--color-card) 75%, transparent); }
+.sources ul { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+.sources li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
+.sources__pages { display: inline-flex; flex-wrap: wrap; gap: var(--space-2xs); margin-left: auto; }
+/* Each cited page opens the chapter there: a small tile in the reading colour, like the textbook it stands for. */
+.sources__page { display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: 2.25rem; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--kind-read) 45%, var(--color-card)); box-shadow: 0 2px 0 0 var(--kind-read-edge); color: var(--color-ink); font: 600 var(--text-sm)/1 var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; transition: translate var(--dur-micro) var(--ease-snap); }
+.sources__page:hover { translate: 0 -1px; }
+.sources__page:active { translate: 0 2px; box-shadow: 0 0 0 0 var(--kind-read-edge); }
+.sources__page .glyph { width: 0.95rem; height: 0.95rem; }
+.sources__label { display: flex; align-items: center; gap: var(--space-xs); font: 600 var(--text-xs)/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-ink-2); }
+.sources__label .glyph, .sources--none .glyph { width: 1rem; height: 1rem; }
+.sources__chapter { font-weight: 600; font-size: var(--text-sm); }
+.sources--none { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+
+.notice-line { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.ask-form__label { font: 600 var(--text-sm)/1.3 var(--font-display); color: var(--color-ink-2); }
+.ask-form__examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.chat-row .chip .glyph { width: 0.95rem; height: 0.95rem; }
+.chat-row__who { flex: 0 0 9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-asker { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); color: var(--color-ink-2); }

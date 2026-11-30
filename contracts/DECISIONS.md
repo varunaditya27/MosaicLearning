@@ -48,7 +48,7 @@ under Open are not decided yet.
 | 3.12 | A client disconnect on a generation stream is treated as cancel; the AI service stops calling the language model |
 | 3.13 | Curriculum names are English only. Search accepts queries in any supported language |
 | 3.14 | `Retriever` (B <-> C) uses `async def` methods |
-| 3.15 | Gemini is the language model for now, replacing Groq. The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`; the recommended model is `gemini-3.6-flash`. The Groq client code is kept but is not tested or tuned. Every flash model on the tested key has the same limits (1,048,576 input and 65,536 output tokens), so the choice rests on quality and reliability, not context size |
+| 3.15 | Gemini is the language model for now, replacing Groq. The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`; the default model is `gemini-3.5-flash-lite` (changed on 2026-11-29 by the project owner; it was `gemini-3.6-flash`). The Groq client code is kept but is not tested or tuned. Every flash model on the tested key has the same limits (1,048,576 input and 65,536 output tokens), so the choice rests on quality and reliability, not context size |
 
 ## 3a. Student Q&A
 
@@ -57,7 +57,7 @@ under Open are not decided yet.
 | 3a.1 | Multi-turn. Backend sends the last 6 turns (3 Q/A pairs) as `history[]` to `generate/answer`; the cap is in the contract |
 | 3a.2 | Conversations are persisted in Postgres (`conversations`, `messages`), with history endpoints and a history screen |
 | 3a.3 | Each conversation has `visibility: class \| private`. A chat started in a class context is shared with that class's teacher by default; the student can switch it to private. Private chats are stored but no teacher endpoint ever returns them |
-| 3a.4 | Teachers read class-visible chats read-only and anonymised, with a stable per-class label ("Student 7"), consistent across that class's chats |
+| 3a.4 | Teachers read class-visible chats read-only, with the student's display name (changed by P27; it was a stable per-class label such as "Student 7") |
 | 3a.5 | A student can delete a conversation; it disappears for everyone, including the teacher. Account deletion cascades |
 | 3a.6 | Analytics over chats is future scope and out of this contract |
 
@@ -90,11 +90,10 @@ under Open are not decided yet.
 | Item | Notes |
 |------|-------|
 | Privacy / consent review | Shared-by-default student chats, no automatic expiry of minors' chats, indefinite audio retention (India's DPDP Act child-data provisions likely apply; needs qualified review) |
-| Anonymisation strength | Stable labels in a small class may let a teacher guess the student. The disclosure to students should say so |
 | Next.js proxy limits | SSE and 200 MB uploads through rewrites need a Phase 1 spike (Member E) |
 | NCERT scope and rights | Which classes and subjects; rights to embed and redistribute the text |
 | Embedding model | Multilingual model chosen by Member C in Phase 1 |
-| Language model quality | `gemini-3.6-flash` in hi/kn/te/ta, checked by Member B. Model availability and quota change, so the choice is re-checked against the key's model list |
+| Language model quality | `gemini-3.5-flash-lite` in hi/kn/te/ta, checked by Member B. Model availability and quota change, so the choice is re-checked against the key's model list |
 | Timeouts | Only the stream timings in Section 7 (P14) are fixed; Backend picks others in configuration |
 
 ## 7. Accepted proposals (P1-P18)
@@ -104,7 +103,7 @@ Each filled a gap the earlier decisions left open. The project owner reviewed an
 | # | Proposal | Where |
 |---|----------|-------|
 | P1 | CSRF header is `X-Requested-With: mosaic`, required on every POST/PUT/PATCH/DELETE, including login and register | backend.yaml |
-| P2 | Cookies: `mosaic_session` (SameSite=Lax) and `mosaic_refresh` (SameSite=Strict, path `/api/v1/auth/refresh`) | backend.yaml |
+| P2 | Cookies: `mosaic_session` (SameSite=Lax) and `mosaic_refresh` (SameSite=Strict, path `/api/v1/auth/refresh`). Superseded by P31: one cookie, no refresh cookie | backend.yaml |
 | P3 | Passwords 8-128 characters; the email address is the unique login | backend.yaml |
 | P4 | SSE: the first event is always a `snapshot`, and missed `stage` events are not replayed after a reconnect (`Last-Event-ID` is accepted but replay is not guaranteed). This is a simpler form of the "Last-Event-ID resume" in 4.2 | backend.yaml |
 | P5 | Job statuses `queued, running, completed, failed, cancelled`; job types `generate, lecture_materials, revision, answer`; a job result always references stored entities | backend.yaml |
@@ -129,3 +128,8 @@ Each filled a gap the earlier decisions left open. The project owner reviewed an
 | P24 | Finished studio output is saved as `draft` reviews as soon as the job completes, so the Backend has a record even if the generation service restarts. Drafts are left out of review lists and never shown to students. `POST /teacher/submissions/{job_id}/send` moves them to `pending`; `DELETE /teacher/submissions/{job_id}` removes them while they are all still drafts. Saving the same job again returns what was saved (200) | backend.yaml |
 | P25 | Quiz tries are saved: `POST /content/{content_id}/quiz-attempts` (student), `GET` of the same path (the student's own tries, newest first) and `GET /teacher/materials/{content_id}/quiz-attempts` (the owner, with student names and typed answers). Every try is kept, the server scores it, and a typed answer (at most 1,000 characters) is saved but not scored. Teachers see named answers by the project owner's decision, so the student screen tells students their teacher can see their answers | backend.yaml |
 | P26 | Slides are a visual walkthrough plus practice, not a third copy of the notes and the explanation. Each slide has an optional `layout` (claim, flow, compare, formula, example, diagram, check) and a `visual` holding what that layout draws. The original text fields stay required and are filled from the layout, so a viewer that does not know layouts still shows something sensible. Slides also carry facts and a watch-out and the deck grows with the lecture, up to 18 slides, so the deck is informative without repeating the notes. Added in place, additive only | generated-content.json |
+| P27 | Teachers see the student's display name on class-visible chats (`TeacherConversation.student_name` replaces `student_label`). Asked for by the project owner. Private chats are still never shown to a teacher, and the student is told before a class chat starts that their teacher sees it with their name |
+| P28 | The AI service implements `/curriculum/*` and `/generate/answer`. Embeddings are local (Qwen3-Embedding-0.6B); the curriculum graph is written by hand from the textbooks. The other `/generate/*` endpoints stay on the content engine (P20, P21) |
+| P29 | Lectures go through the Backend: it records which teacher owns each lecture and passes the work to the content engine, which keeps the audio and transcripts and talks to the transcription service. A teacher lists and changes only their own lectures. `Lecture` carries three optional studio fields (`speakers_detected`, `generation_job_id`, `results_save_failed`) and the upload takes an optional `speaker_detection`. The studio's own steps on a lecture (generate, saved result files) stay on the content engine. `/lectures/{id}/process` makes one pending review per format with `lecture_id` set; studio results sent to review are linked to their lecture too |
+| P30 | Superseded by P31. Signing out ends every session of that person, on every device. Each user has a session number that every session and refresh cookie carries; `POST /auth/logout` raises it, so any copy of an earlier cookie stops working at once. Still no server-side session table. The cost is that signing out on one device signs out the others too |
+| P31 | Sessions are kept on the server (supersedes the cookie part of P2 and all of P30). Signing in makes a random 256-bit token; the browser holds it in one cookie, `mosaic_session` (httpOnly, Secure, SameSite=Lax, path `/`), and the `sessions` table holds only its SHA-256, one row per browser. A session ends after 2 days unused or 14 days in all, checked on the server. `POST /auth/logout` deletes this browser's row, so a copied cookie stops working and other browsers stay signed in; `POST /auth/logout-all` deletes every row of the person. There is no refresh cookie and no `/auth/refresh`. After 10 wrong passwords for one email within 15 minutes, sign-in for that email is paused (429 `rate_limited`). Counted per email because every request reaches the backend through the frontend proxy; the cost is that someone can pause a known email for 15 minutes. Password length rules stay as in P3, by the project owner's choice |

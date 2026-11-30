@@ -2,11 +2,13 @@
 
 import { Glyph } from "@/components/brand/Glyph";
 import { useEffect, useRef, useState } from "react";
-import type { Slide } from "@/lib/api/engine";
 import { Button } from "@/components/ui/Button";
+import type { Language, Slide } from "@/lib/api/engine";
+import { SLIDE_LABELS, SlideLabelsContext } from "./slideLabels";
 import { SlideView } from "./SlideLayouts";
 
-export function SlideDeck({ slides }: { slides: Slide[] }) {
+export function SlideDeck({ slides, language = "en" }: { slides: Slide[]; language?: Language }) {
+  const t = SLIDE_LABELS[language] ?? SLIDE_LABELS.en;
   const [index, setIndex] = useState(0);
   const card = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLDivElement>(null);
@@ -40,22 +42,22 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
   const boxes = [
     slide.explanation && (
       <div key="plain" className="slide-box slide-box--plain">
-        <span className="slide-label">In plain words</span>
+        <span className="slide-label">{t.plain}</span>
         {slide.explanation}
       </div>
     ),
     slide.example && (
       <div key="example" className="slide-box slide-box--example">
-        <span className="slide-label">Example</span>
+        <span className="slide-label">{t.example}</span>
         {slide.example}
       </div>
     ),
     slide.question && (
       <div key="check" className="slide-box slide-box--check">
-        <span className="slide-label">Check yourself</span>
+        <span className="slide-label">{t.check}</span>
         {slide.question}
         <details key={index}>
-          <summary>Show answer</summary>
+          <summary>{t.show}</summary>
           <p className="slide-answer">{slide.answer}</p>
         </details>
       </div>
@@ -67,6 +69,7 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
   const columns = points ? [points, boxes] : [boxes.slice(0, 1), boxes.slice(1)];
 
   return (
+    <SlideLabelsContext.Provider value={t}>
     <div className="deck kind-present" role="region" aria-label="Slides" tabIndex={0} onKeyDown={key} ref={deck}>
       <div className="deck-card" aria-live="polite" ref={card}>
         <div className="deck-inner">
@@ -106,11 +109,12 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
             <h3>{s.title}</h3>
             {s.bullets.length > 0 && <ul>{s.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>}
             {s.explanation && <p>{s.explanation}</p>}
-            {s.example && <p><strong>Example:</strong> {s.example}</p>}
-            {s.question && <p><strong>Check yourself:</strong> {s.question} <em>{s.answer}</em></p>}
+            {s.example && <p><strong>{t.example}:</strong> {s.example}</p>}
+            {s.question && <p><strong>{t.check}:</strong> {s.question} <em>{s.answer}</em></p>}
           </li>
         ))}
       </ol>
     </div>
+    </SlideLabelsContext.Provider>
   );
 }

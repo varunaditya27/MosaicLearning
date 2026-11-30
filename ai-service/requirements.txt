@@ -1,0 +1,18 @@
+# Runtime. Versions are the latest on PyPI on 2026-11-28 unless a comment says why not. torch comes from the CUDA 13.4 index in the Dockerfile.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+httpx==0.29.0
+google-genai==3.6.1
+neo4j==6.4.1
+chromadb-client==1.5.9
+# The newest sentence-transformers that still accepts transformers 4.
+sentence-transformers==5.7.0
+# IndicTrans2 (query translation) needs transformers 4: its model code imports modules removed in 5.
+transformers==4.57.6
+torch==2.15.0
+pymupdf==2.2
+IndicTransToolkit==1.1.1
+# The IndicTrans2 tokenizer needs it; the toolkit does not declare it.
+sentencepiece==0.2.3

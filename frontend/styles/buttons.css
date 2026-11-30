@@ -19,6 +19,7 @@
 .btn--secondary:hover:not(:disabled) { background: var(--color-paper-2); translate: 0 -1px; }
 .btn--secondary:active:not(:disabled) { translate: 0 3px; box-shadow: inset 0 0 0 2px var(--color-ink), 0 var(--lift-0) 0 0 var(--color-rule); }
 .btn:disabled { cursor: not-allowed; opacity: 0.5; }
+.btn[aria-busy="true"] { cursor: progress; opacity: 0.7; }
 .form > .btn { justify-self: start; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
 
@@ -33,3 +34,6 @@
 .btn .glyph { width: 1.25rem; height: 1.25rem; }
 .btn--small .glyph { width: 1.1rem; height: 1.1rem; }
 .glyph--flip { transform: scaleX(-1); }
+
+/* Shown under the header while the device has no connection. */
+.offline { display: flex; align-items: center; justify-content: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); background: color-mix(in oklab, var(--kind-practice) 30%, var(--color-card)); color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; text-align: center; }

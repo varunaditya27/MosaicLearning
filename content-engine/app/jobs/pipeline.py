@@ -23,7 +23,8 @@ async def _slides_pdf(job: Job, texts: dict, folder: Path, stage) -> Path | None
     await stage("typesetting")
     pdf = folder / "slides.pdf"
     try:
-        await asyncio.to_thread(render_slides_pdf, texts["slides"]["body"], job.request.grade, job.request.subject, pdf)
+        await asyncio.to_thread(render_slides_pdf, texts["slides"]["body"], job.request.grade, job.request.subject, pdf,
+                                job.request.output_language)
     except Exception as exc:  # the slides are still delivered, just without a PDF
         log.warning("job %s: the slides PDF could not be made: %s", job.id, type(exc).__name__)
         return None

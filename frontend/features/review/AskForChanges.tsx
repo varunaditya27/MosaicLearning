@@ -52,9 +52,13 @@ export function AskForChanges({ reviewId, status, onChanged }: { reviewId: strin
         },
       },
       () => {
-        setJobId(null);
-        setError("We lost track of this request. Reload the page to see the new version.");
-        onChanged();
+        // An ended session also closes the stream; this call then sends the person to sign in instead (renew.ts).
+        void call(backend.GET("/api/v1/jobs/{job_id}/status", { params: { path: { job_id: jobId } } })).finally(() => {
+          if (!live) return;
+          setJobId(null);
+          setError("We lost track of this request. Reload the page to see the new version.");
+          onChanged();
+        });
       },
     );
     return () => { live = false; stop(); };
@@ -123,7 +127,7 @@ export function AskForChanges({ reviewId, status, onChanged }: { reviewId: strin
             <span className="meta num">{text.length} / 2000</span>
           </div>
           <div className="actions">
-            <Button type="submit" variant="kind" disabled={busy || text.trim().length === 0}>Send feedback</Button>
+            <Button type="submit" variant="kind" busy={busy} disabled={text.trim().length === 0}>{busy ? "Sending…" : "Send feedback"}</Button>
             <Button disabled={busy} onClick={() => setOpen(false)}>Cancel</Button>
           </div>
         </form>

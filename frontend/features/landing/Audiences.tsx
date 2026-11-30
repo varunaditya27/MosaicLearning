@@ -10,7 +10,7 @@ const WHO = [
     items: ["Notes and slides, with a printable PDF.", "A quiz with answers and reasons.", "Read each one, ask for changes, then share with a class."] },
   { name: "Students", promise: "Revise your way.", kind: "read", src: "/landing/product/screen-student.jpg",
     alt: "A student's quiz after checking: the right answers marked in green, each with a one-line reason",
-    items: ["Quizzes that mark your answers and say why.", "Slides with check-yourself questions.", "Notes in Hindi, Kannada, Telugu or Tamil."] },
+    items: ["Quizzes that mark your answers and say why.", "Notes and slides in Hindi, Kannada, Telugu or Tamil.", "Questions answered from the textbook, with the pages to read."] },
 ] as const;
 
 /** Both sides of the product in one scene: the teacher's panel arrives from the left and the student's from the right. */

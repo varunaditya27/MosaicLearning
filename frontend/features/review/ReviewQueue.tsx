@@ -38,7 +38,7 @@ function ReviewList({ status }: { status: Status | "all" }) {
           <span className="chip"><Glyph name={glyphOf(r.format)} /> {FORMAT[r.format].label}</span>
           <span className="row-title">{r.title}</span>
           {!r.ai_review_passed && <span className="chip chip--warn">Read carefully</span>}
-          <span className="meta">{STATUS_LABEL[r.status]}</span>
+          {status === "all" && <span className="meta">{STATUS_LABEL[r.status]}</span>}
           <span className="meta">{shortDate(r.created_at)}</span>
           <Link className="btn btn--secondary btn--small" href={`/teacher/reviews/${r.id}`}>{r.status === "pending" ? "Review" : "Open"}</Link>
         </li>

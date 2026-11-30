@@ -1,0 +1,4773 @@
+{
+ "subject": {
+  "id": "science",
+  "name": "Science"
+ },
+ "chapters": [
+  {
+   "id": "ncert-cls6-science-ch01",
+   "grade": 6,
+   "number": 1,
+   "name": "The Wonderful World of Science",
+   "source": "class6-science/chapter-01.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch01-how-science-works",
+     "name": "How science works",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-science-as-a-way-of-thinking",
+       "name": "Science as a way of thinking",
+       "definition": "Science is a way of understanding the world by observing, asking questions and finding answers.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-curiosity-and-questioning",
+       "name": "Curiosity and questioning",
+       "definition": "Asking 'why' and 'how' about things around us is where every scientific discovery begins.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-steps-of-a-scientific-enquiry",
+       "name": "Steps of a scientific enquiry",
+       "definition": "Scientists observe, ask a question, guess a possible answer, test it with an experiment and draw a conclusion.",
+       "prerequisites": [
+        "ncert-cls6-science-curiosity-and-questioning"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch02",
+   "grade": 6,
+   "number": 2,
+   "name": "Diversity in the Living World",
+   "source": "class6-science/chapter-02.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch02-variety-of-life-around-us",
+     "name": "Variety of life around us",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-biodiversity",
+       "name": "Biodiversity",
+       "definition": "The large variety of plants and animals found in a region.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-grouping-living-things",
+       "name": "Grouping living things",
+       "definition": "Arranging plants and animals into groups based on the features they share.",
+       "prerequisites": [
+        "ncert-cls6-science-biodiversity"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch02-grouping-plants",
+     "name": "Grouping plants",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-herbs-shrubs-and-trees",
+       "name": "Herbs, shrubs and trees",
+       "definition": "Plants grouped by height, type of stem and branching: small soft herbs, bushy shrubs and tall woody trees.",
+       "prerequisites": [
+        "ncert-cls6-science-grouping-living-things"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-leaf-venation",
+       "name": "Leaf venation",
+       "definition": "The pattern of veins in a leaf: net-like (reticulate) or side by side (parallel).",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-taproot-and-fibrous-root",
+       "name": "Taproot and fibrous root",
+       "definition": "A taproot has one main root with side roots; fibrous roots are many similar thin roots.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-monocots-and-dicots",
+       "name": "Monocots and dicots",
+       "definition": "Plants whose seeds have one cotyledon (monocots) or two (dicots); monocots usually have parallel venation and fibrous roots, dicots reticulate venation and taproots.",
+       "prerequisites": [
+        "ncert-cls6-science-leaf-venation",
+        "ncert-cls6-science-taproot-and-fibrous-root"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch02-where-living-things-live",
+     "name": "Where living things live",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-habitat",
+       "name": "Habitat",
+       "definition": "The place where a plant or animal lives and finds food, water, air and shelter.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-terrestrial-and-aquatic-habitats",
+       "name": "Terrestrial and aquatic habitats",
+       "definition": "Habitats on land (terrestrial) and in water (aquatic).",
+       "prerequisites": [
+        "ncert-cls6-science-habitat"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-adaptation",
+       "name": "Adaptation",
+       "definition": "A special feature that helps a plant or animal survive in its habitat, such as a camel's long legs in the desert.",
+       "prerequisites": [
+        "ncert-cls6-science-habitat"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-protecting-biodiversity",
+       "name": "Protecting biodiversity",
+       "definition": "Keeping habitats such as forests and sacred groves safe so that plants and animals can survive.",
+       "prerequisites": [
+        "ncert-cls6-science-biodiversity",
+        "ncert-cls6-science-habitat"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch03",
+   "grade": 6,
+   "number": 3,
+   "name": "Mindful Eating: A Path to a Healthy Body",
+   "source": "class6-science/chapter-03.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch03-food-and-its-components",
+     "name": "Food and its components",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-food-diversity-and-culinary-practices",
+       "name": "Food diversity and culinary practices",
+       "definition": "What people eat and how they cook it differs from region to region and has changed over time.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-nutrients",
+       "name": "Nutrients",
+       "definition": "The components of food the body needs: carbohydrates, fats, proteins, vitamins and minerals, along with dietary fibre and water.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-carbohydrates-and-fats",
+       "name": "Carbohydrates and fats",
+       "definition": "Nutrients that are the main sources of energy for the body.",
+       "prerequisites": [
+        "ncert-cls6-science-nutrients"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-proteins",
+       "name": "Proteins",
+       "definition": "Body-building nutrients needed for growth and repair.",
+       "prerequisites": [
+        "ncert-cls6-science-nutrients"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-vitamins-and-minerals",
+       "name": "Vitamins and minerals",
+       "definition": "Nutrients needed in small amounts that keep the body healthy and protect it from disease.",
+       "prerequisites": [
+        "ncert-cls6-science-nutrients"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-roughage",
+       "name": "Roughage",
+       "definition": "Dietary fibre in food that gives no nutrients but helps the body get rid of undigested food.",
+       "prerequisites": [
+        "ncert-cls6-science-nutrients"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch03-testing-food",
+     "name": "Testing food",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-tests-for-starch-fats-and-proteins",
+       "name": "Tests for starch, fats and proteins",
+       "definition": "Simple tests that show which nutrients a food has: iodine turns starch blue-black, fat leaves an oily patch on paper, and copper sulphate with caustic soda turns violet with protein.",
+       "prerequisites": [
+        "ncert-cls6-science-carbohydrates-and-fats",
+        "ncert-cls6-science-proteins"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch03-eating-well",
+     "name": "Eating well",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-balanced-diet",
+       "name": "Balanced diet",
+       "definition": "A diet with all the nutrients in the right amounts, along with enough roughage and water.",
+       "prerequisites": [
+        "ncert-cls6-science-nutrients",
+        "ncert-cls6-science-roughage"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-deficiency-diseases",
+       "name": "Deficiency diseases",
+       "definition": "Diseases caused by a lack of a nutrient over a long time, such as scurvy from too little vitamin C and rickets from too little vitamin D.",
+       "prerequisites": [
+        "ncert-cls6-science-vitamins-and-minerals"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-millets",
+       "name": "Millets",
+       "definition": "Nutrient-rich cereals such as ragi, bajra and jowar, also called nutri-cereals.",
+       "prerequisites": [
+        "ncert-cls6-science-nutrients"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-food-miles",
+       "name": "Food miles",
+       "definition": "The distance food travels from the farm to our plate; eating local food reduces it.",
+       "prerequisites": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch04",
+   "grade": 6,
+   "number": 4,
+   "name": "Exploring Magnets",
+   "source": "class6-science/chapter-04.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch04-magnets-and-materials",
+     "name": "Magnets and materials",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-magnetic-and-non-magnetic-materials",
+       "name": "Magnetic and non-magnetic materials",
+       "definition": "Materials attracted to a magnet, such as iron, are magnetic; materials that are not, such as wood and plastic, are non-magnetic.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-poles-of-a-magnet",
+       "name": "Poles of a magnet",
+       "definition": "Every magnet has a north pole and a south pole, and they always exist in pairs.",
+       "prerequisites": [
+        "ncert-cls6-science-magnetic-and-non-magnetic-materials"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch04-using-magnets",
+     "name": "Using magnets",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-magnetic-compass",
+       "name": "Magnetic compass",
+       "definition": "A freely suspended magnet rests along the north-south direction; a compass uses this to find directions.",
+       "prerequisites": [
+        "ncert-cls6-science-poles-of-a-magnet"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-attraction-and-repulsion-of-magnets",
+       "name": "Attraction and repulsion of magnets",
+       "definition": "Unlike poles of two magnets attract each other and like poles repel each other.",
+       "prerequisites": [
+        "ncert-cls6-science-poles-of-a-magnet"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-care-of-magnets",
+       "name": "Care of magnets",
+       "definition": "Magnets lose their magnetism when heated, dropped or hammered, so they are stored in pairs with unlike poles together.",
+       "prerequisites": [
+        "ncert-cls6-science-poles-of-a-magnet"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch05",
+   "grade": 6,
+   "number": 5,
+   "name": "Measurement of Length and Motion",
+   "source": "class6-science/chapter-05.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch05-measuring-length",
+     "name": "Measuring length",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-measurement-and-units",
+       "name": "Measurement and units",
+       "definition": "Measuring compares a quantity with a fixed amount called a unit.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-standard-units-of-length",
+       "name": "Standard units of length",
+       "definition": "Units everyone agrees on, such as the metre (SI unit), centimetre, millimetre and kilometre, unlike a handspan.",
+       "prerequisites": [
+        "ncert-cls6-science-measurement-and-units"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-correct-way-of-measuring-length",
+       "name": "Correct way of measuring length",
+       "definition": "Place the scale along the object, start from a clear mark and read with the eye directly above the mark.",
+       "prerequisites": [
+        "ncert-cls6-science-standard-units-of-length"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-measuring-a-curved-line",
+       "name": "Measuring a curved line",
+       "definition": "A thread is laid along the curve and then straightened against a scale.",
+       "prerequisites": [
+        "ncert-cls6-science-correct-way-of-measuring-length"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch05-position-and-motion",
+     "name": "Position and motion",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-reference-point-and-position",
+       "name": "Reference point and position",
+       "definition": "The position of an object is described by its distance and direction from a fixed reference point.",
+       "prerequisites": [
+        "ncert-cls6-science-standard-units-of-length"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-motion",
+       "name": "Motion",
+       "definition": "An object is in motion if its position changes with time with respect to a reference point.",
+       "prerequisites": [
+        "ncert-cls6-science-reference-point-and-position"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-linear-circular-and-oscillatory-motion",
+       "name": "Linear, circular and oscillatory motion",
+       "definition": "Motion along a straight line, along a circle, or to and fro about a point.",
+       "prerequisites": [
+        "ncert-cls6-science-motion"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch06",
+   "grade": 6,
+   "number": 6,
+   "name": "Materials Around Us",
+   "source": "class6-science/chapter-06.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch06-objects-and-materials",
+     "name": "Objects and materials",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-objects-and-materials",
+       "name": "Objects and materials",
+       "definition": "Objects are made of one or more materials, and different materials can make objects with the same use.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-classification-of-materials",
+       "name": "Classification of materials",
+       "definition": "Grouping materials by their similarities and differences in properties.",
+       "prerequisites": [
+        "ncert-cls6-science-objects-and-materials"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch06-properties-of-materials",
+     "name": "Properties of materials",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-lustrous-and-non-lustrous-materials",
+       "name": "Lustrous and non-lustrous materials",
+       "definition": "Materials with a shiny surface are lustrous; dull ones are non-lustrous.",
+       "prerequisites": [
+        "ncert-cls6-science-classification-of-materials"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-hard-and-soft-materials",
+       "name": "Hard and soft materials",
+       "definition": "Materials that are difficult to compress or scratch are hard; those easily compressed are soft.",
+       "prerequisites": [
+        "ncert-cls6-science-classification-of-materials"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-transparent-translucent-and-opaque",
+       "name": "Transparent, translucent and opaque",
+       "definition": "Materials we can see through clearly, partly, or not at all.",
+       "prerequisites": [
+        "ncert-cls6-science-classification-of-materials"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-soluble-and-insoluble-substances",
+       "name": "Soluble and insoluble substances",
+       "definition": "Substances that dissolve in water are soluble; those that do not are insoluble.",
+       "prerequisites": [
+        "ncert-cls6-science-classification-of-materials"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-floating-and-sinking",
+       "name": "Floating and sinking",
+       "definition": "Whether a material floats or sinks in water depends on how heavy it is for its size.",
+       "prerequisites": [
+        "ncert-cls6-science-classification-of-materials"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch06-matter",
+     "name": "Matter",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-matter-mass-and-volume",
+       "name": "Matter, mass and volume",
+       "definition": "Anything that has mass and takes up space (volume) is matter.",
+       "prerequisites": [
+        "ncert-cls6-science-objects-and-materials"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch07",
+   "grade": 6,
+   "number": 7,
+   "name": "Temperature and its Measurement",
+   "source": "class6-science/chapter-07.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch07-temperature",
+     "name": "Temperature",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-hot-and-cold",
+       "name": "Hot and cold",
+       "definition": "Touch tells us only roughly how hot or cold something is and can mislead us.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-temperature",
+       "name": "Temperature",
+       "definition": "A measure of how hot or cold something is.",
+       "prerequisites": [
+        "ncert-cls6-science-hot-and-cold"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-temperature-scales",
+       "name": "Temperature scales",
+       "definition": "Temperature is measured in degree Celsius, degree Fahrenheit or kelvin (the SI unit).",
+       "prerequisites": [
+        "ncert-cls6-science-temperature"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch07-thermometers",
+     "name": "Thermometers",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-clinical-thermometer",
+       "name": "Clinical thermometer",
+       "definition": "A thermometer for body temperature, usually reading 35 °C to 42 °C; normal body temperature is about 37 °C.",
+       "prerequisites": [
+        "ncert-cls6-science-temperature-scales"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-laboratory-thermometer",
+       "name": "Laboratory thermometer",
+       "definition": "A thermometer usually reading -10 °C to 110 °C, used for other objects, not the body.",
+       "prerequisites": [
+        "ncert-cls6-science-temperature-scales"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-air-temperature",
+       "name": "Air temperature",
+       "definition": "Daily maximum and minimum air temperatures are measured and reported in weather reports.",
+       "prerequisites": [
+        "ncert-cls6-science-laboratory-thermometer"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch08",
+   "grade": 6,
+   "number": 8,
+   "name": "A Journey through States of Water",
+   "source": "class6-science/chapter-08.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch08-states-of-water",
+     "name": "States of water",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-three-states-of-water",
+       "name": "Three states of water",
+       "definition": "Water exists as solid ice, liquid water and gaseous water vapour.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-melting-and-freezing",
+       "name": "Melting and freezing",
+       "definition": "Ice turns into water when heated (melting); water turns into ice when cooled (freezing).",
+       "prerequisites": [
+        "ncert-cls6-science-three-states-of-water"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-evaporation",
+       "name": "Evaporation",
+       "definition": "Liquid water changing into water vapour; it is faster with more heat, wind, spread and dry air.",
+       "prerequisites": [
+        "ncert-cls6-science-three-states-of-water"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-condensation",
+       "name": "Condensation",
+       "definition": "Water vapour changing into liquid water when it cools, as on a cold glass.",
+       "prerequisites": [
+        "ncert-cls6-science-evaporation"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-humidity",
+       "name": "Humidity",
+       "definition": "The amount of water vapour in the air; evaporation is slower when the air is humid.",
+       "prerequisites": [
+        "ncert-cls6-science-evaporation"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch08-water-in-nature",
+     "name": "Water in nature",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-cooling-effect-of-evaporation",
+       "name": "Cooling effect of evaporation",
+       "definition": "Evaporation takes heat from the surroundings, so it cools them, as in sweating or an earthen pot.",
+       "prerequisites": [
+        "ncert-cls6-science-evaporation"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-water-cycle",
+       "name": "Water cycle",
+       "definition": "The circulation of water between the Earth's surface and the atmosphere by evaporation, condensation into clouds and rain.",
+       "prerequisites": [
+        "ncert-cls6-science-condensation",
+        "ncert-cls6-science-evaporation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch09",
+   "grade": 6,
+   "number": 9,
+   "name": "Methods of Separation in Everyday Life",
+   "source": "class6-science/chapter-09.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch09-why-we-separate",
+     "name": "Why we separate",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-mixture",
+       "name": "Mixture",
+       "definition": "A combination of two or more substances that can be separated.",
+       "prerequisites": []
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch09-separating-solids",
+     "name": "Separating solids",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-handpicking",
+       "name": "Handpicking",
+       "definition": "Separating solids by hand using differences in size, colour and shape.",
+       "prerequisites": [
+        "ncert-cls6-science-mixture"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-threshing",
+       "name": "Threshing",
+       "definition": "Beating the stalks to separate grains from them.",
+       "prerequisites": [
+        "ncert-cls6-science-mixture"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-winnowing",
+       "name": "Winnowing",
+       "definition": "Separating lighter husk from heavier grains using wind or blowing air.",
+       "prerequisites": [
+        "ncert-cls6-science-mixture"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-sieving",
+       "name": "Sieving",
+       "definition": "Separating solids of different particle size with a sieve.",
+       "prerequisites": [
+        "ncert-cls6-science-mixture"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-magnetic-separation",
+       "name": "Magnetic separation",
+       "definition": "Separating magnetic from non-magnetic substances with a magnet.",
+       "prerequisites": [
+        "ncert-cls6-science-magnetic-and-non-magnetic-materials",
+        "ncert-cls6-science-mixture"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch09-separating-solids-from-liquids",
+     "name": "Separating solids from liquids",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-sedimentation-and-decantation",
+       "name": "Sedimentation and decantation",
+       "definition": "Heavier insoluble solids settle at the bottom (sedimentation) and the liquid is poured off (decantation).",
+       "prerequisites": [
+        "ncert-cls6-science-mixture"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-filtration",
+       "name": "Filtration",
+       "definition": "Separating insoluble solids from a liquid by passing it through a filter.",
+       "prerequisites": [
+        "ncert-cls6-science-mixture"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-separation-by-evaporation",
+       "name": "Separation by evaporation",
+       "definition": "Getting a dissolved solid back from a liquid by evaporating the liquid, as in making salt.",
+       "prerequisites": [
+        "ncert-cls6-science-evaporation",
+        "ncert-cls6-science-mixture"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-churning",
+       "name": "Churning",
+       "definition": "Stirring curd fast to separate butter.",
+       "prerequisites": [
+        "ncert-cls6-science-mixture"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch10",
+   "grade": 6,
+   "number": 10,
+   "name": "Living Creatures: Exploring their Characteristics",
+   "source": "class6-science/chapter-10.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch10-living-and-non-living",
+     "name": "Living and non-living",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-characteristics-of-living-beings",
+       "name": "Characteristics of living beings",
+       "definition": "Living beings move, eat, grow, breathe, excrete, respond to stimuli, reproduce and die.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-stimulus-and-response",
+       "name": "Stimulus and response",
+       "definition": "A change around a living being (stimulus) and its reaction to it (response).",
+       "prerequisites": [
+        "ncert-cls6-science-characteristics-of-living-beings"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch10-life-of-plants",
+     "name": "Life of plants",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-germination",
+       "name": "Germination",
+       "definition": "A seed sprouting into a seedling; it needs water, air and suitable light or dark.",
+       "prerequisites": [
+        "ncert-cls6-science-characteristics-of-living-beings"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-growth-and-movement-in-plants",
+       "name": "Growth and movement in plants",
+       "definition": "Roots generally grow downwards and shoots upwards.",
+       "prerequisites": [
+        "ncert-cls6-science-germination"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-life-cycle-of-a-plant",
+       "name": "Life cycle of a plant",
+       "definition": "Seed, germination, growth, flowering and seed production, after which the cycle repeats.",
+       "prerequisites": [
+        "ncert-cls6-science-germination"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch10-life-of-animals",
+     "name": "Life of animals",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-life-cycle-of-animals",
+       "name": "Life cycle of animals",
+       "definition": "An animal is born, grows and develops through stages into an adult, reproduces and finally dies.",
+       "prerequisites": [
+        "ncert-cls6-science-characteristics-of-living-beings"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-life-cycle-of-a-mosquito",
+       "name": "Life cycle of a mosquito",
+       "definition": "A mosquito passes through egg, larva, pupa and adult stages.",
+       "prerequisites": [
+        "ncert-cls6-science-life-cycle-of-animals"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-life-cycle-of-a-frog",
+       "name": "Life cycle of a frog",
+       "definition": "A frog passes through egg, tadpole, froglet and adult stages.",
+       "prerequisites": [
+        "ncert-cls6-science-life-cycle-of-animals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch11",
+   "grade": 6,
+   "number": 11,
+   "name": "Nature's Treasures",
+   "source": "class6-science/chapter-11.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch11-resources-from-nature",
+     "name": "Resources from nature",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-natural-resources",
+       "name": "Natural resources",
+       "definition": "Materials from nature that we use, such as air, water, sunlight, forests, soil, rocks and minerals.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-air-as-a-resource",
+       "name": "Air as a resource",
+       "definition": "Air gives us the oxygen we breathe and lets us use wind energy.",
+       "prerequisites": [
+        "ncert-cls6-science-natural-resources"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-water-as-a-resource",
+       "name": "Water as a resource",
+       "definition": "Water is needed for drinking, farming and industry; rainwater harvesting helps save it.",
+       "prerequisites": [
+        "ncert-cls6-science-natural-resources"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-energy-from-the-sun",
+       "name": "Energy from the Sun",
+       "definition": "The Sun gives heat and light for life and can be used for solar energy.",
+       "prerequisites": [
+        "ncert-cls6-science-natural-resources"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-forests",
+       "name": "Forests",
+       "definition": "Forests give food, wood and medicine, are home to animals, and are hard to regrow.",
+       "prerequisites": [
+        "ncert-cls6-science-natural-resources"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-soil-rocks-and-minerals",
+       "name": "Soil, rocks and minerals",
+       "definition": "Soil supports plants; rocks and minerals give materials for building and industry.",
+       "prerequisites": [
+        "ncert-cls6-science-natural-resources"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch11-using-resources-wisely",
+     "name": "Using resources wisely",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-fossil-fuels",
+       "name": "Fossil fuels",
+       "definition": "Coal, petroleum and natural gas, formed from remains of living things over millions of years.",
+       "prerequisites": [
+        "ncert-cls6-science-natural-resources"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-renewable-and-non-renewable-resources",
+       "name": "Renewable and non-renewable resources",
+       "definition": "Resources that are replaced naturally (air, water) and those that take very long to form and can run out (coal, petroleum).",
+       "prerequisites": [
+        "ncert-cls6-science-fossil-fuels",
+        "ncert-cls6-science-natural-resources"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-human-made-resources",
+       "name": "Human-made resources",
+       "definition": "Things people make from natural resources, such as machines and buildings.",
+       "prerequisites": [
+        "ncert-cls6-science-natural-resources"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls6-science-ch12",
+   "grade": 6,
+   "number": 12,
+   "name": "Beyond Earth",
+   "source": "class6-science/chapter-12.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls6-science-ch12-the-night-sky",
+     "name": "The night sky",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-stars-and-constellations",
+       "name": "Stars and constellations",
+       "definition": "Groups of stars that appear to form patterns in the sky, such as Orion.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls6-science-pole-star",
+       "name": "Pole Star",
+       "definition": "A star that appears nearly fixed in the north, so it helps find the north direction.",
+       "prerequisites": [
+        "ncert-cls6-science-stars-and-constellations"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch12-our-solar-system",
+     "name": "Our Solar System",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-the-sun-as-a-star",
+       "name": "The Sun as a star",
+       "definition": "The Sun is a star that produces heat and light.",
+       "prerequisites": [
+        "ncert-cls6-science-stars-and-constellations"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-planets",
+       "name": "Planets",
+       "definition": "Large, nearly round objects that revolve around the Sun; there are eight, from Mercury to Neptune.",
+       "prerequisites": [
+        "ncert-cls6-science-the-sun-as-a-star"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-satellites-and-the-moon",
+       "name": "Satellites and the Moon",
+       "definition": "Objects that move around planets; the Moon is Earth's natural satellite and goes around it in about 27 days.",
+       "prerequisites": [
+        "ncert-cls6-science-planets"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-solar-system",
+       "name": "Solar System",
+       "definition": "The Sun, the eight planets, their moons, asteroids and comets together.",
+       "prerequisites": [
+        "ncert-cls6-science-planets",
+        "ncert-cls6-science-satellites-and-the-moon"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls6-science-ch12-beyond-the-solar-system",
+     "name": "Beyond the Solar System",
+     "concepts": [
+      {
+       "id": "ncert-cls6-science-milky-way-galaxy",
+       "name": "Milky Way Galaxy",
+       "definition": "The huge group of stars, gas and dust our Solar System belongs to.",
+       "prerequisites": [
+        "ncert-cls6-science-solar-system"
+       ]
+      },
+      {
+       "id": "ncert-cls6-science-universe",
+       "name": "Universe",
+       "definition": "Everything that exists, including all galaxies.",
+       "prerequisites": [
+        "ncert-cls6-science-milky-way-galaxy"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch01",
+   "grade": 7,
+   "number": 1,
+   "name": "The Ever-Evolving World of Science",
+   "source": "class7-science/chapter-01.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch01-science-keeps-changing",
+     "name": "Science keeps changing",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-science-as-an-evolving-process",
+       "name": "Science as an evolving process",
+       "definition": "Scientific ideas change as new observations are made, and each answer opens new questions.",
+       "prerequisites": [
+        "ncert-cls6-science-science-as-a-way-of-thinking"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch02",
+   "grade": 7,
+   "number": 2,
+   "name": "Exploring Substances: Acidic, Basic, and Neutral",
+   "source": "class7-science/chapter-02.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch02-indicators",
+     "name": "Indicators",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-acidic-basic-and-neutral-substances",
+       "name": "Acidic, basic and neutral substances",
+       "definition": "Substances can be grouped as acidic (like lemon juice), basic (like baking soda) or neutral (like sugar water).",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls7-science-acid-base-indicator",
+       "name": "Acid-base indicator",
+       "definition": "A substance that shows a different colour in acidic and basic solutions.",
+       "prerequisites": [
+        "ncert-cls7-science-acidic-basic-and-neutral-substances"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-litmus",
+       "name": "Litmus",
+       "definition": "An indicator from lichens: acids turn blue litmus red and bases turn red litmus blue.",
+       "prerequisites": [
+        "ncert-cls7-science-acid-base-indicator"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-natural-indicators",
+       "name": "Natural indicators",
+       "definition": "Extracts of red rose, hibiscus, purple cabbage and turmeric change colour with acids or bases; turmeric turns red only in bases.",
+       "prerequisites": [
+        "ncert-cls7-science-acid-base-indicator"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch02-neutralisation",
+     "name": "Neutralisation",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-neutralisation",
+       "name": "Neutralisation",
+       "definition": "An acid and a base react to form salt and water, and heat is given out.",
+       "prerequisites": [
+        "ncert-cls7-science-acidic-basic-and-neutral-substances"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-neutralisation-in-daily-life",
+       "name": "Neutralisation in daily life",
+       "definition": "Treating ant bites with baking soda, adding lime to acidic soil and treating factory waste all use neutralisation.",
+       "prerequisites": [
+        "ncert-cls7-science-neutralisation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch03",
+   "grade": 7,
+   "number": 3,
+   "name": "Electricity: Circuits and their Components",
+   "source": "class7-science/chapter-03.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch03-parts-of-a-circuit",
+     "name": "Parts of a circuit",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-electric-cell-and-battery",
+       "name": "Electric cell and battery",
+       "definition": "An electric cell is a portable source of electrical energy with a positive and a negative terminal; a battery is cells joined together.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls7-science-electric-lamp-and-led",
+       "name": "Electric lamp and LED",
+       "definition": "A lamp's thin filament glows when current flows; an LED lights only when its longer wire joins the positive terminal.",
+       "prerequisites": [
+        "ncert-cls7-science-electric-cell-and-battery"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-electric-switch",
+       "name": "Electric switch",
+       "definition": "A device that completes or breaks a circuit.",
+       "prerequisites": [
+        "ncert-cls7-science-electric-circuit"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch03-circuits",
+     "name": "Circuits",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-electric-circuit",
+       "name": "Electric circuit",
+       "definition": "A closed path from one terminal of a cell back to the other through which current flows.",
+       "prerequisites": [
+        "ncert-cls7-science-electric-cell-and-battery"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-circuit-diagram",
+       "name": "Circuit diagram",
+       "definition": "A drawing of a circuit using standard symbols for its parts.",
+       "prerequisites": [
+        "ncert-cls7-science-electric-circuit"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-conductors-and-insulators-of-electricity",
+       "name": "Conductors and insulators of electricity",
+       "definition": "Materials that let current flow easily (conductors, like metals) and those that do not (insulators, like rubber).",
+       "prerequisites": [
+        "ncert-cls7-science-electric-circuit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch04",
+   "grade": 7,
+   "number": 4,
+   "name": "The World of Metals and Non-metals",
+   "source": "class7-science/chapter-04.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch04-properties-of-metals-and-non-metals",
+     "name": "Properties of metals and non-metals",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-metals-and-non-metals",
+       "name": "Metals and non-metals",
+       "definition": "Two groups of materials with different properties; metals are usually lustrous, non-metals usually dull.",
+       "prerequisites": [
+        "ncert-cls6-science-lustrous-and-non-lustrous-materials"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-malleability-and-ductility",
+       "name": "Malleability and ductility",
+       "definition": "Metals can be beaten into sheets (malleable) and drawn into wires (ductile); non-metals cannot.",
+       "prerequisites": [
+        "ncert-cls7-science-metals-and-non-metals"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-sonority",
+       "name": "Sonority",
+       "definition": "Metals make a ringing sound when struck.",
+       "prerequisites": [
+        "ncert-cls7-science-metals-and-non-metals"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-conduction-of-heat-and-electricity-in-metals",
+       "name": "Conduction of heat and electricity in metals",
+       "definition": "Metals are good conductors of heat and electricity; non-metals are generally poor conductors.",
+       "prerequisites": [
+        "ncert-cls7-science-conductors-and-insulators-of-electricity",
+        "ncert-cls7-science-metals-and-non-metals"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch04-reactions-of-metals-and-non-metals",
+     "name": "Reactions of metals and non-metals",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-rusting-and-corrosion",
+       "name": "Rusting and corrosion",
+       "definition": "Metals get damaged in moist air; for iron this is called rusting.",
+       "prerequisites": [
+        "ncert-cls7-science-metals-and-non-metals"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-metal-and-non-metal-oxides",
+       "name": "Metal and non-metal oxides",
+       "definition": "Metals react with oxygen to give basic oxides; non-metals give acidic oxides.",
+       "prerequisites": [
+        "ncert-cls7-science-litmus",
+        "ncert-cls7-science-metals-and-non-metals"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-uses-of-metals-and-non-metals",
+       "name": "Uses of metals and non-metals",
+       "definition": "Metals are used for utensils, wires and jewellery; non-metals such as oxygen are needed for life.",
+       "prerequisites": [
+        "ncert-cls7-science-metals-and-non-metals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch05",
+   "grade": 7,
+   "number": 5,
+   "name": "Changes Around Us: Physical and Chemical",
+   "source": "class7-science/chapter-05.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch05-kinds-of-changes",
+     "name": "Kinds of changes",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-physical-change",
+       "name": "Physical change",
+       "definition": "A change in shape, size or state where no new substance is formed.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls7-science-chemical-change",
+       "name": "Chemical change",
+       "definition": "A change in which one or more new substances are formed; it is a chemical reaction.",
+       "prerequisites": [
+        "ncert-cls7-science-physical-change"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-rusting",
+       "name": "Rusting",
+       "definition": "Iron reacts with oxygen and water to form rust, a chemical change.",
+       "prerequisites": [
+        "ncert-cls7-science-chemical-change"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-combustion",
+       "name": "Combustion",
+       "definition": "Burning of a substance in air with heat and light given out; a chemical change.",
+       "prerequisites": [
+        "ncert-cls7-science-chemical-change"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-ignition-temperature",
+       "name": "Ignition temperature",
+       "definition": "The lowest temperature at which a substance catches fire.",
+       "prerequisites": [
+        "ncert-cls7-science-combustion"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch05-nature-of-changes",
+     "name": "Nature of changes",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-reversible-and-irreversible-changes",
+       "name": "Reversible and irreversible changes",
+       "definition": "Some changes can be undone, like melting ice; others cannot, like cooking.",
+       "prerequisites": [
+        "ncert-cls7-science-chemical-change",
+        "ncert-cls7-science-physical-change"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-desirable-and-undesirable-changes",
+       "name": "Desirable and undesirable changes",
+       "definition": "Some changes are useful, like ripening of fruit; others are not, like rusting.",
+       "prerequisites": [
+        "ncert-cls7-science-chemical-change",
+        "ncert-cls7-science-physical-change"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch05-slow-changes-in-nature",
+     "name": "Slow changes in nature",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-weathering-of-rocks",
+       "name": "Weathering of rocks",
+       "definition": "Rocks slowly break down into soil by physical and chemical changes.",
+       "prerequisites": [
+        "ncert-cls7-science-chemical-change",
+        "ncert-cls7-science-physical-change"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-erosion",
+       "name": "Erosion",
+       "definition": "Removal of soil and rock by flowing water and wind; a physical change.",
+       "prerequisites": [
+        "ncert-cls7-science-weathering-of-rocks"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch06",
+   "grade": 7,
+   "number": 6,
+   "name": "Adolescence: A Stage of Growth and Change",
+   "source": "class7-science/chapter-06.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch06-changes-in-adolescence",
+     "name": "Changes in adolescence",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-adolescence",
+       "name": "Adolescence",
+       "definition": "The period from childhood to adulthood, usually from about 10 to 19 years.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls7-science-puberty",
+       "name": "Puberty",
+       "definition": "The stage when a child's body changes to become an adult capable of reproduction.",
+       "prerequisites": [
+        "ncert-cls7-science-adolescence"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-secondary-sexual-characteristics",
+       "name": "Secondary sexual characteristics",
+       "definition": "Features that distinguish males and females but are not directly involved in reproduction, such as a deeper voice.",
+       "prerequisites": [
+        "ncert-cls7-science-puberty"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-menstruation",
+       "name": "Menstruation",
+       "definition": "In girls, a discharge of blood about every 28 to 30 days, from puberty to about 45 to 55 years.",
+       "prerequisites": [
+        "ncert-cls7-science-puberty"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-hormones",
+       "name": "Hormones",
+       "definition": "Chemicals produced in the body that control the changes of adolescence.",
+       "prerequisites": [
+        "ncert-cls7-science-puberty"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-emotional-and-behavioural-changes",
+       "name": "Emotional and behavioural changes",
+       "definition": "Adolescents may have mood changes, new feelings and a wish for independence.",
+       "prerequisites": [
+        "ncert-cls7-science-adolescence"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch06-staying-healthy",
+     "name": "Staying healthy",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-health-during-adolescence",
+       "name": "Health during adolescence",
+       "definition": "A balanced diet, personal hygiene, physical activity and a balanced social life keep adolescents healthy.",
+       "prerequisites": [
+        "ncert-cls6-science-balanced-diet",
+        "ncert-cls7-science-adolescence"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-saying-no-to-addictive-substances",
+       "name": "Saying no to addictive substances",
+       "definition": "Tobacco, alcohol and drugs harm the body and mind, so it is wise to stay away from them.",
+       "prerequisites": [
+        "ncert-cls7-science-adolescence"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch07",
+   "grade": 7,
+   "number": 7,
+   "name": "Heat Transfer in Nature",
+   "source": "class7-science/chapter-07.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch07-ways-heat-moves",
+     "name": "Ways heat moves",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-conduction",
+       "name": "Conduction",
+       "definition": "Heat moving from the hotter part of an object to a colder part without the particles moving from their places; the main way in solids.",
+       "prerequisites": [
+        "ncert-cls6-science-temperature"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-good-and-poor-conductors-of-heat",
+       "name": "Good and poor conductors of heat",
+       "definition": "Materials that let heat pass easily (metals) and those that do not (insulators like wood).",
+       "prerequisites": [
+        "ncert-cls7-science-conduction"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-convection",
+       "name": "Convection",
+       "definition": "Heat transfer by the actual movement of particles; the main way in liquids and gases.",
+       "prerequisites": [
+        "ncert-cls7-science-conduction"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-land-and-sea-breeze",
+       "name": "Land and sea breeze",
+       "definition": "Winds caused by convection because land heats and cools faster than the sea.",
+       "prerequisites": [
+        "ncert-cls7-science-convection"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-radiation",
+       "name": "Radiation",
+       "definition": "Heat transfer that needs no medium, as from the Sun to the Earth.",
+       "prerequisites": [
+        "ncert-cls7-science-conduction",
+        "ncert-cls7-science-convection"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch07-water-moving-through-nature",
+     "name": "Water moving through nature",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-water-cycle-and-precipitation",
+       "name": "Water cycle and precipitation",
+       "definition": "Water moves up as vapour and comes down as rain, snow or hail, then flows back to water bodies.",
+       "prerequisites": [
+        "ncert-cls6-science-water-cycle"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-infiltration-and-groundwater",
+       "name": "Infiltration and groundwater",
+       "definition": "Surface water seeps through soil and rocks (infiltration) and is stored underground as groundwater.",
+       "prerequisites": [
+        "ncert-cls7-science-water-cycle-and-precipitation"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-aquifers",
+       "name": "Aquifers",
+       "definition": "Underground layers of rock and sediment that store groundwater in their pores.",
+       "prerequisites": [
+        "ncert-cls7-science-infiltration-and-groundwater"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch08",
+   "grade": 7,
+   "number": 8,
+   "name": "Measurement of Time and Motion",
+   "source": "class7-science/chapter-08.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch08-measuring-time",
+     "name": "Measuring time",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-simple-pendulum",
+       "name": "Simple pendulum",
+       "definition": "A weight hanging from a string that swings to and fro; one full swing is an oscillation.",
+       "prerequisites": [
+        "ncert-cls6-science-linear-circular-and-oscillatory-motion"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-time-period",
+       "name": "Time period",
+       "definition": "The time a pendulum takes for one oscillation; it is constant for a given length at a place.",
+       "prerequisites": [
+        "ncert-cls7-science-simple-pendulum"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-si-unit-of-time",
+       "name": "SI unit of time",
+       "definition": "The second, symbol s.",
+       "prerequisites": [
+        "ncert-cls7-science-time-period"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch08-speed",
+     "name": "Speed",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-speed",
+       "name": "Speed",
+       "definition": "Distance covered per unit time; average speed is total distance divided by total time.",
+       "prerequisites": [
+        "ncert-cls6-science-standard-units-of-length",
+        "ncert-cls7-science-si-unit-of-time"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-uniform-and-non-uniform-linear-motion",
+       "name": "Uniform and non-uniform linear motion",
+       "definition": "Moving along a straight line at a constant speed (uniform) or a changing speed (non-uniform).",
+       "prerequisites": [
+        "ncert-cls7-science-speed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch09",
+   "grade": 7,
+   "number": 9,
+   "name": "Life Processes in Animals",
+   "source": "class7-science/chapter-09.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch09-nutrition-in-animals",
+     "name": "Nutrition in animals",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-life-processes",
+       "name": "Life processes",
+       "definition": "Nutrition, respiration, circulation, excretion and reproduction, which keep living beings alive.",
+       "prerequisites": [
+        "ncert-cls6-science-characteristics-of-living-beings"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-human-digestive-system",
+       "name": "Human digestive system",
+       "definition": "The alimentary canal (mouth, oesophagus, stomach, small and large intestine, anus) with the liver and pancreas.",
+       "prerequisites": [
+        "ncert-cls7-science-life-processes"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-absorption-of-digested-food",
+       "name": "Absorption of digested food",
+       "definition": "Digested food is absorbed through the walls of the small intestine into the blood; the large intestine absorbs water.",
+       "prerequisites": [
+        "ncert-cls7-science-human-digestive-system"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-digestion-in-ruminants",
+       "name": "Digestion in ruminants",
+       "definition": "Grass-eaters like cows swallow food partly chewed and later bring it back to the mouth to chew again.",
+       "prerequisites": [
+        "ncert-cls7-science-human-digestive-system"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch09-respiration-in-animals",
+     "name": "Respiration in animals",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-breathing",
+       "name": "Breathing",
+       "definition": "Taking air into the lungs (inhalation) and out (exhalation); a physical process.",
+       "prerequisites": [
+        "ncert-cls7-science-life-processes"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-exchange-of-gases-in-the-lungs",
+       "name": "Exchange of gases in the lungs",
+       "definition": "Oxygen and carbon dioxide are exchanged in the tiny air sacs of the lungs called alveoli.",
+       "prerequisites": [
+        "ncert-cls7-science-breathing"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-respiration",
+       "name": "Respiration",
+       "definition": "A chemical process that uses oxygen to break down glucose into carbon dioxide and water, releasing energy.",
+       "prerequisites": [
+        "ncert-cls7-science-breathing"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-circulatory-system",
+       "name": "Circulatory system",
+       "definition": "The heart pumps blood through blood vessels, carrying oxygen and nutrients and removing waste.",
+       "prerequisites": [
+        "ncert-cls7-science-absorption-of-digested-food",
+        "ncert-cls7-science-exchange-of-gases-in-the-lungs"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-breathing-in-different-animals",
+       "name": "Breathing in different animals",
+       "definition": "Animals have breathing organs suited to their habitat, like gills in fish and skin in earthworms.",
+       "prerequisites": [
+        "ncert-cls6-science-adaptation",
+        "ncert-cls7-science-breathing"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch10",
+   "grade": 7,
+   "number": 10,
+   "name": "Life Processes in Plants",
+   "source": "class7-science/chapter-10.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch10-how-plants-make-food",
+     "name": "How plants make food",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-leaves-as-food-factories",
+       "name": "Leaves as food factories",
+       "definition": "Leaves make food for the whole plant.",
+       "prerequisites": [
+        "ncert-cls7-science-life-processes"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-photosynthesis",
+       "name": "Photosynthesis",
+       "definition": "Plants use carbon dioxide and water, with sunlight and chlorophyll, to make glucose and give out oxygen.",
+       "prerequisites": [
+        "ncert-cls7-science-leaves-as-food-factories"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-stomata",
+       "name": "Stomata",
+       "definition": "Tiny pores on leaves through which oxygen and carbon dioxide are exchanged.",
+       "prerequisites": [
+        "ncert-cls7-science-photosynthesis"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch10-transport-and-respiration-in-plants",
+     "name": "Transport and respiration in plants",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-xylem-and-phloem",
+       "name": "Xylem and phloem",
+       "definition": "Xylem carries water and minerals up from the roots; phloem carries food from the leaves to all parts.",
+       "prerequisites": [
+        "ncert-cls7-science-photosynthesis"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-respiration-in-plants",
+       "name": "Respiration in plants",
+       "definition": "Plants break down glucose using oxygen to release energy and give out carbon dioxide.",
+       "prerequisites": [
+        "ncert-cls7-science-photosynthesis",
+        "ncert-cls7-science-respiration"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch11",
+   "grade": 7,
+   "number": 11,
+   "name": "Light: Shadows and Reflections",
+   "source": "class7-science/chapter-11.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch11-how-light-travels",
+     "name": "How light travels",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-luminous-and-non-luminous-objects",
+       "name": "Luminous and non-luminous objects",
+       "definition": "Objects that give out their own light, like the Sun, and those that do not, like the Moon.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls7-science-light-travels-in-a-straight-line",
+       "name": "Light travels in a straight line",
+       "definition": "Light moves in straight lines, which is why we cannot see round corners.",
+       "prerequisites": [
+        "ncert-cls7-science-luminous-and-non-luminous-objects"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-light-through-materials",
+       "name": "Light through materials",
+       "definition": "Light passes almost fully through transparent, partly through translucent, and not through opaque materials.",
+       "prerequisites": [
+        "ncert-cls6-science-transparent-translucent-and-opaque"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch11-shadows-and-images",
+     "name": "Shadows and images",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-shadow-formation",
+       "name": "Shadow formation",
+       "definition": "A shadow forms where an object blocks light; opaque objects make dark shadows.",
+       "prerequisites": [
+        "ncert-cls7-science-light-through-materials",
+        "ncert-cls7-science-light-travels-in-a-straight-line"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-reflection-of-light",
+       "name": "Reflection of light",
+       "definition": "The change in direction of light when it falls on a mirror or shiny surface.",
+       "prerequisites": [
+        "ncert-cls7-science-light-travels-in-a-straight-line"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-image-in-a-plane-mirror",
+       "name": "Image in a plane mirror",
+       "definition": "Erect, the same size as the object, laterally inverted and not obtainable on a screen.",
+       "prerequisites": [
+        "ncert-cls7-science-reflection-of-light"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-pinhole-camera",
+       "name": "Pinhole camera",
+       "definition": "A box with a tiny hole that forms an inverted image of an object.",
+       "prerequisites": [
+        "ncert-cls7-science-light-travels-in-a-straight-line"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-periscope-and-kaleidoscope",
+       "name": "Periscope and kaleidoscope",
+       "definition": "Devices that use mirrors to see over obstacles or make repeating patterns.",
+       "prerequisites": [
+        "ncert-cls7-science-reflection-of-light"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls7-science-ch12",
+   "grade": 7,
+   "number": 12,
+   "name": "Earth, Moon, and the Sun",
+   "source": "class7-science/chapter-12.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls7-science-ch12-motions-of-the-earth",
+     "name": "Motions of the Earth",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-rotation-of-the-earth",
+       "name": "Rotation of the Earth",
+       "definition": "The Earth spins on its axis from west to east in about 24 hours, causing day and night.",
+       "prerequisites": [
+        "ncert-cls6-science-planets"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-revolution-of-the-earth",
+       "name": "Revolution of the Earth",
+       "definition": "The Earth goes around the Sun in nearly one year.",
+       "prerequisites": [
+        "ncert-cls6-science-planets"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-seasons",
+       "name": "Seasons",
+       "definition": "Seasons happen because the Earth's axis is tilted and the Earth is round.",
+       "prerequisites": [
+        "ncert-cls7-science-revolution-of-the-earth"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls7-science-ch12-eclipses",
+     "name": "Eclipses",
+     "concepts": [
+      {
+       "id": "ncert-cls7-science-solar-eclipse",
+       "name": "Solar eclipse",
+       "definition": "The Moon comes between the Sun and the Earth and blocks sunlight from reaching the Earth.",
+       "prerequisites": [
+        "ncert-cls6-science-satellites-and-the-moon",
+        "ncert-cls7-science-shadow-formation"
+       ]
+      },
+      {
+       "id": "ncert-cls7-science-lunar-eclipse",
+       "name": "Lunar eclipse",
+       "definition": "The Earth comes between the Sun and the Moon and blocks sunlight from reaching the Moon.",
+       "prerequisites": [
+        "ncert-cls6-science-satellites-and-the-moon",
+        "ncert-cls7-science-shadow-formation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch01",
+   "grade": 8,
+   "number": 1,
+   "name": "Exploring the Investigative World of Science",
+   "source": "class8-science/chapter-01.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch01-investigating-like-a-scientist",
+     "name": "Investigating like a scientist",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-scientific-investigation",
+       "name": "Scientific investigation",
+       "definition": "Finding answers by planning fair tests, changing one thing at a time, observing carefully and recording results.",
+       "prerequisites": [
+        "ncert-cls6-science-steps-of-a-scientific-enquiry"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch02",
+   "grade": 8,
+   "number": 2,
+   "name": "The Invisible Living World: Beyond Our Naked Eye",
+   "source": "class8-science/chapter-02.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch02-cells",
+     "name": "Cells",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-cell",
+       "name": "Cell",
+       "definition": "The basic unit of life; every living body is made of cells.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls8-science-parts-of-a-cell",
+       "name": "Parts of a cell",
+       "definition": "A typical cell has a cell membrane, cytoplasm and a nucleus; plant, fungal and bacterial cells also have a cell wall.",
+       "prerequisites": [
+        "ncert-cls8-science-cell"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-shape-and-size-of-cells",
+       "name": "Shape and size of cells",
+       "definition": "Cells differ in shape and size, and their shape suits the job they do.",
+       "prerequisites": [
+        "ncert-cls8-science-cell"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-levels-of-organisation",
+       "name": "Levels of organisation",
+       "definition": "Cells form tissues, tissues form organs, organs form organ systems, which make an organism.",
+       "prerequisites": [
+        "ncert-cls8-science-cell"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch02-microorganisms",
+     "name": "Microorganisms",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-microorganisms",
+       "name": "Microorganisms",
+       "definition": "Living things too small to see with the unaided eye; they can be unicellular or multicellular.",
+       "prerequisites": [
+        "ncert-cls8-science-cell"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-bacteria-fungi-protozoa-and-viruses",
+       "name": "Bacteria, fungi, protozoa and viruses",
+       "definition": "Kinds of microbes; viruses differ because they reproduce only inside a host.",
+       "prerequisites": [
+        "ncert-cls8-science-microorganisms"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-microbes-as-decomposers",
+       "name": "Microbes as decomposers",
+       "definition": "Some microbes break down plant and animal waste into simple substances and clean the environment.",
+       "prerequisites": [
+        "ncert-cls8-science-microorganisms"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-nitrogen-fixation-by-microbes",
+       "name": "Nitrogen fixation by microbes",
+       "definition": "Microbes in root nodules of legumes trap nitrogen from air and make soil fertile.",
+       "prerequisites": [
+        "ncert-cls8-science-microorganisms"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-microorganisms-and-food",
+       "name": "Microorganisms and food",
+       "definition": "Yeast and bacteria are used to make bread, curd and other foods.",
+       "prerequisites": [
+        "ncert-cls8-science-microorganisms"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch03",
+   "grade": 8,
+   "number": 3,
+   "name": "Health: The Ultimate Treasure",
+   "source": "class8-science/chapter-03.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch03-staying-healthy",
+     "name": "Staying healthy",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-health",
+       "name": "Health",
+       "definition": "Being well in body, mind and social life, not just free of disease.",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls8-science-healthy-lifestyle",
+       "name": "Healthy lifestyle",
+       "definition": "Good food, exercise, sleep, hygiene and a clean surroundings keep us healthy.",
+       "prerequisites": [
+        "ncert-cls6-science-balanced-diet",
+        "ncert-cls8-science-health"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-symptoms-of-illness",
+       "name": "Symptoms of illness",
+       "definition": "Signs such as fever, pain or tiredness that tell us we are unwell.",
+       "prerequisites": [
+        "ncert-cls8-science-health"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch03-diseases",
+     "name": "Diseases",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-communicable-diseases",
+       "name": "Communicable diseases",
+       "definition": "Diseases caused by microbes that spread from person to person, through air, water, food or insects, such as flu and malaria.",
+       "prerequisites": [
+        "ncert-cls8-science-microorganisms"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-non-communicable-diseases",
+       "name": "Non-communicable diseases",
+       "definition": "Diseases that do not spread from person to person, such as diabetes and asthma, often linked to lifestyle.",
+       "prerequisites": [
+        "ncert-cls8-science-health"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-prevention-and-treatment-of-diseases",
+       "name": "Prevention and treatment of diseases",
+       "definition": "Vaccines, clean water, mosquito control and timely treatment prevent and control diseases.",
+       "prerequisites": [
+        "ncert-cls8-science-communicable-diseases",
+        "ncert-cls8-science-non-communicable-diseases"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch04",
+   "grade": 8,
+   "number": 4,
+   "name": "Electricity: Magnetic and Heating Effects",
+   "source": "class8-science/chapter-04.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch04-effects-of-electric-current",
+     "name": "Effects of electric current",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-magnetic-effect-of-electric-current",
+       "name": "Magnetic effect of electric current",
+       "definition": "A wire carrying current produces a magnetic field around it and deflects a compass.",
+       "prerequisites": [
+        "ncert-cls6-science-magnetic-compass",
+        "ncert-cls7-science-electric-circuit"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-electromagnet",
+       "name": "Electromagnet",
+       "definition": "A current-carrying coil, usually with an iron core, that acts as a magnet only while current flows.",
+       "prerequisites": [
+        "ncert-cls8-science-magnetic-effect-of-electric-current"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-heating-effect-of-electric-current",
+       "name": "Heating effect of electric current",
+       "definition": "A conductor gets hot when current flows through it, as in heaters and irons.",
+       "prerequisites": [
+        "ncert-cls7-science-electric-circuit"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch04-sources-of-current",
+     "name": "Sources of current",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-voltaic-cell",
+       "name": "Voltaic cell",
+       "definition": "A cell in which a chemical reaction between metals and a solution called the electrolyte produces current.",
+       "prerequisites": [
+        "ncert-cls7-science-electric-cell-and-battery"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-dry-cells-and-rechargeable-batteries",
+       "name": "Dry cells and rechargeable batteries",
+       "definition": "Dry cells are portable cells with a paste inside; rechargeable batteries can be charged and used again.",
+       "prerequisites": [
+        "ncert-cls8-science-voltaic-cell"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch05",
+   "grade": 8,
+   "number": 5,
+   "name": "Exploring Forces",
+   "source": "class8-science/chapter-05.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch05-force",
+     "name": "Force",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-force",
+       "name": "Force",
+       "definition": "A push or pull on an object resulting from its interaction with another object; measured in newtons (N).",
+       "prerequisites": []
+      },
+      {
+       "id": "ncert-cls8-science-effects-of-force",
+       "name": "Effects of force",
+       "definition": "A force can change an object's speed, its direction of motion, or its shape.",
+       "prerequisites": [
+        "ncert-cls8-science-force"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch05-types-of-forces",
+     "name": "Types of forces",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-contact-forces",
+       "name": "Contact forces",
+       "definition": "Forces that act by touching, such as muscular force and friction.",
+       "prerequisites": [
+        "ncert-cls8-science-force"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-friction",
+       "name": "Friction",
+       "definition": "A force that opposes an object moving or trying to move over a surface.",
+       "prerequisites": [
+        "ncert-cls8-science-contact-forces"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-non-contact-forces",
+       "name": "Non-contact forces",
+       "definition": "Forces that act without touching: magnetic, electrostatic and gravitational forces.",
+       "prerequisites": [
+        "ncert-cls8-science-force"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-gravitational-force",
+       "name": "Gravitational force",
+       "definition": "The force with which the Earth pulls objects towards itself; it always attracts.",
+       "prerequisites": [
+        "ncert-cls8-science-non-contact-forces"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch05-weight-and-floating",
+     "name": "Weight and floating",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-weight",
+       "name": "Weight",
+       "definition": "The force with which the Earth pulls an object; it can change from place to place while mass stays the same.",
+       "prerequisites": [
+        "ncert-cls6-science-matter-mass-and-volume",
+        "ncert-cls8-science-gravitational-force"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-upthrust",
+       "name": "Upthrust",
+       "definition": "The upward force a liquid applies on an object placed in it, also called buoyant force.",
+       "prerequisites": [
+        "ncert-cls6-science-floating-and-sinking",
+        "ncert-cls8-science-force"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch06",
+   "grade": 8,
+   "number": 6,
+   "name": "Pressure, Winds, Storms, and Cyclones",
+   "source": "class8-science/chapter-06.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch06-pressure",
+     "name": "Pressure",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-pressure",
+       "name": "Pressure",
+       "definition": "Force per unit area, measured in pascal (N/m²).",
+       "prerequisites": [
+        "ncert-cls8-science-force"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-pressure-in-liquids-and-gases",
+       "name": "Pressure in liquids and gases",
+       "definition": "Liquids and gases press on the walls of their container; water pressure grows with depth.",
+       "prerequisites": [
+        "ncert-cls8-science-pressure"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-atmospheric-pressure",
+       "name": "Atmospheric pressure",
+       "definition": "The pressure exerted by the air around us.",
+       "prerequisites": [
+        "ncert-cls8-science-pressure-in-liquids-and-gases"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch06-wind-and-storms",
+     "name": "Wind and storms",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-formation-of-wind",
+       "name": "Formation of wind",
+       "definition": "Warm air rises and makes low pressure; cooler air from high pressure moves in, causing wind.",
+       "prerequisites": [
+        "ncert-cls7-science-convection",
+        "ncert-cls8-science-atmospheric-pressure"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-thunderstorms-and-lightning",
+       "name": "Thunderstorms and lightning",
+       "definition": "Moist air and strong winds build charges in clouds; their discharge is lightning, from which lightning conductors protect buildings.",
+       "prerequisites": [
+        "ncert-cls8-science-formation-of-wind"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-cyclones",
+       "name": "Cyclones",
+       "definition": "Huge storms with very low pressure at the centre and strong winds, tracked by the India Meteorological Department.",
+       "prerequisites": [
+        "ncert-cls8-science-formation-of-wind"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch07",
+   "grade": 8,
+   "number": 7,
+   "name": "Particulate Nature of Matter",
+   "source": "class8-science/chapter-07.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch07-particles-of-matter",
+     "name": "Particles of matter",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-particles-of-matter",
+       "name": "Particles of matter",
+       "definition": "Matter is made of extremely small particles held together by forces of attraction.",
+       "prerequisites": [
+        "ncert-cls6-science-matter-mass-and-volume"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-interparticle-attraction-and-space",
+       "name": "Interparticle attraction and space",
+       "definition": "Attraction between particles is strongest in solids and weakest in gases; space between them is the reverse.",
+       "prerequisites": [
+        "ncert-cls8-science-particles-of-matter"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch07-states-of-matter",
+     "name": "States of matter",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-solid-state",
+       "name": "Solid state",
+       "definition": "Strong attraction and little space give solids a fixed shape and volume.",
+       "prerequisites": [
+        "ncert-cls8-science-interparticle-attraction-and-space"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-liquid-state",
+       "name": "Liquid state",
+       "definition": "Particles can move within the liquid, so liquids have a fixed volume but no fixed shape.",
+       "prerequisites": [
+        "ncert-cls8-science-interparticle-attraction-and-space"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-gaseous-state",
+       "name": "Gaseous state",
+       "definition": "Particles move freely with large spaces, so gases have no fixed shape or volume.",
+       "prerequisites": [
+        "ncert-cls8-science-interparticle-attraction-and-space"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch08",
+   "grade": 8,
+   "number": 8,
+   "name": "Nature of Matter: Elements, Compounds, and Mixtures",
+   "source": "class8-science/chapter-08.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch08-mixtures",
+     "name": "Mixtures",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-mixtures-and-their-components",
+       "name": "Mixtures and their components",
+       "definition": "Substances mixed together that keep their own properties and do not react; air is a mixture.",
+       "prerequisites": [
+        "ncert-cls6-science-mixture"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-uniform-and-non-uniform-mixtures",
+       "name": "Uniform and non-uniform mixtures",
+       "definition": "Mixtures with the same composition throughout (like salt water) and those without (like sand in water).",
+       "prerequisites": [
+        "ncert-cls8-science-mixtures-and-their-components"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch08-pure-substances",
+     "name": "Pure substances",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-pure-substance",
+       "name": "Pure substance",
+       "definition": "A substance made of only one kind of particle.",
+       "prerequisites": [
+        "ncert-cls8-science-particles-of-matter"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-elements",
+       "name": "Elements",
+       "definition": "The simplest substances, which cannot be broken down further; the building blocks of matter.",
+       "prerequisites": [
+        "ncert-cls8-science-pure-substance"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-compounds",
+       "name": "Compounds",
+       "definition": "Substances made of two or more elements joined chemically in a fixed ratio, with new properties.",
+       "prerequisites": [
+        "ncert-cls8-science-elements"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-minerals",
+       "name": "Minerals",
+       "definition": "Natural solid substances in the Earth with a fixed chemical composition, mostly compounds.",
+       "prerequisites": [
+        "ncert-cls8-science-compounds"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch09",
+   "grade": 8,
+   "number": 9,
+   "name": "The Amazing World of Solutes, Solvents, and Solutions",
+   "source": "class8-science/chapter-09.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch09-solutions",
+     "name": "Solutions",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-solute-solvent-and-solution",
+       "name": "Solute, solvent and solution",
+       "definition": "A solution is a uniform mixture; the substance dissolved is the solute and the one it dissolves in is the solvent.",
+       "prerequisites": [
+        "ncert-cls6-science-soluble-and-insoluble-substances",
+        "ncert-cls8-science-uniform-and-non-uniform-mixtures"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-saturated-and-unsaturated-solutions",
+       "name": "Saturated and unsaturated solutions",
+       "definition": "A saturated solution can dissolve no more solute at that temperature; an unsaturated one can.",
+       "prerequisites": [
+        "ncert-cls8-science-solute-solvent-and-solution"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-solubility",
+       "name": "Solubility",
+       "definition": "The most solute that dissolves in 100 mL of solvent at a temperature; it rises with temperature for solids and falls for gases.",
+       "prerequisites": [
+        "ncert-cls8-science-saturated-and-unsaturated-solutions"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch09-density",
+     "name": "Density",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-density",
+       "name": "Density",
+       "definition": "Mass per unit volume of a substance (density = mass ÷ volume).",
+       "prerequisites": [
+        "ncert-cls6-science-matter-mass-and-volume"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-floating-sinking-and-density",
+       "name": "Floating, sinking and density",
+       "definition": "Objects less dense than water float and denser ones sink; ice floats because it is less dense than water.",
+       "prerequisites": [
+        "ncert-cls8-science-density",
+        "ncert-cls8-science-upthrust"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-effect-of-temperature-and-pressure-on-density",
+       "name": "Effect of temperature and pressure on density",
+       "definition": "Heating usually lowers density, so hot air rises; pressure raises the density of gases much more than of liquids or solids.",
+       "prerequisites": [
+        "ncert-cls8-science-density",
+        "ncert-cls8-science-particles-of-matter"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch10",
+   "grade": 8,
+   "number": 10,
+   "name": "Light: Mirrors and Lenses",
+   "source": "class8-science/chapter-10.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch10-mirrors",
+     "name": "Mirrors",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-spherical-mirrors",
+       "name": "Spherical mirrors",
+       "definition": "Curved mirrors that are concave (curving in) or convex (curving out).",
+       "prerequisites": [
+        "ncert-cls7-science-reflection-of-light"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-images-formed-by-mirrors",
+       "name": "Images formed by mirrors",
+       "definition": "Images can be upright or inverted, larger or smaller, and real (on a screen) or virtual.",
+       "prerequisites": [
+        "ncert-cls7-science-image-in-a-plane-mirror",
+        "ncert-cls8-science-spherical-mirrors"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-laws-of-reflection",
+       "name": "Laws of reflection",
+       "definition": "The angle of incidence equals the angle of reflection, and the incident ray, reflected ray and normal lie in one plane.",
+       "prerequisites": [
+        "ncert-cls7-science-reflection-of-light"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch10-lenses",
+     "name": "Lenses",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-convex-and-concave-lenses",
+       "name": "Convex and concave lenses",
+       "definition": "A convex lens is thicker in the middle and converges light; a concave lens is thinner in the middle and spreads it.",
+       "prerequisites": [
+        "ncert-cls7-science-light-through-materials"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-uses-of-lenses",
+       "name": "Uses of lenses",
+       "definition": "Lenses are used in spectacles, cameras and magnifying glasses; never look at the Sun through one.",
+       "prerequisites": [
+        "ncert-cls8-science-convex-and-concave-lenses"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch11",
+   "grade": 8,
+   "number": 11,
+   "name": "Keeping Time with the Skies",
+   "source": "class8-science/chapter-11.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch11-the-moon",
+     "name": "The Moon",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-phases-of-the-moon",
+       "name": "Phases of the Moon",
+       "definition": "The lit part of the Moon we see changes from new Moon to full Moon and back in about a month as it goes around the Earth.",
+       "prerequisites": [
+        "ncert-cls6-science-satellites-and-the-moon"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch11-calendars",
+     "name": "Calendars",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-lunar-solar-and-luni-solar-calendars",
+       "name": "Lunar, solar and luni-solar calendars",
+       "definition": "Calendars that follow the Moon's phases, the Sun and seasons, or both.",
+       "prerequisites": [
+        "ncert-cls7-science-revolution-of-the-earth",
+        "ncert-cls8-science-phases-of-the-moon"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-indian-national-calendar",
+       "name": "Indian National Calendar",
+       "definition": "India's official calendar, a solar calendar based on the Saka era.",
+       "prerequisites": [
+        "ncert-cls8-science-lunar-solar-and-luni-solar-calendars"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-artificial-satellites",
+       "name": "Artificial satellites",
+       "definition": "Human-made satellites launched from the Earth for communication, weather and space science.",
+       "prerequisites": [
+        "ncert-cls6-science-satellites-and-the-moon"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch12",
+   "grade": 8,
+   "number": 12,
+   "name": "How Nature Works in Harmony",
+   "source": "class8-science/chapter-12.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch12-ecosystems",
+     "name": "Ecosystems",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-biotic-and-abiotic-components",
+       "name": "Biotic and abiotic components",
+       "definition": "The living parts of a habitat (plants, animals, microbes) and the non-living parts (air, water, soil, temperature).",
+       "prerequisites": [
+        "ncert-cls6-science-habitat"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-ecosystem",
+       "name": "Ecosystem",
+       "definition": "The living and non-living parts of an area interacting together, on land or in water.",
+       "prerequisites": [
+        "ncert-cls8-science-biotic-and-abiotic-components"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch12-who-eats-whom",
+     "name": "Who eats whom",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-producers-consumers-and-decomposers",
+       "name": "Producers, consumers and decomposers",
+       "definition": "Plants make food; consumers eat plants or animals; decomposers break down dead matter and recycle nutrients.",
+       "prerequisites": [
+        "ncert-cls7-science-photosynthesis",
+        "ncert-cls8-science-ecosystem"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-food-chains-and-food-webs",
+       "name": "Food chains and food webs",
+       "definition": "A food chain shows who eats whom; a food web shows how chains connect.",
+       "prerequisites": [
+        "ncert-cls8-science-producers-consumers-and-decomposers"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-trophic-levels",
+       "name": "Trophic levels",
+       "definition": "The positions organisms occupy in a food chain.",
+       "prerequisites": [
+        "ncert-cls8-science-food-chains-and-food-webs"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-mutualism-commensalism-and-parasitism",
+       "name": "Mutualism, commensalism and parasitism",
+       "definition": "Relationships where both benefit, one benefits and the other is unaffected, or one benefits and the other is harmed.",
+       "prerequisites": [
+        "ncert-cls8-science-ecosystem"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch12-caring-for-ecosystems",
+     "name": "Caring for ecosystems",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-ecosystem-services",
+       "name": "Ecosystem services",
+       "definition": "Clean air, water, food, medicine and a steady climate that ecosystems provide.",
+       "prerequisites": [
+        "ncert-cls8-science-ecosystem"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-threats-to-ecosystems-and-conservation",
+       "name": "Threats to ecosystems and conservation",
+       "definition": "Pollution, deforestation and invasive species harm ecosystems; national parks and sanctuaries protect them.",
+       "prerequisites": [
+        "ncert-cls6-science-protecting-biodiversity",
+        "ncert-cls8-science-ecosystem-services"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls8-science-ch13",
+   "grade": 8,
+   "number": 13,
+   "name": "Our Home: Earth, a Unique Life Sustaining Planet",
+   "source": "class8-science/chapter-13.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls8-science-ch13-why-earth-supports-life",
+     "name": "Why Earth supports life",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-habitable-zone",
+       "name": "Habitable zone",
+       "definition": "Earth orbits the Sun at a distance where water can stay liquid, also called the Goldilocks zone.",
+       "prerequisites": [
+        "ncert-cls6-science-planets",
+        "ncert-cls6-science-three-states-of-water"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-earths-gravity-ozone-and-magnetic-field",
+       "name": "Earth's gravity, ozone and magnetic field",
+       "definition": "Gravity holds the atmosphere, ozone blocks harmful ultraviolet rays, and the magnetic field shields Earth from high-energy particles.",
+       "prerequisites": [
+        "ncert-cls8-science-gravitational-force",
+        "ncert-cls8-science-habitable-zone"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-spheres-of-the-earth",
+       "name": "Spheres of the Earth",
+       "definition": "The atmosphere, hydrosphere, geosphere and biosphere interact to sustain life.",
+       "prerequisites": [
+        "ncert-cls6-science-natural-resources"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls8-science-ch13-continuity-of-life",
+     "name": "Continuity of life",
+     "concepts": [
+      {
+       "id": "ncert-cls8-science-asexual-and-sexual-reproduction",
+       "name": "Asexual and sexual reproduction",
+       "definition": "In asexual reproduction one parent makes exact copies; sexual reproduction lets new features appear in offspring.",
+       "prerequisites": [
+        "ncert-cls6-science-life-cycle-of-animals"
+       ]
+      },
+      {
+       "id": "ncert-cls8-science-threats-to-life-on-earth",
+       "name": "Threats to life on Earth",
+       "definition": "Climate change, biodiversity loss and pollution threaten life on Earth.",
+       "prerequisites": [
+        "ncert-cls8-science-spheres-of-the-earth",
+        "ncert-cls8-science-threats-to-ecosystems-and-conservation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch01",
+   "grade": 9,
+   "number": 1,
+   "name": "Exploration: Entering the World of Secondary Science",
+   "source": "class9-science/chapter-01.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch01-how-scientists-model-the-world",
+     "name": "How scientists model the world",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-models-and-approximations-in-science",
+       "name": "Models and approximations in science",
+       "definition": "Scientists study complex nature by making simple models and approximations, then testing and improving them.",
+       "prerequisites": [
+        "ncert-cls8-science-scientific-investigation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch02",
+   "grade": 9,
+   "number": 2,
+   "name": "Cell: The Building Block of Life",
+   "source": "class9-science/chapter-02.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch02-structure-of-a-cell",
+     "name": "Structure of a cell",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-studying-cells-with-a-microscope",
+       "name": "Studying cells with a microscope",
+       "definition": "Cells are seen with microscopes, which magnify them using lenses.",
+       "prerequisites": [
+        "ncert-cls8-science-cell",
+        "ncert-cls8-science-convex-and-concave-lenses"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-cell-membrane",
+       "name": "Cell membrane",
+       "definition": "The thin outer layer of every cell that controls what enters and leaves; water moves across it by osmosis.",
+       "prerequisites": [
+        "ncert-cls8-science-parts-of-a-cell"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-cell-wall",
+       "name": "Cell wall",
+       "definition": "A rigid outer covering outside the membrane in plant, fungal and bacterial cells that gives shape and strength.",
+       "prerequisites": [
+        "ncert-cls8-science-parts-of-a-cell"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-prokaryotic-and-eukaryotic-cells",
+       "name": "Prokaryotic and eukaryotic cells",
+       "definition": "Prokaryotic cells (bacteria) have no well-defined nucleus; eukaryotic cells have a nucleus and membrane-bound organelles.",
+       "prerequisites": [
+        "ncert-cls8-science-parts-of-a-cell"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-cell-organelles",
+       "name": "Cell organelles",
+       "definition": "Parts inside a cell with their own jobs: nucleus, mitochondria, endoplasmic reticulum, Golgi apparatus, vacuoles and plastids.",
+       "prerequisites": [
+        "ncert-cls9-science-prokaryotic-and-eukaryotic-cells"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch02-growth-of-cells",
+     "name": "Growth of cells",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-cell-division",
+       "name": "Cell division",
+       "definition": "One cell divides to make new cells, for growth and to replace old cells.",
+       "prerequisites": [
+        "ncert-cls9-science-cell-organelles"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-cell-theory",
+       "name": "Cell theory",
+       "definition": "All living things are made of cells, the cell is the basic unit of life, and new cells come from existing cells.",
+       "prerequisites": [
+        "ncert-cls8-science-cell",
+        "ncert-cls9-science-cell-division"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch03",
+   "grade": 9,
+   "number": 3,
+   "name": "Tissues in Action",
+   "source": "class9-science/chapter-03.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch03-plant-tissues",
+     "name": "Plant tissues",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-tissue",
+       "name": "Tissue",
+       "definition": "A group of similar cells that work together to do one job.",
+       "prerequisites": [
+        "ncert-cls8-science-levels-of-organisation"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-meristematic-tissue",
+       "name": "Meristematic tissue",
+       "definition": "Dividing plant tissue at tips (length), sides (girth) and nodes, with thin-walled cells and a large nucleus.",
+       "prerequisites": [
+        "ncert-cls9-science-cell-division",
+        "ncert-cls9-science-tissue"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-permanent-tissues-in-plants",
+       "name": "Permanent tissues in plants",
+       "definition": "Tissues that have stopped dividing, such as epidermis for protection and xylem and phloem for transport.",
+       "prerequisites": [
+        "ncert-cls7-science-xylem-and-phloem",
+        "ncert-cls9-science-meristematic-tissue"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch03-animal-tissues",
+     "name": "Animal tissues",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-epithelial-tissue",
+       "name": "Epithelial tissue",
+       "definition": "Tissue that covers and lines body parts; thin layers allow quick exchange of materials.",
+       "prerequisites": [
+        "ncert-cls9-science-tissue"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-connective-tissue",
+       "name": "Connective tissue",
+       "definition": "Tissue such as bone, cartilage, tendons, ligaments and blood that supports and connects body parts.",
+       "prerequisites": [
+        "ncert-cls9-science-tissue"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-muscular-tissue",
+       "name": "Muscular tissue",
+       "definition": "Tissue that contracts to cause movement: skeletal (voluntary), smooth and cardiac muscle.",
+       "prerequisites": [
+        "ncert-cls9-science-tissue"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-nervous-tissue",
+       "name": "Nervous tissue",
+       "definition": "Tissue made of neurons that senses and carries messages around the body.",
+       "prerequisites": [
+        "ncert-cls9-science-tissue"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch03-movement",
+     "name": "Movement",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-musculoskeletal-system",
+       "name": "Musculoskeletal system",
+       "definition": "Bones, muscles, tendons and ligaments working together to support and move the body.",
+       "prerequisites": [
+        "ncert-cls9-science-connective-tissue",
+        "ncert-cls9-science-muscular-tissue"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-joints",
+       "name": "Joints",
+       "definition": "Places where bones meet: ball and socket, hinge, pivot and fixed joints.",
+       "prerequisites": [
+        "ncert-cls9-science-musculoskeletal-system"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch04",
+   "grade": 9,
+   "number": 4,
+   "name": "Describing Motion Around Us",
+   "source": "class9-science/chapter-04.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch04-motion-in-a-straight-line",
+     "name": "Motion in a straight line",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-distance-and-displacement",
+       "name": "Distance and displacement",
+       "definition": "Distance is the total path length; displacement is the straight-line change in position with direction.",
+       "prerequisites": [
+        "ncert-cls6-science-reference-point-and-position"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-average-speed-and-velocity",
+       "name": "Average speed and velocity",
+       "definition": "Average speed is distance ÷ time; average velocity is displacement ÷ time.",
+       "prerequisites": [
+        "ncert-cls7-science-speed",
+        "ncert-cls9-science-distance-and-displacement"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-acceleration",
+       "name": "Acceleration",
+       "definition": "The rate of change of velocity.",
+       "prerequisites": [
+        "ncert-cls9-science-average-speed-and-velocity"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch04-graphs-and-equations",
+     "name": "Graphs and equations",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-position-time-and-velocity-time-graphs",
+       "name": "Position-time and velocity-time graphs",
+       "definition": "Graphs whose slopes give velocity (position-time) and acceleration (velocity-time).",
+       "prerequisites": [
+        "ncert-cls9-science-acceleration",
+        "ncert-cls9-science-average-speed-and-velocity"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-kinematic-equations",
+       "name": "Kinematic equations",
+       "definition": "Equations linking initial and final velocity, acceleration, time and displacement for constant acceleration.",
+       "prerequisites": [
+        "ncert-cls9-science-acceleration"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-uniform-circular-motion",
+       "name": "Uniform circular motion",
+       "definition": "Motion in a circle at a constant speed, where the direction keeps changing, so it is accelerated.",
+       "prerequisites": [
+        "ncert-cls6-science-linear-circular-and-oscillatory-motion",
+        "ncert-cls9-science-acceleration"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch05",
+   "grade": 9,
+   "number": 5,
+   "name": "Exploring Mixtures and their Separation",
+   "source": "class9-science/chapter-05.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch05-kinds-of-mixtures",
+     "name": "Kinds of mixtures",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-homogeneous-and-heterogeneous-mixtures",
+       "name": "Homogeneous and heterogeneous mixtures",
+       "definition": "Mixtures with the same composition throughout and those with visible separate parts.",
+       "prerequisites": [
+        "ncert-cls8-science-uniform-and-non-uniform-mixtures"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-concentration-of-a-solution",
+       "name": "Concentration of a solution",
+       "definition": "How much solute is in a given amount of solution, such as mass by mass percentage.",
+       "prerequisites": [
+        "ncert-cls8-science-solute-solvent-and-solution"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-suspensions-and-colloids",
+       "name": "Suspensions and colloids",
+       "definition": "Suspensions have particles that settle; colloids have particles that do not settle but scatter light.",
+       "prerequisites": [
+        "ncert-cls9-science-homogeneous-and-heterogeneous-mixtures"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-tyndall-effect",
+       "name": "Tyndall effect",
+       "definition": "Scattering of a light beam by colloid particles, which makes the beam's path visible.",
+       "prerequisites": [
+        "ncert-cls9-science-suspensions-and-colloids"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch05-separating-mixtures",
+     "name": "Separating mixtures",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-crystallisation",
+       "name": "Crystallisation",
+       "definition": "Getting a pure solid from its saturated solution as crystals.",
+       "prerequisites": [
+        "ncert-cls8-science-saturated-and-unsaturated-solutions"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-distillation",
+       "name": "Distillation",
+       "definition": "Separating liquids by boiling and condensing, using their different boiling points.",
+       "prerequisites": [
+        "ncert-cls6-science-condensation",
+        "ncert-cls6-science-evaporation"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-paper-chromatography",
+       "name": "Paper chromatography",
+       "definition": "Separating coloured components, such as dyes in ink, as they move at different speeds up paper.",
+       "prerequisites": [
+        "ncert-cls9-science-homogeneous-and-heterogeneous-mixtures"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-separating-immiscible-liquids-and-sublimation",
+       "name": "Separating immiscible liquids and sublimation",
+       "definition": "Oil and water are separated with a separating funnel; a substance like naphthalene is separated by sublimation.",
+       "prerequisites": [
+        "ncert-cls9-science-homogeneous-and-heterogeneous-mixtures"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch06",
+   "grade": 9,
+   "number": 6,
+   "name": "How Forces Affect Motion",
+   "source": "class9-science/chapter-06.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch06-forces",
+     "name": "Forces",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-balanced-and-unbalanced-forces",
+       "name": "Balanced and unbalanced forces",
+       "definition": "Balanced forces cancel and cause no change in motion; an unbalanced (net) force changes motion.",
+       "prerequisites": [
+        "ncert-cls8-science-effects-of-force"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-friction-and-motion",
+       "name": "Friction and motion",
+       "definition": "Friction opposes motion between surfaces and is both useful and a nuisance.",
+       "prerequisites": [
+        "ncert-cls8-science-friction"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch06-newtons-laws",
+     "name": "Newton's laws",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-newtons-first-law-of-motion",
+       "name": "Newton's first law of motion",
+       "definition": "An object stays at rest or keeps moving uniformly in a straight line unless a net force acts on it (inertia).",
+       "prerequisites": [
+        "ncert-cls9-science-balanced-and-unbalanced-forces"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-newtons-second-law-of-motion",
+       "name": "Newton's second law of motion",
+       "definition": "The acceleration of an object is in the direction of the net force and equals force divided by mass (F = ma).",
+       "prerequisites": [
+        "ncert-cls9-science-acceleration",
+        "ncert-cls9-science-newtons-first-law-of-motion"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-newtons-third-law-of-motion",
+       "name": "Newton's third law of motion",
+       "definition": "When one object pushes another, the second pushes back with an equal and opposite force.",
+       "prerequisites": [
+        "ncert-cls8-science-force"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-forces-on-a-system-of-objects",
+       "name": "Forces on a system of objects",
+       "definition": "Forces inside a system cancel out, so only outside forces change the motion of the whole system.",
+       "prerequisites": [
+        "ncert-cls9-science-newtons-second-law-of-motion",
+        "ncert-cls9-science-newtons-third-law-of-motion"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch07",
+   "grade": 9,
+   "number": 7,
+   "name": "Work, Energy, and Simple Machines",
+   "source": "class9-science/chapter-07.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch07-work-and-energy",
+     "name": "Work and energy",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-work",
+       "name": "Work",
+       "definition": "Work is done when a force moves an object in the direction of the force; work = force × displacement, in joules.",
+       "prerequisites": [
+        "ncert-cls8-science-force",
+        "ncert-cls9-science-distance-and-displacement"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-energy",
+       "name": "Energy",
+       "definition": "The capacity to do work.",
+       "prerequisites": [
+        "ncert-cls9-science-work"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-work-energy-theorem",
+       "name": "Work-energy theorem",
+       "definition": "The work done on an object equals the change in its energy.",
+       "prerequisites": [
+        "ncert-cls9-science-energy",
+        "ncert-cls9-science-work"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-kinetic-energy",
+       "name": "Kinetic energy",
+       "definition": "Energy an object has because of its motion.",
+       "prerequisites": [
+        "ncert-cls9-science-energy"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-potential-energy",
+       "name": "Potential energy",
+       "definition": "Energy stored because of an object's position or deformation.",
+       "prerequisites": [
+        "ncert-cls8-science-gravitational-force",
+        "ncert-cls9-science-energy"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-conservation-of-mechanical-energy",
+       "name": "Conservation of mechanical energy",
+       "definition": "Without friction, kinetic plus potential energy stays the same as one changes into the other.",
+       "prerequisites": [
+        "ncert-cls9-science-kinetic-energy",
+        "ncert-cls9-science-potential-energy"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-power",
+       "name": "Power",
+       "definition": "The rate at which work is done, measured in watts.",
+       "prerequisites": [
+        "ncert-cls9-science-work"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch07-simple-machines",
+     "name": "Simple machines",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-simple-machines",
+       "name": "Simple machines",
+       "definition": "Devices like the lever, pulley and inclined plane that make work easier by changing the size or direction of force, without reducing total work.",
+       "prerequisites": [
+        "ncert-cls9-science-work"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch08",
+   "grade": 9,
+   "number": 8,
+   "name": "Journey Inside the Atom",
+   "source": "class9-science/chapter-08.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch08-models-of-the-atom",
+     "name": "Models of the atom",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-atomic-models",
+       "name": "Atomic models",
+       "definition": "Ideas of the atom changed from Dalton's indivisible atom to Thomson's plum pudding, Rutherford's nucleus and Bohr's fixed orbits.",
+       "prerequisites": [
+        "ncert-cls8-science-elements"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-subatomic-particles",
+       "name": "Subatomic particles",
+       "definition": "Atoms contain protons and neutrons in the nucleus and electrons around it.",
+       "prerequisites": [
+        "ncert-cls9-science-atomic-models"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch08-describing-atoms",
+     "name": "Describing atoms",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-symbols-of-elements",
+       "name": "Symbols of elements",
+       "definition": "Short codes of one or two letters for elements, such as H for hydrogen and Na for sodium.",
+       "prerequisites": [
+        "ncert-cls8-science-elements"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-atomic-number-and-mass-number",
+       "name": "Atomic number and mass number",
+       "definition": "Atomic number is the number of protons; mass number is protons plus neutrons.",
+       "prerequisites": [
+        "ncert-cls9-science-subatomic-particles"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-electronic-configuration",
+       "name": "Electronic configuration",
+       "definition": "How electrons are arranged in shells around the nucleus, such as 2, 8, 1 for sodium.",
+       "prerequisites": [
+        "ncert-cls9-science-atomic-number-and-mass-number"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-valency",
+       "name": "Valency",
+       "definition": "The combining capacity of an atom, decided by its outermost electrons.",
+       "prerequisites": [
+        "ncert-cls9-science-electronic-configuration"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-isotopes-and-isobars",
+       "name": "Isotopes and isobars",
+       "definition": "Isotopes have the same atomic number but different mass numbers; isobars have the same mass number but different atomic numbers.",
+       "prerequisites": [
+        "ncert-cls9-science-atomic-number-and-mass-number"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch09",
+   "grade": 9,
+   "number": 9,
+   "name": "Atomic Foundations of Matter",
+   "source": "class9-science/chapter-09.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch09-laws-of-chemical-combination",
+     "name": "Laws of chemical combination",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-law-of-conservation-of-mass",
+       "name": "Law of conservation of mass",
+       "definition": "In a chemical reaction mass is neither created nor destroyed.",
+       "prerequisites": [
+        "ncert-cls7-science-chemical-change"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-law-of-constant-proportions",
+       "name": "Law of constant proportions",
+       "definition": "A compound always has its elements in the same proportion by mass.",
+       "prerequisites": [
+        "ncert-cls8-science-compounds"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-daltons-atomic-theory",
+       "name": "Dalton's atomic theory",
+       "definition": "Matter is made of atoms that combine in fixed ratios, explaining the laws of chemical combination.",
+       "prerequisites": [
+        "ncert-cls9-science-law-of-conservation-of-mass",
+        "ncert-cls9-science-law-of-constant-proportions"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch09-how-atoms-combine",
+     "name": "How atoms combine",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-covalent-bond",
+       "name": "Covalent bond",
+       "definition": "A bond formed when atoms share electrons.",
+       "prerequisites": [
+        "ncert-cls9-science-valency"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-ionic-bond",
+       "name": "Ionic bond",
+       "definition": "A bond formed when electrons are transferred, making positive and negative ions that attract.",
+       "prerequisites": [
+        "ncert-cls9-science-valency"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-chemical-formulae",
+       "name": "Chemical formulae",
+       "definition": "Formulae written from valencies that show which atoms and how many make up a compound.",
+       "prerequisites": [
+        "ncert-cls9-science-symbols-of-elements",
+        "ncert-cls9-science-valency"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-properties-of-ionic-and-covalent-compounds",
+       "name": "Properties of ionic and covalent compounds",
+       "definition": "Ionic compounds usually have high melting points and conduct electricity when molten or dissolved; covalent ones usually do not.",
+       "prerequisites": [
+        "ncert-cls9-science-covalent-bond",
+        "ncert-cls9-science-ionic-bond"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-molecular-mass-and-formula-unit-mass",
+       "name": "Molecular mass and formula unit mass",
+       "definition": "The sum of the atomic masses of all atoms in a molecule or formula unit.",
+       "prerequisites": [
+        "ncert-cls9-science-chemical-formulae"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch10",
+   "grade": 9,
+   "number": 10,
+   "name": "Sound Waves: Characteristics and Applications",
+   "source": "class9-science/chapter-10.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch10-sound-and-its-travel",
+     "name": "Sound and its travel",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-production-of-sound",
+       "name": "Production of sound",
+       "definition": "Sound is produced by vibrating objects, such as a tuning fork.",
+       "prerequisites": [
+        "ncert-cls6-science-linear-circular-and-oscillatory-motion"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-propagation-of-sound",
+       "name": "Propagation of sound",
+       "definition": "Sound is a longitudinal wave of compressions and rarefactions that needs a medium; the particles only vibrate about their place.",
+       "prerequisites": [
+        "ncert-cls8-science-particles-of-matter",
+        "ncert-cls9-science-production-of-sound"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch10-characteristics-of-sound",
+     "name": "Characteristics of sound",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-wavelength-frequency-and-time-period",
+       "name": "Wavelength, frequency and time period",
+       "definition": "Wavelength is the distance between two compressions; frequency is oscillations per second (hertz); time period is the time for one oscillation.",
+       "prerequisites": [
+        "ncert-cls9-science-propagation-of-sound"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-amplitude-and-intensity",
+       "name": "Amplitude and intensity",
+       "definition": "Amplitude is the biggest change in density in a wave; intensity is sound energy through a unit area per second.",
+       "prerequisites": [
+        "ncert-cls9-science-propagation-of-sound"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-speed-of-sound",
+       "name": "Speed of sound",
+       "definition": "The distance a crest travels in unit time; it differs in solids, liquids and gases.",
+       "prerequisites": [
+        "ncert-cls9-science-wavelength-frequency-and-time-period"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-range-of-hearing",
+       "name": "Range of hearing",
+       "definition": "Humans hear about 20 Hz to 20 kHz; below is infrasonic and above is ultrasonic.",
+       "prerequisites": [
+        "ncert-cls9-science-wavelength-frequency-and-time-period"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch10-reflection-of-sound",
+     "name": "Reflection of sound",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-echo-and-reverberation",
+       "name": "Echo and reverberation",
+       "definition": "Reflected sound heard separately is an echo; many quick reflections that persist cause reverberation.",
+       "prerequisites": [
+        "ncert-cls9-science-speed-of-sound"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-echolocation-and-uses-of-ultrasound",
+       "name": "Echolocation and uses of ultrasound",
+       "definition": "Bats and dolphins locate objects by reflected ultrasound, also used in sonar and medical scans.",
+       "prerequisites": [
+        "ncert-cls9-science-echo-and-reverberation",
+        "ncert-cls9-science-range-of-hearing"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch11",
+   "grade": 9,
+   "number": 11,
+   "name": "Reproduction: How Life Continues",
+   "source": "class9-science/chapter-11.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch11-asexual-reproduction",
+     "name": "Asexual reproduction",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-asexual-reproduction-methods",
+       "name": "Asexual reproduction methods",
+       "definition": "Single-parent reproduction such as fission, budding and spore formation, making copies of the parent.",
+       "prerequisites": [
+        "ncert-cls8-science-asexual-and-sexual-reproduction"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-vegetative-propagation",
+       "name": "Vegetative propagation",
+       "definition": "New plants grown from roots, stems or leaves of a parent plant.",
+       "prerequisites": [
+        "ncert-cls9-science-asexual-reproduction-methods"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch11-sexual-reproduction-in-plants",
+     "name": "Sexual reproduction in plants",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-meiosis-and-variation",
+       "name": "Meiosis and variation",
+       "definition": "A cell division that halves the number of chromosomes in reproductive cells and creates variation.",
+       "prerequisites": [
+        "ncert-cls8-science-asexual-and-sexual-reproduction",
+        "ncert-cls9-science-cell-division"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-pollination",
+       "name": "Pollination",
+       "definition": "Transfer of pollen from anther to stigma, by self-pollination or cross-pollination with the help of wind, water or animals.",
+       "prerequisites": [
+        "ncert-cls6-science-life-cycle-of-a-plant"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-fertilisation-and-seed-formation",
+       "name": "Fertilisation and seed formation",
+       "definition": "The male and female cells fuse to form a zygote, which grows into a seed inside the fruit.",
+       "prerequisites": [
+        "ncert-cls9-science-meiosis-and-variation",
+        "ncert-cls9-science-pollination"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch11-reproduction-in-animals-and-humans",
+     "name": "Reproduction in animals and humans",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-sexual-reproduction-in-animals",
+       "name": "Sexual reproduction in animals",
+       "definition": "A sperm fertilises an egg inside or outside the body to form a zygote that grows into an embryo.",
+       "prerequisites": [
+        "ncert-cls9-science-meiosis-and-variation"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-human-reproductive-system",
+       "name": "Human reproductive system",
+       "definition": "Male organs make sperm and female organs make eggs and support a growing baby.",
+       "prerequisites": [
+        "ncert-cls7-science-puberty"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-menstrual-cycle-pregnancy-and-childbirth",
+       "name": "Menstrual cycle, pregnancy and childbirth",
+       "definition": "An unfertilised egg leads to menstruation; a fertilised egg attaches to the uterus and grows into a baby.",
+       "prerequisites": [
+        "ncert-cls7-science-menstruation",
+        "ncert-cls9-science-human-reproductive-system"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch12",
+   "grade": 9,
+   "number": 12,
+   "name": "Patterns in Life: Diversity and Classification",
+   "source": "class9-science/chapter-12.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch12-why-classify",
+     "name": "Why classify",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-biodiversity-hotspot",
+       "name": "Biodiversity hotspot",
+       "definition": "A region with very many species found nowhere else, under threat; India has several.",
+       "prerequisites": [
+        "ncert-cls6-science-biodiversity"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-basis-of-classification",
+       "name": "Basis of classification",
+       "definition": "Organisms are grouped by features such as cell type, body organisation and mode of nutrition.",
+       "prerequisites": [
+        "ncert-cls6-science-grouping-living-things",
+        "ncert-cls9-science-prokaryotic-and-eukaryotic-cells"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch12-the-five-kingdoms",
+     "name": "The five kingdoms",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-five-kingdom-classification",
+       "name": "Five kingdom classification",
+       "definition": "Monera, Protista, Fungi, Plantae and Animalia; viruses are kept outside.",
+       "prerequisites": [
+        "ncert-cls9-science-basis-of-classification"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-hierarchy-of-classification",
+       "name": "Hierarchy of classification",
+       "definition": "Groups from kingdom down to species, each smaller and more alike.",
+       "prerequisites": [
+        "ncert-cls9-science-five-kingdom-classification"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-binomial-nomenclature",
+       "name": "Binomial nomenclature",
+       "definition": "Each species gets a two-part scientific name: genus and species, such as Homo sapiens.",
+       "prerequisites": [
+        "ncert-cls9-science-hierarchy-of-classification"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch12-evidence-and-threats",
+     "name": "Evidence and threats",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-fossils-as-evidence",
+       "name": "Fossils as evidence",
+       "definition": "Remains of past organisms in rocks that show how life changed over time.",
+       "prerequisites": [
+        "ncert-cls9-science-five-kingdom-classification"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-biodiversity-under-threat",
+       "name": "Biodiversity under threat",
+       "definition": "Habitat loss, pollution and over-use are reducing the variety of life.",
+       "prerequisites": [
+        "ncert-cls8-science-threats-to-ecosystems-and-conservation",
+        "ncert-cls9-science-biodiversity-hotspot"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls9-science-ch13",
+   "grade": 9,
+   "number": 13,
+   "name": "Earth as a System: Energy, Matter, and Life",
+   "source": "class9-science/chapter-13.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls9-science-ch13-uneven-heating-of-the-earth",
+     "name": "Uneven heating of the Earth",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-uneven-heating-of-the-earth",
+       "name": "Uneven heating of the Earth",
+       "definition": "Places get different amounts of sunlight because of latitude and the Earth's round shape, and the atmosphere changes how much reaches the ground.",
+       "prerequisites": [
+        "ncert-cls7-science-radiation",
+        "ncert-cls7-science-seasons"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-local-and-planetary-winds",
+       "name": "Local and planetary winds",
+       "definition": "Uneven heating creates winds from local breezes to large planetary wind belts.",
+       "prerequisites": [
+        "ncert-cls8-science-formation-of-wind",
+        "ncert-cls9-science-uneven-heating-of-the-earth"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-ocean-currents",
+       "name": "Ocean currents",
+       "definition": "Large movements of ocean water driven by winds and uneven heating, which carry heat around the Earth.",
+       "prerequisites": [
+        "ncert-cls9-science-uneven-heating-of-the-earth"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls9-science-ch13-cycles-of-matter",
+     "name": "Cycles of matter",
+     "concepts": [
+      {
+       "id": "ncert-cls9-science-biogeochemical-cycles",
+       "name": "Biogeochemical cycles",
+       "definition": "Matter such as water, carbon, nitrogen and oxygen moves in cycles between living things and the environment.",
+       "prerequisites": [
+        "ncert-cls8-science-spheres-of-the-earth"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-carbon-cycle",
+       "name": "Carbon cycle",
+       "definition": "Carbon moves between air, living things, oceans and rocks through photosynthesis, respiration and burning.",
+       "prerequisites": [
+        "ncert-cls7-science-photosynthesis",
+        "ncert-cls9-science-biogeochemical-cycles"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-nitrogen-cycle",
+       "name": "Nitrogen cycle",
+       "definition": "Nitrogen moves from air to soil by microbes and lightning, into living things, and back to air.",
+       "prerequisites": [
+        "ncert-cls8-science-nitrogen-fixation-by-microbes",
+        "ncert-cls9-science-biogeochemical-cycles"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-oxygen-cycle",
+       "name": "Oxygen cycle",
+       "definition": "Oxygen is released by photosynthesis and used in respiration and burning.",
+       "prerequisites": [
+        "ncert-cls7-science-respiration",
+        "ncert-cls9-science-biogeochemical-cycles"
+       ]
+      },
+      {
+       "id": "ncert-cls9-science-human-impact-on-earths-processes",
+       "name": "Human impact on Earth's processes",
+       "definition": "Burning fuels, cutting forests and pollution change the Earth's cycles and climate.",
+       "prerequisites": [
+        "ncert-cls8-science-threats-to-life-on-earth",
+        "ncert-cls9-science-carbon-cycle"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch01",
+   "grade": 10,
+   "number": 1,
+   "name": "Chemical Reactions and Equations",
+   "source": "class10-science/chapter-01.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch01-chemical-equations",
+     "name": "Chemical equations",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-chemical-equation",
+       "name": "Chemical equation",
+       "definition": "A symbolic way to show the reactants, products and their physical states in a reaction.",
+       "prerequisites": [
+        "ncert-cls7-science-chemical-change",
+        "ncert-cls9-science-chemical-formulae"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-balanced-chemical-equation",
+       "name": "Balanced chemical equation",
+       "definition": "An equation with the same number of each kind of atom on both sides.",
+       "prerequisites": [
+        "ncert-cls10-science-chemical-equation",
+        "ncert-cls9-science-law-of-conservation-of-mass"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch01-types-of-reactions",
+     "name": "Types of reactions",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-combination-and-decomposition-reactions",
+       "name": "Combination and decomposition reactions",
+       "definition": "Two or more substances join into one (combination); one substance breaks into two or more (decomposition).",
+       "prerequisites": [
+        "ncert-cls10-science-chemical-equation"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-exothermic-and-endothermic-reactions",
+       "name": "Exothermic and endothermic reactions",
+       "definition": "Reactions that give out heat and those that take in energy.",
+       "prerequisites": [
+        "ncert-cls10-science-chemical-equation"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-displacement-and-double-displacement-reactions",
+       "name": "Displacement and double displacement reactions",
+       "definition": "One element replaces another in a compound; or two compounds exchange ions, sometimes forming a precipitate.",
+       "prerequisites": [
+        "ncert-cls10-science-chemical-equation",
+        "ncert-cls9-science-ionic-bond"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-oxidation-and-reduction",
+       "name": "Oxidation and reduction",
+       "definition": "Oxidation is gain of oxygen or loss of hydrogen; reduction is loss of oxygen or gain of hydrogen.",
+       "prerequisites": [
+        "ncert-cls10-science-chemical-equation"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch01-effects-in-daily-life",
+     "name": "Effects in daily life",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-corrosion-and-rancidity",
+       "name": "Corrosion and rancidity",
+       "definition": "Metals are slowly eaten by air and moisture (corrosion); fats and oils go stale when oxidised (rancidity).",
+       "prerequisites": [
+        "ncert-cls10-science-oxidation-and-reduction",
+        "ncert-cls7-science-rusting-and-corrosion"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch02",
+   "grade": 10,
+   "number": 2,
+   "name": "Acids, Bases and Salts",
+   "source": "class10-science/chapter-02.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch02-acids-and-bases",
+     "name": "Acids and bases",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-indicators-for-acids-and-bases",
+       "name": "Indicators for acids and bases",
+       "definition": "Dyes such as litmus, phenolphthalein and methyl orange, and olfactory indicators, that show acids and bases.",
+       "prerequisites": [
+        "ncert-cls7-science-acid-base-indicator"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-reactions-of-acids-and-bases",
+       "name": "Reactions of acids and bases",
+       "definition": "Acids react with metals to give hydrogen and with carbonates to give carbon dioxide; acids and bases neutralise each other.",
+       "prerequisites": [
+        "ncert-cls10-science-chemical-equation",
+        "ncert-cls7-science-neutralisation"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-hydrogen-and-hydroxide-ions",
+       "name": "Hydrogen and hydroxide ions",
+       "definition": "Acids give H+ ions and bases give OH- ions in water, which is why their solutions conduct electricity.",
+       "prerequisites": [
+        "ncert-cls10-science-reactions-of-acids-and-bases",
+        "ncert-cls9-science-ionic-bond"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch02-strength-of-acids-and-bases",
+     "name": "Strength of acids and bases",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-ph-scale",
+       "name": "pH scale",
+       "definition": "A scale from 0 to 14 measuring hydrogen ion concentration: 7 is neutral, below is acidic, above is basic.",
+       "prerequisites": [
+        "ncert-cls10-science-hydrogen-and-hydroxide-ions"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-importance-of-ph-in-daily-life",
+       "name": "Importance of pH in daily life",
+       "definition": "Living things need a narrow pH range, for example in digestion, tooth decay and soil.",
+       "prerequisites": [
+        "ncert-cls10-science-ph-scale"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch02-salts",
+     "name": "Salts",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-salts-and-their-families",
+       "name": "Salts and their families",
+       "definition": "Salts form from acids and bases and are grouped by shared ions; salt solutions can be acidic, basic or neutral.",
+       "prerequisites": [
+        "ncert-cls10-science-reactions-of-acids-and-bases"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-chemicals-from-common-salt",
+       "name": "Chemicals from common salt",
+       "definition": "Sodium hydroxide, bleaching powder, baking soda and washing soda are made from common salt.",
+       "prerequisites": [
+        "ncert-cls10-science-salts-and-their-families"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-water-of-crystallisation",
+       "name": "Water of crystallisation",
+       "definition": "A fixed number of water molecules in one formula unit of a salt crystal, as in blue copper sulphate.",
+       "prerequisites": [
+        "ncert-cls10-science-salts-and-their-families"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch03",
+   "grade": 10,
+   "number": 3,
+   "name": "Metals and Non-metals",
+   "source": "class10-science/chapter-03.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch03-properties",
+     "name": "Properties",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-physical-properties-of-metals-and-non-metals",
+       "name": "Physical properties of metals and non-metals",
+       "definition": "Metals are lustrous, malleable, ductile and good conductors; non-metals generally are not, with exceptions such as graphite.",
+       "prerequisites": [
+        "ncert-cls7-science-conduction-of-heat-and-electricity-in-metals",
+        "ncert-cls7-science-malleability-and-ductility"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-chemical-properties-of-metals",
+       "name": "Chemical properties of metals",
+       "definition": "Metals react with oxygen, water, acids and solutions of other metals' salts.",
+       "prerequisites": [
+        "ncert-cls7-science-metal-and-non-metal-oxides"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-reactivity-series",
+       "name": "Reactivity series",
+       "definition": "A list of metals from most to least reactive, based on displacement reactions.",
+       "prerequisites": [
+        "ncert-cls10-science-chemical-properties-of-metals",
+        "ncert-cls10-science-displacement-and-double-displacement-reactions"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-ionic-compounds",
+       "name": "Ionic compounds",
+       "definition": "Compounds formed when metals give electrons to non-metals; they have high melting points and conduct when molten.",
+       "prerequisites": [
+        "ncert-cls9-science-ionic-bond",
+        "ncert-cls9-science-properties-of-ionic-and-covalent-compounds"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch03-getting-metals",
+     "name": "Getting metals",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-extraction-of-metals",
+       "name": "Extraction of metals",
+       "definition": "Ores are enriched, then reduced by heating, by roasting or calcination and reduction, or by electrolysis, depending on reactivity.",
+       "prerequisites": [
+        "ncert-cls10-science-oxidation-and-reduction",
+        "ncert-cls10-science-reactivity-series"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-refining-of-metals",
+       "name": "Refining of metals",
+       "definition": "Purifying an impure metal, often by electrolysis.",
+       "prerequisites": [
+        "ncert-cls10-science-extraction-of-metals"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-prevention-of-corrosion",
+       "name": "Prevention of corrosion",
+       "definition": "Painting, oiling, galvanising and alloying protect metals from corrosion.",
+       "prerequisites": [
+        "ncert-cls10-science-corrosion-and-rancidity"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch04",
+   "grade": 10,
+   "number": 4,
+   "name": "Carbon and its Compounds",
+   "source": "class10-science/chapter-04.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch04-bonding-in-carbon",
+     "name": "Bonding in carbon",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-covalent-bonding-in-carbon",
+       "name": "Covalent bonding in carbon",
+       "definition": "Carbon shares electrons to form covalent bonds because it has four outer electrons (tetravalency).",
+       "prerequisites": [
+        "ncert-cls9-science-covalent-bond"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-catenation-and-versatility-of-carbon",
+       "name": "Catenation and versatility of carbon",
+       "definition": "Carbon atoms join to each other in chains, branches and rings, giving a huge number of compounds.",
+       "prerequisites": [
+        "ncert-cls10-science-covalent-bonding-in-carbon"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-saturated-and-unsaturated-compounds",
+       "name": "Saturated and unsaturated compounds",
+       "definition": "Carbon compounds with only single bonds and those with double or triple bonds.",
+       "prerequisites": [
+        "ncert-cls10-science-covalent-bonding-in-carbon"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-functional-groups-and-homologous-series",
+       "name": "Functional groups and homologous series",
+       "definition": "Groups such as alcohol and carboxylic acid give compounds their properties; a homologous series has the same group on longer chains.",
+       "prerequisites": [
+        "ncert-cls10-science-catenation-and-versatility-of-carbon"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-nomenclature-of-carbon-compounds",
+       "name": "Nomenclature of carbon compounds",
+       "definition": "Naming carbon compounds from the number of carbons and the functional group.",
+       "prerequisites": [
+        "ncert-cls10-science-functional-groups-and-homologous-series"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch04-reactions-and-important-compounds",
+     "name": "Reactions and important compounds",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-reactions-of-carbon-compounds",
+       "name": "Reactions of carbon compounds",
+       "definition": "Combustion, oxidation, addition and substitution reactions of carbon compounds.",
+       "prerequisites": [
+        "ncert-cls10-science-saturated-and-unsaturated-compounds",
+        "ncert-cls7-science-combustion"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-ethanol-and-ethanoic-acid",
+       "name": "Ethanol and ethanoic acid",
+       "definition": "Two everyday carbon compounds: ethanol (alcohol) and ethanoic acid (vinegar).",
+       "prerequisites": [
+        "ncert-cls10-science-functional-groups-and-homologous-series"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-soaps-and-detergents",
+       "name": "Soaps and detergents",
+       "definition": "Molecules with an oil-loving and a water-loving end that surround oily dirt so water can wash it away.",
+       "prerequisites": [
+        "ncert-cls10-science-functional-groups-and-homologous-series"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch05",
+   "grade": 10,
+   "number": 5,
+   "name": "Life Processes",
+   "source": "class10-science/chapter-05.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch05-nutrition",
+     "name": "Nutrition",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-maintenance-by-life-processes",
+       "name": "Maintenance by life processes",
+       "definition": "Living things need nutrition, respiration, transport and excretion to keep their bodies working.",
+       "prerequisites": [
+        "ncert-cls7-science-life-processes"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-autotrophic-and-heterotrophic-nutrition",
+       "name": "Autotrophic and heterotrophic nutrition",
+       "definition": "Making food from simple materials using energy like sunlight, or taking in food made by others.",
+       "prerequisites": [
+        "ncert-cls10-science-maintenance-by-life-processes",
+        "ncert-cls7-science-photosynthesis"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-nutrition-in-human-beings",
+       "name": "Nutrition in human beings",
+       "definition": "Food is broken down step by step in the alimentary canal and absorbed in the small intestine.",
+       "prerequisites": [
+        "ncert-cls10-science-autotrophic-and-heterotrophic-nutrition",
+        "ncert-cls7-science-human-digestive-system"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch05-respiration-and-transport",
+     "name": "Respiration and transport",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-aerobic-and-anaerobic-respiration",
+       "name": "Aerobic and anaerobic respiration",
+       "definition": "Breaking down glucose with oxygen (aerobic) or without it (anaerobic) to release energy.",
+       "prerequisites": [
+        "ncert-cls7-science-respiration"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-transportation-in-human-beings",
+       "name": "Transportation in human beings",
+       "definition": "Blood, the heart, blood vessels and lymph carry oxygen, food and waste around the body.",
+       "prerequisites": [
+        "ncert-cls7-science-circulatory-system"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-transportation-in-plants",
+       "name": "Transportation in plants",
+       "definition": "Xylem moves water and minerals by transpiration pull; phloem moves food by translocation.",
+       "prerequisites": [
+        "ncert-cls7-science-xylem-and-phloem"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch05-excretion",
+     "name": "Excretion",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-excretion-in-human-beings",
+       "name": "Excretion in human beings",
+       "definition": "Kidneys filter waste from blood in nephrons and make urine.",
+       "prerequisites": [
+        "ncert-cls10-science-transportation-in-human-beings"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-excretion-in-plants",
+       "name": "Excretion in plants",
+       "definition": "Plants remove waste through stomata, stored in leaves that fall, or as resins and gums.",
+       "prerequisites": [
+        "ncert-cls7-science-stomata"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch06",
+   "grade": 10,
+   "number": 6,
+   "name": "Control and Coordination",
+   "source": "class10-science/chapter-06.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch06-nervous-system",
+     "name": "Nervous system",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-neuron-and-nerve-impulse",
+       "name": "Neuron and nerve impulse",
+       "definition": "Nerve cells carry messages as electrical impulses, passing across gaps called synapses.",
+       "prerequisites": [
+        "ncert-cls9-science-nervous-tissue"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-reflex-action",
+       "name": "Reflex action",
+       "definition": "A quick automatic response to a stimulus, controlled by the spinal cord through a reflex arc.",
+       "prerequisites": [
+        "ncert-cls10-science-neuron-and-nerve-impulse",
+        "ncert-cls6-science-stimulus-and-response"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-human-brain",
+       "name": "Human brain",
+       "definition": "The main control centre, with fore-, mid- and hind-brain, protected by the skull and fluid.",
+       "prerequisites": [
+        "ncert-cls10-science-neuron-and-nerve-impulse"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch06-coordination-in-plants",
+     "name": "Coordination in plants",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-plant-movements",
+       "name": "Plant movements",
+       "definition": "Plants respond to stimuli by quick movements, as in touch-me-not, or by growth towards light, gravity or water (tropisms).",
+       "prerequisites": [
+        "ncert-cls6-science-growth-and-movement-in-plants",
+        "ncert-cls6-science-stimulus-and-response"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-plant-hormones",
+       "name": "Plant hormones",
+       "definition": "Chemicals such as auxins, gibberellins, cytokinins and abscisic acid that control plant growth.",
+       "prerequisites": [
+        "ncert-cls10-science-plant-movements"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch06-hormones-in-animals",
+     "name": "Hormones in animals",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-endocrine-glands-and-hormones",
+       "name": "Endocrine glands and hormones",
+       "definition": "Glands that release hormones into the blood, such as insulin from the pancreas and thyroxine from the thyroid.",
+       "prerequisites": [
+        "ncert-cls7-science-hormones"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-feedback-mechanism",
+       "name": "Feedback mechanism",
+       "definition": "The amount of hormone released is adjusted by the body's response, as with blood sugar and insulin.",
+       "prerequisites": [
+        "ncert-cls10-science-endocrine-glands-and-hormones"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch07",
+   "grade": 10,
+   "number": 7,
+   "name": "How do Organisms Reproduce?",
+   "source": "class10-science/chapter-07.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch07-variation-and-asexual-reproduction",
+     "name": "Variation and asexual reproduction",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-dna-copying-and-variation",
+       "name": "DNA copying and variation",
+       "definition": "Reproduction copies DNA; small copying changes create variation that helps a species survive.",
+       "prerequisites": [
+        "ncert-cls9-science-meiosis-and-variation"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-fission-fragmentation-and-regeneration",
+       "name": "Fission, fragmentation and regeneration",
+       "definition": "Single-celled organisms split; some organisms break into pieces or regrow lost parts that form new individuals.",
+       "prerequisites": [
+        "ncert-cls9-science-asexual-reproduction-methods"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-budding-and-spore-formation",
+       "name": "Budding and spore formation",
+       "definition": "A bud grows into a new organism, as in hydra; spores grow into new plants or fungi.",
+       "prerequisites": [
+        "ncert-cls9-science-asexual-reproduction-methods"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch07-sexual-reproduction",
+     "name": "Sexual reproduction",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-sexual-reproduction-in-flowering-plants",
+       "name": "Sexual reproduction in flowering plants",
+       "definition": "Pollination is followed by fertilisation, forming a seed and fruit.",
+       "prerequisites": [
+        "ncert-cls9-science-fertilisation-and-seed-formation"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-human-reproduction",
+       "name": "Human reproduction",
+       "definition": "Sperm from the testes fertilises the egg in the fallopian tube; the embryo grows in the uterus.",
+       "prerequisites": [
+        "ncert-cls9-science-human-reproductive-system",
+        "ncert-cls9-science-menstrual-cycle-pregnancy-and-childbirth"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-reproductive-health",
+       "name": "Reproductive health",
+       "definition": "Contraception, safe practices and awareness of sexually transmitted diseases protect health.",
+       "prerequisites": [
+        "ncert-cls10-science-human-reproduction"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch08",
+   "grade": 10,
+   "number": 8,
+   "name": "Heredity",
+   "source": "class10-science/chapter-08.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch08-inheritance",
+     "name": "Inheritance",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-inherited-traits-and-variation",
+       "name": "Inherited traits and variation",
+       "definition": "Variations made during reproduction can be passed on and may help survival.",
+       "prerequisites": [
+        "ncert-cls10-science-dna-copying-and-variation"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-mendels-rules-of-inheritance",
+       "name": "Mendel's rules of inheritance",
+       "definition": "Each trait is controlled by two copies of a gene; the dominant one shows and the recessive one is hidden, and traits are inherited separately.",
+       "prerequisites": [
+        "ncert-cls10-science-inherited-traits-and-variation"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-expression-of-traits",
+       "name": "Expression of traits",
+       "definition": "Genes carry information for making proteins, which control traits.",
+       "prerequisites": [
+        "ncert-cls10-science-mendels-rules-of-inheritance"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-sex-determination",
+       "name": "Sex determination",
+       "definition": "In humans the father's chromosome decides the child's sex: X for a girl, Y for a boy.",
+       "prerequisites": [
+        "ncert-cls10-science-mendels-rules-of-inheritance"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch09",
+   "grade": 10,
+   "number": 9,
+   "name": "Light – Reflection and Refraction",
+   "source": "class10-science/chapter-09.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch09-reflection",
+     "name": "Reflection",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-image-formation-by-spherical-mirrors",
+       "name": "Image formation by spherical mirrors",
+       "definition": "Images by concave and convex mirrors, found with ray diagrams, depend on where the object is.",
+       "prerequisites": [
+        "ncert-cls8-science-laws-of-reflection",
+        "ncert-cls8-science-spherical-mirrors"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-mirror-formula-and-magnification",
+       "name": "Mirror formula and magnification",
+       "definition": "1/v + 1/u = 1/f relates object and image distances to focal length; magnification is image height ÷ object height.",
+       "prerequisites": [
+        "ncert-cls10-science-image-formation-by-spherical-mirrors"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch09-refraction",
+     "name": "Refraction",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-refraction-of-light",
+       "name": "Refraction of light",
+       "definition": "Light bends when it passes from one medium to another, as through a glass slab.",
+       "prerequisites": [
+        "ncert-cls7-science-light-travels-in-a-straight-line"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-refractive-index",
+       "name": "Refractive index",
+       "definition": "How much a medium slows and bends light compared with air or vacuum.",
+       "prerequisites": [
+        "ncert-cls10-science-refraction-of-light"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-image-formation-by-lenses",
+       "name": "Image formation by lenses",
+       "definition": "Convex and concave lenses form images by refraction, found with ray diagrams and the lens formula.",
+       "prerequisites": [
+        "ncert-cls10-science-refraction-of-light",
+        "ncert-cls8-science-convex-and-concave-lenses"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-power-of-a-lens",
+       "name": "Power of a lens",
+       "definition": "The inverse of focal length in metres, measured in dioptres.",
+       "prerequisites": [
+        "ncert-cls10-science-image-formation-by-lenses"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch10",
+   "grade": 10,
+   "number": 10,
+   "name": "The Human Eye and the Colourful World",
+   "source": "class10-science/chapter-10.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch10-the-human-eye",
+     "name": "The human eye",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-human-eye",
+       "name": "Human eye",
+       "definition": "The eye lens forms an image on the retina; the ciliary muscles change its focal length (accommodation).",
+       "prerequisites": [
+        "ncert-cls10-science-image-formation-by-lenses"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-defects-of-vision-and-their-correction",
+       "name": "Defects of vision and their correction",
+       "definition": "Myopia is corrected with a concave lens, hypermetropia with a convex lens; presbyopia comes with age.",
+       "prerequisites": [
+        "ncert-cls10-science-human-eye",
+        "ncert-cls10-science-power-of-a-lens"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch10-light-in-the-world",
+     "name": "Light in the world",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-refraction-through-a-prism",
+       "name": "Refraction through a prism",
+       "definition": "A prism bends light twice, changing its direction.",
+       "prerequisites": [
+        "ncert-cls10-science-refraction-of-light"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-dispersion-of-white-light",
+       "name": "Dispersion of white light",
+       "definition": "Splitting of white light into its colours by a prism, as in a rainbow.",
+       "prerequisites": [
+        "ncert-cls10-science-refraction-through-a-prism"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-atmospheric-refraction",
+       "name": "Atmospheric refraction",
+       "definition": "Bending of light in air layers, which makes stars twinkle and the Sun visible before sunrise.",
+       "prerequisites": [
+        "ncert-cls10-science-refraction-of-light"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-scattering-of-light",
+       "name": "Scattering of light",
+       "definition": "Small particles scatter light; it makes the sky blue and the Sun red at sunrise and sunset.",
+       "prerequisites": [
+        "ncert-cls10-science-dispersion-of-white-light",
+        "ncert-cls9-science-tyndall-effect"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch11",
+   "grade": 10,
+   "number": 11,
+   "name": "Electricity",
+   "source": "class10-science/chapter-11.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch11-current-and-potential",
+     "name": "Current and potential",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-electric-current",
+       "name": "Electric current",
+       "definition": "A flow of electrons through a conductor, measured in amperes; conventional current flows opposite to the electrons.",
+       "prerequisites": [
+        "ncert-cls7-science-electric-circuit",
+        "ncert-cls9-science-subatomic-particles"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-potential-difference",
+       "name": "Potential difference",
+       "definition": "The work done to move a unit charge between two points, measured in volts; a cell maintains it.",
+       "prerequisites": [
+        "ncert-cls10-science-electric-current",
+        "ncert-cls9-science-work"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch11-resistance",
+     "name": "Resistance",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-ohms-law",
+       "name": "Ohm's law",
+       "definition": "The potential difference across a resistor is proportional to the current through it at a constant temperature.",
+       "prerequisites": [
+        "ncert-cls10-science-potential-difference"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-factors-affecting-resistance",
+       "name": "Factors affecting resistance",
+       "definition": "Resistance grows with length, falls with thickness, and depends on the material.",
+       "prerequisites": [
+        "ncert-cls10-science-ohms-law"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-resistors-in-series-and-parallel",
+       "name": "Resistors in series and parallel",
+       "definition": "In series resistances add; in parallel the reciprocals add.",
+       "prerequisites": [
+        "ncert-cls10-science-ohms-law"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch11-energy-and-power",
+     "name": "Energy and power",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-heating-effect-and-electric-power",
+       "name": "Heating effect and electric power",
+       "definition": "Energy in a resistor is V × I × t; power is in watts and household energy in kilowatt hours.",
+       "prerequisites": [
+        "ncert-cls10-science-ohms-law",
+        "ncert-cls8-science-heating-effect-of-electric-current",
+        "ncert-cls9-science-power"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch12",
+   "grade": 10,
+   "number": 12,
+   "name": "Magnetic Effects of Electric Current",
+   "source": "class10-science/chapter-12.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch12-magnetic-fields",
+     "name": "Magnetic fields",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-magnetic-field-and-field-lines",
+       "name": "Magnetic field and field lines",
+       "definition": "The region around a magnet where its force acts, shown by field lines from north to south.",
+       "prerequisites": [
+        "ncert-cls6-science-poles-of-a-magnet"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-field-due-to-a-current-carrying-conductor",
+       "name": "Field due to a current-carrying conductor",
+       "definition": "Current makes circular field lines around a straight wire (right-hand thumb rule) and a bar-magnet-like field in a solenoid.",
+       "prerequisites": [
+        "ncert-cls10-science-magnetic-field-and-field-lines",
+        "ncert-cls8-science-magnetic-effect-of-electric-current"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-force-on-a-current-carrying-conductor",
+       "name": "Force on a current-carrying conductor",
+       "definition": "A conductor carrying current in a magnetic field feels a force, given by Fleming's left-hand rule.",
+       "prerequisites": [
+        "ncert-cls10-science-field-due-to-a-current-carrying-conductor"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch12-electricity-at-home",
+     "name": "Electricity at home",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-domestic-electric-circuits",
+       "name": "Domestic electric circuits",
+       "definition": "Homes get 220 V AC at 50 Hz through live, neutral and earth wires, protected by fuses and earthing.",
+       "prerequisites": [
+        "ncert-cls10-science-electric-current",
+        "ncert-cls10-science-heating-effect-and-electric-power"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ncert-cls10-science-ch13",
+   "grade": 10,
+   "number": 13,
+   "name": "Our Environment",
+   "source": "class10-science/chapter-13.pdf",
+   "topics": [
+    {
+     "id": "ncert-cls10-science-ch13-ecosystems",
+     "name": "Ecosystems",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-energy-flow-in-ecosystems",
+       "name": "Energy flow in ecosystems",
+       "definition": "Producers make the Sun's energy available; energy is lost at each trophic level, which limits food chains.",
+       "prerequisites": [
+        "ncert-cls8-science-trophic-levels"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-biological-magnification",
+       "name": "Biological magnification",
+       "definition": "Harmful chemicals build up more at each higher level of a food chain.",
+       "prerequisites": [
+        "ncert-cls8-science-food-chains-and-food-webs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ncert-cls10-science-ch13-human-impact",
+     "name": "Human impact",
+     "concepts": [
+      {
+       "id": "ncert-cls10-science-ozone-layer-depletion",
+       "name": "Ozone layer depletion",
+       "definition": "Chemicals such as CFCs thin the ozone layer that protects us from ultraviolet rays.",
+       "prerequisites": [
+        "ncert-cls8-science-earths-gravity-ozone-and-magnetic-field"
+       ]
+      },
+      {
+       "id": "ncert-cls10-science-biodegradable-and-non-biodegradable-waste",
+       "name": "Biodegradable and non-biodegradable waste",
+       "definition": "Waste that microbes can break down and waste they cannot; managing waste protects the environment.",
+       "prerequisites": [
+        "ncert-cls8-science-microbes-as-decomposers"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

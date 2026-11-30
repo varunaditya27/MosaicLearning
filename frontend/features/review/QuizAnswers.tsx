@@ -1,11 +1,11 @@
 "use client";
 
 import { Glyph } from "@/components/brand/Glyph";
+import { Failed } from "@/components/ui/Failed";
 import { shortDate } from "@/features/materials/format";
 import { useAsync } from "@/hooks/useAsync";
 import { backend, call } from "@/lib/api/client";
 import type { QuizQuestion } from "@/lib/api/engine";
-import { portalMessage } from "@/lib/copy";
 
 const choiceOf = (q: QuizQuestion, pick: number | null) =>
   pick === null ? "" : q.type === "mcq" ? q.options[pick] : q.type === "true_false" ? (pick === 1 ? "True" : "False") : "";
@@ -14,7 +14,7 @@ const choiceOf = (q: QuizQuestion, pick: number | null) =>
 export function QuizAnswers({ contentId, versionId, questions }: { contentId: string; versionId: string; questions: QuizQuestion[] }) {
   const attempts = useAsync(() => call(backend.GET("/api/v1/teacher/materials/{content_id}/quiz-attempts", { params: { path: { content_id: contentId }, query: { limit: 100 } } })));
 
-  if (attempts.error) return <p className="field-error" role="alert">{portalMessage(attempts.error)}</p>;
+  if (attempts.error) return <Failed error={attempts.error} retry={attempts.reload} />;
   if (!attempts.data) return <div className="skeleton" aria-busy="true" />;
 
   const items = attempts.data.items;

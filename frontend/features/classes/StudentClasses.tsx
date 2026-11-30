@@ -60,7 +60,7 @@ export function StudentClasses() {
           <label htmlFor="code">Join a class with a code</label>
           <input id="code" name="code" type="text" required maxLength={6} autoComplete="off" spellCheck={false} className="code-input" placeholder="ABC234" />
         </div>
-        <Button type="submit" variant="primary" disabled={busy}>Join</Button>
+        <Button type="submit" variant="primary" busy={busy}>{busy ? "Joining…" : "Join"}</Button>
         {error && <p className="field-error" role="alert">{portalMessage(error, { not_found: "That code does not match a class. Check it with your teacher.", validation_failed: "A code is 6 letters and numbers." })}</p>}
       </form>
 

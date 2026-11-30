@@ -92,7 +92,10 @@ paths:
       - auth
       operationId: login
       summary: Sign in
-      description: Sets the session cookies. Wrong email or password is 401 `unauthenticated` (never says which).
+      description: 'Starts a new session for this browser and sets its cookie; a session the browser already had ends.
+        Wrong email or password is 401 `unauthenticated` (never says which). After 10 wrong passwords for one email
+        within 15 minutes, sign-in for that email is paused: 429 `rate_limited` with `retry_after_seconds` and a
+        `Retry-After` header, even with the right password (P31).'
       parameters:
       - $ref: '#/components/parameters/Csrf'
       requestBody:
@@ -113,6 +116,19 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '429':
+          description: '`rate_limited`: too many wrong passwords for this email recently.'
+          headers:
+            Retry-After:
+              description: Seconds until sign-in for this email is allowed again.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: ../schemas/error.json
         '500':
           $ref: '#/components/responses/Problem500'
       security: []
@@ -122,7 +138,8 @@ paths:
       - auth
       operationId: logout
       summary: Sign out
-      description: Clears both cookies. Succeeds even without a session.
+      description: 'Ends this browser''s session on the server and clears its cookie, so a copy of the cookie stops
+        working too. Other browsers stay signed in. Succeeds even without a session (P31).'
       parameters:
       - $ref: '#/components/parameters/Csrf'
       responses:
@@ -131,26 +148,22 @@ paths:
         '500':
           $ref: '#/components/responses/Problem500'
       security: []
-  /api/v1/auth/refresh:
+  /api/v1/auth/logout-all:
     post:
       tags:
       - auth
-      operationId: refresh
-      summary: Rotate the session cookies
-      description: Uses the refresh cookie (sent only to this path). 401 `unauthenticated` if it is missing or expired.
+      operationId: logoutAll
+      summary: Sign out on every device
+      description: Ends every session of the signed-in person, this browser's included, and clears its cookie (P31).
       parameters:
       - $ref: '#/components/parameters/Csrf'
       responses:
         '204':
-          description: New cookies set.
-          headers:
-            Set-Cookie:
-              $ref: '#/components/headers/SetCookie'
+          description: Signed out everywhere.
         '401':
           $ref: '#/components/responses/Problem401'
         '500':
           $ref: '#/components/responses/Problem500'
-      security: []
   /api/v1/users/me:
     get:
       tags:
@@ -629,6 +642,60 @@ paths:
           $ref: '#/components/responses/Problem401'
         '500':
           $ref: '#/components/responses/Problem500'
+        '503':
+          $ref: '#/components/responses/Problem503'
+  /api/v1/curriculum/sources/{source_id}:
+    get:
+      tags:
+      - curriculum
+      operationId: getTextbookSource
+      summary: A textbook chapter behind citations
+      description: 'Proxied to the AI service. `first_page` is the page number printed on the PDF''s first page, so a
+        citation''s printed page N is PDF page N - first_page + 1 (P32).'
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Slug'
+      responses:
+        '200':
+          description: The chapter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TextbookSource'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '503':
+          $ref: '#/components/responses/Problem503'
+  /api/v1/curriculum/sources/{source_id}/pdf:
+    get:
+      tags:
+      - curriculum
+      operationId: getTextbookSourcePdf
+      summary: The textbook chapter as a PDF
+      description: Any signed-in user, for reading the pages a citation points at (P32).
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Slug'
+      responses:
+        '200':
+          description: The PDF.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '404':
+          $ref: '#/components/responses/Problem404'
         '503':
           $ref: '#/components/responses/Problem503'
   /api/v1/curriculum/concepts/{concept_id}:
@@ -1933,7 +2000,7 @@ paths:
       operationId: createConversation
       summary: Start a Q&A chat (student)
       description: '`visibility` defaults to `class` when `class_id` is given (the student must be a member) and
-        to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only and anonymised**
+        to `private` otherwise. `class` without a `class_id` is 400. A class chat is shared **read-only, with the student''s name,**
         with that class''s teacher; a student can switch it to private at any time.'
       parameters:
       - $ref: '#/components/parameters/Csrf'
@@ -2192,9 +2259,8 @@ paths:
       - teacher
       operationId: listClassConversations
       summary: Class-visible student chats (owning teacher)
-      description: 'Only chats with `visibility: class` for this class. Students appear as a stable per-class label
-        (`Student 7`), never a name. Private chats are never returned. In a small class a teacher may still be able
-        to guess who asked.'
+      description: 'Only chats with `visibility: class` for this class, each with the student''s display name
+        (P27). Private chats are never returned.'
       parameters:
       - name: class_id
         in: path
@@ -2331,8 +2397,8 @@ components:
         default: 20
   headers:
     SetCookie:
-      description: '`mosaic_session` (httpOnly, Secure, SameSite=Lax, path `/`) and `mosaic_refresh` (httpOnly,
-        Secure, SameSite=Strict, path `/api/v1/auth/refresh`).'
+      description: '`mosaic_session` (httpOnly, Secure, SameSite=Lax, path `/`, Max-Age 14 days): a random token
+        for one server-side session. The session ends after 2 days unused or 14 days in all (P31).'
       schema:
         type: string
   responses:
@@ -2393,6 +2459,21 @@ components:
           schema:
             $ref: ../schemas/error.json
   schemas:
+    TextbookSource:
+      type: object
+      required:
+      - source_id
+      - page_count
+      - first_page
+      properties:
+        source_id:
+          $ref: '#/components/schemas/Slug'
+        page_count:
+          type: integer
+          minimum: 1
+        first_page:
+          type: integer
+          description: The page number printed on the PDF's first page.
     Slug:
       type: string
       pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
@@ -2953,6 +3034,10 @@ components:
         title:
           type: string
           maxLength: 120
+        speaker_detection:
+          type: boolean
+          default: false
+          description: Studio field (P29). Ask the transcription service to label who is speaking (a heuristic hint).
       required:
       - audio
       - model
@@ -3008,6 +3093,16 @@ components:
         created_at:
           type: string
           format: date-time
+        speakers_detected:
+          type: integer
+          minimum: 0
+          description: Studio field (P29). How many speakers the optional speaker detection found.
+        generation_job_id:
+          type: string
+          description: Studio field (P29). The content-engine job last started from this lecture in the studio.
+        results_save_failed:
+          type: boolean
+          description: Studio field (P29). The studio's last results could not be saved with the lecture.
       required:
       - id
       - status
@@ -3382,9 +3477,9 @@ components:
           type: string
           pattern: ^cnv_[A-Za-z0-9]+$
           maxLength: 40
-        student_label:
+        student_name:
           type: string
-          description: Stable per (class, student), e.g. `Student 7`. Never reused.
+          description: The student's display name (P27).
         title:
           type: string
         concept_id:
@@ -3397,7 +3492,7 @@ components:
           format: date-time
       required:
       - id
-      - student_label
+      - student_name
       - title
       - message_count
       - updated_at

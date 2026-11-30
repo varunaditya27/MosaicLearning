@@ -4,6 +4,7 @@ import { Glyph, glyphOf } from "@/components/brand/Glyph";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Failed } from "@/components/ui/Failed";
 import { Notice } from "@/components/ui/Notice";
 import { FORMAT, shortDate } from "@/features/materials/format";
 import { toMaterial } from "@/features/materials/adapt";
@@ -30,7 +31,7 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
     try { await action(); detail.reload(); setChosen([]); } catch (e) { setError(asApiError(e)); } finally { setBusy(false); }
   }
 
-  if (detail.error && !detail.data) return <main id="main" className="container page"><Notice message={portalMessage(detail.error)}><Link className="btn btn--secondary" href="/teacher/reviews">Back to reviews</Link></Notice></main>;
+  if (detail.error && !detail.data) return <main id="main" className="container page"><Failed error={detail.error} retry={detail.reload} messages={{ not_found: "This review no longer exists." }}><Link className="btn btn--secondary btn--small" href="/teacher/reviews">Back to reviews</Link></Failed></main>;
   if (!detail.data) return <main id="main" className="container page" aria-busy="true"><div className="skeleton" /></main>;
 
   const { review, version, published_class_ids: published } = detail.data;
@@ -52,54 +53,57 @@ export function ReviewDetail({ reviewId }: { reviewId: string }) {
         </div>
       </div>
 
-      <section className="panel decision" aria-labelledby="decide-title">
-        <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : review.status === "draft" ? "Not sent for review yet" : "Changes asked for"}</h2>
-        {!review.ai_review_passed && review.status === "pending" && (
-          <p className="meta">This did not pass our quick check, so it may contain mistakes. You can still share it, but read it carefully first.</p>
-        )}
-        {review.status === "pending" && (
-          <>
-            {allClasses.length === 0 && classes.data && <p className="meta">You have no classes yet. <Link href="/teacher">Create one</Link> to share this.</p>}
-            <div className="choices">
-              {allClasses.map((c) => (
-                <label key={c.id} className="choice choice--plain kind-present">
-                  <input type="checkbox" checked={chosen.includes(c.id)}
-                    onChange={(e) => setChosen(e.target.checked ? [...chosen, c.id] : chosen.filter((id) => id !== c.id))} />
-                  <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade}, {subjectLabel(c.subject)}</span></span>
-                </label>
-              ))}
-            </div>
-            <div className="actions kind-present">
-              <Button variant="kind" disabled={busy || chosen.length === 0}
-                onClick={() => void run(() => call(backend.POST("/api/v1/teacher/reviews/{review_id}/approve", { params: { path: { review_id: reviewId }, header: CSRF }, body: { class_ids: chosen } })))}>
-                <Glyph name="check" />Approve and share
-              </Button>
-            </div>
-          </>
-        )}
-        {review.status !== "approved" && <AskForChanges reviewId={reviewId} status={review.status} onChanged={detail.reload} />}
-        {review.status === "approved" && (
-          <>
-            <p>{published.length > 0 ? `Shared with ${names(published)}.` : "Approved, and not shared with any class right now."}</p>
-            {published.length > 0 && (
-              <div className="actions">
-                <Button disabled={busy}
-                  onClick={() => void run(() => call(backend.POST("/api/v1/teacher/materials/{content_id}/unpublish", { params: { path: { content_id: review.content_id }, header: CSRF }, body: { class_ids: published } })))}>
-                  <Glyph name="cross" />Stop sharing
+      {detail.error && <Failed error={detail.error} retry={detail.reload} />}
+      <div className="review-layout">
+        <section className="panel decision" aria-labelledby="decide-title">
+          <h2 id="decide-title">{review.status === "pending" ? "Share with your classes" : review.status === "approved" ? "Approved" : review.status === "draft" ? "Not sent for review yet" : "Changes asked for"}</h2>
+          {review.status === "pending" && (
+            <>
+              {classes.error && <Failed error={classes.error} retry={classes.reload} />}
+              {allClasses.length === 0 && classes.data && <p className="meta">You have no classes yet. <Link href="/teacher">Create one</Link> to share this.</p>}
+              <div className="choices">
+                {allClasses.map((c) => (
+                  <label key={c.id} className="choice choice--plain kind-present">
+                    <input type="checkbox" checked={chosen.includes(c.id)}
+                      onChange={(e) => setChosen(e.target.checked ? [...chosen, c.id] : chosen.filter((id) => id !== c.id))} />
+                    <span className="choice-text"><span className="choice-name">{c.name}</span><span className="meta">Grade {c.grade}, {subjectLabel(c.subject)}</span></span>
+                  </label>
+                ))}
+              </div>
+              <div className="actions kind-present">
+                <Button variant="kind" busy={busy} disabled={chosen.length === 0}
+                  onClick={() => void run(() => call(backend.POST("/api/v1/teacher/reviews/{review_id}/approve", { params: { path: { review_id: reviewId }, header: CSRF }, body: { class_ids: chosen } })))}>
+                  <Glyph name="check" />Approve and share
                 </Button>
               </div>
-            )}
-          </>
-        )}
-        {review.feedback && <p className="meta">Your feedback: {review.feedback}</p>}
-        {version.revision_feedback && <p className="meta">This version was made from your feedback: “{version.revision_feedback}”</p>}
-        {error && <p className="field-error" role="alert">{portalMessage(error, { conflict: "This was already decided. Reload to see the latest." })}</p>}
-      </section>
+            </>
+          )}
+          {review.status !== "approved" && <AskForChanges reviewId={reviewId} status={review.status} onChanged={detail.reload} />}
+          {review.status === "approved" && (
+            <>
+              <p>{published.length > 0 ? `Shared with ${names(published)}.` : "Approved, and not shared with any class right now."}</p>
+              {published.length > 0 && (
+                <div className="actions">
+                  <Button busy={busy}
+                    onClick={() => void run(() => call(backend.POST("/api/v1/teacher/materials/{content_id}/unpublish", { params: { path: { content_id: review.content_id }, header: CSRF }, body: { class_ids: published } })))}>
+                    <Glyph name="cross" />Stop sharing
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+          {review.feedback && <p className="meta">Your feedback: {review.feedback}</p>}
+          {version.revision_feedback && <p className="meta">This version was made from your feedback: “{version.revision_feedback}”</p>}
+          {error && <p className="field-error" role="alert">{portalMessage(error, { conflict: "This was already decided. Reload to see the latest." })}</p>}
+        </section>
 
-      {material?.format === "quiz" && review.status === "approved" && (
-        <QuizAnswers contentId={review.content_id} versionId={version.id} questions={material.body.questions} />
-      )}
-      {material ? <Reader material={material} mode="review" /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
+        <div className="review-layout__main">
+          {material?.format === "quiz" && review.status === "approved" && (
+            <QuizAnswers contentId={review.content_id} versionId={version.id} questions={material.body.questions} />
+          )}
+          {material ? <Reader material={material} mode="review" /> : <Notice message="This kind of material cannot be shown yet." alert={false} />}
+        </div>
+      </div>
     </main>
   );
 }

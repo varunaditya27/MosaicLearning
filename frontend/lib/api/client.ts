@@ -1,6 +1,6 @@
 import createClient from "openapi-fetch";
 import { ApiError, type Problem } from "./engine";
-import { renewAndRetry } from "./renew";
+import { signInAgainOn401 } from "./renew";
 import type { components, paths } from "./generated/backend";
 
 export type Schemas = components["schemas"];
@@ -8,16 +8,15 @@ export type Schemas = components["schemas"];
 /** The backend's CSRF guard. The contract makes it a required header on every state-changing call, so the types force `params: { header: CSRF }`. */
 export const CSRF = { "X-Requested-With": "mosaic" } as const;
 
-/** A request that comes back 401 is retried once after the session is renewed (see renew.ts). */
-async function renewingFetch(request: Request): Promise<Response> {
-  const retry = request.clone();
+/** A 401 outside the sign-in calls means the session ended (see renew.ts). */
+async function sessionFetch(request: Request): Promise<Response> {
   const path = new URL(request.url).pathname;
-  const first = await fetch(request);
-  return path.startsWith("/api/v1/auth/") ? first : renewAndRetry(first, () => fetch(retry));
+  const response = await fetch(request);
+  return path.startsWith("/api/v1/auth/") || path === "/api/v1/users/me" ? response : signInAgainOn401(response);
 }
 
 /** The typed client for the backend. Cookies carry the session; no token is ever visible to JavaScript. */
-export const backend = createClient<paths>({ baseUrl: "", fetch: renewingFetch });
+export const backend = createClient<paths>({ baseUrl: "", fetch: sessionFetch });
 
 const network: Problem = { title: "Network error", status: 0, code: "network", retryable: true };
 const isProblem = (e: unknown): e is Problem => typeof e === "object" && e !== null && "code" in e;

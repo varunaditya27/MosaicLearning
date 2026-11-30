@@ -1,10 +1,27 @@
+"use client";
+
+import { useState } from "react";
 import { Glyph } from "@/components/brand/Glyph";
+import { PdfViewer } from "@/components/ui/PdfViewer";
+import { Sources } from "@/features/textbook/Sources";
 import type { Material, Review } from "@/lib/api/engine";
 import { CRITERIA, KIND } from "@/lib/copy";
 import { Markdown } from "@/components/ui/Markdown";
 import { Button } from "@/components/ui/Button";
 import { Quiz } from "./Quiz";
 import { SlideDeck } from "./SlideDeck";
+
+/** A slide deck's PDF: read it here in the viewer, or keep a copy. */
+function DeckPdf({ url, title }: { url: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="actions">
+      <Button variant="kind" small onClick={() => setOpen(true)}><Glyph name="page" />Open as PDF</Button>
+      <a className="btn btn--secondary btn--small" href={url} download={`${title}.pdf`}><Glyph name="download" />Download</a>
+      {open && <PdfViewer url={url} title={title} subtitle="Slides" pageLabel={(n) => `Page ${n}`} downloadName={`${title}.pdf`} icon="slides" onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
 
 function ReviewPanel({ review }: { review: Review }) {
   const tries = `${review.attempts} ${review.attempts === 1 ? "try" : "tries"}`;
@@ -68,12 +85,8 @@ function Content({ m, contentId }: { m: Material; contentId?: string }) {
       return (
         <>
           <h2>{m.body.deck_title}</h2>
-          {m.body.pdf_url && (
-            <p>
-              <a className="btn btn--secondary" href={m.body.pdf_url} download={`${m.body.deck_title}.pdf`}><Glyph name="download" />Download as PDF</a>
-            </p>
-          )}
-          <SlideDeck slides={m.body.slides} />
+          {m.body.pdf_url && <DeckPdf url={m.body.pdf_url} title={m.body.deck_title} />}
+          <SlideDeck slides={m.body.slides} language={m.output_language} />
         </>
       );
     default:
@@ -96,25 +109,32 @@ function Content({ m, contentId }: { m: Material; contentId?: string }) {
   }
 }
 
-export type ReaderMode = "studio" | "review" | "published";
+export type ReaderMode = "studio" | "review" | "published" | "own";
 
 const NOTE: Record<ReaderMode, string> = {
   studio: "Made by AI. Not yet checked by a teacher.",
   review: "Made by AI. Your students cannot see it until you approve it.",
   published: "Approved by your teacher.",
+  own: "Made by AI for you, from your textbook. Not checked by a teacher.",
 };
 
-/** `studio` is a tab panel of the results board. `review` and `published` stand alone; students (`published`) do not see the automatic check. */
+/** `studio` is a tab panel of the results board. `review`, `published` and `own` stand alone; students do not see the quick check's scores. */
 export function Reader({ material, mode = "studio", contentId }: { material: Material; mode?: ReaderMode; contentId?: string }) {
   const panel = mode === "studio"
     ? { id: "reader", role: "tabpanel", "aria-labelledby": `tab-${material.format}` }
     : { role: "region", "aria-label": "Material" };
   return (
     <div {...panel} tabIndex={0} className={`reader kind-${KIND[material.format]}`}>
-      {mode !== "published" && <ReviewPanel review={material.review} />}
+      {(mode === "studio" || mode === "review") && <ReviewPanel review={material.review} />}
+      {mode === "own" && !material.review.passed && (
+        <p className="bubble__warn" role="note"><Glyph name="alert" /> The quick check found possible mistakes. Compare it with your textbook.</p>
+      )}
       <div lang={material.output_language} className={`reader-body${["animation", "narrated_video", "slides", "notes"].includes(material.format) ? " reader-body--wide" : ""}`}>
         <Content m={material} contentId={contentId} />
       </div>
+      {material.grounded && material.citations && material.citations.length > 0 && (
+        <div className="reader-sources no-print"><Sources citations={material.citations} label="Written from your textbook" /></div>
+      )}
       <div className="actions reader-actions no-print">
         {!["animation", "narrated_video"].includes(material.format) && (
           <Button variant="secondary" small onClick={() => window.print()}><Glyph name="print" />Print or save as PDF</Button>

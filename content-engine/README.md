@@ -62,7 +62,7 @@ Set `LLM_PROVIDER` in `.env` to `gemini`, `groq` or `mock`. `LLM_MAX_RETRIES` (d
 
 Both providers are asked for schema-constrained JSON, and every reply is validated again with pydantic. Invalid replies are retried with the error fed back; rate limits and 5xx errors are retried with backoff (`Retry-After` is honoured). Wrong keys and model names fail at once with a message that names the setting to fix.
 
-Recommended: `gemini` with `GEMINI_MODEL=gemini-3.6-flash`. Every Gemini flash model on the tested key has the same limits (1,048,576 input tokens, 65,536 output tokens), so the choice is about quality and reliability, not context size.
+Default: `gemini` with `GEMINI_MODEL=gemini-3.5-flash-lite` (chosen by the project owner on 2026-11-29; the table below was measured earlier with `gemini-3.6-flash` as the pick). Every Gemini flash model on the tested key has the same limits (1,048,576 input tokens, 65,536 output tokens), so the choice is about quality and reliability, not context size.
 
 | Video plan for 3 fictional lectures, measured 12 Nov 2026 | Time per plan | Notes |
 |---|---|---|
