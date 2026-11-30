@@ -65,10 +65,7 @@ class EngineClient:
     def get_job(self, job_id: str) -> dict:
         return self._call("GET", f"/api/v1/jobs/{job_id}")
 
-    def start_revision(self, source: dict, fmt: str, previous_body: dict, feedback: str) -> str:
-        job = self._call("POST", "/api/v1/jobs", json={
-            "transcript_text": source["transcript_text"], "grade": source["grade"], "subject": source["subject"],
-            "output_language": source["output_language"], "formats": [fmt],
-            "revision": {"previous_body": previous_body, "feedback": feedback},
-        })
-        return job["job_id"]
+    def render_slides(self, body: dict, grade: int, subject: str, language: str) -> bytes:
+        """A slides body as the studio's 16:9 PDF, for decks written by the AI service."""
+        return self._send("POST", "/api/v1/render/slides-pdf", timeout=120,
+                          json={"body": body, "grade": grade, "subject": subject, "language": language}).content

@@ -6,16 +6,17 @@ from __future__ import annotations
 import hashlib
 import logging
 import threading
-import time
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.clients.ai import AiClient
 from app.clients.engine import EngineClient
 from app.config import Settings
 from app.errors import ProblemError, problem
 from app.ids import new_id
 from app.models import Class, Job, Lecture, User
+from app.services.generation import follow
 from app.services.submissions import store
 
 log = logging.getLogger(__name__)
@@ -42,7 +43,7 @@ def list_for(db: Session, teacher: User, engine: EngineClient) -> list[dict]:
 
 
 def process(db: Session, teacher: User, lecture: Lecture, body: dict, key: str, sessions: sessionmaker,
-            engine: EngineClient, settings: Settings) -> Job:
+            engine: EngineClient, ai: AiClient, settings: Settings) -> Job:
     """Start the job that makes one pending review per format, for the class's grade and subject."""
     fingerprint = hashlib.sha256(f"{lecture.id}\n{sorted(body.items())}".encode()).hexdigest()
     same_key = db.scalar(select(Job).where(Job.owner_id == teacher.id, Job.idempotency_key == key))
@@ -62,48 +63,43 @@ def process(db: Session, teacher: User, lecture: Lecture, body: dict, key: str, 
               idempotency_key=key, fingerprint=fingerprint)
     db.add(job)
     db.commit()
-    threading.Thread(target=_run, args=(sessions, engine, settings, job.id, request), daemon=True, name=job.id).start()
+    threading.Thread(target=_run, args=(sessions, engine, ai, settings, job.id, request), daemon=True, name=job.id).start()
     return job
 
 
-def _run(sessions: sessionmaker, engine: EngineClient, settings: Settings, job_id: str, request: dict) -> None:
-    with sessions() as db:
-        job = db.get(Job, job_id)
-        try:
-            job.status, job.stage = "running", "content"
+def _run(sessions: sessionmaker, engine: EngineClient, ai: AiClient, settings: Settings, job_id: str, request: dict) -> None:
+    """The AI service matches the transcript to curriculum concepts and writes one material per format from it; the
+    textbook passages it finds ground and cite them."""
+    try:
+        with sessions() as db:
+            job = db.get(Job, job_id)
+            job.status = "running"
             db.commit()
-            engine_job = engine.start_job(request)
-            deadline = time.monotonic() + settings.job_timeout_seconds
-            while True:
-                db.refresh(job)
-                if job.status == "cancelled":
-                    return
-                view = engine.get_job(engine_job)
-                if view["status"] in ("completed", "failed", "cancelled"):
-                    break
-                if time.monotonic() > deadline:
-                    raise ProblemError(503, "upstream_unavailable", "Making the materials took too long.", retryable=True)
-                time.sleep(settings.job_poll_seconds)
-            if view["status"] != "completed":
-                raise ProblemError(503, "upstream_unavailable", "The materials could not be made.", retryable=True)
+        data = follow(sessions, job_id, ai.generate("lecture-materials", request))
+        if data is None:
+            return
+        with sessions() as db:
+            job = db.get(Job, job_id)
+            if job.status == "cancelled":
+                return
             teacher = db.get(User, job.owner_id)
-            source = {k: request[k] for k in ("transcript_text", "grade", "subject", "output_language")} | {"job_id": engine_job}
-            rows = store(db, teacher, view["result"]["materials"], source, "pending", engine, settings, job.lecture_id)
+            source = {k: request[k] for k in ("transcript_text", "grade", "subject", "output_language")}
+            rows = store(db, teacher, data["materials"], source, "pending", engine, settings, job.lecture_id)
             job.status, job.stage = "completed", None
             job.result = {"kind": "content", "items": [{"content_id": c.id, "version_id": r.version_id, "format": c.format}
                                                        for r, c in rows]}
             db.commit()
-        except ProblemError as exc:
-            db.rollback()
+    except ProblemError as exc:
+        with sessions() as db:
             _fail(db, job_id, exc.body)
-        except Exception:
-            log.exception("lecture job %s failed", job_id)
-            db.rollback()
+    except Exception:
+        log.exception("lecture job %s failed", job_id)
+        with sessions() as db:
             _fail(db, job_id, problem(500, "internal_error", retryable=True))
 
 
 def _fail(db: Session, job_id: str, error: dict) -> None:
     job = db.get(Job, job_id)
-    if job.status != "cancelled":
+    if job.status not in ("cancelled", "failed"):
         job.status, job.stage, job.error = "failed", None, error
         db.commit()

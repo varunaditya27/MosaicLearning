@@ -35,7 +35,8 @@ class GenerateQuizRequest(GenerateRequest):
 
 
 def _start(fmt: str, body: GenerateRequest, request: Request, key: UUID, user: User, db: Session, ai: AiClient) -> JobOut:
-    return job_out(start(db, user, fmt, body.model_dump(), str(key), request.app.state.sessions, ai))
+    state = request.app.state
+    return job_out(start(db, user, fmt, body.model_dump(), str(key), state.sessions, ai, state.engine, state.settings))
 
 
 @router.post("/explanation", response_model=JobOut, status_code=202, **EXCLUDE)

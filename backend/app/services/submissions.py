@@ -78,7 +78,7 @@ def store(db: Session, teacher: User, materials: list[dict], source: dict, statu
                           source=source, lecture_id=lecture_id)
         version_id = new_id("ver")
         version = ContentVersion(id=version_id, content_id=content.id, version_number=1, source="generated",
-                                 material=keep_pdf(material, content.id, version_id, engine, settings))
+                                 material=keep_pdf(material, content.id, version_id, engine, settings, source["grade"], source["subject"]))
         review = Review(id=new_id("rev"), teacher_id=teacher.id, content_id=content.id, version_id=version.id,
                         status=status, ai_review_passed=material["review"]["passed"])
         db.add(content)

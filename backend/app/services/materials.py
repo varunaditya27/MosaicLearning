@@ -22,17 +22,19 @@ def pdf_path(settings: Settings, version_id: str) -> Path:
     return settings.materials_dir / "slides" / f"{version_id}.pdf"
 
 
-def keep_pdf(material: dict, content_id: str, version_id: str, engine: EngineClient, settings: Settings) -> dict:
-    """Slides come with a PDF link that points at the generation service's temporary files, which students cannot reach.
-    Copy the file into our own storage and point the link at ours. If that fails the link is dropped and the deck still works."""
+def keep_pdf(material: dict, content_id: str, version_id: str, engine: EngineClient, settings: Settings,
+             grade: int, subject: str) -> dict:
+    """Every deck gets a PDF in our own storage. Studio decks come with a link to the content engine's temporary file,
+    which students cannot reach, so the file is copied; decks from the AI service have none, so the engine draws one.
+    If that fails the link is dropped and the deck still works."""
     if material["format"] != "slides":
         return material
     body = material["body"]
     link = body.pop("pdf_url", None)
-    if not link or not ENGINE_PDF.match(link):
+    if link and not ENGINE_PDF.match(link):
         return material
     try:
-        data = engine.get_file(link)
+        data = engine.get_file(link) if link else engine.render_slides(body, grade, subject, material["output_language"])
         if not data.startswith(b"%PDF") or len(data) > MAX_PDF_BYTES:
             raise ValueError("not a PDF, or too large")
         path = pdf_path(settings, version_id)

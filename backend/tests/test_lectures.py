@@ -51,7 +51,7 @@ def test_transcript_edit_and_delete(client, engine):
     assert client.get("/api/v1/lectures").json()["items"] == [] and lecture_id not in engine.lectures
 
 
-def test_process_makes_pending_reviews_linked_to_the_lecture(client, engine):
+def test_process_makes_pending_reviews_linked_to_the_lecture(client, ai):
     register(client, "teacher")
     cls = client.post("/api/v1/classes", json={"name": "7A", "grade": 7, "subject": "science"}).json()
     lecture_id = upload(client).json()["id"]
@@ -59,7 +59,8 @@ def test_process_makes_pending_reviews_linked_to_the_lecture(client, engine):
     job = client.post(f"/api/v1/lectures/{lecture_id}/process", json=body, headers={"Idempotency-Key": str(uuid.uuid4())}).json()
     assert job["type"] == "lecture_materials" and job["lecture_id"] == lecture_id
     assert wait_for_job(client, job["id"])["status"] == "completed"
-    sent = engine.job_requests[-1]
+    kind, sent = ai.generate_requests[-1]
+    assert kind == "lecture-materials" and sent["transcript_text"] == "An invented lecture about plants."
     assert (sent["grade"], sent["subject"], sent["output_language"], sent["formats"]) == (7, "science", "hi", ["notes", "quiz"])
     reviews = client.get("/api/v1/teacher/reviews", params={"status": "pending"}).json()["items"]
     assert sorted(r["format"] for r in reviews) == ["notes", "quiz"] and all(r["lecture_id"] == lecture_id for r in reviews)

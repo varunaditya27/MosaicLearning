@@ -41,9 +41,8 @@ class FakeEngine:
     def __init__(self) -> None:
         self.jobs: dict[str, dict] = {}
         self.files: dict[str, bytes] = {}
-        self.revision_requests: list[dict] = []
+        self.renders: list[dict] = []
         self.down = False
-        self.revision_fails = False
         self.lectures: dict[str, dict] = {}
         self.job_requests: list[dict] = []
 
@@ -90,24 +89,15 @@ class FakeEngine:
             raise httpx.ConnectError("the engine is down")
         if (lecture := self.lecture_routes(request)) is not None:
             return lecture
-        if request.method == "POST" and "revision" not in json.loads(request.content):
+        if request.url.path == "/api/v1/render/slides-pdf":
+            self.renders.append(json.loads(request.content))
+            return httpx.Response(200, content=b"%PDF-1.7 drawn deck", headers={"content-type": "application/pdf"})
+        if request.method == "POST":
             from app.seed import NOTES, material
             body = json.loads(request.content)
             self.job_requests.append(body)
             job_id = f"made{len(self.job_requests)}"
             self.add_job(job_id, [material(f, NOTES) for f in body["formats"]], request=body)
-            return httpx.Response(202, json={"job_id": job_id, "status": "queued"})
-        if request.method == "POST":
-            body = json.loads(request.content)
-            self.revision_requests.append(body)
-            job_id = f"rev{len(self.revision_requests)}"
-            if self.revision_fails:
-                self.jobs[job_id] = {"job_id": job_id, "status": "failed", "stage": "writing", "formats": body["formats"],
-                                     "error": {"type": "about:blank", "title": "Generation failed", "status": 502,
-                                               "code": "generation_failed", "retryable": True}}
-            else:
-                from app.seed import NOTES, material
-                self.add_job(job_id, [material(body["formats"][0], {**NOTES, "title": "Revised: " + body["revision"]["feedback"]})])
             return httpx.Response(202, json={"job_id": job_id, "status": "queued"})
         if request.url.path in self.files:
             return httpx.Response(200, content=self.files[request.url.path])
@@ -136,6 +126,19 @@ class FakeAI:
         self.generate_requests: list[tuple[str, dict]] = []
         self.down = False
         self.stream_error: dict | None = None
+        self.generate_fails = False
+
+    @staticmethod
+    def material(fmt: str, body: dict) -> dict:
+        payload = {"title": "Photosynthesis", "sections": [{"heading": "What it is", "body_md": "Plants make food."}]}
+        if fmt == "quiz":
+            payload = {"questions": [{"type": "true_false", "prompt": "Leaves are green.", "answer": True, "explanation": "Chlorophyll."}]}
+        if fmt == "slides":
+            payload = {"deck_title": "Photosynthesis", "slides": [{"title": "Leaves", "bullets": ["Light"], "explanation": "e",
+                                                                  "example": "x", "question": "", "answer": ""}]}
+        if body.get("revision") and "title" in payload:
+            payload = {**payload, "title": "Revised: " + body["revision"]["feedback"]}
+        return {**ANSWER, "format": fmt, "output_language": body["output_language"], "body": payload}
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         if self.down:
@@ -143,15 +146,13 @@ class FakeAI:
         path = request.url.path
         if path.startswith("/api/v1/generate/") and not path.endswith("/answer"):
             body = json.loads(request.content)
-            self.generate_requests.append((path.rsplit("/", 1)[1], body))
-            fmt = path.rsplit("/", 1)[1]
-            payload = {"title": "Photosynthesis", "sections": [{"heading": "What it is", "body_md": "Plants make food."}]}
-            if fmt == "quiz":
-                payload = {"questions": [{"type": "true_false", "prompt": "Leaves are green.", "answer": True, "explanation": "Chlorophyll."}]}
-            if body.get("revision"):
-                payload = {**payload, "title": "Revised: " + body["revision"]["feedback"]} if "title" in payload else payload
-            material = {**ANSWER, "format": fmt, "body": payload}
-            lines = [{"event": "curriculum.started"}, {"event": "content.started"}, {"event": "result", "data": {"materials": [material]}}]
+            kind = path.rsplit("/", 1)[1]
+            self.generate_requests.append((kind, body))
+            materials = [self.material(fmt, body) for fmt in (body["formats"] if kind == "lecture-materials" else [kind])]
+            lines = [{"event": "curriculum.started"}, {"event": "content.started"},
+                     {"event": "error", "error": {"type": "about:blank", "title": "Generation failed", "status": 502,
+                                                  "code": "generation_failed", "retryable": True}} if self.generate_fails
+                     else {"event": "result", "data": {"materials": materials}}]
             return httpx.Response(200, content="".join(json.dumps({**e, "seq": i + 1}) + "\n" for i, e in enumerate(lines)).encode())
         if path == "/api/v1/generate/answer":
             self.answer_requests.append(json.loads(request.content))
@@ -160,6 +161,13 @@ class FakeAI:
                           {"event": "result", "data": {"materials": [ANSWER]}})
             lines = "".join(json.dumps({**e, "seq": i + 1}) + "\n" for i, e in enumerate(events))
             return httpx.Response(200, content=lines.encode(), headers={"content-type": "application/x-ndjson"})
+        if path == "/api/v1/curriculum/sources/ncert-cls7-science-ch10":
+            return httpx.Response(200, json={"source_id": "ncert-cls7-science-ch10", "page_count": 20, "first_page": 141})
+        if path == "/api/v1/curriculum/sources/ncert-cls7-science-ch10/pdf":
+            return httpx.Response(200, content=b"%PDF-1.7 chapter", headers={"content-type": "application/pdf"})
+        if path.startswith("/api/v1/curriculum/sources/"):
+            return httpx.Response(404, json={"type": "about:blank", "title": "Not found", "status": 404, "code": "not_found",
+                                             "retryable": False})
         if path == "/api/v1/curriculum/subjects":
             return httpx.Response(200, json={"items": [{"id": "science", "name": "Science", "grades": [6, 7, 8, 9, 10]}]})
         if path.startswith("/api/v1/curriculum/context/"):

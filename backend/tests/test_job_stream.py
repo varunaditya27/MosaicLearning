@@ -31,9 +31,9 @@ def test_a_finished_job_streams_a_snapshot_then_the_terminal_event(pending):
     assert got[1][1]["result"] == teacher.get(f"/api/v1/jobs/{job['id']}/result").json()
 
 
-def test_a_failed_job_streams_its_error(pending, engine):
+def test_a_failed_job_streams_its_error(pending, ai):
     teacher, review = pending
-    engine.revision_fails = True
+    ai.generate_fails = True
     job = reject(teacher, review).json()
     wait_for_job(teacher, job["id"])
     got = events(teacher, job["id"])

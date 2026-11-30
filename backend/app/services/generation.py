@@ -13,16 +13,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.clients.ai import AiClient
+from app.clients.engine import EngineClient
+from app.config import Settings
 from app.errors import ProblemError, problem
 from app.ids import new_id
 from app.models import Content, ContentVersion, Job, Review, User
 from app.services.conversations import STAGES
-from app.services.materials import title_of
+from app.services.materials import keep_pdf, title_of
 
 log = logging.getLogger(__name__)
 
 
-def start(db: Session, user: User, fmt: str, body: dict, key: str, sessions: sessionmaker, ai: AiClient) -> Job:
+def start(db: Session, user: User, fmt: str, body: dict, key: str, sessions: sessionmaker, ai: AiClient,
+          engine: EngineClient, settings: Settings) -> Job:
     """Start the job. The same Idempotency-Key and request return the same job."""
     fingerprint = hashlib.sha256(f"{fmt}\n{sorted(body.items())}".encode()).hexdigest()
     same_key = db.scalar(select(Job).where(Job.owner_id == user.id, Job.idempotency_key == key))
@@ -33,7 +36,7 @@ def start(db: Session, user: User, fmt: str, body: dict, key: str, sessions: ses
     job = Job(id=new_id("job"), owner_id=user.id, type="generate", idempotency_key=key, fingerprint=fingerprint)
     db.add(job)
     db.commit()
-    threading.Thread(target=_run, args=(sessions, ai, job.id, fmt, body), daemon=True, name=job.id).start()
+    threading.Thread(target=_run, args=(sessions, ai, engine, settings, job.id, fmt, body), daemon=True, name=job.id).start()
     return job
 
 
@@ -61,7 +64,7 @@ def follow(sessions: sessionmaker, job_id: str, events) -> dict | None:
     raise ProblemError(503, "upstream_unavailable", "The AI service stream ended early.", retryable=True)
 
 
-def _run(sessions: sessionmaker, ai: AiClient, job_id: str, fmt: str, body: dict) -> None:
+def _run(sessions: sessionmaker, ai: AiClient, engine: EngineClient, settings: Settings, job_id: str, fmt: str, body: dict) -> None:
     try:
         with sessions() as db:
             job = db.get(Job, job_id)
@@ -80,7 +83,9 @@ def _run(sessions: sessionmaker, ai: AiClient, job_id: str, fmt: str, body: dict
             content = Content(id=new_id("cnt"), owner_id=owner.id, origin="self_generated", format=fmt,
                               title=f"Quiz: {title}" if fmt == "quiz" and not title.lower().startswith("quiz") else title,
                               source={k: body[k] for k in ("concept_id", "grade", "subject", "output_language")} | {"job_id": job_id})
-            version = ContentVersion(id=new_id("ver"), content_id=content.id, version_number=1, source="generated", material=material)
+            version_id = new_id("ver")
+            version = ContentVersion(id=version_id, content_id=content.id, version_number=1, source="generated",
+                                     material=keep_pdf(material, content.id, version_id, engine, settings, body["grade"], body["subject"]))
             db.add(content)
             db.flush()
             db.add(version)

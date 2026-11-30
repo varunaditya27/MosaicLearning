@@ -147,3 +147,12 @@ def test_a_cancelled_job_streams_cancelled(chat):
 
 def _owner(db):
     return db.scalar(select(User.id).where(User.email == STUDENT_EMAIL))
+
+
+def test_textbook_chapters_are_passed_through_for_signed_in_users(client, ai):
+    assert client.get("/api/v1/curriculum/sources/ncert-cls7-science-ch10").status_code == 401
+    register(client, "student")
+    assert client.get("/api/v1/curriculum/sources/ncert-cls7-science-ch10").json()["first_page"] == 141
+    pdf = client.get("/api/v1/curriculum/sources/ncert-cls7-science-ch10/pdf")
+    assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf" and pdf.content.startswith(b"%PDF")
+    assert client.get("/api/v1/curriculum/sources/ncert-cls7-science-ch99/pdf").status_code == 404

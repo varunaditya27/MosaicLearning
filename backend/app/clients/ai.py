@@ -38,6 +38,15 @@ class AiClient:
         self._check(response)
         return response.json()
 
+    def file(self, path: str) -> bytes:
+        """A file the AI service serves, such as a textbook chapter PDF."""
+        try:
+            response = self.http.get(f"/api/v1/curriculum/{path}", timeout=60)
+        except httpx.HTTPError:
+            raise ProblemError(503, "upstream_unavailable", "The curriculum service is not reachable.", retryable=True) from None
+        self._check(response)
+        return response.content
+
     def answer(self, body: dict) -> Iterator[dict]:
         return self.generate("answer", body)
 

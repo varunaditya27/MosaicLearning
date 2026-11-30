@@ -49,3 +49,14 @@ def test_bad_requests(client):
     first = generate(client, key=key).json()
     assert generate(client, key=key).json()["id"] == first["id"]
     assert generate(client, "slides", key=key).status_code == 409
+
+
+def test_a_deck_from_the_ai_service_gets_a_pdf_drawn_and_kept(client, engine):
+    register(client, "student")
+    job = wait_for_job(client, generate(client, "slides").json()["id"])
+    content_id = client.get(f"/api/v1/jobs/{job['id']}/result").json()["items"][0]["content_id"]
+    body = client.get(f"/api/v1/content/{content_id}").json()["version"]["material"]["body"]
+    assert body["pdf_url"] == f"/api/v1/content/{content_id}/pdf"
+    assert engine.renders[0]["grade"] == 7 and engine.renders[0]["body"]["deck_title"] == "Photosynthesis"
+    pdf = client.get(body["pdf_url"])
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")

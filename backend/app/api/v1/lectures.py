@@ -104,5 +104,5 @@ def process_lecture(lecture_id: str, body: ProcessRequest, request: Request, ide
     if len(set(body.formats)) != len(body.formats):
         raise validation_error("/formats", "must not repeat a format")
     job = process(db, teacher, owned(db, lecture_id, teacher), body.model_dump(), str(idempotency_key),
-                  request.app.state.sessions, engine, request.app.state.settings)
+                  request.app.state.sessions, engine, request.app.state.ai, request.app.state.settings)
     return job_out(job)
