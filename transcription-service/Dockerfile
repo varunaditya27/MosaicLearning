@@ -8,10 +8,14 @@ RUN apt-get update \
 WORKDIR /srv
 COPY requirements.txt .
 # torch with its CUDA libraries is about 3 GB, so it gets its own layer that a requirements change does not rebuild.
-# The Whisper-based Indic engines use the graphics card when compose gives one; everything else runs on the CPU.
+# English Whisper, speaker labels and the Whisper-based Indic engines use the graphics card when compose gives one;
+# IndicConformer runs on the CPU.
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install torch==2.15.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cu134
 RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
+
+# CTranslate2 loads the CUDA 12 cuBLAS and cuDNN from the pip packages above, beside torch's CUDA 13 ones.
+ENV LD_LIBRARY_PATH=/usr/local/lib/python3.12/site-packages/nvidia/cublas/lib:/usr/local/lib/python3.12/site-packages/nvidia/cudnn/lib
 
 COPY app ./app
 

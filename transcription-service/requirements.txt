@@ -7,6 +7,8 @@ pydantic-settings==2.16.2
 python-ulid==4.1.0
 numpy==2.5.4
 faster-whisper==1.2.1
+nvidia-cublas-cu12==12.9.3.13   # CTranslate2 (faster-whisper) needs the CUDA 12 cuBLAS and cuDNN 9 on the graphics card
+nvidia-cudnn-cu12==9.28.1.4
 pyannote.audio==4.0.7
 torch==2.15.0
 torchaudio==2.11.1

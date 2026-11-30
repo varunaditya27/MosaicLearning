@@ -25,9 +25,10 @@ class Settings(BaseSettings):
     hf_token: SecretStr | None = None
 
     # ASR
-    device: Literal["cpu"] = "cpu"  # The deployment target is CPU only.
+    # "auto" uses the graphics card for English Whisper and speaker labels when there is one; "cpu" never does.
+    device: Literal["auto", "cpu"] = "auto"
     cpu_threads: int = 0  # 0 lets the library decide.
-    whisper_model: str = "large-v3"  # Default size is decided by the CPU benchmark.
+    whisper_model: str = "large-v3"  # Default size is decided by the benchmark.
     indic_engine: IndicEngineName = "indic-conformer"  # Default is decided by the benchmark.
     # Default pipeline of pyannote.audio 4.x (gated on Hugging Face: accept its terms, set HF_TOKEN).
     diarization_model: str = "pyannote/speaker-diarization-community-1"

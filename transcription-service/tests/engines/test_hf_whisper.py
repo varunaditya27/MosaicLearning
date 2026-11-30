@@ -69,7 +69,7 @@ def test_cancel_stops_between_chunks(tmp_path):
         run(AudioXSouthEngine(Settings(), regions=two_regions, load_checkpoint=FakeCheckpoint, resident=Resident(), folder=Path('.')), tmp_path, cancel=cancel)
 
 
-def test_indic_whisper_downloads_a_language_once_and_keeps_one_in_memory(tmp_path):
+def test_indic_whisper_downloads_a_language_once_and_frees_the_model_after_each_job(tmp_path):
     fetched, loaded = [], []
 
     def fetch(url, target):
@@ -88,7 +88,7 @@ def test_indic_whisper_downloads_a_language_once_and_keeps_one_in_memory(tmp_pat
     run(engine, tmp_path, "kn")
     run(engine, tmp_path, "ta")
     assert [u.rsplit("/", 1)[1] for u in fetched] == ["kannada_models.zip", "tamil_models.zip"]
-    assert len(loaded) == 2 and loaded[0].closed and not loaded[1].closed
+    assert len(loaded) == 3 and all(m.closed for m in loaded)
     assert loaded[0].folder.name == "whisper-medium"
     assert progress[0] == "Getting the Kannada speech model ready (first use only)"
 
@@ -100,7 +100,7 @@ def test_model_folder_needs_weights_next_to_the_config(tmp_path):
         model_folder(tmp_path)
 
 
-def test_the_two_engines_share_one_model_slot_so_loading_one_releases_the_other(tmp_path):
+def test_the_two_engines_share_one_model_slot_and_each_job_frees_it(tmp_path):
     shared, made = Resident(), []
 
     def load(folder):
@@ -115,7 +115,7 @@ def test_the_two_engines_share_one_model_slot_so_loading_one_releases_the_other(
     run(audiox, tmp_path)
     run(indic, tmp_path)
     run(audiox, tmp_path)
-    assert len(made) == 3 and made[0].closed and made[1].closed and not made[2].closed
+    assert len(made) == 3 and all(m.closed for m in made)
 
 
 def test_control_tokens_are_removed_from_the_text():
@@ -151,3 +151,18 @@ def test_other_errors_on_load_are_not_hidden(tmp_path):
     engine = AudioXSouthEngine(Settings(), regions=two_regions, load_checkpoint=load, resident=Resident(), folder=Path("."))
     with pytest.raises(ValueError):
         run(engine, tmp_path)
+
+
+def test_the_model_is_freed_even_when_the_job_is_cancelled(tmp_path):
+    made = []
+
+    def load(folder):
+        made.append(FakeCheckpoint(folder))
+        return made[-1]
+
+    cancel = threading.Event()
+    cancel.set()
+    engine = AudioXSouthEngine(Settings(), regions=two_regions, load_checkpoint=load, resident=Resident(), folder=Path("."))
+    with pytest.raises(JobCancelled):
+        run(engine, tmp_path, cancel=cancel)
+    assert made[0].closed

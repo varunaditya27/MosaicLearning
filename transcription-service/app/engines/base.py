@@ -5,10 +5,23 @@ Engines are synchronous: the job runner calls them in a worker thread.
 
 from __future__ import annotations
 
+import ctypes
+import gc
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Protocol
+
+
+def free_memory() -> None:
+    """Hand the memory of a released model back to the system. Python frees the model, but the C allocator keeps the
+    pages for the process, so without this a finished job leaves several GB held."""
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except OSError:  # not glibc (for example macOS in development): nothing to trim
+        pass
+
 
 # on_progress(fraction 0..1 of the audio processed, human-readable message)
 ProgressFn = Callable[[float, str], None]

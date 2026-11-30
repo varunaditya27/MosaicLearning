@@ -32,7 +32,8 @@ services:
       - lecture-audio:/storage:ro
       - transcription-models:/var/lib/transcription/models
       - transcription-model-cache:/root/.cache/huggingface
-    # IndicWhisper and AudioX-South run in half precision on the graphics card (about 1.5 GB and 3 GB).
+    # English Whisper (about 1.9 GB), speaker labels, IndicWhisper (1.5 GB) and AudioX-South (3 GB) use the graphics card,
+    # each only while a job runs.
     deploy:
       resources:
         reservations:

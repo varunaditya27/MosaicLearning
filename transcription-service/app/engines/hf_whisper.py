@@ -29,7 +29,7 @@ from typing import Callable, Iterator
 import numpy as np
 
 from app.config import Settings
-from app.engines.base import AsrOutput, ProgressFn, RawSegment
+from app.engines.base import AsrOutput, ProgressFn, RawSegment, free_memory
 from app.engines.indic_conformer import SAMPLE_RATE, RegionsFn, group_regions, vad_regions
 from app.errors import JobCancelled, TranscriptionFailed
 from app.pipeline.preprocess import read_wav
@@ -116,7 +116,7 @@ class WhisperCheckpoint:
 class Resident:
     """The one Whisper checkpoint kept in memory for both engines. AudioX-South (about 3 GB in half precision) and an
     IndicWhisper language (about 1.5 GB) do not both fit beside the AI service on an 8 GB graphics card, so loading one
-    releases the other."""
+    releases the other, and a job releases it when it ends so the card is free for the next engine."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -132,6 +132,13 @@ class Resident:
             with card_full():
                 self._held = (key, load())
             return self._held[1]
+
+    def release(self) -> None:
+        with self._lock:
+            if self._held:
+                self._held[1].close()
+                self._held = None
+        free_memory()
 
 
 RESIDENT = Resident()
@@ -210,7 +217,10 @@ class IndicWhisperEngine:
             raise TranscriptionFailed(f"The {self.name} engine does not support language '{language}'.")
         model = self._model_for(language, on_progress)
         audio = read_wav(wav_path).astype(np.float32) / 32768.0
-        return AsrOutput(transcribe_chunks(model, audio, language, duration_s, self._regions, on_progress, cancel), [])
+        try:
+            return AsrOutput(transcribe_chunks(model, audio, language, duration_s, self._regions, on_progress, cancel), [])
+        finally:
+            self._resident.release()
 
 
 class AudioXSouthEngine:
@@ -241,4 +251,7 @@ class AudioXSouthEngine:
         folder = self._folder
         model = self._resident.get(self.name, lambda: self._load_checkpoint(folder))
         audio = read_wav(wav_path).astype(np.float32) / 32768.0
-        return AsrOutput(transcribe_chunks(model, audio, language, duration_s, self._regions, on_progress, cancel), [])
+        try:
+            return AsrOutput(transcribe_chunks(model, audio, language, duration_s, self._regions, on_progress, cancel), [])
+        finally:
+            self._resident.release()

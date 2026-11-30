@@ -292,7 +292,7 @@ IndicConformer (`app/engines/indic_conformer.py`, built; the other two Indic eng
 
 ### Speaker Diarization
 - Library: pyannote.audio 4.x, pipeline `pyannote/speaker-diarization-community-1` (gated; needs
-  `HF_TOKEN`), CPU. Language-agnostic, used on both paths. Uses the pipeline's
+  `HF_TOKEN`), on the graphics card for the length of a job when there is one, else the CPU. Language-agnostic, used on both paths. Uses the pipeline's
   `exclusive_speaker_diarization` (no overlapping turns), which is meant for aligning with ASR.
 - Align (`app/pipeline/align.py`): each ASR word takes the speaker turn it overlaps most (nearest
   turn if none). Speaker changes are then snapped to sentence boundaries (. ? ! or a pause), because
@@ -322,7 +322,7 @@ IndicConformer (`app/engines/indic_conformer.py`, built; the other two Indic eng
 - `noisy_segments`: severity from segment confidence (`NOISY_*_BELOW`, untuned starting values)
 
 ### Jobs
-- One worker runs jobs one at a time, in order (CPU only). More than `MAX_QUEUE` queued jobs → 503.
+- One worker runs jobs one at a time, in order. More than `MAX_QUEUE` queued jobs → 503.
 - Models load in background threads at startup (`PRELOAD`); a submit needing a model that is still
   loading, failed to load, or is not built yet gets 503 `upstream_unavailable` (`retryable: true`).
 - Job state: in memory plus one JSON file per job in `JOB_DIR` (container-local, not `/storage`).
@@ -367,9 +367,9 @@ Environment Variables (all in `app/config.py`)
 STORAGE_PATH=/storage          # where the shared volume is mounted
 JOB_DIR=/var/lib/transcription/jobs
 HF_TOKEN=...                   # secret, never logged
-DEVICE=cpu                     # CPU-only deployment
+DEVICE=auto                    # auto = graphics card for English Whisper and speaker labels when there is one; cpu = never
 CPU_THREADS=0                  # 0 = library default
-WHISPER_MODEL=large-v3         # default size to be confirmed by the CPU benchmark
+WHISPER_MODEL=large-v3         # default size to be confirmed by the benchmark
 INDIC_ENGINE=indic-conformer   # default set by benchmark
 INDIC_CONFORMER_DIR=/var/lib/transcription/models/indic-conformer-600m-multilingual
 INDIC_CHUNK_MAX_SECONDS=10
@@ -393,7 +393,7 @@ INDIC_CONFORMER_DIR=<folder> .venv/bin/python -m pytest -m slow tests/engines/te
 
 ## Deployment
 
-Docker: `transcription-service/Dockerfile` (python:3.12-slim + ffmpeg, CPU-only torch wheels). The pinned
+Docker: `transcription-service/Dockerfile` (python:3.12-slim + ffmpeg, torch CUDA wheels, plus the CUDA 12 cuBLAS and cuDNN 9 that CTranslate2 loads from `LD_LIBRARY_PATH`). The pinned
 NumPy version requires Python 3.12 or newer.
 
 Compose mounts `lecture-audio` read-only at `/storage` and persists IndicConformer files in
@@ -407,14 +407,14 @@ Phase 1
 - [x] FastAPI scaffold (all four endpoints, problem+json, 400 not 422, job store and runner)
 - [x] Benchmark scripts (`benchmarks/`: WER, role accuracy, real-time factor, peak memory)
 - [ ] Benchmark ASR engines (needs role-played recordings; nothing measured for the report yet)
-- [x] Set up faster-whisper (English), CPU int8
+- [x] Set up faster-whisper (English), on the graphics card (int8 weights, half-precision maths) or the CPU (int8)
 - [x] Common engine interface (`app/engines/base.py`)
 - [x] IndicConformer behind it (CPU, VAD chunks of at most 10 s)
 - [ ] IndicWhisper and AudioX-South (not built: requests for them return 503)
 - [x] Audio file handling (ffmpeg decode, 90-minute limit)
 
 Phase 2
-- [x] Speaker diarization (pyannote 4.x, run locally on CPU)
+- [x] Speaker diarization (pyannote 4.x, run locally, on the graphics card during a job when there is one)
 - [x] Align and role labeller (default weights = most speaking time)
 - [x] Confidence score extraction
 - [x] Metadata generation
@@ -465,3 +465,14 @@ Interactive docs: http://localhost:8002/docs (Swagger, when the service is run l
 System context: See `ARCHITECTURE.md`
 
 </div>
+
+## Graphics card memory
+
+The card (8 GB on the development laptop) is shared with the AI service (about 1.8 GB, held all the time) and any other
+program. So this service holds card memory only while a job runs: English Whisper (about 1.9 GB), the speaker-label
+model, and IndicWhisper or AudioX-South (about 1.5 GB and 3 GB) are built when a job starts and freed when it ends.
+A full card is never a failed job for English or speaker labels, which fall back to the CPU. For IndicWhisper and
+AudioX-South it is a retryable `transcription_failed`. IndicConformer runs on the CPU. Measured on the development
+laptop with a 36-second and a 3-minute English clip: 3 minutes of audio took 10.8 s on the card and 79.3 s on the CPU,
+with the same text.
+
