@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { errorMessage, formatClock, LANGUAGES } from "@/lib/copy";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { MakeFromLecture } from "./MakeFromLecture";
 
 const REFRESH_MS = 4000;
 const STATUS: Record<Lecture["status"], { label: string; kind: string }> = {
@@ -20,6 +21,7 @@ const QUALITY = { good: "Clear audio", fair: "Fair audio", poor: "Poor audio" } 
 
 function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; onDeleted: (id: string) => void }) {
   const [confirming, setConfirming] = useState(false);
+  const [making, setMaking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const status = STATUS[lecture.status];
@@ -54,6 +56,7 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
       )}
       {lecture.status === "failed" && lecture.error && <p className="meta">{errorMessage(lecture.error)}</p>}
       {error && <p className="field-error" role="alert">{errorMessage(error)}</p>}
+      {making && <MakeFromLecture lecture={lecture} onClose={() => setMaking(false)} />}
       <div className="actions">
         {confirming ? (
           <>
@@ -64,6 +67,7 @@ function Card({ lecture, index, onDeleted }: { lecture: Lecture; index: number; 
         ) : (
           <>
             {lecture.status === "transcribed" && <Link className="btn btn--kind btn--small" href={`/studio?lecture=${encodeURIComponent(lecture.id)}`}>Open in studio</Link>}
+            {lecture.status === "transcribed" && <Button small onClick={() => setMaking(true)}>Make material for a class</Button>}
             <Button small onClick={() => setConfirming(true)}><Glyph name="trash" />Delete</Button>
           </>
         )}

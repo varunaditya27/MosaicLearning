@@ -18,6 +18,10 @@ export const saveLectureTranscript = (id: string, text: string) =>
 export const deleteLecture = (id: string) =>
   call(backend.DELETE("/api/v1/lectures/{lecture_id}", { params: { ...path(id), header: CSRF } }));
 
+/** `key` is one Idempotency-Key per choice of class, language and formats: pressing Generate again after a failure reuses it. */
+export const processLecture = (id: string, body: Schemas["ProcessLectureRequest"], key: string) =>
+  call(backend.POST("/api/v1/lectures/{lecture_id}/process", { params: { ...path(id), header: { ...CSRF, "Idempotency-Key": key } }, body }));
+
 /** `key` is one Idempotency-Key per upload attempt: sending the same file again with it does not make a second lecture. */
 export function uploadLecture(audio: File, language: Language, speakerDetection: boolean, title: string, engine: string, key: string) {
   const body = {

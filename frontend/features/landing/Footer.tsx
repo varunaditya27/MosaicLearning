@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProtectedLink } from "@/components/ui/ProtectedLink";
 
 export function Footer() {
   return (
@@ -6,7 +7,7 @@ export function Footer() {
       <div className="container">
         <div className="lp-footer__row">
           <p className="meta">AI-made material should be checked by a teacher before it is used in class.</p>
-          <nav aria-label="Footer"><Link href="/studio">Studio</Link> <Link href="/login">Sign in</Link></nav>
+          <nav aria-label="Footer"><ProtectedLink href="/studio">Studio</ProtectedLink> <Link href="/login">Sign in</Link></nav>
         </div>
       </div>
     </footer>

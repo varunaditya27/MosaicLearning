@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ProtectedLink } from "@/components/ui/ProtectedLink";
 import { useEffect, useRef, useState } from "react";
 import { Glyph } from "@/components/brand/Glyph";
 import { Companion } from "@/components/companion/Companion";
@@ -198,7 +198,7 @@ export function Hero() {
           </h1>
           <p className="lp-lead lp-hero__fade">Get notes, a quiz, slides and a narrated video, each checked before anyone sees it.</p>
           <div className="actions lp-hero__fade">
-            <Link className="btn btn--primary btn--large" href="/studio">Try it now</Link>
+            <ProtectedLink className="btn btn--primary btn--large" href="/studio">Try it now</ProtectedLink>
             <a className="lp-link" href="#story">See how it works</a>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProtectedLink } from "@/components/ui/ProtectedLink";
 import { Audiences } from "@/features/landing/Audiences";
 import { Closing } from "@/features/landing/Closing";
 import { Control } from "@/features/landing/Control";
@@ -19,7 +20,7 @@ export default function Page() {
     <>
       <Masthead>
         <nav className="masthead-nav" aria-label="Account"><Link href="/login">Sign in</Link></nav>
-        <Link className="btn btn--primary btn--small" href="/studio">Try it now</Link>
+        <ProtectedLink className="btn btn--primary btn--small" href="/studio">Try it now</ProtectedLink>
       </Masthead>
       <main id="main">
         <Hero />

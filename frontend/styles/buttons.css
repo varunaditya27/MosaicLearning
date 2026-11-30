@@ -20,6 +20,8 @@
 .btn--secondary:active:not(:disabled) { translate: 0 3px; box-shadow: inset 0 0 0 2px var(--color-ink), 0 var(--lift-0) 0 0 var(--color-rule); }
 .btn:disabled { cursor: not-allowed; opacity: 0.5; }
 .btn[aria-busy="true"] { cursor: progress; opacity: 0.7; }
+.link-wait { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+a:has(> .link-wait[data-pending]) { cursor: progress; opacity: 0.7; pointer-events: none; }
 .form > .btn { justify-self: start; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
 
