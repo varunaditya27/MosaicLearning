@@ -32,13 +32,16 @@ Asha, in class 7, asks in Kannada: "ಸಸ್ಯಗಳು ತಮ್ಮ ಆಹಾ
    This is local; nothing leaves the machine.
 3. The English question is turned into a vector by Qwen3-Embedding-0.6B and compared with the 415 concept
    descriptions and the 1,925 textbook passages in ChromaDB.
-4. Matches below the relevance threshold are dropped. If no passage is left, Mira declines and suggests nearby
-   concepts; no language model call is made.
+4. Matches below the relevance threshold are dropped (see "How relevant is relevant" below). If no passage is left, or
+   the passages found turn out not to answer the question, Gemini rewrites the question once as a standalone English
+   question, using the last messages ("why is it important?" becomes "Why is photosynthesis important?", and an Indian
+   language typed in English letters or a spelling slip is fixed), and the search runs again. A rewrite that fails or
+   takes over 10 s is skipped. If there is still no passage, Mira declines and suggests nearby concepts.
 5. Otherwise Gemini writes the answer in Kannada from the passages only, and a second Gemini call scores it on six
    criteria. A low score sends the reviewer's issues back for another try, at most 5 tries in all.
 6. The result carries the answer and citations (chapter and pages), never the passage text.
 
-Measured end to end on the demo stack: about 4 seconds for a grounded answer, and under a second for a decline.
+Measured end to end on the demo stack: about 4 seconds for a grounded answer. A decline now includes the rewrite call, about a second more (the Gemini calls in the service log are about 0.9 s apart).
 
 ## Retrieval
 
@@ -67,9 +70,25 @@ Run it again with `docker compose run --rm ai-service python /data/eval/run_eval
 | IndicTrans2 200M, then Qwen3-0.6B (chosen) | 100% | 100% | 100% | 95% | 95% | Yes |
 
 "Kept out" means a single threshold separates them: with translation, 90% of real questions score above 0.678 on
-passages and no off-topic one above 0.531. The thresholds are 0.60 for passages and 0.55 for concepts (concepts: real
-questions above 0.609 at the 10th percentile, off-topic at most 0.498). The cost: the lowest-scoring real questions
-(about 0.44) are declined rather than answered. Twenty questions is a small set; one question is 5 points.
+passages and no off-topic one above 0.531. Twenty questions is a small set; one question is 5 points.
+
+#### How relevant is relevant
+
+A single passage line of 0.60 declined too many plain questions. Measured on 930 on-topic questions ("What is X?" and
+"Explain X." for each of the 415 concepts, plus the 20 above in five languages) and 56 off-topic ones (trivia, other
+subjects, science beyond the syllabus, chit-chat, junk; English only, written for this test), the single line kept
+92.4% and let 0 of 56 through. "What are proteins?" scored 0.551. Between about 0.50 and 0.60 the two kinds overlap, so
+a second signal decides:
+
+- A passage scoring 0.60 or more counts on its own.
+- One scoring 0.50 to 0.60 counts when the best matching concept scores 0.52 or more, or when the caller already knows
+  the topic by passing `concept_ids` (lecture and material generation, which search inside one concept's chapter).
+- Below 0.50 never counts. Concepts still need 0.55.
+
+On the same questions this keeps 99.1% and lets 1 of 56 through ("repeat after me: plants are made of cheese", which does
+mention plants; the answer step still has to find an answer in the passages). All 415 concepts now find a passage in
+their own chapter; 5 did not before. The values are `passage_threshold`, `passage_floor` and `concept_confirms` in
+`app/config.py`.
 
 ### The curriculum graph
 
@@ -90,6 +109,11 @@ python3 data/ingestion/build_seed.py                              # after editin
 docker compose run --rm ai-service python /data/ingestion/load.py # replaces what is in Neo4j and ChromaDB
 ```
 
+The service keeps answering during a load, and a failed load leaves the old data in place. The new ChromaDB collections
+are built under temporary names, the graph is replaced in one transaction, the counts are checked, and only then are the
+collections swapped in. On the demo data a load takes about 90 seconds, and a reload gives the same ids, text, metadata and
+vectors.
+
 `load.py` reads each PDF page, drops the printer's lines ("Reprint 2026-27", running headers), keeps the page number
 printed in the book, and splits each chapter into chunks of about 200 words that end on a sentence, with one sentence of
 overlap. A citation's `page_range` is the printed page numbers.
@@ -99,6 +123,10 @@ overlap. A citation's `page_range` is the printed page numbers.
 `app/retrieval/neo4j_chroma.py` implements `contracts/retrieval-interface.md` exactly. Two extra methods, `subjects` and
 `browse`, serve `/curriculum/*`. `passages(..., concept_ids)` restricts the search to the chapters those concepts are in.
 `FixtureRetriever` serves invented one-chapter data for tests and for running without the stores (`RETRIEVER=fixture`).
+
+When Neo4j or ChromaDB cannot be reached, a request ends in a retryable `upstream_unavailable` (503). Every graph query is
+cut off after 6 seconds; ChromaDB fails in about 5. The service starts without either and recovers when they return.
+`/health` only says the process is up, not that the stores are.
 
 ## Running it
 

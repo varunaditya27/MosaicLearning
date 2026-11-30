@@ -3,9 +3,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
-from neo4j import AsyncGraphDatabase, RoutingControl
+from neo4j import AsyncGraphDatabase, NotificationDisabledClassification, RoutingControl
 
 def concept(v: str) -> str:
     return f"{{id: {v}.id, name: {v}.name, definition: {v}.definition, subject: {v}.subject, grade: {v}.grade}}"
@@ -46,15 +47,24 @@ CONCEPTS = f"MATCH (c:Concept) WHERE c.id IN $ids RETURN {concept('c')} AS conce
 CHAPTERS_OF = "MATCH (ch:Chapter)-[:HAS_TOPIC]->(:Topic)-[:HAS_CONCEPT]->(c:Concept) WHERE c.id IN $ids RETURN DISTINCT ch.id AS id"
 
 
+# The longest a person waits for the graph. The driver's own limits (60 s for a connection, 30 s of retries, and none at all
+# for looking up the name of a stopped container, which took 8 s each time) left a chat question hanging for nearly a
+# minute when Neo4j was down. Every query is cut off here instead, whatever the driver is doing.
+QUERY_SECONDS = 6.0
+
+
 class Graph:
     def __init__(self, url: str, user: str, password: str) -> None:
-        self.driver = AsyncGraphDatabase.driver(url, auth=(user, password))
+        # "Relationship type CROSS_SUBJECT_LINK does not exist" came back with every context lookup (there is one subject so
+        # far) and buried real warnings; the other kinds of warning stay on.
+        self.driver = AsyncGraphDatabase.driver(url, auth=(user, password), notifications_disabled_classifications=[
+            NotificationDisabledClassification.UNRECOGNIZED])
 
     async def close(self) -> None:
         await self.driver.close()
 
     async def _read(self, query: str, **params: Any) -> list[dict]:
-        result = await self.driver.execute_query(query, params, routing_=RoutingControl.READ)
+        result = await asyncio.wait_for(self.driver.execute_query(query, params, routing_=RoutingControl.READ), QUERY_SECONDS)
         return [record.data() for record in result.records]
 
     async def subjects(self, grade: int | None) -> list[dict]:

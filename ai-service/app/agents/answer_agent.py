@@ -3,14 +3,20 @@ retry with the reviewer's issues until it passes or the limit is reached. Declin
 
 from __future__ import annotations
 
+import asyncio
+
 from pydantic import BaseModel, Field
 
 from app.agents.review import MAX_ATTEMPTS, NOTHING_TO_REVIEW, review
 from app.generate.schemas import AnswerRequest
 from app.generate.stream import Emit
-from app.llm.gemini import Gemini
-from app.prompts.answer import ANSWER_SYSTEM, LANGUAGES, UNGROUNDED_SYSTEM, answer_prompt
+from app.llm.gemini import Gemini, LLMUnavailable
+from app.prompts.answer import ANSWER_SYSTEM, LANGUAGES, REWRITE_SYSTEM, UNGROUNDED_SYSTEM, answer_prompt, rewrite_prompt
 from app.retrieval.interface import Retriever
+
+# The rewrite is an extra try before declining. A slow or failing model must not hold up the decline for long.
+REWRITE_SECONDS = 10.0
+REWRITE_CHARS = 500
 
 
 class Draft(BaseModel):
@@ -23,6 +29,10 @@ class Plain(BaseModel):
     answer_md: str
 
 
+class Rewrite(BaseModel):
+    question: str
+
+
 def material(req: AnswerRequest, *, grounded: bool, concept_ids: list[str], citations: list[dict], review: dict, body: dict) -> dict:
     return {"materials": [{"format": "answer", "output_language": req.output_language, "grounded": grounded,
                            "concept_ids": concept_ids, "citations": citations, "review": review, "body": body}]}
@@ -32,13 +42,45 @@ class AnswerAgent:
     def __init__(self, retriever: Retriever, llm: Gemini) -> None:
         self.retriever, self.llm = retriever, llm
 
+    async def _search(self, req: AnswerRequest, text: str):
+        matches = await self.retriever.find_concepts(text, req.grade, req.subject, 3)
+        concept_ids = list(dict.fromkeys(([req.concept_id] if req.concept_id else []) + [m.concept.id for m in matches]))
+        passages = await self.retriever.passages(text, concept_ids, req.output_language, 5)
+        if not passages and concept_ids:
+            passages = await self.retriever.passages(text, [], req.output_language, 5)
+        return matches, concept_ids, passages
+
+    async def _standalone(self, req: AnswerRequest) -> str | None:
+        """The question as a standalone English one, for a follow-up ("why does that happen?"), a spelling slip or an
+        Indian language typed in English letters, none of which the textbook search can match. None when the model
+        cannot be reached in time or has nothing to change."""
+        history = [m.model_dump() for m in req.history]
+        try:
+            reply = await asyncio.wait_for(
+                self.llm.json(REWRITE_SYSTEM, rewrite_prompt(req.question, history), Rewrite, temperature=0.0), REWRITE_SECONDS)
+        except (LLMUnavailable, TimeoutError):
+            return None
+        text = reply.question.strip()[:REWRITE_CHARS]
+        return text if text and text != req.question.strip() else None
+
     async def run(self, req: AnswerRequest, emit: Emit) -> dict:
         emit({"event": "curriculum.started"})
-        matches = await self.retriever.find_concepts(req.question, req.grade, req.subject, 3)
-        concept_ids = list(dict.fromkeys(([req.concept_id] if req.concept_id else []) + [m.concept.id for m in matches]))
-        passages = await self.retriever.passages(req.question, concept_ids, req.output_language, 5)
-        if not passages and concept_ids:
-            passages = await self.retriever.passages(req.question, [], req.output_language, 5)
+        matches, concept_ids, passages = await self._search(req, req.question)
+        rewritten = False
+
+        async def search_again() -> bool:
+            """The one try at a rewrite for this question, whether the first search found nothing or found passages that
+            turn out not to answer it (a vague follow-up can still pull in one weak passage). True if it found passages."""
+            nonlocal matches, concept_ids, passages, rewritten
+            rewritten = True
+            standalone = await self._standalone(req)
+            again = await self._search(req, standalone) if standalone else None
+            if again and again[2]:
+                matches, concept_ids, passages = again
+            return bool(again and again[2])
+
+        if not passages:
+            await search_again()
         emit({"event": "curriculum.done"})
 
         if not passages and not req.allow_ungrounded:
@@ -62,6 +104,9 @@ class AnswerAgent:
                 emit({"event": "content.retry", "attempt": attempt, "max_attempts": MAX_ATTEMPTS})
             emit({"event": "content.started"})
             draft = await write(issues)
+            if found and not draft.answerable and not rewritten and await search_again():
+                found = [p.model_dump() for p in passages]
+                draft = await write(issues)
             if found and not draft.answerable:
                 # The passages were near the topic but did not answer it.
                 if not req.allow_ungrounded:

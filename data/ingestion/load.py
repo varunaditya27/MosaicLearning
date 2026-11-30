@@ -1,6 +1,10 @@
 """Offline: rebuild Neo4j and ChromaDB from the seed graph and the textbook PDFs. Safe to run again; it replaces what
 was there, and concept ids come from the seed, so they never change.
 
+The running service keeps answering while this runs, and a failure leaves the old data in place: the new ChromaDB
+collections are built under temporary names, the graph is replaced in one transaction, and only then are the
+collections swapped in.
+
     docker compose run --rm ai-service python /data/ingestion/load.py
 """
 
@@ -26,14 +30,13 @@ RELATED_MIN = 0.75  # cosine similarity between two concept descriptions above w
 RELATED_MAX = 3
 
 
-def load_graph(session, seed: dict, related: list[tuple[str, str]]) -> None:
-    for statement in filter(str.strip, SCHEMA.read_text().split(";")):
-        session.run(statement)
-    session.run("MATCH (n) WHERE n:Subject OR n:Chapter OR n:Topic OR n:Concept DETACH DELETE n")
+def load_graph(tx, seed: dict, related: list[tuple[str, str]]) -> None:
+    """Replace the graph. Run inside one write transaction, so readers see the old graph until the new one is complete."""
+    tx.run("MATCH (n) WHERE n:Subject OR n:Chapter OR n:Topic OR n:Concept DETACH DELETE n")
     subject = seed["subject"]
-    session.run("CREATE (:Subject {id: $id, name: $name})", subject)
+    tx.run("CREATE (:Subject {id: $id, name: $name})", subject)
     for ch in seed["chapters"]:
-        session.run(
+        tx.run(
             """MATCH (s:Subject {id: $subject})
                CREATE (s)-[:HAS_CHAPTER]->(ch:Chapter {id: $id, name: $name, grade: $grade, number: $number})
                WITH ch UNWIND range(0, size($topics) - 1) AS i
@@ -47,8 +50,8 @@ def load_graph(session, seed: dict, related: list[tuple[str, str]]) -> None:
         )
     prereqs = [(c["id"], p) for ch in seed["chapters"] for t in ch["topics"] for c in t["concepts"] for p in c["prerequisites"]]
     for rel, pairs in (("PREREQUISITE", prereqs), ("RELATED_TO", related)):
-        session.run(f"UNWIND $pairs AS p MATCH (a:Concept {{id: p[0]}}), (b:Concept {{id: p[1]}}) MERGE (a)-[:{rel}]->(b)",
-                    pairs=[list(p) for p in pairs])
+        tx.run(f"UNWIND $pairs AS p MATCH (a:Concept {{id: p[0]}}), (b:Concept {{id: p[1]}}) MERGE (a)-[:{rel}]->(b)",
+               pairs=[list(p) for p in pairs])
 
 
 def related_pairs(ids: list[str], vectors: np.ndarray, linked: set[frozenset]) -> list[tuple[str, str]]:
@@ -75,36 +78,53 @@ def main() -> None:
     related = related_pairs([c["id"] for _, c in concepts], concept_vectors, linked)
 
     chroma = chromadb.HttpClient(host=settings.chroma_host, port=settings.chroma_port)
-    for name in (PASSAGES, CONCEPTS):
-        if name in [c.name for c in chroma.list_collections()]:
-            chroma.delete_collection(name)
-    space = {"hnsw": {"space": "cosine"}}
-    concept_col = chroma.create_collection(CONCEPTS, configuration=space)
-    concept_col.add(ids=[c["id"] for _, c in concepts], embeddings=concept_vectors.tolist(),
-                    documents=[f"{c['name']}: {c['definition']}" for _, c in concepts],
-                    metadatas=[{"grade": ch["grade"], "subject": subject, "chapter_id": ch["id"]} for ch, _ in concepts])
+    fresh = {name: f"{name}_new" for name in (PASSAGES, CONCEPTS)}
 
-    passage_col = chroma.create_collection(PASSAGES, configuration=space)
-    total = 0
-    for ch in seed["chapters"]:
-        parts = chunk(read_pages(DATA / "raw" / ch["source"]))
-        passage_col.add(
-            ids=[f"{ch['id']}-c{i:03d}" for i in range(len(parts))],
-            embeddings=embedder.documents([p.text for p in parts]),
-            documents=[p.text for p in parts],
-            metadatas=[{
-                "grade": ch["grade"], "subject": subject, "chapter_id": ch["id"], "source_id": ch["id"],
-                "title": f"NCERT Science, Class {ch['grade']}", "chapter": f"{ch['number']}. {ch['name']}",
-                "page_range": str(p.first_page) if p.first_page == p.last_page else f"{p.first_page}-{p.last_page}",
-            } for p in parts],
-        )
-        total += len(parts)
-        print(f"{ch['id']}: {len(parts)} chunks", flush=True)
+    def drop(names) -> None:
+        for name in names:
+            if name in [c.name for c in chroma.list_collections()]:
+                chroma.delete_collection(name)
 
-    driver = GraphDatabase.driver(settings.neo4j_url, auth=(settings.neo4j_user, settings.neo4j_password.get_secret_value()))
-    with driver.session() as session:
-        load_graph(session, seed, related)
-    driver.close()
+    drop(fresh.values())  # left over from a run that failed
+    try:
+        space = {"hnsw": {"space": "cosine"}}
+        concept_col = chroma.create_collection(fresh[CONCEPTS], configuration=space)
+        concept_col.add(ids=[c["id"] for _, c in concepts], embeddings=concept_vectors.tolist(),
+                        documents=[f"{c['name']}: {c['definition']}" for _, c in concepts],
+                        metadatas=[{"grade": ch["grade"], "subject": subject, "chapter_id": ch["id"]} for ch, _ in concepts])
+
+        passage_col = chroma.create_collection(fresh[PASSAGES], configuration=space)
+        total = 0
+        for ch in seed["chapters"]:
+            parts = chunk(read_pages(DATA / "raw" / ch["source"]))
+            passage_col.add(
+                ids=[f"{ch['id']}-c{i:03d}" for i in range(len(parts))],
+                embeddings=embedder.documents([p.text for p in parts]),
+                documents=[p.text for p in parts],
+                metadatas=[{
+                    "grade": ch["grade"], "subject": subject, "chapter_id": ch["id"], "source_id": ch["id"],
+                    "title": f"NCERT Science, Class {ch['grade']}", "chapter": f"{ch['number']}. {ch['name']}",
+                    "page_range": str(p.first_page) if p.first_page == p.last_page else f"{p.first_page}-{p.last_page}",
+                } for p in parts],
+            )
+            total += len(parts)
+            print(f"{ch['id']}: {len(parts)} chunks", flush=True)
+
+        # Every concept needs a vector, and every chapter some passages: a half-built copy must never go live.
+        if concept_col.count() != len(concepts) or passage_col.count() != total or total < len(seed["chapters"]):
+            raise RuntimeError(f"built {concept_col.count()} concept vectors for {len(concepts)} concepts and {passage_col.count()} passages")
+        driver = GraphDatabase.driver(settings.neo4j_url, auth=(settings.neo4j_user, settings.neo4j_password.get_secret_value()))
+        with driver.session() as session:
+            for statement in filter(str.strip, SCHEMA.read_text().split(";")):
+                session.run(statement)
+            session.execute_write(load_graph, seed, related)
+        driver.close()
+    except Exception:
+        drop(fresh.values())
+        raise
+    for name, temporary in fresh.items():
+        drop([name])
+        chroma.get_collection(temporary).modify(name=name)
     print(f"{len(seed['chapters'])} chapters, {len(concepts)} concepts, {len(linked)} prerequisite and "
           f"{len(related)} related links, {total} passages")
 

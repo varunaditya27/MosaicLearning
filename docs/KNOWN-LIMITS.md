@@ -1,0 +1,39 @@
+<div align="center">
+
+# Known limits and gaps
+
+What does not work yet, or works only partly, as of 2026-12-01. Fixed items are not listed.
+
+</div>
+
+## Search and Mira
+
+- The relevance numbers in [`AI-SERVICE.md`](AI-SERVICE.md) come from a small test: 930 on-topic questions made from
+  templates and the 20 hand-written ones, and 56 off-topic questions written for this test, in English only. The
+  hand-written translations have not been checked by a native speaker. Treat the percentages as indicative.
+- Nothing is certain at the borderline. The rule lets 1 of 56 off-topic questions through (a made-up claim about plants),
+  and the answer step is what then has to find an answer in the passages.
+- A question the textbook never states plainly is still declined. "what is a magnat" is now fixed to "What is a magnet?"
+  and finds the right chapter, but the chapter does not define a magnet in one sentence, so Mira declines. "what is H2O" is
+  rewritten to "What is H2O (water)?" and still finds no passage.
+- Passage search does not filter by grade (the interface has no grade). A Class 6 student asking about magnets can get
+  Class 8 passages as well.
+- The question rewrite is one extra Gemini call, made only when the first search fails. If that call fails or takes over
+  10 seconds, Mira declines as before.
+- The chat and the content engine use the same Gemini key, so they share one usage limit. A separate key for the chat is
+  possible through `ai-service/.env` and has not been set up.
+- `/health` in the AI service reports ok while Neo4j or ChromaDB is down. A request for fewer than 1 result raises a
+  retrieval error (reported as 503); the API's own limits stop that value reaching the retriever.
+
+## Screens
+
+- A citation list shows one button per passage, so the page ranges of neighbouring passages overlap ("p. 148",
+  "p. 148-149", "p. 149-150", ...). They are not merged into one range per chapter.
+- The "Demo teacher" and "Demo student" buttons on the sign-in page fill in the accounts of the invented demo school. On a
+  database without it (a fresh start), they fail until `python -m app.seed_demo` has run
+  ([`DEV-CREDENTIALS.md`](DEV-CREDENTIALS.md)).
+
+## Not built or not tested
+
+- Forgot password: it needs an email service, and the project has none.
+- Safari-style browsers (WebKit) could not be launched on the development machine, so the app was not tested in them.

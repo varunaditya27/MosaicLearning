@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     # Chosen from data/eval: real questions score above it, off-topic ones below (docs/AI-SERVICE.md).
     concept_threshold: float = 0.55
     passage_threshold: float = 0.6
+    # A passage between the floor and passage_threshold still counts when the topic is confirmed: the caller named
+    # concepts, or the best concept scores concept_confirms or more (app/retrieval/neo4j_chroma.py).
+    passage_floor: float = 0.5
+    concept_confirms: float = 0.52
 
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"

@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import asyncio
 import json
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agents.answer_agent import Draft, Plain
+from app.agents.answer_agent import Draft, Plain, Rewrite
 from app.agents.material_agent import QuizDraft, SlidesBody, TextBody
 from app.agents.review import Review
 from app.config import Settings
@@ -20,11 +21,20 @@ class FakeLLM:
 
     def __init__(self, scores: dict | None = None, answerable: bool = True) -> None:
         self.scores, self.answerable, self.calls = scores or GOOD, answerable, []
+        # What the question is rewritten to when the first search finds nothing; by default something off-topic.
+        self.rewrite, self.rewrite_error, self.rewrite_delay = "Something about cricket.", None, 0.0
 
     async def json(self, system, prompt, shape, temperature=0.3):
         self.calls.append(shape.__name__)
+        if shape is Rewrite:
+            if self.rewrite_error:
+                raise self.rewrite_error
+            await asyncio.sleep(self.rewrite_delay)
+            return Rewrite(question=self.rewrite)
         if shape is Draft:
-            return Draft(answerable=self.answerable, answer_md="Leaves are green because of **chlorophyll**.",
+            # `answerable` may be a list: one value per answer written, to script "not answerable, then answerable".
+            answerable = self.answerable.pop(0) if isinstance(self.answerable, list) else self.answerable
+            return Draft(answerable=answerable, answer_md="Leaves are green because of **chlorophyll**.",
                          used_passages=["fixture-chunk-1"])
         if shape is Plain:
             return Plain(answer_md="A general answer. This is not from your textbook.")

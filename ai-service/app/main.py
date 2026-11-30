@@ -32,7 +32,8 @@ async def make_retriever(settings: Settings):
     retriever = Neo4jChromaRetriever(graph, Vectors(settings.chroma_host, settings.chroma_port),
                                      Embedder(settings.embedding_model),
                                      Translator(settings.translation_model, settings.translation_revision),
-                                     settings.concept_threshold, settings.passage_threshold)
+                                     settings.concept_threshold, settings.passage_threshold,
+                                     settings.passage_floor, settings.concept_confirms)
     return retriever, graph
 
 

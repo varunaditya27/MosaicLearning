@@ -105,6 +105,7 @@ The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The system design, the decisions and the alternatives that were rejected |
 | [`docs/BACKEND-API.md`](docs/BACKEND-API.md) | The backend service: users, jobs, review and publishing |
 | [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md) | The AI service: the curriculum map, textbook search, Mira's answers and the measured results |
+| [`docs/KNOWN-LIMITS.md`](docs/KNOWN-LIMITS.md) | What does not work yet or works only partly |
 | [`docs/TRANSCRIPTION-SERVICE.md`](docs/TRANSCRIPTION-SERVICE.md) | Speech to text for English and Indian languages |
 | [`docs/TEACHER-ASSISTED-WORKFLOW.md`](docs/TEACHER-ASSISTED-WORKFLOW.md) | From a recorded lecture to published material |
 | [`docs/SELF-LEARNING-WORKFLOW.md`](docs/SELF-LEARNING-WORKFLOW.md) | How a student explores and learns a topic |

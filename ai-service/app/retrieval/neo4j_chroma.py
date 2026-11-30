@@ -16,14 +16,32 @@ log = logging.getLogger(__name__)
 
 class Neo4jChromaRetriever:
     def __init__(self, graph: Graph, vectors: Vectors, embedder: Embedder, translator: Translator, concept_threshold: float,
-                 passage_threshold: float) -> None:
+                 passage_threshold: float, passage_floor: float, concept_confirms: float) -> None:
         self.graph, self.vectors, self.embedder, self.translator = graph, vectors, embedder, translator
         self.concept_threshold, self.passage_threshold = concept_threshold, passage_threshold
+        self.passage_floor, self.concept_confirms = passage_floor, concept_confirms
+
+    async def _english(self, text: str) -> str:
+        """Translate an Indian-language query to English. A local model on the GPU."""
+        return await asyncio.to_thread(self.translator.to_english, text)
+
+    async def _embed(self, english: str, task: str) -> list[float]:
+        return await asyncio.to_thread(self.embedder.query, english, task)
 
     async def _vector(self, text: str, task: str) -> list[float]:
-        """Translate an Indian-language query to English, then embed it. Both are local models on the GPU."""
-        english = await asyncio.to_thread(self.translator.to_english, text)
-        return await asyncio.to_thread(self.embedder.query, english, task)
+        return await self._embed(await self._english(text), task)
+
+    async def _relevant(self, hits: list[dict], english: str, topic_known: bool) -> list[dict]:
+        """A passage scoring `passage_threshold` or more is relevant on its own. One between `passage_floor` and that is
+        relevant when the topic is confirmed: the caller already knows it (it passed concept_ids), or the best matching
+        concept scores `concept_confirms` or more. Short plain questions ("What are proteins?") score just under the
+        strong line; on data/eval the two-part rule keeps 99% of them where a single line kept 92%."""
+        above = [h for h in hits if h["score"] >= self.passage_floor]
+        strong = [h for h in above if h["score"] >= self.passage_threshold]
+        if topic_known or len(strong) == len(above):
+            return above if topic_known else strong
+        nearest = await self.vectors.nearest(CONCEPTS, await self._embed(english, CONCEPT_TASK), 1, None)
+        return above if nearest and nearest[0]["score"] >= self.concept_confirms else strong
 
     async def _guard(self, work):
         # Rule 5: a store failure is a RetrievalError, never partial data.
@@ -65,14 +83,14 @@ class Neo4jChromaRetriever:
             chapters = await self.graph.chapters_of(concept_ids) if concept_ids else []
             if concept_ids and not chapters:
                 return []
-            vector = await self._vector(query, PASSAGE_TASK)
+            english = await self._english(query)
             filters = {"chapter_id": {"$in": chapters}} if chapters else None
-            hits = await self.vectors.nearest(PASSAGES, vector, k, filters)
+            hits = await self.vectors.nearest(PASSAGES, await self._embed(english, PASSAGE_TASK), k, filters)
             return [
                 Passage(chunk_id=h["id"], source_id=h["metadata"]["source_id"], title=h["metadata"]["title"],
                         chapter=h["metadata"]["chapter"], page_range=h["metadata"]["page_range"], text=h["document"],
                         score=min(1.0, h["score"]))
-                for h in hits if h["score"] >= self.passage_threshold
+                for h in await self._relevant(hits, english, bool(concept_ids))
             ]
 
         return await self._guard(run())

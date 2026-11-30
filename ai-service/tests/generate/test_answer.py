@@ -4,7 +4,9 @@ import asyncio
 
 import pytest
 
+from app.agents import answer_agent
 from app.generate.stream import ndjson
+from app.llm.gemini import LLMUnavailable
 from tests.conftest import FakeLLM, events
 
 ASK = {"question": "Why are green leaves green? chlorophyll sunlight", "grade": 7, "subject": "science", "output_language": "en"}
@@ -29,7 +31,7 @@ def test_grounded_answer(client):
 def test_declines_when_nothing_matches(client, llm):
     m = events(post(client, question="Who won the cricket world cup?"))[-1]["data"]["materials"][0]
     assert m["grounded"] is False and m["body"]["declined"] is True and "answer_md" not in m["body"]
-    assert llm.calls == []  # no model call for a decline
+    assert llm.calls == ["Rewrite"]  # one try at a rewrite, and no answer is written for a decline
 
 
 def test_allow_ungrounded_gives_a_general_answer(client):
@@ -78,3 +80,67 @@ def test_no_key_is_503(client):
     client.app.state.llm = None
     assert post(client).status_code == 503
     client.app.state.llm = FakeLLM()
+
+
+FOLLOW_UP = {"question": "why does that happen?", "history": [
+    {"role": "user", "content": "Why are green leaves green?"},
+    {"role": "assistant", "content": "Because of chlorophyll."}]}
+
+
+def test_a_follow_up_is_rewritten_and_then_answered_from_the_textbook(client, llm):
+    llm.rewrite = "Why are green leaves green? chlorophyll sunlight"
+    m = events(post(client, **FOLLOW_UP))[-1]["data"]["materials"][0]
+    assert m["grounded"] is True and m["body"]["declined"] is False and m["citations"]
+    assert llm.calls[0] == "Rewrite"
+
+
+def test_a_question_that_matches_at_once_costs_no_rewrite(client, llm):
+    events(post(client))
+    assert "Rewrite" not in llm.calls
+
+
+def test_a_rewrite_that_finds_nothing_still_declines(client, llm):
+    llm.rewrite = "Who won the cricket world cup?"
+    m = events(post(client, **FOLLOW_UP))[-1]["data"]["materials"][0]
+    assert m["grounded"] is False and m["body"]["declined"] is True
+    assert llm.calls == ["Rewrite"]
+
+
+def test_a_rewrite_that_changes_nothing_is_not_searched_again(client, llm):
+    llm.rewrite = FOLLOW_UP["question"]
+    m = events(post(client, **FOLLOW_UP))[-1]["data"]["materials"][0]
+    assert m["body"]["declined"] is True
+
+
+def test_a_failed_rewrite_leaves_a_decline_not_an_error(client, llm):
+    llm.rewrite_error = LLMUnavailable("down")
+    stream = events(post(client, **FOLLOW_UP))
+    assert stream[-1]["event"] == "result" and stream[-1]["data"]["materials"][0]["body"]["declined"] is True
+
+
+def test_a_slow_rewrite_does_not_hold_up_the_decline(client, llm, monkeypatch):
+    monkeypatch.setattr(answer_agent, "REWRITE_SECONDS", 0.05)
+    llm.rewrite_delay = 5
+    assert events(post(client, **FOLLOW_UP))[-1]["data"]["materials"][0]["body"]["declined"] is True
+
+
+def test_an_unrelated_follow_up_may_still_be_answered_in_general_when_allowed(client, llm):
+    m = events(post(client, **FOLLOW_UP, allow_ungrounded=True))[-1]["data"]["materials"][0]
+    assert m["grounded"] is False and m["body"]["declined"] is False
+
+
+def test_passages_that_do_not_answer_trigger_the_rewrite_once(client, llm):
+    """A vague follow-up can pull in one weak passage, so the first search is not empty; the answer says it does not help."""
+    llm.answerable = [False, True]
+    llm.rewrite = "Why are green leaves green? chlorophyll sunlight"
+    m = events(post(client, **{**FOLLOW_UP, "question": "why is green leaves"}))[-1]["data"]["materials"][0]
+    assert m["grounded"] is True and m["body"]["declined"] is False
+    assert [c for c in llm.calls if c in ("Draft", "Rewrite")] == ["Draft", "Rewrite", "Draft"]
+
+
+def test_the_rewrite_is_never_tried_twice(client, llm):
+    llm.answerable = False
+    llm.rewrite = "Why are green leaves green? chlorophyll sunlight"
+    m = events(post(client, **{**FOLLOW_UP, "question": "why is green leaves"}))[-1]["data"]["materials"][0]
+    assert m["body"]["declined"] is True
+    assert llm.calls.count("Rewrite") == 1

@@ -58,3 +58,7 @@ Thumbs.db
 .claude/
 .codex/
 skills-lock.json
+
+# Local backups of generated data, never committed
+backups/
+demo-accounts.txt
