@@ -7,7 +7,7 @@ import type { Material } from "@/lib/api/engine";
  * Returns null for `answer`, which is a chat reply and not a reading material.
  */
 export function toMaterial(m: Schemas["material"]): Material | null {
-  const base = { output_language: m.output_language, grounded: m.grounded, review: m.review };
+  const base = { output_language: m.output_language, grounded: m.grounded, review: m.review, citations: m.citations };
   switch (m.format) {
     case "explanation":
     case "notes":

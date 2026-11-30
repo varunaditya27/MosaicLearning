@@ -39,6 +39,19 @@
 .md > * + * { margin-top: var(--space-xs); }
 .md ul, .md ol { padding-left: var(--space-lg); margin-block: 0; }
 .md blockquote { margin: 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-stock); background: var(--color-paper-2); }
+.md h3 { font-size: var(--text-lg); margin-top: var(--space-md); }
+.md h4 { font-size: var(--text-md); margin-top: var(--space-sm); }
+.md :is(h3, h4):first-child { margin-top: 0; }
+.md hr { border: 0; border-top: 1px solid var(--color-rule); margin-block: var(--space-md); }
+.md code { padding: 0.05em 0.35em; border-radius: 4px; background: var(--color-paper-2); font-size: 0.92em; }
+.md pre { overflow-x: auto; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-stock); background: var(--color-paper-2); }
+.md pre code { padding: 0; background: none; }
+.md li > input[type="checkbox"] { margin-right: var(--space-2xs); }
+.md__table { max-width: 100%; overflow-x: auto; border-radius: var(--radius-stock); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.md__table table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.md__table :is(th, td) { padding: var(--space-2xs) var(--space-sm); border-bottom: 1px solid var(--color-rule); text-align: left; vertical-align: top; }
+.md__table th { background: var(--color-paper-2); font-weight: 600; }
+.md__table tr:last-child td { border-bottom: 0; }
 
 .review--flagged { box-shadow: inset 0 0 0 2px var(--color-error); }
 .review-line { display: flex; align-items: flex-start; gap: var(--space-xs); font-weight: 600; max-width: 60ch; }
@@ -81,3 +94,6 @@ summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: cent
 .text--explanation .block:last-child h3 { color: var(--kind-read); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.08em; }
 .text--explanation .block:last-child p { font: 600 var(--text-lg)/1.4 var(--font-display); }
 @media print { .text--notes { display: block; } .text--notes .block { break-inside: avoid; margin-bottom: var(--space-sm); box-shadow: none; } .text--explanation .block:last-child { background: none; color: inherit; } }
+
+.reader-sources { margin-top: var(--space-lg); }
+.reader-sources .sources { background: var(--color-paper-2); }

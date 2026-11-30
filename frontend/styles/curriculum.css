@@ -42,3 +42,11 @@ a.curr__concept { display: inline-flex; align-items: center; text-decoration: no
 .make__text strong { font: 600 var(--text-sm)/1.2 var(--font-display); }
 .make__text span { font-size: var(--text-xs); color: var(--color-ink-2); line-height: 1.3; }
 .make .job { padding: var(--space-xs) var(--space-sm); }
+
+/* A chapter's title opens its topics; the Read button beside it opens the chapter's textbook pages. */
+.curr__chapter-head { display: flex; align-items: center; gap: var(--space-xs); }
+.curr__chapter-head .curr__chapter-title { flex: 1 1 auto; min-width: 0; }
+.curr__read { display: inline-flex; flex: none; margin-right: var(--space-md); align-items: center; gap: var(--space-3xs); min-height: 2.5rem; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-card) 70%, transparent); color: var(--color-ink); font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+.curr__read:hover { background: var(--color-card); }
+.curr__read .glyph { width: 1rem; height: 1rem; }
+@media (max-width: 40rem) { .curr__read span { display: none; } }

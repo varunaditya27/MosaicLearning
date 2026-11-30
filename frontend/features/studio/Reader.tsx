@@ -1,10 +1,27 @@
+"use client";
+
+import { useState } from "react";
 import { Glyph } from "@/components/brand/Glyph";
+import { PdfViewer } from "@/components/ui/PdfViewer";
+import { Sources } from "@/features/textbook/Sources";
 import type { Material, Review } from "@/lib/api/engine";
 import { CRITERIA, KIND } from "@/lib/copy";
 import { Markdown } from "@/components/ui/Markdown";
 import { Button } from "@/components/ui/Button";
 import { Quiz } from "./Quiz";
 import { SlideDeck } from "./SlideDeck";
+
+/** A slide deck's PDF: read it here in the viewer, or keep a copy. */
+function DeckPdf({ url, title }: { url: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="actions">
+      <Button variant="kind" small onClick={() => setOpen(true)}><Glyph name="page" />Open as PDF</Button>
+      <a className="btn btn--secondary btn--small" href={url} download={`${title}.pdf`}><Glyph name="download" />Download</a>
+      {open && <PdfViewer url={url} title={title} subtitle="Slides" pageLabel={(n) => `Page ${n}`} downloadName={`${title}.pdf`} icon="slides" onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
 
 function ReviewPanel({ review }: { review: Review }) {
   const tries = `${review.attempts} ${review.attempts === 1 ? "try" : "tries"}`;
@@ -68,11 +85,7 @@ function Content({ m, contentId }: { m: Material; contentId?: string }) {
       return (
         <>
           <h2>{m.body.deck_title}</h2>
-          {m.body.pdf_url && (
-            <p>
-              <a className="btn btn--secondary" href={m.body.pdf_url} download={`${m.body.deck_title}.pdf`}><Glyph name="download" />Download as PDF</a>
-            </p>
-          )}
+          {m.body.pdf_url && <DeckPdf url={m.body.pdf_url} title={m.body.deck_title} />}
           <SlideDeck slides={m.body.slides} language={m.output_language} />
         </>
       );
@@ -119,6 +132,9 @@ export function Reader({ material, mode = "studio", contentId }: { material: Mat
       <div lang={material.output_language} className={`reader-body${["animation", "narrated_video", "slides", "notes"].includes(material.format) ? " reader-body--wide" : ""}`}>
         <Content m={material} contentId={contentId} />
       </div>
+      {material.grounded && material.citations && material.citations.length > 0 && (
+        <div className="reader-sources no-print"><Sources citations={material.citations} label="Written from your textbook" /></div>
+      )}
       <div className="actions reader-actions no-print">
         {!["animation", "narrated_video"].includes(material.format) && (
           <Button variant="secondary" small onClick={() => window.print()}><Glyph name="print" />Print or save as PDF</Button>

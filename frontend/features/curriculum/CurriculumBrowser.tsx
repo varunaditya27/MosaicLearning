@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Glyph } from "@/components/brand/Glyph";
 import { Button } from "@/components/ui/Button";
 import { MakeMaterial } from "./MakeMaterial";
+import { TextbookViewer } from "@/features/textbook/TextbookViewer";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Failed } from "@/components/ui/Failed";
 import { Loading } from "@/components/ui/Loading";
@@ -112,15 +113,22 @@ function Chapters({ grade, selected, onPick }: { grade: number; selected: string
   const open = chosen === undefined ? holding : chosen;
   const setOpen = setChosen;
 
+  const [reading, setReading] = useState<{ id: string; name: string } | null>(null);
+
   if (tree.error) return <Failed error={tree.error} retry={tree.reload} />;
   if (!tree.data) return <Loading />;
   return (
     <ol className="curr__chapters">
       {tree.data.chapters.map((ch, i) => (
         <li key={ch.id} className={`curr__chapter kind-${KINDS[i % 4]}`}>
-          <button type="button" className="curr__chapter-title" aria-expanded={open === ch.id} onClick={() => setOpen(open === ch.id ? null : ch.id)}>
-            <span className="curr__num num">{i + 1}</span> {ch.name}
-          </button>
+          <div className="curr__chapter-head">
+            <button type="button" className="curr__chapter-title" aria-expanded={open === ch.id} onClick={() => setOpen(open === ch.id ? null : ch.id)}>
+              <span className="curr__num num">{i + 1}</span> {ch.name}
+            </button>
+            <button type="button" className="curr__read" onClick={() => setReading({ id: ch.id, name: ch.name })} aria-label={`Read chapter ${i + 1}, ${ch.name}`}>
+              <Glyph name="book" /><span>Read</span>
+            </button>
+          </div>
           {open === ch.id && ch.topics.map((t) => (
             <div key={t.id} className="curr__topic">
               <h3>{t.name}</h3>
@@ -133,6 +141,7 @@ function Chapters({ grade, selected, onPick }: { grade: number; selected: string
           ))}
         </li>
       ))}
+      {reading && <TextbookViewer sourceId={reading.id} title={`NCERT Science, Class ${grade}`} chapter={reading.name} onClose={() => setReading(null)} />}
     </ol>
   );
 }
@@ -155,6 +164,7 @@ function ConceptDetail({ conceptId, onPick, onAsk, language }: {
   conceptId: string; onPick: (id: string) => void; onAsk?: (c: Concept) => void; language: Schemas["Language"];
 }) {
   const detail = useAsync(() => call(backend.GET("/api/v1/curriculum/concepts/{concept_id}", { params: { path: { concept_id: conceptId } } })));
+  const [reading, setReading] = useState(false);
   if (detail.error) {
     return <aside className="curr__panel"><Failed error={detail.error} retry={detail.reload} messages={{ not_found: "This idea is no longer in the curriculum. Pick another one." }} /></aside>;
   }
@@ -175,7 +185,14 @@ function ConceptDetail({ conceptId, onPick, onAsk, language }: {
       {concept.definition && <p>{concept.definition}</p>}
       {links("Learn these first", prerequisites)}
       {links("Related ideas", related_concepts)}
-      {onAsk && <Button variant="kind" onClick={() => onAsk(concept)}><Glyph name="chat" /> Ask Mira about this</Button>}
+      <div className="actions">
+        {onAsk && <Button variant="kind" onClick={() => onAsk(concept)}><Glyph name="chat" /> Ask Mira about this</Button>}
+        <Button onClick={() => setReading(true)}><Glyph name="book" /> Read the chapter</Button>
+      </div>
+      {reading && (
+        <TextbookViewer sourceId={position.chapter.id} title={`NCERT Science, Class ${concept.grade}`}
+          chapter={position.chapter.name} onClose={() => setReading(false)} />
+      )}
       <MakeMaterial key={concept.id} concept={concept} language={language} />
     </aside>
   );

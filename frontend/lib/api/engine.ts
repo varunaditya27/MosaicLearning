@@ -50,7 +50,9 @@ export interface VideoBody {
   poster_url: string;
 }
 
-interface MaterialBase { output_language: Language; grounded: boolean; review: Review }
+/** A reference to the textbook pages a material was written from; passage text never reaches the browser. */
+export interface Citation { source_id: string; title: string; chapter?: string; page_range?: string; chunk_id: string }
+interface MaterialBase { output_language: Language; grounded: boolean; review: Review; citations?: Citation[] }
 export type Material =
   | (MaterialBase & { format: "explanation" | "notes"; body: TextBody })
   | (MaterialBase & { format: "quiz"; body: QuizBody })
