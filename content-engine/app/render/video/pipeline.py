@@ -10,9 +10,9 @@ from pathlib import Path
 from app.config import Settings
 from app.errors import AppError
 from app.generate.models import Bullets, ScenePlan, SceneBase
-from app.render.video.cues import plan_cues
+from app.render.video.cues import plan_cues, spread_words
 from app.render.video.derive import derive
-from app.render.video.tts import Narrator
+from app.render.video.tts import Narrator, RemoteNarrator
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +56,8 @@ async def _render_scene(scene: SceneBase, hold: float, starts: list[float], inde
     spec = work / f"{name}.json"
     spec_data = {"scene": {**scene.model_dump(), "derived": derive(scene)}, "hold": hold, "cues": plan_cues(scene, starts, hold)}
     if speech_seconds is not None:
-        spec_data["presenter"] = {"words": starts, "speech_seconds": speech_seconds}
+        # A voice that reports no word times still moves her mouth, on estimated ones; the picture does not use these.
+        spec_data["presenter"] = {"words": starts or spread_words(scene.narration, speech_seconds), "speech_seconds": speech_seconds}
     if progress is not None:
         spec_data["progress"] = list(progress)  # (this scene's place, how many scenes there are), for the bar along the bottom
     spec.write_text(json.dumps(spec_data))
@@ -99,7 +100,7 @@ async def _concat(parts: list[Path], out: Path, normalise_audio: bool = False) -
     await _ffmpeg(["-f", "concat", "-safe", "0", "-i", str(listing), *codecs, "-movflags", "+faststart", str(out)])
 
 
-async def render_video(plan: ScenePlan, narrator: Narrator | None, work: Path, settings: Settings,
+async def render_video(plan: ScenePlan, narrator: Narrator | RemoteNarrator | None, work: Path, settings: Settings,
                        on_stage, plain_animation: bool = False) -> dict:
     """Render the plan to work/animation.mp4 (silent), work/poster.jpg and, if a narrator is given, work/narrated_video.mp4.
 

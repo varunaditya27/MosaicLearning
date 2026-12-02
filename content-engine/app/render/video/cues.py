@@ -93,6 +93,19 @@ def _same(a: str, b: str) -> bool:
     return shared >= max(4, min(len(a), len(b)) - 2)
 
 
+def spread_words(text: str, seconds: float) -> list[float]:
+    """Estimated start times for the words of `text` spoken over `seconds`, longer words taking longer."""
+    lengths = [len(w) + 1 for w in text.split()]
+    total = sum(lengths)
+    if not total:
+        return []
+    starts, spent = [], 0
+    for n in lengths:
+        starts.append(seconds * spent / total)
+        spent += n
+    return starts
+
+
 def word_times(text: str, starts: list[float]) -> list[float]:
     """A start time for every whitespace-separated word of `text`.
 

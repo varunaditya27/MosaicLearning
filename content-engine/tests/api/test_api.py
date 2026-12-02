@@ -173,7 +173,7 @@ def test_video_formats_and_file_download(client):
 @pytest.mark.parametrize("patch,field", [
     ({"grade": 13}, "/grade"), ({"subject": "Bad Subject"}, "/subject"), ({"formats": []}, "/formats"),
     ({"formats": ["notes", "notes"]}, "/"), ({"transcript_text": "   "}, "/"), ({"extra": 1}, "/extra"),
-    ({"output_language": "hi", "formats": ["animation"]}, "/"), ({"formats": ["poem"]}, "/formats/0"),
+    ({"formats": ["poem"]}, "/formats/0"),
 ])
 def test_bad_requests_are_400_problem_json(client, patch, field):
     r = client.post("/api/v1/jobs", json={**BODY, **patch})
@@ -351,3 +351,51 @@ async def test_a_folder_without_a_readable_record_is_removed_on_start(settings):
     await manager.start()
     assert not junk.exists() and manager.jobs == {}
     await manager.stop()
+
+
+def _speech_app(monkeypatch, tmp_path, reply):
+    """An app wired to a stand-in speech service, and the narrators the pipeline was given."""
+    import httpx
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("EXPORT_DIR", str(tmp_path / "exports"))
+    monkeypatch.setenv("SPEECH_SERVICE_URL", "http://speech.test")
+    config.get_settings.cache_clear()
+    seen: list = []
+
+    async def recording_render(plan, narrator, *args, **kwargs):
+        seen.append(narrator)
+        return await fake_render(plan, narrator, *args, **kwargs)
+
+    monkeypatch.setattr(job_pipeline, "render_video", recording_render)
+    from app.main import create_app
+    return TestClient(create_app(speech_transport=httpx.MockTransport(reply)), headers=HEADERS), seen
+
+
+def test_a_narrated_video_in_an_indian_language_is_narrated_by_the_speech_service(monkeypatch, tmp_path):
+    from app.render.video.tts import RemoteNarrator
+    client, seen = _speech_app(monkeypatch, tmp_path, lambda r: __import__("httpx").Response(200, json={"status": "ok"}))
+    with client:
+        r = client.post("/api/v1/jobs", json={**BODY, "output_language": "kn", "formats": ["narrated_video"]})
+        assert r.status_code == 202
+        assert wait(client, r.json()["job_id"])["status"] == "completed"
+        assert client.get("/api/v1/health").json()["speech_service"] is True
+    assert len(seen) == 1 and isinstance(seen[0], RemoteNarrator) and seen[0].language == "kn"
+
+
+def test_english_narration_stays_with_kokoro_even_when_the_speech_service_is_set(monkeypatch, tmp_path):
+    from app.render.video.tts import Narrator
+    monkeypatch.setattr(Narrator, "missing_files", lambda self: [])
+    client, seen = _speech_app(monkeypatch, tmp_path, lambda r: __import__("httpx").Response(200, json={"status": "ok"}))
+    with client:
+        r = client.post("/api/v1/jobs", json={**BODY, "formats": ["narrated_video"]})
+        assert wait(client, r.json()["job_id"])["status"] == "completed"
+    assert isinstance(seen[0], Narrator)
+
+
+def test_without_a_speech_service_an_indian_language_narration_is_refused_but_a_silent_video_is_not(client):
+    r = client.post("/api/v1/jobs", json={**BODY, "output_language": "ta", "formats": ["narrated_video"]})
+    assert r.status_code == 503 and r.json()["code"] == "upstream_unavailable"
+    ok = client.post("/api/v1/jobs", json={**BODY, "output_language": "ta", "formats": ["animation"]})
+    assert ok.status_code == 202
+    assert client.get("/api/v1/health").json()["speech_service"] is False

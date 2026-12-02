@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     kokoro_voices_path: Path = ROOT / "models" / "voices-v1.0.bin"
     kokoro_voice: str = "af_heart"
     kokoro_speed: float = 1.0
+    # Narration in Hindi, Kannada, Telugu and Tamil comes from the speech service. Unset, those narrated videos are refused.
+    speech_service_url: str | None = None
 
     max_concurrent_jobs: int = 2
     job_ttl_hours: float = 24

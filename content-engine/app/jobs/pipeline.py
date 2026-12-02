@@ -14,7 +14,7 @@ from app.jobs.job import Job
 from app.llm.base import LLMClient
 from app.render.slides import render_slides_pdf
 from app.render.video import render_video
-from app.render.video.tts import Narrator
+from app.render.video.tts import Narrator, RemoteNarrator
 
 log = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ def _video_body(job: Job, plan, video: dict, fmt: str) -> dict:
             "video_url": f"/api/v1/jobs/{job.id}/files/{fmt}.mp4", "poster_url": f"/api/v1/jobs/{job.id}/files/poster.jpg"}
 
 
-async def produce(job: Job, *, settings: Settings, llm: LLMClient, narrator: Narrator, folder: Path,
+async def produce(job: Job, *, settings: Settings, llm: LLMClient, narrator: Narrator | RemoteNarrator, folder: Path,
                   stage: Callable[[str], Awaitable[None]]) -> list[dict]:
     """Generate everything the request asked for and return the materials in the requested order."""
     req = job.request

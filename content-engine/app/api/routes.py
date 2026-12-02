@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 from typing import Literal
 
+import httpx
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -41,7 +42,13 @@ def current_owner(request: Request) -> str:
 @router.get("/health")
 async def health(request: Request) -> dict:
     m = _manager(request)
-    return {"status": "ok", "llm_provider": m.settings.llm_provider,
+    speech = False
+    if m.speech is not None:
+        try:
+            speech = (await m.speech.get("/api/v1/health", timeout=3)).status_code == 200
+        except httpx.HTTPError:
+            pass
+    return {"status": "ok", "llm_provider": m.settings.llm_provider, "speech_service": speech,
             "ffmpeg": shutil.which("ffmpeg") is not None,
             "kokoro_files": not m.narrator.missing_files(),
             "max_transcript_chars": m.settings.max_transcript_chars,

@@ -9,13 +9,15 @@ import os
 import shutil
 from datetime import timedelta
 
+import httpx
+
 from app.api.schemas import JobRequest
 from app.config import Settings
 from app.errors import AppError
 from app.jobs.job import FINISHED, Job, now
 from app.jobs.pipeline import produce
 from app.llm.base import LLMClient
-from app.render.video.tts import Narrator
+from app.render.video.tts import Narrator, RemoteNarrator
 
 log = logging.getLogger(__name__)
 MAX_ACTIVE_JOBS = 20
@@ -25,8 +27,8 @@ class JobManager:
     """Jobs live in memory and in `<job_dir>/<id>/job.json` (this service keeps no database). After a restart,
     finished jobs are still there and jobs that were queued or running are failed as retryable."""
 
-    def __init__(self, settings: Settings, llm: LLMClient, narrator: Narrator) -> None:
-        self.settings, self.llm, self.narrator = settings, llm, narrator
+    def __init__(self, settings: Settings, llm: LLMClient, narrator: Narrator, speech: httpx.AsyncClient | None = None) -> None:
+        self.settings, self.llm, self.narrator, self.speech = settings, llm, narrator, speech
         self.jobs: dict[str, Job] = {}
         self.root = settings.job_dir or settings.data_dir / "jobs"
         self._slots = asyncio.Semaphore(settings.max_concurrent_jobs)
@@ -102,15 +104,26 @@ class JobManager:
                            f"At most {self.settings.max_transcript_chars} characters are accepted.")
         if sum(1 for j in self.jobs.values() if j.status not in FINISHED) >= MAX_ACTIVE_JOBS:
             raise AppError(429, "rate_limited", "Too many jobs in progress", retryable=True, retry_after_seconds=60)
-        if "narrated_video" in request.formats and self.narrator.missing_files():
-            raise AppError(503, "upstream_unavailable", "Kokoro model files are missing",
-                           "Download kokoro-v1.0.onnx and voices-v1.0.bin into models/ (see README).")
+        if "narrated_video" in request.formats:
+            if request.output_language != "en" and self.speech is None:
+                raise AppError(503, "upstream_unavailable", "Narration in this language is not set up",
+                               "Set SPEECH_SERVICE_URL to the speech service (see README).")
+            if request.output_language == "en" and self.narrator.missing_files():
+                raise AppError(503, "upstream_unavailable", "Kokoro model files are missing",
+                               "Download kokoro-v1.0.onnx and voices-v1.0.bin into models/ (see README).")
         job = Job(request, owner)
         job.on_change = self._save
         self.jobs[job.id] = job
         self._save(job)
         job.task = asyncio.create_task(self._run(job))
         return job
+
+    def _narrator_for(self, job: Job) -> Narrator | RemoteNarrator:
+        """Kokoro speaks English; the speech service speaks the other four languages."""
+        language = job.request.output_language
+        if language == "en" or self.speech is None or "narrated_video" not in job.request.formats:
+            return self.narrator
+        return RemoteNarrator(self.speech, language)
 
     def cancel_or_discard(self, job_id: str) -> None:
         job = self._find(job_id)
@@ -138,7 +151,7 @@ class JobManager:
                     job.set(status="running", stage=name)
 
                 await stage("starting")
-                materials = await produce(job, settings=self.settings, llm=self.llm, narrator=self.narrator,
+                materials = await produce(job, settings=self.settings, llm=self.llm, narrator=self._narrator_for(job),
                                           folder=self.root / job.id, stage=stage)
                 job.result = {"materials": materials}
                 job.set(status="completed", stage="done")

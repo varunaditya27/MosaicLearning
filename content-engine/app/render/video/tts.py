@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import httpx
 import numpy as np
 import soundfile as sf
 
@@ -16,6 +17,10 @@ from app.errors import AppError
 class Speech:
     seconds: float
     starts: list[float]  # when each spoken word begins, in seconds; empty if the model reports no timings
+
+
+def clean(text: str) -> str:
+    return re.sub(r"\s+", " ", "".join(c for c in text if c.isprintable())).strip()
 
 
 def word_starts(timings) -> list[float]:
@@ -71,7 +76,7 @@ class Narrator:
 
     async def synthesize(self, text: str, out: Path) -> Speech:
         """Write a WAV file and return its length in seconds and when each word starts."""
-        text = re.sub(r"\s+", " ", "".join(c for c in text if c.isprintable())).strip()
+        text = clean(text)
         if not text:
             raise AppError(502, "generation_failed", "Empty narration")
         if self.missing_files():
@@ -79,3 +84,31 @@ class Narrator:
                            "Download kokoro-v1.0.onnx and voices-v1.0.bin into models/ (see README).")
         async with self._lock:
             return await asyncio.to_thread(self._synthesize, text, out)
+
+
+class RemoteNarrator:
+    """Narration in Hindi, Kannada, Telugu or Tamil, spoken by the speech service. The voice reports no word timings, so
+    `Speech.starts` is empty and a scene's parts are revealed evenly across its narration."""
+
+    def __init__(self, http: httpx.AsyncClient, language: str) -> None:
+        self.http, self.language = http, language
+
+    async def synthesize(self, text: str, out: Path) -> Speech:
+        text = clean(text)
+        if not text:
+            raise AppError(502, "generation_failed", "Empty narration")
+        try:
+            response = await self.http.post("/api/v1/speak", json={"text": text, "language": self.language})
+        except httpx.HTTPError:
+            raise AppError(503, "upstream_unavailable", "The speech service is not reachable", retryable=True) from None
+        if response.status_code != 200:
+            busy = response.status_code >= 500
+            raise AppError(503 if busy else 502, "upstream_unavailable" if busy else "generation_failed",
+                           "Narration failed", retryable=busy)
+        out.write_bytes(response.content)
+        try:
+            seconds = sf.info(out).duration
+        except RuntimeError:
+            raise AppError(502, "generation_failed", "Narration was not valid audio", retryable=True) from None
+        return Speech(seconds, [])
+

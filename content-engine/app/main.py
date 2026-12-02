@@ -24,7 +24,8 @@ logging.getLogger("phonemizer").setLevel(logging.ERROR)  # warns on every line w
 PROBLEM = "application/problem+json"
 
 
-def create_app(transcription_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+def create_app(transcription_transport: httpx.AsyncBaseTransport | None = None,
+               speech_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
     settings = get_settings()  # raises at startup if .env is missing or inconsistent
 
     @asynccontextmanager
@@ -32,7 +33,9 @@ def create_app(transcription_transport: httpx.AsyncBaseTransport | None = None) 
         narrator = Narrator(settings.kokoro_model_path, settings.kokoro_voices_path, settings.kokoro_voice,
                             settings.kokoro_speed)
         logging.getLogger(__name__).info("LLM: %s, up to %d retries per call (LLM_MAX_RETRIES)", settings.llm_provider, settings.llm_max_retries)
-        app.state.manager = JobManager(settings, build_llm(settings), narrator)
+        speech = (httpx.AsyncClient(base_url=settings.speech_service_url, timeout=300, transport=speech_transport)
+                  if settings.speech_service_url else None)
+        app.state.manager = JobManager(settings, build_llm(settings), narrator, speech)
         await app.state.manager.start()
         async with httpx.AsyncClient(base_url=settings.transcription_service_url, timeout=60,
                                      transport=transcription_transport) as transcription:
@@ -45,6 +48,8 @@ def create_app(transcription_transport: httpx.AsyncBaseTransport | None = None) 
             finally:
                 await app.state.manager.stop()
                 await app.state.lectures.stop()
+                if speech:
+                    await speech.aclose()
 
     app = FastAPI(title="Mosaic Content Engine", version="0.1.0", lifespan=lifespan)
     app.include_router(router)
