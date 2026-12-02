@@ -22,13 +22,13 @@ MAX_ACTIVE_JOBS = 20
 
 
 class JobManager:
-    """Jobs live in memory and in `<data_dir>/jobs/<id>/job.json` (this service keeps no database). After a restart,
+    """Jobs live in memory and in `<job_dir>/<id>/job.json` (this service keeps no database). After a restart,
     finished jobs are still there and jobs that were queued or running are failed as retryable."""
 
     def __init__(self, settings: Settings, llm: LLMClient, narrator: Narrator) -> None:
         self.settings, self.llm, self.narrator = settings, llm, narrator
         self.jobs: dict[str, Job] = {}
-        self.root = settings.data_dir / "jobs"
+        self.root = settings.job_dir or settings.data_dir / "jobs"
         self._slots = asyncio.Semaphore(settings.max_concurrent_jobs)
         self._janitor: asyncio.Task | None = None
 

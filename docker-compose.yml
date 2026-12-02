@@ -68,6 +68,12 @@ services:
     volumes:
       - chroma-data:/data
     mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
     restart: unless-stopped
     expose: ["8000"]
 
@@ -150,12 +156,14 @@ services:
       EXPORT_DIR: /app/exports
       STORAGE_PATH: /storage
       LECTURE_DIR: /app/lectures
+      JOB_DIR: /app/jobs
       TRANSCRIPTION_SERVICE_URL: http://transcription-service:8002
     volumes:
       # Finished videos are kept here on your machine. The z flag lets SELinux hosts (Fedora, RHEL) write to it.
       - ./exports:/app/exports:z
       - lecture-audio:/storage
       - lecture-records:/app/lectures
+      - engine-jobs:/app/jobs
     tmpfs:
       - /app/data:size=2g,uid=1000,gid=1000
       # exec: the voice engine unpacks a shared library into /tmp and loads it from there.
@@ -198,6 +206,7 @@ volumes:
   material-files:
   lecture-audio:
   lecture-records:
+  engine-jobs:
   transcription-models:
   transcription-model-cache:
   neo4j-data:

@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     data_dir: Path = ROOT / "data"
     storage_path: Path | None = None
     lecture_dir: Path | None = None
+    job_dir: Path | None = None
     transcription_service_url: str = "http://127.0.0.1:8002"
     # Finished videos are copied here and kept until you delete them (jobs themselves expire after job_ttl_hours).
     export_dir: Path = ROOT / "exports"

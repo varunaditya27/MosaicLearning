@@ -83,8 +83,8 @@ COPY --from=models /models /app/models
 WORKDIR /app
 # Most frequently changed, so last.
 COPY app ./app
-RUN mkdir -p /app/data /app/exports /app/lectures /storage \
-    && chown runner:runner /app/data /app/exports /app/lectures /storage \
+RUN mkdir -p /app/data /app/exports /app/lectures /app/jobs /storage \
+    && chown runner:runner /app/data /app/exports /app/lectures /app/jobs /storage \
     && chmod 700 /app/lectures /storage
 
 USER runner
