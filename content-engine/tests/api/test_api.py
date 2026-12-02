@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import json
 import time
 from pathlib import Path
 
@@ -305,3 +306,48 @@ def test_lectures_are_listed_only_for_their_owner_and_old_ones_stay_hidden(clien
     assert client.get("/api/v1/lectures", headers={"x-mosaic-teacher": "usr_b"}).json()["items"] == []
     assert client.get("/api/v1/lectures/lec_old").status_code == 404
     assert client.get("/api/v1/lectures/lec_mine", headers={"x-mosaic-teacher": "usr_b"}).status_code == 404
+
+
+def _manager(settings):
+    return JobManager(settings, MockClient(), Narrator(Path("x"), Path("y"), "af_heart", 1.0))
+
+
+async def test_a_finished_job_survives_a_restart_with_its_owner(settings):
+    first = _manager(settings)
+    await first.start()
+    job = first.submit(JobRequest(**BODY), OWNER)
+    await job.task
+    await first.stop()
+    second = _manager(settings)
+    await second.start()
+    again = second.get(job.id, OWNER)
+    assert again.status == "completed" and again.view()["result"] == job.view()["result"]
+    with pytest.raises(Exception) as other:
+        second.get(job.id, "usr_b")
+    assert other.value.status == 404
+    await second.stop()
+
+
+async def test_a_job_the_restart_interrupted_fails_as_retryable(settings):
+    first = _manager(settings)
+    await first.start()
+    job = first.submit(JobRequest(**BODY), OWNER)
+    job.task.cancel()
+    await first.stop()
+    record = job.record() | {"status": "running", "stage": "notes"}  # as if the process died mid-run
+    (first.root / job.id / "job.json").write_text(json.dumps(record))
+    second = _manager(settings)
+    await second.start()
+    view = second.get(job.id, OWNER).view()
+    assert view["status"] == "failed" and view["error"]["retryable"] is True and view["error"]["code"] == "internal_error"
+    await second.stop()
+
+
+async def test_a_folder_without_a_readable_record_is_removed_on_start(settings):
+    junk = settings.data_dir / "jobs" / "junk"
+    junk.mkdir(parents=True)
+    (junk / "job.json").write_text("not json")
+    manager = _manager(settings)
+    await manager.start()
+    assert not junk.exists() and manager.jobs == {}
+    await manager.stop()

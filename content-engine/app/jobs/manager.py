@@ -1,7 +1,9 @@
-"""The in-memory job table: submit, look up, cancel, expire."""
+"""The job table: submit, look up, cancel, expire. Each job is also written to its folder, so a restart keeps finished
+jobs and fails the ones it interrupted."""
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
 import shutil
@@ -20,7 +22,8 @@ MAX_ACTIVE_JOBS = 20
 
 
 class JobManager:
-    """In-memory jobs (this service keeps no database). Restarting the service forgets all jobs."""
+    """Jobs live in memory and in `<data_dir>/jobs/<id>/job.json` (this service keeps no database). After a restart,
+    finished jobs are still there and jobs that were queued or running are failed as retryable."""
 
     def __init__(self, settings: Settings, llm: LLMClient, narrator: Narrator) -> None:
         self.settings, self.llm, self.narrator = settings, llm, narrator
@@ -30,11 +33,40 @@ class JobManager:
         self._janitor: asyncio.Task | None = None
 
     async def start(self) -> None:
-        shutil.rmtree(self.root, ignore_errors=True)  # leftovers from a previous run belong to forgotten jobs
         self.root.mkdir(parents=True, exist_ok=True)
+        self._load()
         if not self.exports_writable():
             log.warning("the export folder is not writable; finished videos will not be saved there")
         self._janitor = asyncio.create_task(self._sweep_forever())
+
+    def _load(self) -> None:
+        for folder in [f for f in self.root.iterdir() if f.is_dir()]:
+            try:
+                job = Job.restore(json.loads((folder / "job.json").read_text(encoding="utf-8")))
+                if job.id != folder.name:
+                    raise ValueError("folder and id differ")
+            except (OSError, ValueError, KeyError, TypeError):
+                log.warning("dropped an unreadable job folder")  # no job data in the log
+                shutil.rmtree(folder, ignore_errors=True)
+                continue
+            job.on_change = self._save
+            if job.status not in FINISHED:
+                job.error = AppError(500, "internal_error", "Interrupted by a restart",
+                                     "The content engine restarted while this was running.", retryable=True).problem()
+                job.set(status="failed", stage="failed")
+            self.jobs[job.id] = job
+
+    def _save(self, job: Job) -> None:
+        folder = self.root / job.id
+        try:
+            folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+            temp = folder / "job.json.tmp"
+            fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as out:
+                json.dump(job.record(), out, ensure_ascii=False)
+            os.replace(temp, folder / "job.json")
+        except OSError:
+            log.warning("could not save job %s", job.id)  # the job still runs; only a restart would lose it
 
     def exports_writable(self) -> bool:
         try:
@@ -74,7 +106,9 @@ class JobManager:
             raise AppError(503, "upstream_unavailable", "Kokoro model files are missing",
                            "Download kokoro-v1.0.onnx and voices-v1.0.bin into models/ (see README).")
         job = Job(request, owner)
+        job.on_change = self._save
         self.jobs[job.id] = job
+        self._save(job)
         job.task = asyncio.create_task(self._run(job))
         return job
 
@@ -89,8 +123,8 @@ class JobManager:
         self._mark_cancelled(job)
 
     def _mark_cancelled(self, job: Job) -> None:
-        job.set(status="cancelled", stage="cancelled")
         job.error = {"type": "about:blank", "title": "Job cancelled", "status": 409, "code": "job_cancelled", "retryable": False}
+        job.set(status="cancelled", stage="cancelled")
         shutil.rmtree(self.root / job.id, ignore_errors=True)
 
     def _discard(self, job: Job) -> None:
