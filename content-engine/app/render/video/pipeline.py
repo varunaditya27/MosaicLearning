@@ -50,11 +50,13 @@ def _fallback(scene: SceneBase) -> Bullets:
 
 
 async def _render_scene(scene: SceneBase, hold: float, starts: list[float], index: int, work: Path,
-                        settings: Settings, speech_seconds: float | None = None, progress: tuple[int, int] | None = None) -> Path:
+                        settings: Settings, speech_seconds: float | None = None, progress: tuple[int, int] | None = None,
+                        language: str = "en") -> Path:
     """Render one scene. With `speech_seconds` the presenter is drawn and her mouth follows the words in `starts`."""
     name = f"scene{index}" if speech_seconds is not None else f"plain{index}"
     spec = work / f"{name}.json"
-    spec_data = {"scene": {**scene.model_dump(), "derived": derive(scene)}, "hold": hold, "cues": plan_cues(scene, starts, hold)}
+    spec_data = {"scene": {**scene.model_dump(), "derived": derive(scene)}, "hold": hold, "cues": plan_cues(scene, starts, hold),
+                 "language": language}
     if speech_seconds is not None:
         # A voice that reports no word times still moves her mouth, on estimated ones; the picture does not use these.
         spec_data["presenter"] = {"words": starts or spread_words(scene.narration, speech_seconds), "speech_seconds": speech_seconds}
@@ -101,7 +103,7 @@ async def _concat(parts: list[Path], out: Path, normalise_audio: bool = False) -
 
 
 async def render_video(plan: ScenePlan, narrator: Narrator | RemoteNarrator | None, work: Path, settings: Settings,
-                       on_stage, plain_animation: bool = False) -> dict:
+                       on_stage, plain_animation: bool = False, language: str = "en") -> dict:
     """Render the plan to work/animation.mp4 (silent), work/poster.jpg and, if a narrator is given, work/narrated_video.mp4.
 
     Each scene lasts as long as its narration, so picture and voice stay in sync by construction.
@@ -133,11 +135,11 @@ async def render_video(plan: ScenePlan, narrator: Narrator | RemoteNarrator | No
         for i, scene in enumerate(plan.scenes):
             talk = spoken[i] if with_presenter else None
             try:
-                clips.append(await _render_scene(scene, holds[i], starts[i], i, work, settings, talk, (i, len(plan.scenes))))
+                clips.append(await _render_scene(scene, holds[i], starts[i], i, work, settings, talk, (i, len(plan.scenes)), language))
             except RuntimeError as first:
                 log.warning("scene %d failed (%s); retrying as plain bullets", i, str(first)[:200])
                 try:
-                    clips.append(await _render_scene(_fallback(scene), holds[i], starts[i], i, work, settings, talk, (i, len(plan.scenes))))
+                    clips.append(await _render_scene(_fallback(scene), holds[i], starts[i], i, work, settings, talk, (i, len(plan.scenes)), language))
                 except RuntimeError as second:
                     raise AppError(502, "generation_failed", "Animation render failed",
                                    f"Scene {i + 1} could not be rendered.", retryable=True) from second
