@@ -17,9 +17,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://mosaic:mosaic@127.0.0.1:5440/mosaic"
     secret_key: SecretStr = SecretStr("mosaic-development-secret-key-do-not-use-in-production")
 
-    # The generation service. Until the AI service exists, this is the content engine (contracts/DECISIONS.md P21).
+    # The content engine: lecture audio and transcripts, finished studio jobs and slide PDFs (contracts/DECISIONS.md P29, P34).
     engine_url: str = "http://127.0.0.1:8000"
-    # The AI service: curriculum reads and chat answers. Generation of materials still goes to the content engine.
+    # The AI service: the curriculum, chat answers, and every material made from a concept or a lecture, and every revision.
     ai_service_url: str = "http://127.0.0.1:8001"
     job_poll_seconds: float = 2.0
     job_timeout_seconds: float = 900.0

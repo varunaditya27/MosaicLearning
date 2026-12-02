@@ -289,8 +289,8 @@ Full column-level schema is owned by Member A and will live next to the Alembic 
 ## Development Setup
 
 Settings are read from the environment or `backend/.env` (`app/config.py`): `DATABASE_URL`, `SECRET_KEY`,
-`SESSION_MINUTES`, `REFRESH_DAYS`, `COOKIE_SECURE`, `ENGINE_URL`, `JOB_POLL_SECONDS`, `JOB_TIMEOUT_SECONDS`. The defaults suit local development and are listed in
-[`DEV-CREDENTIALS.md`](DEV-CREDENTIALS.md). The AI and transcription service addresses will be added with their clients.
+`SESSION_IDLE_HOURS`, `SESSION_MAX_DAYS`, `LOGIN_FAILURES_ALLOWED`, `LOGIN_FAILURE_WINDOW_MINUTES`, `COOKIE_SECURE`, `ENGINE_URL`, `AI_SERVICE_URL`, `MATERIALS_DIR`, `JOB_POLL_SECONDS`, `JOB_TIMEOUT_SECONDS`. The defaults suit local development and are listed in
+[`DEV-CREDENTIALS.md`](DEV-CREDENTIALS.md). The backend never calls the transcription service; the content engine does.
 
 Database Initialization
 ```bash
