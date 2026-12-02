@@ -125,11 +125,12 @@ paths:
       description: |
         Result has one material with `format: answer` and an `AnswerBody`.
 
-        - Relevant passages found: `grounded: true`, `declined: false`, answer in `answer_md`.
+        - Relevant passages found and the answer names passages that exist: `grounded: true`, `declined: false`, answer in `answer_md`. If the answer names none that exist, it is returned with `grounded: false` and no citations.
         - Nothing relevant found and `allow_ungrounded` is false: `grounded: false`,
           `declined: true`, no `answer_md`, nearby concepts in `suggested_concept_ids`.
-        - Nothing relevant found and `allow_ungrounded` is true: `grounded: false`,
-          `declined: false`, a general-knowledge answer in `answer_md`.
+        - Nothing relevant found and `allow_ungrounded` is true: for a school science or mathematics question,
+          `grounded: false`, `declined: false`, a general-knowledge answer in `answer_md`; for any other question,
+          `declined: true` as above.
 
         `history` is the last 6 messages at most (3 question/answer pairs), oldest first. Backend
         enforces the cap; the service rejects more than 6 with 400. Message content is untrusted

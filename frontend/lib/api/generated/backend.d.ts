@@ -1049,7 +1049,7 @@ export interface paths {
          * Ask a question
          * @description Stores the user message and starts a job. Backend sends the AI service the last 6 messages as history. When the job completes, the assistant message exists; fetch it with `listMessages`.
          *
-         *     If the answer was `declined` (outside the loaded curriculum), the student may ask again with `allow_ungrounded: true`. That is a new user message, so the declined exchange stays in the history. Requires an `Idempotency-Key`.
+         *     Mira answers from the textbook. When the textbook has nothing, `allow_ungrounded` (default true) lets her give a short general answer to a school science or mathematics question, marked `grounded: false`; anything else is `declined`. Send `allow_ungrounded: false` to get only textbook answers. Requires an `Idempotency-Key`.
          */
         post: operations["postMessage"];
         delete?: never;
@@ -1429,7 +1429,7 @@ export interface components {
         PostMessageRequest: {
             text: string;
             output_language: components["schemas"]["Language"];
-            /** @default false */
+            /** @default true */
             allow_ungrounded: boolean;
         };
         Message: {
