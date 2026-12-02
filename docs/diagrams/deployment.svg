@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 510" width="1040" height="510" role="img" aria-labelledby="deployment-title deployment-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 540" width="1190" height="540" role="img" aria-labelledby="deployment-title deployment-desc">
 <title id="deployment-title">Where the Mosaic Learning services run</title>
-<desc id="deployment-desc">One Linux server runs the frontend, which is published to users, and the backend, the content engine and the transcription service on an internal network. PostgreSQL holds the backend data. Three volumes hold slide PDFs, lecture audio and the lecture list. The AI service runs its translation and search models on the graphics card and reads the curriculum from Neo4j and ChromaDB.</desc>
+<desc id="deployment-desc">One Linux server runs the frontend, which is published to users, and the backend, the content engine, the transcription service, the speech service and the AI service on an internal network. PostgreSQL holds the backend data. Four volumes hold slide PDFs, lecture audio, the lecture list and the speech model. The speech service loads its voice model on the graphics card only while it speaks. The AI service runs its translation and search models on the graphics card and reads the curriculum from Neo4j and ChromaDB.</desc>
 <defs><marker id="deployment-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#0d172f"/></marker></defs>
-<rect width="1040" height="510" fill="#fbfbf5"/>
-<rect x="20" y="100" width="1000" height="340" rx="12" fill="none" stroke="#535b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="1004" y="120" text-anchor="end" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#535b6c">Linux server, local or on premise</text>
+<rect width="1190" height="540" fill="#fbfbf5"/>
+<rect x="20" y="100" width="1150" height="370" rx="12" fill="none" stroke="#535b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1154" y="456" text-anchor="end" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#535b6c">Linux server, local or on premise</text>
 <rect x="40" y="140" width="220" height="120" rx="12" fill="none" stroke="#535b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
 <text x="56" y="160" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#535b6c">Published to users</text>
-<rect x="290" y="140" width="710" height="120" rx="12" fill="none" stroke="#535b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="290" y="140" width="860" height="120" rx="12" fill="none" stroke="#535b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
 <text x="306" y="160" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#535b6c">Internal network only</text>
 <rect x="40" y="290" width="420" height="130" rx="12" fill="none" stroke="#535b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
 <text x="56" y="310" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#535b6c">Databases</text>
-<rect x="480" y="290" width="520" height="130" rx="12" fill="none" stroke="#535b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="480" y="290" width="670" height="130" rx="12" fill="none" stroke="#535b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
 <text x="496" y="310" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#535b6c">Volumes</text>
 <path d="M140 80 L140 176" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
 <rect x="154.0" y="102" width="44" height="20" rx="3" fill="#fbfbf5"/>
@@ -21,15 +21,19 @@
 <text x="275" y="200" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">PROXY</text>
 <path d="M480 212 L500 212" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
 <path d="M670 212 L690 212" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
-<path d="M395 176 L395 132 Q395 124 403 124 L917 124 Q925 124 925 132 L925 176" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
-<rect x="638.0" y="104" width="44" height="20" rx="3" fill="#fbfbf5"/>
-<text x="660" y="118" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">REST</text>
+<path d="M395 176 L395 132 Q395 124 403 124 L1067 124 Q1075 124 1075 132 L1075 176" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
+<rect x="713.0" y="104" width="44" height="20" rx="3" fill="#fbfbf5"/>
+<text x="735" y="118" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">REST</text>
 <path d="M340 248 L340 270 L145 270 L145 326" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
 <path d="M450 248 L450 276 L575 276 L575 326" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
 <path d="M600 248 L600 284 L740 284 L740 326" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
 <path d="M765 248 L765 326" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
 <path d="M640 248 L640 292 L905 292 L905 326" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
-<path d="M990 212 L1002 212 Q1010 212 1010 220 L1010 424 Q1010 432 1002 432 L353 432 Q345 432 345 424 L345 398" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
+<path d="M1140 212 L1152 212 Q1160 212 1160 220 L1160 424 Q1160 432 1152 432 L353 432 Q345 432 345 424 L345 398" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
+<path d="M585 176 L585 164 Q585 156 593 156 L917 156 Q925 156 925 164 L925 176" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
+<rect x="729.0" y="146" width="52" height="20" rx="3" fill="#fbfbf5"/>
+<text x="755" y="160" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">SPEAK</text>
+<path d="M925 248 L925 300 Q925 308 933 308 L1057 308 Q1065 308 1065 316 L1065 326" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#deployment-arrow)"/>
 <rect x="40" y="28" width="200" height="56" rx="8" fill="#cc3d3d"/>
 <rect x="40" y="24" width="200" height="56" rx="8" fill="#fd736d"/>
 <text x="140.0" y="52" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Browser</text>
@@ -52,8 +56,12 @@
 <text x="765.0" y="222" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">port 8002</text>
 <rect x="860" y="180" width="130" height="72" rx="8" fill="#033ba6"/>
 <rect x="860" y="176" width="130" height="72" rx="8" fill="#245fd4"/>
-<text x="925.0" y="204" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">AI service</text>
-<text x="925.0" y="222" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">port 8001, GPU</text>
+<text x="925.0" y="204" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">Speech service</text>
+<text x="925.0" y="222" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">port 8003, GPU</text>
+<rect x="1010" y="180" width="130" height="72" rx="8" fill="#033ba6"/>
+<rect x="1010" y="176" width="130" height="72" rx="8" fill="#245fd4"/>
+<text x="1075.0" y="204" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">AI service</text>
+<text x="1075.0" y="222" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">port 8001, GPU</text>
 <rect x="60" y="330" width="170" height="72" rx="8" fill="#d2a400"/>
 <rect x="60" y="326" width="170" height="72" rx="8" fill="#ffdc3a"/>
 <text x="145.0" y="354" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">PostgreSQL</text>
@@ -74,12 +82,16 @@
 <rect x="830" y="326" width="150" height="72" rx="8" fill="#ffdc3a"/>
 <text x="905.0" y="354" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">lecture-records</text>
 <text x="905.0" y="372" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">engine: the lecture list</text>
-<rect x="40" y="474" width="16" height="16" rx="4" fill="#cc3d3d"/><rect x="40" y="470" width="16" height="16" rx="4" fill="#fd736d"/>
-<text x="64" y="483" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Person or screen</text>
-<rect x="208" y="474" width="16" height="16" rx="4" fill="#033ba6"/><rect x="208" y="470" width="16" height="16" rx="4" fill="#245fd4"/>
-<text x="232" y="483" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Service</text>
-<rect x="313" y="474" width="16" height="16" rx="4" fill="#d2a400"/><rect x="313" y="470" width="16" height="16" rx="4" fill="#ffdc3a"/>
-<text x="337" y="483" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Data store</text>
-<rect x="439" y="470" width="16" height="16" rx="4" fill="none" stroke="#d9453f" stroke-width="3"/>
-<text x="463" y="483" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">The service this page is about</text>
+<rect x="995" y="330" width="140" height="72" rx="8" fill="#d2a400"/>
+<rect x="995" y="326" width="140" height="72" rx="8" fill="#ffdc3a"/>
+<text x="1065.0" y="354" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">speech-models</text>
+<text x="1065.0" y="372" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">speech service: voice</text>
+<rect x="40" y="504" width="16" height="16" rx="4" fill="#cc3d3d"/><rect x="40" y="500" width="16" height="16" rx="4" fill="#fd736d"/>
+<text x="64" y="513" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Person or screen</text>
+<rect x="208" y="504" width="16" height="16" rx="4" fill="#033ba6"/><rect x="208" y="500" width="16" height="16" rx="4" fill="#245fd4"/>
+<text x="232" y="513" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Service</text>
+<rect x="313" y="504" width="16" height="16" rx="4" fill="#d2a400"/><rect x="313" y="500" width="16" height="16" rx="4" fill="#ffdc3a"/>
+<text x="337" y="513" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Data store</text>
+<rect x="439" y="500" width="16" height="16" rx="4" fill="none" stroke="#d9453f" stroke-width="3"/>
+<text x="463" y="513" text-anchor="start" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">The service this page is about</text>
 </svg>

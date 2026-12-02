@@ -324,7 +324,7 @@ IndicConformer (`app/engines/indic_conformer.py`, built; the other two Indic eng
 ### Jobs
 - One worker runs jobs one at a time, in order. More than `MAX_QUEUE` queued jobs → 503.
 - Models load in background threads at startup (`PRELOAD`); a submit needing a model that is still
-  loading, failed to load, or is not built yet gets 503 `upstream_unavailable` (`retryable: true`).
+  loading or failed to load gets 503 `upstream_unavailable` (`retryable: true`).
 - Job state: in memory plus one JSON file per job in `JOB_DIR` (container-local, not `/storage`).
   Results are removed 24 h after completion. After a restart, jobs that were running are `failed`
   with `retryable: true`.
@@ -410,7 +410,7 @@ Phase 1
 - [x] Set up faster-whisper (English), on the graphics card (int8 weights, half-precision maths) or the CPU (int8)
 - [x] Common engine interface (`app/engines/base.py`)
 - [x] IndicConformer behind it (CPU, VAD chunks of at most 10 s)
-- [ ] IndicWhisper and AudioX-South (not built: requests for them return 503)
+- [x] IndicWhisper and AudioX-South (both in `app/engines/hf_whisper.py`; not benchmarked, so which is the default is still open)
 - [x] Audio file handling (ffmpeg decode, 90-minute limit)
 
 Phase 2

@@ -88,6 +88,11 @@ only at the Python interface in Section 5.4.
 - SSE progress UI; typed API client generated from `/contracts`
 - Same-origin `/api/*` proxy and its SSE/upload limits (verify in Phase 1)
 
+### 2.6 Owned by the group: the content engine and the speech service
+- `content-engine/`: the studio's material and videos, lecture audio and transcripts. Its API is not in `contracts/`.
+- `speech-service/`: narration of videos in Hindi, Kannada, Telugu and Tamil. Only the content engine calls it; its API is not in `contracts/`.
+- Neither has a single owner, so a change to either is agreed in the group (`AGENTS.md` Section 2).
+
 ## 3. Contracts
 
 Layout, conventions and process: [`contracts/README.md`](../contracts/README.md). Decisions and

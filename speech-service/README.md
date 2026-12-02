@@ -21,7 +21,7 @@ How a request is spoken (`app/text.py`, `app/voice.py`):
 3. Parler has no volume setting and its level varies from one generation to the next, so every piece is scaled to the same loudness and kept from clipping. A silent result is a retryable 502.
 4. The pieces are joined with 0.3 s pauses. The content engine brings the whole video's narration to -16 LUFS afterwards.
 
-The model loads on the first request and leaves the graphics card after `SPEECH_IDLE_SECONDS` (default 120) without one. Requests are served one at a time. On a graphics card the model takes 2.4 GB in half precision, loads in about 35 s, and speaks at roughly real time. Without one it runs on the processor in full precision, about 14 times slower than real time.
+The model loads on the first request and leaves the graphics card after `SPEECH_IDLE_SECONDS` (default 120) without one. Requests are served one at a time. On a graphics card the model takes 2.4 GB in half precision, and loads in about 35 s. Speed measured on the development machine's 8 GB card, shared with the AI service: the Hindi test video took about 3.5 minutes to narrate for 187 seconds of video, which is about real time. The Telugu, Tamil and Kannada test jobs took 11 to 14 minutes in all, most of it narration at about 1 minute a scene; by the speaking-rate table (an estimate, not a measurement) that is roughly 5 times slower than the speech produced. The cause is not known. Without a graphics card it runs on the processor in full precision, about 14 times slower than real time.
 
 The service reports no word timings. The content engine reveals a scene's parts evenly across its narration, and moves the presenter's mouth on estimated word times.
 

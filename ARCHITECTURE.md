@@ -19,15 +19,15 @@ How the system fits together, and why it is built this way. The design is settle
 
 ## 1. Architectural Overview
 
-### Core design: three services and the content engine
+### Core design: three services, the content engine and the speech service
 
-Mosaic Learning uses three services (the backend API, the AI agent service and the transcription service), designed so a team can work in parallel and each concern stays separate. A fourth, the content engine, began as a standalone studio and still makes material from lectures, which it sends to the transcription service (`contracts/DECISIONS.md` P20, P29):
+Mosaic Learning uses three services (the backend API, the AI agent service and the transcription service), designed so a team can work in parallel and each concern stays separate. A fourth, the content engine, began as a standalone studio and still makes material from lectures, which it sends to the transcription service (`contracts/DECISIONS.md` P20, P29). A fifth, the speech service, speaks the narration of videos in Hindi, Kannada, Telugu and Tamil and is called only by the content engine (P35):
 
-<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend talks to the backend over REST and server-sent events, and its studio talks to the content engine. The backend keeps its data in PostgreSQL and calls the AI service and the content engine. The AI service queries Neo4j for concepts and retrieves textbook passages from ChromaDB; the content engine sends lectures to the transcription service." width="100%"></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend talks to the backend over REST and server-sent events, and its studio talks to the content engine. The backend keeps its data in PostgreSQL and calls the AI service and the content engine. The AI service queries Neo4j for concepts and retrieves textbook passages from ChromaDB; the content engine sends lectures to the transcription service and narration text to the speech service." width="100%"></p>
 
 Backend never queries Neo4j or ChromaDB directly. Curriculum browse/search goes through the AI service.
 
-### Why three services
+### Why separate services
 
 | Service | Purpose | Independence |
 |---------|---------|---------------|
@@ -195,7 +195,9 @@ API structure under `/api/v1/` (internal, called by the backend only):
 | `/generate/answer` | Answer a student question, grounded in the curriculum |
 | `/generate/lecture-materials` | Materials from a lecture transcript |
 | `/curriculum/subjects` | Subjects in the graph |
-| `/curriculum/context` | Get curriculum context |
+| `/curriculum/context/{concept_id}` | What the graph says about one concept |
+| `/curriculum/sources/{source_id}` | A textbook source, and its PDF at `/curriculum/sources/{source_id}/pdf` |
+| `/health` | Whether the service, Neo4j and ChromaDB are up |
 | `/curriculum/search` | Topic search (proxied by the backend) |
 | `/curriculum/browse` | Browse by subject and chapter (proxied by the backend) |
 
@@ -314,9 +316,9 @@ See [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT.md) Section 7 for the plan per team m
 
 ### MVP Deployment Target
 
-<p align="center"><img src="docs/diagrams/deployment.svg" alt="One Linux server runs the frontend, the only part published to users, and the backend, content engine, transcription service and AI service on an internal network. The AI service uses the graphics card. PostgreSQL, Neo4j and ChromaDB run on the same server, and slide PDFs, lecture audio and the lecture list sit on volumes." width="100%"></p>
+<p align="center"><img src="docs/diagrams/deployment.svg" alt="One Linux server runs the frontend, the only part published to users, and the backend, content engine, transcription service, speech service and AI service on an internal network. The AI service, the transcription service and the speech service use the graphics card. PostgreSQL, Neo4j and ChromaDB run on the same server, and slide PDFs, lecture audio, the lecture list and the speech model sit on volumes." width="100%"></p>
 
-The frontend is a Next.js server, not a static export. It proxies `/api/*` to the backend, and the studio's requests to the content engine, so the browser sees one origin. Only the frontend is published. The backend (8000), the content engine (8000), the AI service (8001) and the transcription service (8002) are reachable only on the internal network.
+The frontend is a Next.js server, not a static export. It proxies `/api/*` to the backend, and the studio's requests to the content engine, so the browser sees one origin. Only the frontend is published. The backend (8000), the content engine (8000), the AI service (8001), the transcription service (8002) and the speech service (8003) are reachable only on the internal network. The AI service, the transcription service and the speech service each reserve the graphics card; the speech model leaves it after 120 seconds without a request.
 
 ### Why this model
 

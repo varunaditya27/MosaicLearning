@@ -6,7 +6,7 @@ Where every file goes: one layout, followed by everyone. Status: draft.
 
 </div>
 
-> Status. Most paths below exist. In `ai-service/`, `docs/ASR-BENCHMARK.md` and the transcription engines `audiox_south.py` and `indic_whisper.py` are planned and do not exist yet. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
+> Status. Most paths below exist. `docs/ASR-BENCHMARK.md` is planned and does not exist yet. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
 
 The layout is derived from `docs/TEAM-SPLIT.md` (ownership) and the decisions in `contracts/DECISIONS.md`. Each owner reviews their own unit's section before it is binding. Tool and library choices that are not decided yet are marked as owner decides. If a rule here is wrong, say so; do not work around it (see `AGENTS.md`).
 
@@ -36,13 +36,16 @@ The layout is derived from `docs/TEAM-SPLIT.md` (ownership) and the decisions in
 | `CODEOWNERS` | who owns which path |
 | `README.md` | project overview, status and links to every document |
 | `ARCHITECTURE.md` | system design and decisions |
-| `docker-compose.yml` | runs the services; today it holds the content engine and the web app, and Member A extends it |
-| `.env.example` | every environment variable, no secrets; Member A (not created yet; the content engine has its own in `content-engine/`) |
+| `docker-compose.yml` | runs every service, the three data stores and the web app; Member A |
+| `.env.example` | the variables Compose reads from the root (the Hugging Face token, the web app port, the development database), no secrets; Member A. The content engine and the AI service keep their own `.env.example` beside them |
 | `.gitignore` | files git ignores |
 | `LICENSE` | the MIT licence |
 | `assets/brand/` | the brand banner, mark and footer |
 | `exports/` | videos and PDFs the content engine saves; created at runtime and git-ignored |
-| `content-engine/` | the standalone content engine that exists today; see its README |
+| `tools/` | `backup.sh`, which saves the database and the uploaded files |
+| `samples.txt` | a sample lecture transcript for trying the studio |
+| `content-engine/` | the content engine (the studio's material and videos, lecture audio and transcripts); the group owns it; see its README |
+| `speech-service/` | narration in Hindi, Kannada, Telugu and Tamil; the group owns it; Section 6b |
 | `contracts/` | API contracts. Member A owns; see contracts/README.md |
 | `docs/` | shared documentation (Section 3) |
 | `backend/` | Member A: Section 4 |
@@ -72,6 +75,9 @@ Root-level rules:
 | `docs/TEACHER-ASSISTED-WORKFLOW.md` | shared |
 | `docs/SELF-LEARNING-WORKFLOW.md` | shared |
 | `docs/ASR-BENCHMARK.md` | Member D, created with the Phase 1 benchmark (not created yet) |
+| `docs/KNOWN-LIMITS.md` | what does not work yet or works only partly |
+| `docs/DEV-CREDENTIALS.md` | the fixed development passwords, the demo school and how to run the backend |
+| `docs/DESIGN-SYSTEM.md`, `docs/COMPANION.md` | the web app's design system and the mascot |
 | `docs/glossary.md` | every term used in the docs, in plain words |
 | `docs/diagrams/` | the diagrams, as SVG |
 | `contracts/{README.md, DECISIONS.md, CHANGELOG.md}` | the conventions, every decision with its reason, and the change log |
@@ -102,13 +108,14 @@ module, one errors module, and one router module per resource. It has its own vi
 | `backend/app/deps.py` | shared dependencies: CSRF header check, current user, role guards |
 | `backend/app/security.py` | password hashing, session tokens and their hashes |
 | `backend/app/ids.py` | prefixed opaque id generation (`usr_`, `cls_`, ...) |
-| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py`, `quiz.py`, `job.py`, `conversation.py`, `lecture.py` |
+| `backend/app/models/` | SQLAlchemy models: `user.py`, `classroom.py`, `content.py`, `quiz.py`, `job.py`, `conversation.py`, `lecture.py`, `session.py` |
 | `backend/app/schemas/` | Pydantic request and response models that mirror `backend.yaml` |
 | `backend/app/clients/` | httpx clients to other services: `engine.py` (the content engine: studio jobs, revisions of lecture material, lectures) and `ai.py` (the AI service: curriculum, answers, material from a concept) |
-| `backend/app/services/` | business logic: `classes.py`, `content.py`, `materials.py` (slide PDFs), `submissions.py` (drafts, send, discard), `quiz.py` (quiz tries), `revisions.py` (the revision job and its thread), `conversations.py` (chats with Mira), `generation.py` (material from a concept), `lectures.py` (lecture owners and processing), `pagination.py` |
+| `backend/app/services/` | business logic: `classes.py`, `content.py`, `materials.py` (slide PDFs), `submissions.py` (drafts, send, discard), `quiz.py` (quiz tries), `revisions.py` (the revision job and its thread), `conversations.py` (chats with Mira), `generation.py` (material from a concept), `lectures.py` (lecture owners and processing), `sessions.py` (server-side sign-in sessions), `pagination.py` |
 | `backend/app/api/v1/` | one router module per resource: `health`, `auth`, `classes`, `content`, `context`, `conversations`, `curriculum`, `generate`, `jobs`, `lectures`, `quiz`, `teacher` |
 | `backend/app/api/v1/__init__.py` | assembles the `/api/v1` router and applies the CSRF check to every route |
 | `backend/app/seed.py` | the small development seed the tests use: two demo accounts, one class, three example materials |
+| `backend/app/claim_lectures.py` | a one-off command that gives a teacher the lectures uploaded before lectures went through the backend |
 | `backend/app/seed_demo.py` | the full development seed: three teachers, six classes, thirty students, example materials in every review state, quiz tries; `--reset` |
 | `backend/tests/` | integration tests against a real PostgreSQL in a throwaway database |
 
@@ -131,7 +138,7 @@ Rules:
 | `ai-service/app/errors.py` | problem+json and error codes |
 | `ai-service/app/generate/` | Member B: /generate/* routers and NDJSON streaming |
 | `ai-service/app/generate/routes.py` | one handler per endpoint |
-| `ai-service/app/generate/stream.py` | stage events, heartbeat, terminal result|error |
+| `ai-service/app/generate/stream.py` | stage events, heartbeat, terminal result or error |
 | `ai-service/app/generate/schemas.py` | Pydantic models mirroring ai-service.yaml and generated-content.json |
 | `ai-service/app/agents/` | Member B: `answer_agent.py` (Mira's answers), `material_agent.py` (notes, explanation, quiz, slides), `lecture_agent.py` (materials from a lecture), `review.py` (the checker and the retry limit of 5) |
 | `ai-service/app/prompts/` | Member B: `answer.py`, `material.py` |
@@ -146,8 +153,8 @@ Rules:
 | `ai-service/app/retrieval/embedding.py` | the embedding model, on the graphics card |
 | `ai-service/app/retrieval/translate.py` | translating Indian-language questions to English for the search |
 | `ai-service/app/curriculum/` | Member C: /curriculum/* routers |
-| `ai-service/app/curriculum/routes.py` |  |
-| `ai-service/app/curriculum/schemas.py` |  |
+| `ai-service/app/curriculum/routes.py` | one handler per `/curriculum/*` endpoint |
+| `ai-service/app/curriculum/schemas.py` | Pydantic models for the curriculum responses |
 | `ai-service/app/curriculum/sources.py` | the textbook PDF a citation points to |
 | `ai-service/tests/{generate/, retrieval/, curriculum/}` and `test_health.py` | mirror app/ |
 
@@ -176,21 +183,33 @@ Rules:
 | `transcription-service/app/engines/` | one interface, one module per engine |
 | `transcription-service/app/engines/base.py` | the engine interface |
 | `transcription-service/app/engines/english_whisper.py` | faster-whisper |
-| `transcription-service/app/engines/indic_conformer.py` |  |
-| `transcription-service/app/engines/hf_whisper.py` | the Hugging Face Whisper engine |
-| `transcription-service/app/engines/indic_whisper.py`, `audiox_south.py` | planned, not built |
+| `transcription-service/app/engines/indic_conformer.py` | AI4Bharat IndicConformer, run on the processor in voice-activity chunks |
+| `transcription-service/app/engines/hf_whisper.py` | the Hugging Face Whisper checkpoints, with two engines: IndicWhisper and AudioX-South |
 | `transcription-service/app/engines/registry.py` | picks an engine from (model, language, optional engine override) |
 | `transcription-service/app/diarization/` | pyannote.audio |
 | `transcription-service/app/pipeline/` | segments, confidence scoring, quality flag, metadata |
 | `transcription-service/benchmarks/` | Phase 1 benchmark scripts. Results go in docs/ASR-BENCHMARK.md |
 | `transcription-service/tests/{api/, engines/, pipeline/}` | mirror `app/` |
-| `speech-service/` | narration in Hindi, Kannada, Telugu and Tamil: `app/main.py` (the two routes), `app/voice.py` (loads and frees the model), `app/text.py` (sentences and loudness), `app/parler.py` (the only file that imports torch), `tests/`, `Dockerfile`, `requirements.txt` |
 
 Rules:
 - No database. Audio is read from the shared volume and never deleted here.
 - No real classroom audio in the repository. Tests and benchmarks use synthetic or public-dataset
   samples, and benchmark samples stay outside git (`.gitignore` covers `storage/`).
 - Entry point: `app.main:app`.
+
+## 6b. `speech-service/` (the group)
+
+| Path | What it holds |
+|---|---|
+| `speech-service/app/main.py` | the two routes (`/api/v1/speak` and `/api/v1/health`) |
+| `speech-service/app/voice.py` | loads the model on the first request and frees it when idle |
+| `speech-service/app/text.py` | splitting into sentences, joining the pieces, loudness |
+| `speech-service/app/parler.py` | the only file that imports torch |
+| `speech-service/app/config.py`, `errors.py` | settings and problem+json |
+| `speech-service/tests/` | tests that need neither torch nor the model |
+| `speech-service/Dockerfile`, `requirements.txt`, `requirements-dev.txt` | the image and its pinned dependencies |
+
+Its API is not in `contracts/`; only the content engine calls it. See `speech-service/README.md`.
 
 ## 7. `frontend/` (Member E)
 

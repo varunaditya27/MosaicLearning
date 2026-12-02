@@ -34,7 +34,7 @@ A student, Arjun, joins his class with a code. He sets his class, subject and la
 
 ### The explainer video
 
-The video is the most distinctive output. The platform plans a sequence of scenes, each with a heading, a spoken line and a picture, and draws it with maths-style animation. There are 27 kinds of picture, such as a graph, a circuit, a molecule, a cell, a probability tree and an energy pyramid. The drawing appears as the line is spoken, with the matching part highlighted. The video can be silent or narrated.
+The video is the most distinctive output. The platform plans a sequence of scenes, each with a heading, a spoken line and a picture, and draws it with maths-style animation. There are 27 kinds of picture, such as a graph, a circuit, a molecule, a cell, a probability tree and an energy pyramid. The drawing appears as the line is spoken, with the matching part highlighted. The video can be silent or narrated, in English (Kokoro) or in Hindi, Kannada, Telugu and Tamil (a separate speech service). In English each part appears on the word that names it; in the other four languages the parts appear evenly across the narration, because that voice gives no word times.
 
 ### What the finished platform includes
 
@@ -55,13 +55,13 @@ The focus is STEM subjects for school students. Which classes and subjects are i
 - Grounded, not invented. Answers cite the curriculum. When the textbook has nothing, Mira says so, and any general answer is labelled as not from the textbook. Passage text never leaves the AI service.
 - Students are minors. No real student, teacher, chat, audio or transcript data goes into the repository, tests, logs or prompts.
 - Honest about AI. Every material says it is AI-generated, and a draft that fails the automatic check carries a warning.
-- Small units with one owner each. Five services and a web app, each with one owner, so five people can build in parallel.
+- Small units with one owner each. The backend, the AI agents, the data and retrieval, transcription and the web app each have one owner, so five people can build in parallel. The content engine and the speech service belong to the group.
 
 ## Architecture
 
-<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend talks to the backend over REST and server-sent events, and its studio talks to the content engine. The backend keeps its data in PostgreSQL and calls the AI service and the content engine. The AI service queries Neo4j for concepts and retrieves textbook passages from ChromaDB; the content engine sends lectures to the transcription service." width="100%"></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="The frontend talks to the backend over REST and server-sent events, and its studio talks to the content engine. The backend keeps its data in PostgreSQL and calls the AI service and the content engine. The AI service queries Neo4j for concepts and retrieves textbook passages from ChromaDB; the content engine sends lectures to the transcription service and narration text to the speech service." width="100%"></p>
 
-The frontend talks to the backend, and its studio talks to the content engine through the web app's proxy, which tells the engine which teacher is asking. The backend owns users, classes, jobs and PostgreSQL, and calls the AI service for generation. The content engine calls the transcription service for speech to text. Only the AI service touches Neo4j and ChromaDB. [`ARCHITECTURE.md`](ARCHITECTURE.md) explains the reasoning and the alternatives.
+The frontend talks to the backend, and its studio talks to the content engine through the web app's proxy, which tells the engine which teacher is asking. The backend owns users, classes, jobs and PostgreSQL, and calls the AI service for generation. The content engine calls the transcription service for speech to text and the speech service to speak video narration in the four Indian languages. Only the AI service touches Neo4j and ChromaDB. [`ARCHITECTURE.md`](ARCHITECTURE.md) explains the reasoning and the alternatives.
 
 ## Status
 
@@ -73,7 +73,7 @@ Also built: the curriculum and Mira. The AI service holds the science curriculum
 
 Also built: study material from the curriculum and lectures through the backend. A student or teacher picks any concept and gets notes, an explanation, a quiz or slides written by the AI service from the textbook and checked before it is shown; a student's copy is theirs alone, a teacher's goes to their review queue. Each teacher sees only their own lectures, and processing a lecture sends it to the AI service, which writes each material from the textbook and puts it in the review queue. Signing out ends every session of that person on every device.
 
-Narrated videos in Hindi, Kannada, Telugu and Tamil are spoken by a separate speech service (Indic Parler-TTS). Hindi has been checked end to end; Kannada, Telugu and Tamil are not working yet (see [`docs/KNOWN-LIMITS.md`](docs/KNOWN-LIMITS.md)). Not built yet: two of the three Indian-language speech-to-text engines. Their interfaces are described in `contracts/`.
+Narrated videos in Hindi, Kannada, Telugu and Tamil are spoken by a separate speech service (Indic Parler-TTS). All four work end to end on one fictional lecture each. The Hindi video was watched and measured; the others were checked only by their plan, review and render status (see [`docs/KNOWN-LIMITS.md`](docs/KNOWN-LIMITS.md)). All three Indian-language speech-to-text engines are in the code (IndicConformer, IndicWhisper and AudioX-South), but the benchmark that picks the default has not been run.
 
 The plan has five phases, each finished when its exit checks are met, not on a date:
 
@@ -87,7 +87,7 @@ The detail, and who owns each unit, is in [`docs/TEAM-SPLIT.md`](docs/TEAM-SPLIT
 
 ### Run it
 
-To run everything, configure `content-engine/.env` and `ai-service/.env` (copy each `.env.example`) for the language model, and put `HF_TOKEN` in a repository-root `.env`; its Hugging Face account must accept the terms of the speech models and of `ai4bharat/indictrans2-indic-en-dist-200M`. Never commit these files. The AI service needs an NVIDIA graphics card in Docker. Load the curriculum once with the commands in [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md) (the textbook PDFs go in `data/raw/`):
+To run everything, configure `content-engine/.env` and `ai-service/.env` (copy each `.env.example`) for the language model, and put `HF_TOKEN` in a repository-root `.env`; its Hugging Face account must accept the terms of the speech models and of `ai4bharat/indictrans2-indic-en-dist-200M`. Never commit these files. The AI service, the transcription service and the speech service each ask Docker for an NVIDIA graphics card; the speech model's first download is described in [`speech-service/README.md`](speech-service/README.md). Load the curriculum once with the commands in [`docs/AI-SERVICE.md`](docs/AI-SERVICE.md) (the textbook PDFs go in `data/raw/`):
 
 ```bash
 mkdir -p exports
@@ -118,6 +118,7 @@ The open items, such as the rights to use NCERT text, are listed in [`AGENTS.md`
 | [`AGENTS.md`](AGENTS.md) | The rules for every contributor and every AI coding agent |
 | [`contracts/README.md`](contracts/README.md), [`contracts/DECISIONS.md`](contracts/DECISIONS.md) | The API conventions, and every decision with its reason |
 | [`content-engine/README.md`](content-engine/README.md) | Running, configuring and extending the content engine |
+| [`speech-service/README.md`](speech-service/README.md) | Narration in Hindi, Kannada, Telugu and Tamil: the voice, its settings and its limits |
 | [`frontend/README.md`](frontend/README.md) | The web app: pages, components and styles |
 
 The brand assets are in [`assets/brand/`](assets/brand/): the banner, the mark and the footer.

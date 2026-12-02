@@ -44,7 +44,7 @@ Student sees:
 
 What happens:
 - Language preference saved
-- Generated text, answers and slides are in the selected language (videos are English only; the interface is English)
+- Generated text, answers and slides are in the selected language (videos come only from the studio and are narrated in all five languages; the interface is English)
 - Can switch between languages easily
 
 Key Feature: Not just translation—content generation is language-aware
