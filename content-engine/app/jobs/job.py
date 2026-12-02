@@ -15,9 +15,10 @@ def now() -> datetime:
 
 
 class Job:
-    def __init__(self, request: JobRequest) -> None:
+    def __init__(self, request: JobRequest, owner: str) -> None:
         self.id = uuid.uuid4().hex
         self.request = request
+        self.owner = owner
         self.status = "queued"
         self.stage = "queued"
         self.created_at = self.updated_at = now()

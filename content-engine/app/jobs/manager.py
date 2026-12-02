@@ -51,13 +51,20 @@ class JobManager:
             t.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
 
-    def get(self, job_id: str) -> Job:
+    def _find(self, job_id: str) -> Job:
         job = self.jobs.get(job_id)
         if job is None:
             raise AppError(404, "not_found", "Job not found", "Unknown or expired job id.")
         return job
 
-    def submit(self, request: JobRequest) -> Job:
+    def get(self, job_id: str, owner: str) -> Job:
+        """Someone else's job is reported exactly like a missing one, so ids cannot be probed."""
+        job = self._find(job_id)
+        if job.owner != owner:
+            raise AppError(404, "not_found", "Job not found", "Unknown or expired job id.")
+        return job
+
+    def submit(self, request: JobRequest, owner: str) -> Job:
         if len(request.transcript_text) > self.settings.max_transcript_chars:
             raise AppError(413, "payload_too_large", "Transcript too long",
                            f"At most {self.settings.max_transcript_chars} characters are accepted.")
@@ -66,13 +73,13 @@ class JobManager:
         if "narrated_video" in request.formats and self.narrator.missing_files():
             raise AppError(503, "upstream_unavailable", "Kokoro model files are missing",
                            "Download kokoro-v1.0.onnx and voices-v1.0.bin into models/ (see README).")
-        job = Job(request)
+        job = Job(request, owner)
         self.jobs[job.id] = job
         job.task = asyncio.create_task(self._run(job))
         return job
 
     def cancel_or_discard(self, job_id: str) -> None:
-        job = self.get(job_id)
+        job = self._find(job_id)
         if job.status in FINISHED:
             self._discard(job)
             return

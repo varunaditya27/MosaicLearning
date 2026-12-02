@@ -7,12 +7,12 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 import httpx
-from fastapi import APIRouter, File, Form, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.schemas import JobRequest
-from app.api.routes import _FILES
+from app.api.routes import _FILES, current_owner
 from app.errors import AppError
 from app.lectures.service import LectureService, view
 
@@ -31,8 +31,8 @@ def _service(request: Request) -> LectureService:
 
 
 @router.get("")
-async def list_lectures(request: Request) -> dict:
-    records = _service(request).store.records.values()
+async def list_lectures(request: Request, owner: str = Depends(current_owner)) -> dict:
+    records = [r for r in _service(request).store.records.values() if r.get("owner") == owner]
     return {"items": [view(r) for r in sorted(records, key=lambda r: r["created_at"], reverse=True)]}
 
 
@@ -46,7 +46,7 @@ async def transcription_health(request: Request) -> dict:
 
 
 @router.post("", status_code=202)
-async def upload_lecture(request: Request, audio: Annotated[UploadFile, File()],
+async def upload_lecture(request: Request, audio: Annotated[UploadFile, File()], owner: Annotated[str, Depends(current_owner)],
                          language: Annotated[Literal["en", "hi", "kn", "te", "ta"], Form()],
                          title: Annotated[str, Form(max_length=120)] = "",
                          speaker_detection: Annotated[bool, Form()] = False,
@@ -75,7 +75,7 @@ async def upload_lecture(request: Request, audio: Annotated[UploadFile, File()],
             os.fsync(out.fileno())
         if not written:
             raise AppError(400, "validation_failed", "Audio file is empty")
-        record = {"id": lecture_id, "title": title.strip() or Path(filename).stem[:120] or "Untitled lecture",
+        record = {"id": lecture_id, "owner": owner, "title": title.strip() or Path(filename).stem[:120] or "Untitled lecture",
                   "audio_name": audio_name, "model": "english" if language == "en" else "indic",
                   "language": language, "engine": engine, "speaker_detection": speaker_detection, "status": "transcribing", "progress": 0,
                   "created_at": datetime.now(timezone.utc).isoformat(), "original": None, "edited_text": None}
@@ -88,13 +88,13 @@ async def upload_lecture(request: Request, audio: Annotated[UploadFile, File()],
 
 
 @router.get("/{lecture_id}")
-async def get_lecture(lecture_id: str, request: Request) -> dict:
-    return view(_service(request).store.get(lecture_id))
+async def get_lecture(lecture_id: str, request: Request, owner: str = Depends(current_owner)) -> dict:
+    return view(_service(request).store.get(lecture_id, owner))
 
 
 @router.get("/{lecture_id}/transcript")
-async def get_transcript(lecture_id: str, request: Request) -> dict:
-    record = _service(request).store.get(lecture_id)
+async def get_transcript(lecture_id: str, request: Request, owner: str = Depends(current_owner)) -> dict:
+    record = _service(request).store.get(lecture_id, owner)
     original = record.get("original")
     edited = record.get("edited_text")
     if original is None and edited is None:
@@ -105,9 +105,9 @@ async def get_transcript(lecture_id: str, request: Request) -> dict:
 
 
 @router.put("/{lecture_id}/transcript")
-async def edit_transcript(lecture_id: str, body: TranscriptEdit, request: Request) -> dict:
+async def edit_transcript(lecture_id: str, body: TranscriptEdit, request: Request, owner: str = Depends(current_owner)) -> dict:
     service = _service(request)
-    record = service.store.get(lecture_id)
+    record = service.store.get(lecture_id, owner)
     if record["status"] not in ("transcribed", "failed"):
         raise AppError(409, "conflict", "Transcript is not ready")
     if not body.text.strip():
@@ -117,21 +117,21 @@ async def edit_transcript(lecture_id: str, body: TranscriptEdit, request: Reques
     record["status"] = "transcribed"
     record["error"] = None
     service.store.save(record)
-    return await get_transcript(lecture_id, request)
+    return await get_transcript(lecture_id, request, owner)
 
 
 @router.post("/{lecture_id}/generate", status_code=202)
-async def generate(lecture_id: str, body: JobRequest, request: Request) -> dict:
+async def generate(lecture_id: str, body: JobRequest, request: Request, owner: str = Depends(current_owner)) -> dict:
     service = _service(request)
-    record = service.store.get(lecture_id)
+    record = service.store.get(lecture_id, owner)
     previous = request.app.state.manager.jobs.get(record.get("generation_job_id"))
     if (previous and previous.status in ("queued", "running")) or lecture_id in service.result_tasks:
         raise AppError(409, "conflict", "Generation is already running")
-    transcript = await get_transcript(lecture_id, request)
+    transcript = await get_transcript(lecture_id, request, owner)
     effective = transcript["effective_text"]
     if not effective.strip():
         raise AppError(400, "validation_failed", "Transcript is empty")
-    job = request.app.state.manager.submit(body.model_copy(update={"transcript_text": effective}))
+    job = request.app.state.manager.submit(body.model_copy(update={"transcript_text": effective}), owner)
     record["generation_job_id"] = job.id
     record["results_save_failed"] = False
     try:
@@ -144,9 +144,9 @@ async def generate(lecture_id: str, body: JobRequest, request: Request) -> dict:
 
 
 @router.get("/{lecture_id}/files/{job_id}/{name}")
-async def get_saved_file(lecture_id: str, job_id: str, name: str, request: Request) -> FileResponse:
+async def get_saved_file(lecture_id: str, job_id: str, name: str, request: Request, owner: str = Depends(current_owner)) -> FileResponse:
     service = _service(request)
-    record = service.store.get(lecture_id)
+    record = service.store.get(lecture_id, owner)
     if name not in _FILES or (record.get("saved_job") or {}).get("job_id") != job_id:
         raise AppError(404, "not_found", "File not found")
     path = service.store.root / record["id"] / job_id / name
@@ -156,9 +156,9 @@ async def get_saved_file(lecture_id: str, job_id: str, name: str, request: Reque
 
 
 @router.delete("/{lecture_id}", status_code=204)
-async def delete_lecture(lecture_id: str, request: Request) -> Response:
+async def delete_lecture(lecture_id: str, request: Request, owner: str = Depends(current_owner)) -> Response:
     service = _service(request)
-    record = service.store.get(lecture_id)
+    record = service.store.get(lecture_id, owner)
     job_id = record.get("generation_job_id")
     if job_id in request.app.state.manager.jobs:
         request.app.state.manager.cancel_or_discard(job_id)

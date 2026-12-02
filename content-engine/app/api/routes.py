@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import shutil
 import time
 
@@ -9,7 +10,7 @@ import tempfile
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -28,6 +29,15 @@ def _manager(request: Request) -> JobManager:
     return request.app.state.manager
 
 
+def current_owner(request: Request) -> str:
+    """The teacher the caller acts for. The web app's proxy and the backend set this header and nothing else can reach
+    this service, so it is trusted; a request without it is refused rather than treated as anyone's."""
+    value = request.headers.get("x-mosaic-teacher", "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value):
+        raise AppError(401, "unauthenticated", "No teacher given", "Send the X-Mosaic-Teacher header.")
+    return value
+
+
 @router.get("/health")
 async def health(request: Request) -> dict:
     m = _manager(request)
@@ -39,17 +49,17 @@ async def health(request: Request) -> dict:
 
 
 @router.post("/jobs", status_code=202)
-async def create_job(body: JobRequest, request: Request, response: Response) -> dict:
-    job = _manager(request).submit(body)
+async def create_job(body: JobRequest, request: Request, response: Response, owner: str = Depends(current_owner)) -> dict:
+    job = _manager(request).submit(body, owner)
     response.headers["Location"] = f"/api/v1/jobs/{job.id}"
     return job.view()
 
 
 @router.get("/jobs/{job_id}")
-async def get_job(job_id: str, request: Request) -> dict:
+async def get_job(job_id: str, request: Request, owner: str = Depends(current_owner)) -> dict:
     manager = _manager(request)
     if job_id in manager.jobs:
-        job = manager.jobs[job_id]
+        job = manager.get(job_id, owner)
         result = job.view()
         for record in request.app.state.lectures.store.records.values():
             if record.get("generation_job_id") == job_id:
@@ -60,17 +70,17 @@ async def get_job(job_id: str, request: Request) -> dict:
                     result["results_save_failed"] = True
                 break
         return result
-    saved = request.app.state.lectures.saved_job(job_id)
+    saved = request.app.state.lectures.saved_job(job_id, owner)
     if saved is not None:
         return saved
-    return manager.get(job_id).view()
+    return manager.get(job_id, owner).view()
 
 
 @router.get("/jobs/{job_id}/stream")
-async def stream_job(job_id: str, request: Request) -> StreamingResponse:
+async def stream_job(job_id: str, request: Request, owner: str = Depends(current_owner)) -> StreamingResponse:
     """The job as server-sent events: one `job` event with the full view whenever it changes, ending after the last one.
     The first view is read before streaming starts, so an unknown job is the same 404 as the polling route."""
-    view = await get_job(job_id, request)
+    view = await get_job(job_id, request, owner)
 
     async def events():
         nonlocal view
@@ -85,7 +95,7 @@ async def stream_job(job_id: str, request: Request) -> StreamingResponse:
                 return
             await asyncio.sleep(1)
             try:
-                view = await get_job(job_id, request)
+                view = await get_job(job_id, request, owner)
             except AppError:
                 return  # the job was deleted while the stream was open
             if time.monotonic() - beat >= 15:
@@ -96,10 +106,12 @@ async def stream_job(job_id: str, request: Request) -> StreamingResponse:
 
 
 @router.delete("/jobs/{job_id}", status_code=204)
-async def delete_job(job_id: str, request: Request) -> Response:
+async def delete_job(job_id: str, request: Request, owner: str = Depends(current_owner)) -> Response:
     manager = _manager(request)
-    if job_id not in manager.jobs and request.app.state.lectures.saved_job(job_id) is None:
-        manager.get(job_id)
+    if job_id in manager.jobs:
+        manager.get(job_id, owner)
+    elif request.app.state.lectures.saved_job(job_id, owner) is None:
+        raise AppError(404, "not_found", "Job not found", "Unknown or expired job id.")
     request.app.state.lectures.discard_job(job_id)
     if job_id in manager.jobs:
         manager.cancel_or_discard(job_id)
@@ -107,9 +119,9 @@ async def delete_job(job_id: str, request: Request) -> Response:
 
 
 @router.get("/jobs/{job_id}/files/{name}")
-async def get_file(job_id: str, name: str, request: Request) -> FileResponse:
+async def get_file(job_id: str, name: str, request: Request, owner: str = Depends(current_owner)) -> FileResponse:
     m = _manager(request)
-    job = m.get(job_id)
+    job = m.get(job_id, owner)
     path = m.root / job.id / name
     if name not in _FILES or job.status != "completed" or not path.is_file():
         raise AppError(404, "not_found", "File not found")

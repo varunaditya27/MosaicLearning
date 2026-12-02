@@ -13,6 +13,10 @@ from app import config
 FIXTURES = Path(__file__).resolve().parents[3] / "contracts" / "fixtures" / "transcription"
 
 
+OWNER = "usr_a"
+HEADERS = {"x-mosaic-teacher": OWNER}
+
+
 def fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text())
 
@@ -40,7 +44,7 @@ def lecture_app(monkeypatch, tmp_path):
         return httpx.Response(200, json={**fixture("status.completed.json"), "lecture_id": lecture_ids[-1]})
 
     from app.main import create_app
-    yield lambda: TestClient(create_app(httpx.MockTransport(upstream))), calls, tmp_path
+    yield lambda: TestClient(create_app(httpx.MockTransport(upstream)), headers=HEADERS), calls, tmp_path
     config.get_settings.cache_clear()
 
 
@@ -77,14 +81,14 @@ def test_upload_review_generate_restart_and_delete(lecture_app):
             "formats": ["notes"]})
         assert response.status_code == 202
         job_id = response.json()["job_id"]
-        job = client.app.state.manager.get(job_id)
+        job = client.app.state.manager.get(job_id, OWNER)
         assert job.request.transcript_text == "Edited fictional lecture."
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
-            if client.app.state.lectures.store.get(lecture_id).get("saved_job"):
+            if client.app.state.lectures.store.get(lecture_id, OWNER).get("saved_job"):
                 break
             time.sleep(0.02)
-        assert client.app.state.lectures.store.get(lecture_id)["saved_job"]["status"] == "completed"
+        assert client.app.state.lectures.store.get(lecture_id, OWNER)["saved_job"]["status"] == "completed"
 
     with make_client() as client:
         assert client.get("/api/v1/lectures").json()["items"][0]["id"] == lecture_id
@@ -135,10 +139,10 @@ def test_generated_files_survive_restart_and_can_be_deleted(lecture_app, monkeyp
         job_id = response.json()["job_id"]
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
-            if client.app.state.lectures.store.get(lecture_id).get("saved_job"):
+            if client.app.state.lectures.store.get(lecture_id, OWNER).get("saved_job"):
                 break
             time.sleep(0.02)
-        assert client.app.state.lectures.store.get(lecture_id).get("saved_job") is not None
+        assert client.app.state.lectures.store.get(lecture_id, OWNER).get("saved_job") is not None
     with make_client() as client:
         saved = client.get(f"/api/v1/jobs/{job_id}").json()
         pdf = saved["result"]["materials"][0]["body"]["pdf_url"]
@@ -166,10 +170,10 @@ def test_lecture_videos_and_poster_survive_restart(lecture_app, monkeypatch):
         job_id = response.json()["job_id"]
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
-            if client.app.state.lectures.store.get(lecture_id).get("saved_job"):
+            if client.app.state.lectures.store.get(lecture_id, OWNER).get("saved_job"):
                 break
             time.sleep(0.02)
-        assert client.app.state.lectures.store.get(lecture_id).get("saved_job") is not None
+        assert client.app.state.lectures.store.get(lecture_id, OWNER).get("saved_job") is not None
     with make_client() as client:
         materials = client.get(f"/api/v1/jobs/{job_id}").json()["result"]["materials"]
         assert client.get(materials[0]["body"]["video_url"]).content == b"x"
@@ -213,14 +217,14 @@ def test_pending_transcription_resumes_after_content_engine_restart(lecture_app)
         return httpx.Response(200, json={**status, "lecture_id": lecture_id})
 
     transport = httpx.MockTransport(upstream)
-    with TestClient(create_app(transport)) as client:
+    with TestClient(create_app(transport), headers=HEADERS) as client:
         lecture = client.post("/api/v1/lectures", data={"language": "en"},
                               files={"audio": ("clip.wav", b"fictional-audio", "audio/wav")}).json()
         deadline = time.monotonic() + 5
         while polls < 1 and time.monotonic() < deadline:
             time.sleep(0.01)
         assert polls == 1
-    with TestClient(create_app(transport)) as client:
+    with TestClient(create_app(transport), headers=HEADERS) as client:
         assert wait(client, lecture["id"])["status"] == "transcribed"
         assert uploads == [lecture["id"]]
 
@@ -240,7 +244,7 @@ def test_mismatched_transcription_result_is_rejected(lecture_app):
             return httpx.Response(200, json={**fixture("result.json"), "lecture_id": "lec_wrong"})
         return httpx.Response(200, json={**fixture("status.completed.json"), "lecture_id": lecture_id})
 
-    with TestClient(create_app(httpx.MockTransport(upstream))) as client:
+    with TestClient(create_app(httpx.MockTransport(upstream)), headers=HEADERS) as client:
         lecture = client.post("/api/v1/lectures", data={"language": "en"},
                               files={"audio": ("clip.wav", b"fictional-audio", "audio/wav")}).json()
         item = wait(client, lecture["id"])
