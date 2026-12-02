@@ -7,7 +7,7 @@ from typing import TypeVar
 
 from app.config import Settings
 from app.generate.models import (CRITERIA, Digest, ExplanationDraft, NotesDraft, QuizDraft, ReviewDraft, ScenePlan, SlidesDraft)
-from app.generate.prompts import REVIEW_SYSTEM, SYSTEM, build_prompt, digest_prompt, review_prompt
+from app.generate.prompts import REVIEW_SYSTEM, SYSTEM, build_prompt, digest_prompt, review_prompt, words_for
 from app.llm.base import Draft, LLMClient
 
 D = TypeVar("D", bound=Draft)
@@ -22,8 +22,8 @@ _MATHS_ONLY = {"graph": ("graph",), "fractions": ("fraction",), "numberline": ("
                "probability": ("probab", "chance"), "solid": ("cube", "cuboid", "cylinder", "cone", "sphere")}
 
 
-def plan_problems(plan: ScenePlan, subject: str, transcript: str) -> list[str]:
-    """Faults in a video plan that no schema can see: pictures unrelated to the lecture and the same picture twice in a row."""
+def plan_problems(plan: ScenePlan, subject: str, transcript: str, language: str) -> list[str]:
+    """Faults in a video plan that no schema can see: a length outside 2 to 4 minutes, pictures unrelated to the lecture and the same picture twice in a row."""
     maths, lecture, problems = subject.strip().lower() in {"maths", "math", "mathematics"}, transcript.lower(), []
     for i, scene in enumerate(plan.scenes, 1):
         words = _MATHS_ONLY.get(scene.kind)
@@ -32,6 +32,9 @@ def plan_problems(plan: ScenePlan, subject: str, transcript: str) -> list[str]:
     for i, (a, b) in enumerate(zip(plan.scenes, plan.scenes[1:]), 1):
         if a.kind == b.kind:
             problems.append(f"scenes {i} and {i + 1} both use a {a.kind} picture; vary the pictures")
+    words, low, high = sum(len(s.narration.split()) for s in plan.scenes), words_for(language, 260), words_for(language, 700)
+    if not low <= words <= high:
+        problems.append(f"the narration has {words} words; it should be between {low} and {high} (2 to 4 minutes)")
     return problems
 
 
@@ -47,7 +50,7 @@ async def generate_reviewed(llm: LLMClient, settings: Settings, *, fmt: str, mod
     for attempt in range(1, settings.max_review_attempts + 1):
         draft = await llm.generate_json(
             SYSTEM, build_prompt(fmt, transcript, grade, subject, language, feedback, revision=revision), model)
-        problems = plan_problems(draft, subject, transcript) if fmt == "plan" else []
+        problems = plan_problems(draft, subject, transcript, language) if fmt == "plan" else []
         if problems:  # no need to pay for a review: the faults are already known
             feedback = "\n".join(f"- {p}" for p in problems)
             if best is None:

@@ -38,7 +38,4 @@ class ScenePlan(Draft):
             check_scene(coerce_scene(s), f"scene {i + 1}")
         if sum(1 for s in self.scenes if s.kind == "bullets") > 2:
             raise ValueError("use at most 2 bullets scenes; draw the other ideas with a diagram, chart, steps or another visual")
-        words = sum(len(s.narration.split()) for s in self.scenes)
-        if not 260 <= words <= 700:
-            raise ValueError(f"the narration has {words} words; it should be between 260 and 700 (2 to 4 minutes)")
         return self
