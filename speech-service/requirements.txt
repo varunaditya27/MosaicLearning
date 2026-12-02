@@ -1,0 +1,16 @@
+# Versions measured working together on 2026-12-02 (Python 3.12). torch and torchaudio come from the CUDA index in the
+# Dockerfile, and protobuf is installed after this file (see the Dockerfile for why).
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+numpy==2.5.5
+soundfile==0.14.0
+# Parler-TTS pins these old versions itself; Python 3.14 cannot build tokenizers 0.20, so the image stays on 3.12.
+transformers==4.46.1
+tokenizers==0.20.3
+huggingface_hub==0.36.2
+safetensors==0.8.0
+sentencepiece==0.2.3
+# The last commit of the repository (December 2024); the PyPI release is older than its README and not what was tested.
+parler-tts @ git+https://github.com/huggingface/parler-tts.git@d108732cd57788ec86bc857d99a6cabd66663d68
