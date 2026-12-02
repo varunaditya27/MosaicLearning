@@ -6,7 +6,7 @@ Where every file goes: one layout, followed by everyone. Status: draft.
 
 </div>
 
-> Status. Most paths below exist. In `ai-service/`, `app/agents/` holds `answer_agent.py`, `material_agent.py` and `review.py`, and `app/prompts/` holds `answer.py` and `material.py`; `docs/ASR-BENCHMARK.md` and the transcription engines `audiox_south.py` and `indic_whisper.py` are planned too. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
+> Status. Most paths below exist. In `ai-service/`, `docs/ASR-BENCHMARK.md` and the transcription engines `audiox_south.py` and `indic_whisper.py` are planned and do not exist yet. Paths in a unit's own documents, such as `app/config.py` in the backend document, are relative to that unit's directory.
 
 The layout is derived from `docs/TEAM-SPLIT.md` (ownership) and the decisions in `contracts/DECISIONS.md`. Each owner reviews their own unit's section before it is binding. Tool and library choices that are not decided yet are marked as owner decides. If a rule here is wrong, say so; do not work around it (see `AGENTS.md`).
 
@@ -129,13 +129,12 @@ Rules:
 | `ai-service/app/main.py` | app factory, router mounting, exception handlers |
 | `ai-service/app/config.py` | the single settings module |
 | `ai-service/app/errors.py` | problem+json and error codes |
-| `ai-service/app/generate/` | Member B: /generate/* routers, pipeline orchestration, NDJSON streaming |
+| `ai-service/app/generate/` | Member B: /generate/* routers and NDJSON streaming |
 | `ai-service/app/generate/routes.py` | one handler per endpoint |
-| `ai-service/app/generate/pipeline.py` | Curriculum, Teaching, Content, then Review, retry loop (max 5) |
 | `ai-service/app/generate/stream.py` | stage events, heartbeat, terminal result|error |
 | `ai-service/app/generate/schemas.py` | Pydantic models mirroring ai-service.yaml and generated-content.json |
-| `ai-service/app/agents/` | Member B: curriculum_agent.py, teaching_agent.py, content_agent.py, review_agent.py |
-| `ai-service/app/prompts/` | Member B: curriculum.py, teaching.py, content.py, review.py |
+| `ai-service/app/agents/` | Member B: `answer_agent.py` (Mira's answers), `material_agent.py` (notes, explanation, quiz, slides), `lecture_agent.py` (materials from a lecture), `review.py` (the checker and the retry limit of 5) |
+| `ai-service/app/prompts/` | Member B: `answer.py`, `material.py` |
 | `ai-service/app/llm/` | Member B: language model client (Gemini today; retry, rate-limit handling, caching) |
 | `ai-service/app/retrieval/` | Member C: the only code that talks to Neo4j and ChromaDB |
 | `ai-service/app/retrieval/types.py` | Concept, CurriculumContext, ConceptMatch, Passage (from retrieval-interface.md) |
@@ -143,11 +142,14 @@ Rules:
 | `ai-service/app/retrieval/fixture.py` | FixtureRetriever (invented example data, one chapter) |
 | `ai-service/app/retrieval/neo4j_chroma.py` | the real retriever |
 | `ai-service/app/retrieval/graph.py` | Neo4j queries |
-| `ai-service/app/retrieval/vectors.py` | ChromaDB queries and embedding |
+| `ai-service/app/retrieval/vectors.py` | ChromaDB queries and its health check |
+| `ai-service/app/retrieval/embedding.py` | the embedding model, on the graphics card |
+| `ai-service/app/retrieval/translate.py` | translating Indian-language questions to English for the search |
 | `ai-service/app/curriculum/` | Member C: /curriculum/* routers |
 | `ai-service/app/curriculum/routes.py` |  |
 | `ai-service/app/curriculum/schemas.py` |  |
-| `ai-service/tests/{generate/, agents/, llm/, retrieval/, curriculum/}` | mirror app/ |
+| `ai-service/app/curriculum/sources.py` | the textbook PDF a citation points to |
+| `ai-service/tests/{generate/, retrieval/, curriculum/}` and `test_health.py` | mirror app/ |
 
 Rules:
 - Agents receive a `Retriever` by constructor injection. Nothing outside `retrieval/` imports `neo4j` or
@@ -175,8 +177,8 @@ Rules:
 | `transcription-service/app/engines/base.py` | the engine interface |
 | `transcription-service/app/engines/english_whisper.py` | faster-whisper |
 | `transcription-service/app/engines/indic_conformer.py` |  |
-| `transcription-service/app/engines/indic_whisper.py` |  |
-| `transcription-service/app/engines/audiox_south.py` |  |
+| `transcription-service/app/engines/hf_whisper.py` | the Hugging Face Whisper engine |
+| `transcription-service/app/engines/indic_whisper.py`, `audiox_south.py` | planned, not built |
 | `transcription-service/app/engines/registry.py` | picks an engine from (model, language, optional engine override) |
 | `transcription-service/app/diarization/` | pyannote.audio |
 | `transcription-service/app/pipeline/` | segments, confidence scoring, quality flag, metadata |

@@ -58,12 +58,11 @@ Duration: 5-15 minutes depending on lecture length
 
 ### Step 3: Content Generation (Auto)
 
-System does (4-agent pipeline):
+System does (`generate/lecture-materials` in the AI service, three steps):
 
-1. Curriculum Agent: Map the transcript to curriculum concepts (`generate/lecture-materials`)
-2. Teaching Agent: Determine teaching strategy and structure
-3. Content Agent: Generate notes, quizzes, slides, explanations
-4. Review Agent: Evaluate quality
+1. Curriculum: read the transcript in pieces and map it to the textbook concepts the lecture returns to most
+2. Content: write each requested material, notes, quiz, slides or explanation, from the transcript and those passages
+3. Review: score each material, and rewrite it from the issues found, up to 5 tries
 
 Teacher sees:
 - Progress indicator: "Extracting concepts..." → "Generating notes..." → "Evaluating quality..."
@@ -97,7 +96,7 @@ Duration: 5-10 minutes
 
 ### Step 5: Approve & Publish
 
-> Built so far. Finished studio material is saved to the teacher's account as drafts. "Send to my review queue" moves the drafts into the review queue, and "Delete results" removes them. The teacher approves and shares a material, stops sharing it, or asks for changes, which makes a new version for review. Slide decks keep a PDF. Students take quizzes, and each try is saved with the answers the teacher can read. Lectures, transcripts and generation still run in the content engine, not through the backend.
+> Built so far. Finished studio material is saved to the teacher's account as drafts. "Send to my review queue" moves the drafts into the review queue, and "Delete results" removes them. The teacher approves and shares a material, stops sharing it, or asks for changes, which makes a new version for review. Slide decks keep a PDF. Students take quizzes, and each try is saved with the answers the teacher can read. Lectures go through the backend, which keeps who owns each one and has the content engine store the audio and transcript; the AI service writes the materials from the transcript and the textbook. The studio still makes its own material in the content engine.
 
 Option A: Approve
 1. The teacher presses Approve and publish and picks the class or classes.

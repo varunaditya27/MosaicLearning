@@ -9,21 +9,21 @@ Speech to text, speaker detection and quality scoring.
 ## Overview
 
 The Transcription Service converts teacher classroom lectures into structured transcripts. 
-It reads the audio Backend saved on the shared volume, runs ASR and speaker diarization, scores
+It reads the audio the content engine saved on the shared volume, runs ASR and speaker diarization, scores
 confidence and flags quality, enabling the teacher-assisted learning path.
 
 ## Purpose
 
-Who uses it? Backend API (internal)  
+Who uses it? Content engine (internal)  
 What it does? Audio → Transcript with timestamps, speakers, confidence  
 Why separate? Resource-intensive; scales/fails independently from API  
 
 ## Architecture
 
-<p align="center"><img src="diagrams/transcription-service.svg" alt="The backend calls the transcription service. It runs speech recognition engines, separates speakers, and reads audio from a shared volume." width="100%"></p>
+<p align="center"><img src="diagrams/transcription-service.svg" alt="The content engine calls the transcription service. It runs speech recognition engines, separates speakers, and reads audio from a shared volume." width="100%"></p>
 
 Responsibilities
-- Reads audio from the shared volume (written by Backend)
+- Reads audio from the shared volume (written by the content engine)
 - ASR model selection (`english` or `indic`, chosen by teacher toggle)
 - Speech-to-text conversion
 - Speaker diarization (separate speakers)
@@ -31,7 +31,7 @@ Responsibilities
 - Metadata extraction (duration, detected languages)
 - Quality flagging (good/fair/poor)
 - Error handling and quality gates
-- Job state kept on disk/in memory only. No database access; Backend stores results
+- Job state kept on disk/in memory only. No database access; the content engine stores results
 
 ## Processing Pipeline
 
@@ -52,7 +52,7 @@ The file layout of `transcription-service/` is in `docs/DIRECTORY-STRUCTURE.md` 
    ↓
 7. Quality Flagging
    ↓
-8. Return Transcript to Backend
+8. Return Transcript to the content engine
 ```
 
 ## API Summary
@@ -334,7 +334,7 @@ IndicConformer (`app/engines/indic_conformer.py`, built; the other two Indic eng
 
 ### If Transcription Fails
 1. Status: "failed"
-2. Return: Error message to Backend
+2. Return: Error message to the content engine
 3. Fallback Options:
    - Teacher re-records audio
    - Teacher manually pastes a transcript (Backend endpoint, no ASR involved)
@@ -347,7 +347,7 @@ IndicConformer (`app/engines/indic_conformer.py`, built; the other two Indic eng
 5. Or proceed anyway (the teacher's content review is the final check)
 
 ### No Mandatory Review Gate
-- Transcript is returned to Backend, which stores it. Generation starts only when the teacher confirms
+- Transcript is returned to the content engine, which stores it. Generation starts only when the teacher confirms
 - Confidence scores shown for information
 - Generated materials are still checked by the Review Agent and the teacher
 
@@ -427,9 +427,9 @@ Phase 3+
 - [ ] Handle code-switching
 - [ ] Caching/optimization
 
-## Integration with Backend
+## Integration with the content engine
 
-Backend submits
+The content engine submits
 ```
 POST /api/v1/transcribe
 {
@@ -441,7 +441,7 @@ POST /api/v1/transcribe
 }
 ```
 
-Transcription Service returns `{job_id, lecture_id, status: "queued"}`. Backend polls status, then fetches `/result`:
+Transcription Service returns `{job_id, lecture_id, status: "queued"}`. The content engine polls status, then fetches `/result`:
 ```
 {
   "job_id": "transcribe_job_...",
@@ -451,8 +451,8 @@ Transcription Service returns `{job_id, lecture_id, status: "queued"}`. Backend 
 }
 ```
 
-Backend then
-1. Stores transcript in PostgreSQL
+The content engine then
+1. Keeps the transcript with the lecture record on disk
 2. Shows the transcript to the teacher, who may edit it
 3. On the teacher's "Generate materials", passes it to the AI Service and shows progress via SSE
 

@@ -98,15 +98,16 @@ If something you need is missing, **stop and ask** (Section 5). Do not fill the 
 - The AI service and Transcription service are **internal**: no authentication, never published to the
   host or the internet by compose. Do not add auth, ports or public routes to them.
 - The AI service keeps **no state**: no job table, no database, no files of its own beyond ChromaDB.
-- **Two generation services.** Material from a lecture or the studio comes from the content engine: the Backend
-  fetches a finished studio job (`POST /teacher/submissions`), runs lectures through it (P29) and regenerates that
-  material from a teacher's feedback (`revision`), all in `backend/app/clients/engine.py` (`contracts/DECISIONS.md`
-  P20, P21). Material made from a concept, and Mira's answers, come from the AI service through
-  `backend/app/clients/ai.py` (P28). The content engine is internal like the other services and is never published to
-  the host.
+- **Two generation services.** Material made from a concept or a lecture, revisions from a teacher's feedback, and
+  Mira's answers come from the AI service through `backend/app/clients/ai.py` (P28, P34). The standalone studio makes
+  its own material in the content engine: the Backend fetches a finished studio job (`POST /teacher/submissions`),
+  stores lecture audio and transcripts there and has it draw slide PDFs, all in `backend/app/clients/engine.py`
+  (`contracts/DECISIONS.md` P20, P29). The content engine is internal like the other services and is never published to
+  the host. It has no sign-in: it trusts the `X-Mosaic-Teacher` header, which only the web app's proxy and the Backend
+  set, and shows each teacher only their own jobs and lectures.
 - **Passage text never leaves the AI service.** API responses carry citation references only.
-- Audio lives on the shared volume `/storage/lectures/{teacher_id}/{lecture_id}.{ext}`. Backend writes and
-  deletes it; Transcription only reads it. Transcription never deletes audio.
+- Audio lives on the shared volume `/storage/lectures/{folder}/{lecture_id}.{ext}` (the content engine uses the folder
+  `local`). The content engine writes and deletes it; Transcription only reads it. Transcription never deletes audio.
 
 ### 3.4 Technology is fixed
 FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.26 (LTS), ChromaDB 0.4+, Gemini (decision 3.15 in

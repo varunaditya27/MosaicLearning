@@ -116,7 +116,7 @@ Rules
 | PostgreSQL | Backend (A) | Backend API |
 | Neo4j | AI service retrieval layer (C) | `GET /curriculum/*` on AI service; Backend proxies for the frontend |
 | ChromaDB | AI service retrieval layer (C) | Python `Retriever` interface (agents) |
-| Shared audio volume | Backend writes, Transcription reads | file path in the transcribe request |
+| Shared audio volume | Content engine writes, Transcription reads | file path in the transcribe request |
 
 ## 5. Interfaces between units
 
@@ -137,12 +137,12 @@ persists the final result. A client disconnect is a cancel: the AI service stops
 AI service has no job table and no database. Job IDs, persistence and idempotency belong to
 Backend. A change request reuses the same endpoint with an optional `revision` block.
 
-### 5.3 Backend → Transcription (A ↔ D)
-1. Backend writes audio to the shared volume: `/storage/lectures/{teacher_id}/{lecture_id}.{ext}`
+### 5.3 Content engine → Transcription (A ↔ D)
+1. The content engine (which the Backend uses for lectures, P29) writes audio to the shared volume: `/storage/lectures/{folder}/{lecture_id}.{ext}`
 2. `POST /api/v1/transcribe` with `{lecture_id, audio_path, model: english|indic, language,
    engine?, speaker_detection}`
-3. Backend polls `GET /transcribe/{job_id}` (status/progress) and fetches `/result` on
-   completion, then stores the transcript in PostgreSQL. `DELETE /transcribe/{job_id}` cancels.
+3. The content engine polls `GET /transcribe/{job_id}` (status/progress) and fetches `/result` on
+   completion, then keeps the transcript itself; the Backend reads it through the engine. `DELETE /transcribe/{job_id}` cancels.
 4. Transcription keeps job state on disk/in memory only
 
 ### 5.4 Agents ↔ Retrieval (B ↔ C), inside the AI service
