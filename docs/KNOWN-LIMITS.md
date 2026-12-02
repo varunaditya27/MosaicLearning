@@ -40,14 +40,19 @@ What does not work yet, or works only partly, as of 2026-12-02. Fixed items are 
 
 ## Language
 
-- Narrated videos in Hindi work end to end (checked on a 187-second video: the text, the presenter and the sound all came
-  out right). Kannada failed twice: Gemini wrote 147 and 188 Kannada words for the plan, and the plan must have 260 to
-  700 words, a limit set for English. Telugu and Tamil have not been tried. Silent animated videos in these languages
-  have not been tried either.
+- Narrated videos work end to end in Hindi (187 seconds), Telugu, Tamil and Kannada (one fictional lecture each; the
+  Telugu, Tamil and Kannada videos were not watched or listened to, only their plans, review and render status were
+  checked). The narration word limits are the English ones (260 to 700) scaled by each language's speaking rate
+  (`WORDS_PER_SECOND` in `content-engine/app/generate/prompts.py`), measured on one passage per language, so approximate.
+  Gemini writes fewer words than asked in these languages: the videos came out near the lower limit, about 1 minute 40
+  seconds to 2 minutes (139 Kannada, 170 Tamil and 182 Telugu words). Narration takes about 1 minute a scene on the GPU
+  for Telugu, Tamil and Kannada, so a video takes 11 to 14 minutes. Silent animated videos in these languages have not
+  been tried.
 - Narration in these four languages has no word timings, so a scene's parts appear evenly across the narration, not when
   the word is spoken, and the presenter's mouth moves on estimated word times.
-- The cell picture always labels its parts in English (cytoplasm, nucleus, chloroplast ...): the label names are a fixed
-  English list in the code.
+- The cell picture labels its seven parts in the video's language. The Hindi, Kannada, Telugu and Tamil names were
+  written by the developer and no native speaker has checked them; where the school term was not known they are
+  transliterations (Kannada chloroplast, Tamil cytoplasm and vacuole).
 - The speech service image is about 12.6 GB. The model download (3.6 GB) from inside Docker ran at about 0.6 MB/s on the
   development machine; copying an existing Hugging Face cache into the `speech-models` volume avoided it
   (`speech-service/README.md`).
