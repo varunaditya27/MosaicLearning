@@ -40,7 +40,17 @@ What does not work yet, or works only partly, as of 2026-12-02. Fixed items are 
 
 ## Language
 
-- Explainer videos are English only. The scene schema rejects any other language.
+- Narrated videos in Hindi work end to end (checked on a 187-second video: the text, the presenter and the sound all came
+  out right). Kannada failed twice: Gemini wrote 147 and 188 Kannada words for the plan, and the plan must have 260 to
+  700 words, a limit set for English. Telugu and Tamil have not been tried. Silent animated videos in these languages
+  have not been tried either.
+- Narration in these four languages has no word timings, so a scene's parts appear evenly across the narration, not when
+  the word is spoken, and the presenter's mouth moves on estimated word times.
+- The cell picture always labels its parts in English (cytoplasm, nucleus, chloroplast ...): the label names are a fixed
+  English list in the code.
+- The speech service image is about 12.6 GB. The model download (3.6 GB) from inside Docker ran at about 0.6 MB/s on the
+  development machine; copying an existing Hugging Face cache into the `speech-models` volume avoided it
+  (`speech-service/README.md`).
 - The interface, the concept names and the labels in the curriculum browser are in English. Only generated text, answers
   and slide text follow the chosen language.
 - No native speaker has checked the Hindi, Kannada, Telugu or Tamil output.

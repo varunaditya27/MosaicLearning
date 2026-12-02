@@ -55,7 +55,7 @@ The focus is STEM subjects for school students. Which classes and subjects are i
 - Grounded, not invented. Answers cite the curriculum. When the textbook has nothing, Mira says so, and any general answer is labelled as not from the textbook. Passage text never leaves the AI service.
 - Students are minors. No real student, teacher, chat, audio or transcript data goes into the repository, tests, logs or prompts.
 - Honest about AI. Every material says it is AI-generated, and a draft that fails the automatic check carries a warning.
-- Small units with one owner each. Four services and a web app, each with one owner, so five people can build in parallel.
+- Small units with one owner each. Five services and a web app, each with one owner, so five people can build in parallel.
 
 ## Architecture
 
@@ -73,7 +73,7 @@ Also built: the curriculum and Mira. The AI service holds the science curriculum
 
 Also built: study material from the curriculum and lectures through the backend. A student or teacher picks any concept and gets notes, an explanation, a quiz or slides written by the AI service from the textbook and checked before it is shown; a student's copy is theirs alone, a teacher's goes to their review queue. Each teacher sees only their own lectures, and processing a lecture sends it to the AI service, which writes each material from the textbook and puts it in the review queue. Signing out ends every session of that person on every device.
 
-Not built yet: two of the three Indian-language speech engines, and explainer videos in Indian languages (they are English only). The speech engines' interfaces are described in `contracts/`.
+Narrated videos in Hindi, Kannada, Telugu and Tamil are spoken by a separate speech service (Indic Parler-TTS). Hindi has been checked end to end; Kannada, Telugu and Tamil are not working yet (see [`docs/KNOWN-LIMITS.md`](docs/KNOWN-LIMITS.md)). Not built yet: two of the three Indian-language speech-to-text engines. Their interfaces are described in `contracts/`.
 
 The plan has five phases, each finished when its exit checks are met, not on a date:
 

@@ -35,6 +35,7 @@ Backend never queries Neo4j or ChromaDB directly. Curriculum browse/search goes 
 | AI Agent Service | Agentic generation, language model calls, evaluations | Can be slow/resource-intensive without blocking API |
 | Transcription Service | Speech-to-text, speaker diarization | Can scale independently, flexible ASR models |
 | Content engine | The studio: material and videos from a lecture, lecture audio and transcripts | Kept apart from the AI service, so the studio works on its own |
+| Speech service | Narration for videos in Hindi, Kannada, Telugu and Tamil (Indic Parler-TTS) | Needs its own old library versions, and the graphics card only while it speaks (`speech-service/README.md`) |
 
 This structure gives the team four things:
 

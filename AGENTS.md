@@ -50,6 +50,7 @@ without the group knowing.
 | Transcription | D (Anushka) | `transcription-service/` | `docs/TRANSCRIPTION-SERVICE.md` | `openapi/transcription.yaml` |
 | Frontend | E (Vishruth) | `frontend/` | `frontend/README.md` | consumes `openapi/backend.yaml` |
 | Content engine (dev) | the group | `content-engine/` | `content-engine/README.md` | its own `/api/v1/jobs` and `/api/v1/lectures`, which are not in `contracts/` |
+| Speech narration (dev) | the group | `speech-service/` | `speech-service/README.md` | its own `/api/v1/speak`, called only by the content engine, not in `contracts/` |
 
 - **Everything else is not yours**, including the other four units' directories and the shared files:
   `contracts/`, `docker-compose.yml`, `.env.example`, `CODEOWNERS`, `README.md`, `ARCHITECTURE.md`,
@@ -111,7 +112,7 @@ If something you need is missing, **stop and ask** (Section 5). Do not fill the 
 
 ### 3.4 Technology is fixed
 FastAPI, Python 3.11+, SQLAlchemy + Alembic, httpx, PostgreSQL 16, Neo4j 5.26 (LTS), ChromaDB 0.4+, Gemini (decision 3.15 in
-`contracts/DECISIONS.md`; the default model is **`gemini-3.5-flash-lite`**), faster-whisper, pyannote.audio, Next.js 16, React 19, TypeScript, plain CSS
+`contracts/DECISIONS.md`; the default model is **`gemini-3.5-flash-lite`**), faster-whisper, pyannote.audio, Indic Parler-TTS (narration in Hindi, Kannada, Telugu and Tamil), Kokoro (English narration), Next.js 16, React 19, TypeScript, plain CSS
 (a hand-built design system in `frontend/styles/`; **not** Tailwind), openapi-typescript and openapi-fetch for the
 Backend client, Docker Compose, pip.
 

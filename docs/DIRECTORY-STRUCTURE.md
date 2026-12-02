@@ -184,6 +184,7 @@ Rules:
 | `transcription-service/app/pipeline/` | segments, confidence scoring, quality flag, metadata |
 | `transcription-service/benchmarks/` | Phase 1 benchmark scripts. Results go in docs/ASR-BENCHMARK.md |
 | `transcription-service/tests/{api/, engines/, pipeline/}` | mirror `app/` |
+| `speech-service/` | narration in Hindi, Kannada, Telugu and Tamil: `app/main.py` (the two routes), `app/voice.py` (loads and frees the model), `app/text.py` (sentences and loudness), `app/parler.py` (the only file that imports torch), `tests/`, `Dockerfile`, `requirements.txt` |
 
 Rules:
 - No database. Audio is read from the shared volume and never deleted here.

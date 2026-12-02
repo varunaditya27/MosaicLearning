@@ -27,7 +27,7 @@ The service reports no word timings. The content engine reveals a scene's parts 
 
 ## Running it
 
-The model is gated on Hugging Face. `HF_TOKEN` (in the repository-root `.env`) must belong to an account that accepted the terms on the model page. The 3.6 GB download happens on the first request and is kept in the `speech-models` volume.
+The model is gated on Hugging Face. `HF_TOKEN` (in the repository-root `.env`) must belong to an account that accepted the terms on the model page. The 3.6 GB download happens on the first request and is kept in the `speech-models` volume. On the development machine that download ran at about 0.6 MB/s inside Docker and was much faster on the host; if yours is slow too, download the model once on the host and copy its Hugging Face cache (the `hub` folder) into the volume, then restart the service.
 
 ```bash
 docker compose up -d --build speech-service
