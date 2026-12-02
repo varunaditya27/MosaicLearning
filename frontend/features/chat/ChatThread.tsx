@@ -24,16 +24,15 @@ export const ANSWER_STEPS = [
 ];
 
 /** Messages, oldest first, as either side of the conversation. */
-export function Thread({ messages, onAskAnyway, conceptHref }: {
-  messages: Schemas["Message"][]; onAskAnyway?: () => void; conceptHref?: (id: string) => string;
+export function Thread({ messages, conceptHref }: {
+  messages: Schemas["Message"][]; conceptHref?: (id: string) => string;
 }) {
-  const lastReply = [...messages].reverse().find((m) => m.role === "assistant");
   return (
     <ol className="chat">
       {messages.map((m) => (
         <li key={m.id} className={m.role === "user" ? "chat__mine" : "chat__mira"}>
           {m.role === "user" ? <p className="bubble bubble--user">{m.text}</p>
-            : <Answer material={m.material} onAskAnyway={m === lastReply ? onAskAnyway : undefined} conceptHref={conceptHref} />}
+            : <Answer material={m.material} conceptHref={conceptHref} />}
         </li>
       ))}
     </ol>
@@ -82,13 +81,13 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
     reloadConv();
   }, [conversationId, reloadMessages, reloadConv, router]);
 
-  async function send(text: string, allowUngrounded = false) {
+  async function send(text: string) {
     setNote(null);
     key.current ??= crypto.randomUUID();
     try {
       const job = await call(backend.POST("/api/v1/conversations/{conversation_id}/messages", {
         params: { path: { conversation_id: conversationId }, header: { ...CSRF, "Idempotency-Key": key.current } },
-        body: { text, output_language: lang, allow_ungrounded: allowUngrounded },
+        body: { text, output_language: lang, allow_ungrounded: true },
       }));
       setJobId(job.id);
       reloadMessages();
@@ -142,7 +141,6 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
   }
   if (!conv.data || !messages.data) return <main id="main" className="container page"><Loading /></main>;
   const items = messages.data.items;
-  const lastQuestion = [...items].reverse().find((m) => m.role === "user");
 
   return (
     <main id="main" className="container page chat-page">
@@ -175,8 +173,7 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
         <p className="notice-line"><Glyph name="eye" className="inline-glyph" /> Your teacher can read this chat and sees your name. Choose &ldquo;Only me&rdquo; to keep it private.</p>
       )}
 
-      <Thread messages={items} conceptHref={(id) => `/student/learn?concept=${id}`}
-        onAskAnyway={!jobId && lastQuestion?.text ? () => void send(lastQuestion.text!, true) : undefined} />
+      <Thread messages={items} conceptHref={(id) => `/student/learn?concept=${id}`} />
       {jobId && <JobProgress jobId={jobId} steps={ANSWER_STEPS} onEnd={ended} />}
       {note && <p className="field-error" role="alert">{note}</p>}
 

@@ -36,7 +36,7 @@ npm run dev -- --port 3100
 | `/student/materials/[id]` | students | read a material; take a quiz and check the answers (each try is saved, and the teacher can see it) |
 | `/student/learn/materials/[id]` | students | material the student made for themselves from a concept: marked AI-made and not checked by a teacher, tries not saved |
 | `/student/learn` | students | the curriculum, opening on the student's class; any concept can start a question to Mira or make notes, an explanation, a quiz or slides; the student's own material is listed below |
-| `/student/ask`, `/student/ask/[id]` | students | questions to Mira: answers with textbook pages, "not in your textbook" with "Ask anyway", live steps with Stop, who can read the chat |
+| `/student/ask`, `/student/ask/[id]` | students | questions to Mira: answers with textbook pages, a short general answer marked "not from your textbook" when the textbook has nothing, and a plain refusal for anything outside school science, live steps with Stop, who can read the chat |
 
 Who can open what is decided once, in `proxy.ts` (using `lib/access.mjs`), before a page is drawn or a request reaches the content engine. Signed-out visitors are sent to sign in and, after signing in, back to where they were going; students are sent to their own area; requests to the studio's services get a 401 or 403. The backend's own jobs pass through for anyone signed in; the backend checks who owns each one. `Gate` repeats the check in the browser for pages that are already open.
 
