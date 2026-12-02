@@ -6,7 +6,8 @@ import contextlib
 import logging
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
 from app.curriculum.routes import router as curriculum
@@ -61,8 +62,12 @@ def create_app(settings: Settings | None = None, retriever=None, llm=None) -> Fa
     api = APIRouter(prefix="/api/v1")
 
     @api.get("/health", tags=["ops"])
-    def health() -> dict:
-        return {"status": "ok"}
+    async def health(request: Request) -> JSONResponse:
+        # Only the real retriever has outside stores to ask; the fixture retriever has none.
+        ready = getattr(request.app.state.retriever, "ready", None)
+        stores = await ready() if ready else {}
+        up = all(stores.values())
+        return JSONResponse({"status": "ok" if up else "degraded", **stores}, status_code=200 if up else 503)
 
     api.include_router(curriculum)
     api.include_router(generate)

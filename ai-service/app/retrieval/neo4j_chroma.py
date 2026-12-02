@@ -54,6 +54,17 @@ class Neo4jChromaRetriever:
             raise RetrievalError(str(exc)) from exc
 
     # subjects and browse serve /curriculum/* only; agents use the three Retriever methods below.
+    async def ready(self) -> dict[str, bool]:
+        """Whether each outside store answers now, for the health check."""
+        async def answers(check) -> bool:
+            try:
+                await asyncio.wait_for(check, 3)
+                return True
+            except Exception:
+                return False
+
+        return {"neo4j": await answers(self.graph.driver.verify_connectivity()), "chroma": await answers(self.vectors.heartbeat())}
+
     async def subjects(self, grade: int | None) -> list[dict]:
         return await self._guard(self.graph.subjects(grade))
 

@@ -20,3 +20,4 @@ No entries yet: the contracts are still `1.0.0-draft`. Draft changes made before
 2026-11-29 - backend.yaml - `logout` now ends every session of the person, not only the cookies in this browser; no field or code changes (P30) - no PR (direct, requested by the project owner)
 2026-11-29 - backend.yaml - server-side sessions: one `mosaic_session` cookie, `refresh` and the `mosaic_refresh` cookie removed, `logoutAll` added, `login` can answer 401 and 429 `rate_limited` (P31) - no PR (direct, requested by the project owner)
 2026-12-02 - backend.yaml, ai-service.yaml - `allow_ungrounded` defaults to true on `postMessage`; the AI service declines non-science questions and does not call an answer grounded unless its cited passages exist (P32) - no PR (direct, requested by the project owner)
+2026-12-02 - ai-service.yaml - `health` reports `neo4j` and `chroma` and answers 503 `degraded` when one is down (P33) - no PR (direct, requested by the project owner)

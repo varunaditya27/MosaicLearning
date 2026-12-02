@@ -39,15 +39,17 @@ paths:
       summary: Liveness and dependency check
       responses:
         "200":
-          description: Service is up.
+          description: Service is up and every store it uses answers.
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: false
-                required: [status]
-                properties:
-                  status: { type: string, enum: [ok] }
+                $ref: '#/components/schemas/Health'
+        "503":
+          description: Service is up but Neo4j or ChromaDB does not answer; the body says which.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
 
   /api/v1/generate/explanation:
     post:
@@ -340,6 +342,14 @@ paths:
 
 components:
   schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        neo4j: { type: boolean, description: "Whether Neo4j answers. Absent when the service has no Neo4j (fixture mode)." }
+        chroma: { type: boolean, description: "Whether ChromaDB answers. Absent in fixture mode." }
     Slug:
       type: string
       pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
