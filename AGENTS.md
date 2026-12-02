@@ -289,7 +289,6 @@ depends on one, use Section 5.
 | Rights to embed and redistribute NCERT text | The group (verify before committing any corpus) |
 | Privacy and consent review: shared-by-default student chats, minors' chat retention, audio retention | The group, with qualified advice |
 | Next.js proxy limits for SSE and 200 MB uploads | Member E runs the spike and reports to the group |
-| Multilingual embedding model | Member C proposes in Phase 1; the group is told |
 | Default Indic ASR engine | Member D's measured benchmark; the group is told |
 | `gemini-3.5-flash-lite` quality in hi/kn/te/ta | Member B measures and reports |
 | Timeout values beyond those in the contract | Member A, in configuration |

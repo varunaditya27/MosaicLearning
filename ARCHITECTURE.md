@@ -54,7 +54,7 @@ This structure gives the team four things:
 - Streaming: SSE (Server-Sent Events) for real-time progress
 
 ### Backend Services
-- Framework: FastAPI (all three services)
+- Framework: FastAPI (every Python service)
 - Language: Python 3.11+
 - Database Driver: SQLAlchemy (PostgreSQL), Backend only
 - Graph Client: Neo4j Python driver, AI service only
@@ -72,7 +72,7 @@ This structure gives the team four things:
 - Language model: Gemini, with `gemini-3.5-flash-lite` the default (chosen by the project owner on 2026-11-29; the free tier allows 15 requests a minute per model). The provider is chosen by `LLM_PROVIDER` and the model by `GEMINI_MODEL`. The Groq client is kept but not tested (decision 3.15 in `contracts/DECISIONS.md`)
 - ASR Models: faster-whisper large-v3 (English); IndicConformer-600M / IndicWhisper / AudioX-South (Indian languages, default chosen by benchmark)
 - Diarization: pyannote.audio
-- Embeddings: Multilingual sentence transformers (for ChromaDB; exact model chosen in Phase 1)
+- Embeddings: `Qwen/Qwen3-Embedding-0.6B`, run locally on the graphics card (for ChromaDB), with IndicTrans2 translating Hindi, Kannada, Telugu and Tamil questions to English first (`docs/AI-SERVICE.md`)
 
 ### DevOps
 - Containerization: Docker
@@ -130,7 +130,7 @@ Collections:
 
 Embedding Strategy: 
 - Chunk documents into semantically meaningful segments
-- Embed with a multilingual sentence-transformer model (students query in Hindi/Kannada/Telugu/Tamil against mostly English textbook text; model chosen by Data+RAG in Phase 1)
+- Translate Indian-language questions to English with IndicTrans2, then embed them with Qwen3-Embedding-0.6B (students query in Hindi/Kannada/Telugu/Tamil against English textbook text; measured in `docs/AI-SERVICE.md`)
 - Index with ChromaDB for semantic retrieval
 - Store metadata (source, page, confidence) with vectors
 
