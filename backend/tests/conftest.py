@@ -45,6 +45,7 @@ class FakeEngine:
         self.down = False
         self.lectures: dict[str, dict] = {}
         self.job_requests: list[dict] = []
+        self.callers: list[str | None] = []
 
     def add_job(self, job_id: str, materials: list[dict], status: str = "completed", request: dict | None = SOURCE) -> None:
         self.jobs[job_id] = {"job_id": job_id, "status": status, "stage": "done", "formats": [m["format"] for m in materials],
@@ -85,6 +86,7 @@ class FakeEngine:
         return {k: v for k, v in self.lectures[lecture_id].items() if not k.startswith("_")}
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        self.callers.append(request.headers.get("x-mosaic-teacher"))
         if self.down:
             raise httpx.ConnectError("the engine is down")
         if (lecture := self.lecture_routes(request)) is not None:
