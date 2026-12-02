@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decideAccess } from "../lib/access.mjs";
+import { decideAccess, forEngine } from "../lib/access.mjs";
 
 const teacher = { role: "teacher" };
 const student = { role: "student" };
@@ -57,4 +57,15 @@ test("someone signed in skips the sign-in pages, to a safe next address or home"
   assert.deepEqual(decideAccess("/login", student, "?next=%2F%5Cevil.example"), { action: "redirect", to: "/student" });
   assert.deepEqual(decideAccess("/login", student, "?next=https%3A%2F%2Fevil.example"), { action: "redirect", to: "/student" });
   assert.deepEqual(decideAccess("/login", null, "?next=%2Fteacher"), { action: "allow" });
+});
+
+test("the drawing route is closed to every browser, signed in or not", () => {
+  for (const user of [null, student, teacher]) {
+    assert.equal(decideAccess("/api/v1/render/slides-pdf", user).action, "deny");
+  }
+});
+
+test("only studio addresses are marked for the content engine", () => {
+  for (const path of ["/api/v1/jobs", "/api/v1/jobs/abc/stream", "/api/v1/lectures/lec1/generate", "/api/v1/health"]) assert.equal(forEngine(path), true, path);
+  for (const path of ["/api/v1/jobs/job_abc/status", "/api/v1/classes", "/api/v1/my-jobs"]) assert.equal(forEngine(path), false, path);
 });
