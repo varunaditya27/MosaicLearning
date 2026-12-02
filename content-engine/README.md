@@ -12,6 +12,8 @@ The web screen for this service is in `../frontend`.
 
 `POST /api/v1/jobs` takes a transcript and a list of formats and returns a job id. The job runs in the background; read `GET /api/v1/jobs/{id}` until `status` is `completed`, or follow `GET /api/v1/jobs/{id}/stream`, which sends a `job` event (the same view) each time it changes and closes after the last one.
 
+Every request to `/api/v1/jobs` and `/api/v1/lectures` must carry `X-Mosaic-Teacher: <teacher id>` (letters, digits, `_` and `-`, up to 64); without it the answer is 401. The engine has no sign-in of its own: the web app's proxy and the backend set this header from the signed-in teacher, and each teacher sees only their own jobs and lectures. Someone else's job looks like a missing one (404). A recording saved before owners existed has no owner and is hidden from everyone. For a direct test, send any id, for example `curl -H 'X-Mosaic-Teacher: usr_test' ...`.
+
 The studio can also upload audio to `/api/v1/lectures`. The content engine saves it on shared local storage, calls the separate transcription service, and keeps the original and edited transcripts. Generation starts only when the user presses Create. Lecture-linked results and their generated files are saved with the recording; standalone jobs still expire after 24 hours.
 
 | Format | Result |
@@ -90,10 +92,10 @@ docker compose up -d --build
 Open `http://localhost:3100` for the landing page; the tool itself is at `http://localhost:3100/studio` (change the port with `FRONTEND_PORT`). Stop with `docker compose down`.
 
 - Only the web app is published, on localhost. The engine and transcription service are reachable inside the compose network only.
-- Recordings, transcripts and lecture-linked results use named volumes and remain until deleted in the studio. They are not protected by sign-in. Creating materials can send the transcript to the configured AI provider; use fictional recordings while privacy review is open.
+- Recordings, transcripts and lecture-linked results use named volumes and remain until deleted in the studio. The engine has no sign-in; it relies on the header above and must never be published to the host. Creating materials can send the transcript to the configured AI provider; use fictional recordings while privacy review is open.
 - Finished videos and slides are copied to `exports/` in the repository folder and stay until you delete them. Each job gets a folder named `class-<number>-<subject>-<n>`, where `n` starts at 1 and goes up for each earlier folder with the same class and subject (`class-7-science-1`, `class-7-science-2`). Jobs themselves expire after 24 hours.
 - The voice model is built into the image and checked against a pinned checksum, so there is nothing to download by hand.
-- The frontend and content engine run as normal users with read-only filesystems and memory limits. Temporary job files live in memory-backed storage; lecture data is persisted separately.
+- The frontend and content engine run as normal users with read-only filesystems and memory limits. Each job's record and files live in the `engine-jobs` volume and expire after 24 hours, so a restart keeps finished jobs and fails the interrupted ones as retryable; the rest of the working folder is memory-backed, and lecture data is persisted separately.
 - A code-only rebuild takes seconds. Heavy layers (system packages, Python packages, model) are cached.
 
 How the engine image stays small (Docker reports 2.0 GB, down from 3.0 GB, and that now includes the 350 MB voice model):
@@ -120,14 +122,14 @@ cd .. && cp .env.example .env   # then edit
 .venv/bin/uvicorn app.main:app --port 8000
 ```
 
-Run exactly one worker. Standalone jobs live in memory; recordings, transcripts and lecture-linked results use `LECTURE_DIR` and `STORAGE_PATH`, or `data/lectures` and `data/storage` by default. Start the transcription service separately with the same `STORAGE_PATH`; set `TRANSCRIPTION_SERVICE_URL` if it is not at `http://127.0.0.1:8002`. Finished videos are copied to `EXPORT_DIR` (default `exports/` here).
+Run exactly one worker. Jobs are saved under `JOB_DIR` (default `data/jobs`); recordings, transcripts and lecture-linked results use `LECTURE_DIR` and `STORAGE_PATH`, or `data/lectures` and `data/storage` by default. Start the transcription service separately with the same `STORAGE_PATH`; set `TRANSCRIPTION_SERVICE_URL` if it is not at `http://127.0.0.1:8002`. Finished videos are copied to `EXPORT_DIR` (default `exports/` here).
 
 ## Code layout
 
 - `app/main.py`, `config.py`, `errors.py`: start-up, settings and the error format.
 - `app/api/`: the HTTP routes and the request schema.
 - `app/lectures/`: recording storage, transcription-service coordination, and persisted lecture-linked results.
-- `app/jobs/`: the in-memory job table (`manager.py`), one job's state (`job.py`), what a job produces (`pipeline.py`) and the numbered export folders (`export.py`).
+- `app/jobs/`: the job table, saved to disk (`manager.py`), one job's state (`job.py`), what a job produces (`pipeline.py`) and the numbered export folders (`export.py`).
 - `app/llm/`: one client per provider (Gemini, Groq, mock) behind a common base.
 - `app/generate/`: the prompts, the generate, review and retry loop, and `models/`, the schemas the model fills in: text, quiz, slides, review and, under `models/scenes/`, one module per subject. Each scene type carries its own repair and check rules.
 - `app/render/video/`: the voice (`tts.py`), the cues, the derived facts and the pipeline that renders and joins the scenes.
