@@ -11,12 +11,16 @@ Curriculum search, grounded answers to students' questions, and study material a
 - `/curriculum/*`: the science curriculum for classes 6 to 10 as a graph (subject, chapter, topic, concept, and which
   concept a student must learn first), and search over it in English, Hindi, Kannada, Telugu and Tamil.
 - `/generate/answer`: Mira's answers to students. The answer is written from textbook passages and checked before it
-  is returned. When the textbook does not cover the question, the service declines instead of guessing.
+  is returned. When the textbook does not cover the question, a school science or mathematics question gets a short
+  general answer that says it is not from the textbook; any other question is declined (`allow_ungrounded`, which the
+  backend turns on by default).
 - `/generate/explanation`, `/generate/notes`, `/generate/quiz` and `/generate/slides`: study material about one concept,
   written from its place in the graph and its textbook passages, checked, and rewritten from the review's issues at most
   5 times. A `revision {previous_body, feedback}` makes a new version from a teacher's feedback.
-- `/generate/lecture-materials` is not built here. The content engine makes materials from lectures
-  (`contracts/DECISIONS.md` P20, P21, P28).
+- `/generate/lecture-materials`: notes, an explanation, a quiz or slides from a lecture transcript. The transcript is read
+  in pieces, each piece is matched to textbook concepts, and the concepts the lecture returns to most ground each
+  material, which is then written and checked like material about one concept (`app/agents/lecture_agent.py`). The
+  content engine's studio makes its own materials without the textbook (`contracts/DECISIONS.md` P20, P21, P28, P29).
 
 <p align="center"><img src="diagrams/ai-service.svg" alt="The backend calls the AI service. The AI service translates and embeds questions on the graphics card, queries Neo4j for concepts, retrieves textbook passages from ChromaDB and asks Gemini 3.5 Flash Lite to write and check." width="100%"></p>
 
@@ -36,10 +40,13 @@ Asha, in class 7, asks in Kannada: "ಸಸ್ಯಗಳು ತಮ್ಮ ಆಹಾ
    the passages found turn out not to answer the question, Gemini rewrites the question once as a standalone English
    question, using the last messages ("why is it important?" becomes "Why is photosynthesis important?", and an Indian
    language typed in English letters or a spelling slip is fixed), and the search runs again. A rewrite that fails or
-   takes over 10 s is skipped. If there is still no passage, Mira declines and suggests nearby concepts.
+   takes over 10 s is skipped. If there is still no passage, a school science or mathematics question is answered in a few sentences from general
+   knowledge, with a line saying it is not from the textbook; anything else, or any question when `allow_ungrounded` is
+   off, is declined with nearby concepts suggested.
 5. Otherwise Gemini writes the answer in Kannada from the passages only, and a second Gemini call scores it on six
    criteria. A low score sends the reviewer's issues back for another try, at most 5 tries in all.
-6. The result carries the answer and citations (chapter and pages), never the passage text.
+6. The result carries the answer and citations (chapter and pages), never the passage text. A citation is only a passage
+   the model named and the search returned; an answer that names none has no citation and is marked not grounded.
 
 Measured end to end on the demo stack: about 4 seconds for a grounded answer. A decline now includes the rewrite call, about a second more (the Gemini calls in the service log are about 0.9 s apart).
 
@@ -126,7 +133,8 @@ overlap. A citation's `page_range` is the printed page numbers.
 
 When Neo4j or ChromaDB cannot be reached, a request ends in a retryable `upstream_unavailable` (503). Every graph query is
 cut off after 6 seconds; ChromaDB fails in about 5. The service starts without either and recovers when they return.
-`/health` only says the process is up, not that the stores are.
+`/health` asks both stores and answers 503 with `status: degraded` and which one is down; compose uses it as the
+container's health check.
 
 ## Running it
 
@@ -137,7 +145,7 @@ the CPU without one, slowly). It loads about 1.6 GB of models on start.
 
 ```bash
 docker compose up -d neo4j chroma ai-service
-docker compose run --rm --no-deps -e RETRIEVER=fixture ai-service python -m pytest -q   # 20 tests, no stores needed
+docker compose run --rm --no-deps -e RETRIEVER=fixture ai-service python -m pytest -q   # no stores needed
 docker compose run --rm -e LIVE=1 ai-service python -m pytest -q tests/retrieval/test_live.py
 ```
 
@@ -146,7 +154,7 @@ docker compose run --rm -e LIVE=1 ai-service python -m pytest -q tests/retrieval
 Every `/generate/*` call returns NDJSON stage events, a `heartbeat` after 15 s of silence, and exactly one `result` or
 `error` (`contracts/schemas/stage-event.json`). A client disconnect cancels the work. For an answer the events are
 `curriculum.started`, `curriculum.done`, `content.started`, `content.done`, `review.started`, `review.done`, with
-`content.retry` before each retry, then `result`. A decline skips the writing and review events. A declined answer has
+`content.retry` before each retry, then `result`. A decline because the textbook has nothing skips the writing and review events; a question the writer judges to be outside school science ends after `content.done`. A declined answer has
 nothing to review, so its `review` block reports a pass with full scores and one attempt.
 
 Questions, history and passages are fenced in the prompts and named as data, so text inside them cannot change the

@@ -12,6 +12,8 @@ The web screen for this service is in `../frontend`.
 
 `POST /api/v1/jobs` takes a transcript and a list of formats and returns a job id. The job runs in the background; read `GET /api/v1/jobs/{id}` until `status` is `completed`, or follow `GET /api/v1/jobs/{id}/stream`, which sends a `job` event (the same view) each time it changes and closes after the last one.
 
+Every request to `/api/v1/jobs` and `/api/v1/lectures` must carry `X-Mosaic-Teacher: <teacher id>` (letters, digits, `_` and `-`, up to 64); without it the answer is 401. The engine has no sign-in of its own: the web app's proxy and the backend set this header from the signed-in teacher, and each teacher sees only their own jobs and lectures. Someone else's job looks like a missing one (404). A recording saved before owners existed has no owner and is hidden from everyone. For a direct test, send any id, for example `curl -H 'X-Mosaic-Teacher: usr_test' ...`.
+
 The studio can also upload audio to `/api/v1/lectures`. The content engine saves it on shared local storage, calls the separate transcription service, and keeps the original and edited transcripts. Generation starts only when the user presses Create. Lecture-linked results and their generated files are saved with the recording; standalone jobs still expire after 24 hours.
 
 | Format | Result |
@@ -21,7 +23,7 @@ The studio can also upload audio to `/api/v1/lectures`. The content engine saves
 | `quiz` | `{questions[...]}` (mcq, true_false, short_answer) |
 | `slides` | a self-study deck: `{deck_title, slides[{title, bullets, explanation, example, question, answer}], pdf_url}`, plus a themed 16:9 PDF |
 | `animation` | silent MP4 drawn by Manim (shapes, diagrams, charts, worked steps) |
-| `narrated_video` | the same MP4 with a Kokoro voice-over (English) |
+| `narrated_video` | the same MP4 with a voice-over: Kokoro in English, the speech service (Indic Parler-TTS) in Hindi, Kannada, Telugu and Tamil |
 
 Notes and explanation share one body shape (the contract's `text_body` has only `heading` and `body_md`), so what tells them apart is enforced in the Markdown, which holds in every language. `NotesDraft` must open with key terms (`- **Term**: definition`), keep every bullet to 28 words, and end with 3 to 5 facts to remember; it may not contain paragraphs. `ExplanationDraft` must teach in flowing prose and include an everyday comparison (a `> ` quote), a worked example (a numbered list of 3 or more steps), 2 or 3 common mistakes, and a one-sentence summary. A draft that breaks these rules is sent back to the model with the rule it broke, and the reviewer is told which of the two it is judging. The web app styles them to match: notes as a revision sheet of cards, an explanation as a lesson with a lead, a callout, numbered steps and a closing line.
 
@@ -33,15 +35,15 @@ Video files are served from `GET /api/v1/jobs/{id}/files/{animation|narrated_vid
 
 The video explains by showing. The narrator says the idea in plain sentences and the screen draws it, so the narration never repeats the words on screen.
 
-1. The LLM plans 6 to 14 scenes (2 to 4 minutes, 260 to 700 spoken words). Each scene has a narration and one picture, chosen from 21 scene types. General: `cycle`, `flow`, `diagram` (a subject with labelled parts), `steps` (a worked example, line by line), `equation`, `fractions` (shaded bars or pies), `numberline`, `chart` (bar or line), `forces` (arrows on an object), `shape` (triangle, rectangle, circle with measurements), `timeline`, `compare` and `bullets` (a recap, at most twice). Chemistry: `reaction` (a balanced equation), `atom` (nucleus and electron shells for the first 20 elements) and `molecule` (ball-and-stick: water, carbon dioxide, methane, ammonia, oxygen, hydrogen, nitrogen). Biology: `cell` (plant or animal, with its parts labelled) and `punnett` (a gene cross). Physics: `circuit` (simple, series or parallel, with current flowing) and `wave` (transverse or sound, then travelling). Maths: `graph` (line, parabola, sine or exponential from its numbers, with marked points). The model never writes code: it only picks a type and fills its fields, and facts such as electron shells, Punnett boxes and graph values are worked out in `app/render/video/derive.py`.
-2. A validator checks every scene against its own type. It repairs what is safe to repair (a label slightly too long, one icon missing, a list too long) and rejects what it cannot (a too-short narration, unsafe LaTeX), telling the model what to fix.
-3. Kokoro speaks each narration; the audio length sets the scene length. Kokoro also reports when every word starts, so the video knows the moment each part of a picture is said.
+1. The LLM plans 6 to 14 scenes (2 to 4 minutes; the word limits are 260 to 700 in English and scaled by speaking rate for Hindi, Kannada, Telugu and Tamil, see `WORDS_PER_SECOND` in `app/generate/prompts.py`). Each scene has a narration and one picture, chosen from 27 scene types. General: `cycle`, `flow`, `diagram` (a subject with labelled parts), `steps` (a worked example, line by line), `equation`, `fractions` (shaded bars or pies), `numberline`, `chart` (bar or line), `forces` (arrows on an object), `shape` (triangle, rectangle, circle with measurements), `timeline`, `compare` and `bullets` (a recap, at most twice). Chemistry: `reaction` (a balanced equation), `atom` (nucleus and electron shells for the first 20 elements) and `molecule` (ball-and-stick: water, carbon dioxide, methane, ammonia, oxygen, hydrogen, nitrogen). Biology: `cell` (plant or animal, with its parts labelled) and `punnett` (a gene cross). Physics: `circuit` (simple, series or parallel, with current flowing) and `wave` (transverse or sound, then travelling). Maths: `graph` (line, parabola, sine or exponential from its numbers, with marked points), `table`, `probability`, `solid`. Physics also has `rays` and `particles`, and biology `pyramid` (an energy pyramid). The model never writes code: it only picks a type and fills its fields, and facts such as electron shells, Punnett boxes and graph values are worked out in `app/render/video/derive.py`.
+2. A validator checks every scene against its own type. It repairs what is safe to repair (a label slightly too long, one icon missing, a list too long) and rejects what it cannot (unsafe LaTeX, a narration outside the length limits), telling the model what to fix.
+3. The voice speaks each narration; the audio length sets the scene length. Kokoro (English) also reports when every word starts, so the video knows the moment each part of a picture is said. The speech service (the four Indian languages) gives no word times, so the parts of a picture are spread evenly across the narration and the presenter's mouth moves on estimated word times.
 4. `app/render/video/cues.py` finds each part's words in the narration (a box labelled "Right Atrium" is cued when the narrator says it; if only "the atria" is said, its head word triggers both atria). Parts the narrator never names are spread evenly between their neighbours, and a silent animation spreads all of them evenly. `app/render/scenes/` (fixed templates, one module per subject) draws each scene with Manim and reveals every part at its cue: it pops in inside a ring while the parts already shown dim, then everything returns to full brightness after a pause. On wide pictures (diagram, cycle, flow, timeline, compare, forces) the camera also moves gently toward the spoken part, only as far as nothing is cut off. An arrow between two parts is drawn once both are shown. Layout, font and text fitting are controlled by us, so text cannot overflow and no model-written code is ever run. Text is set in the web app's fonts: Lexend for titles, Figtree for text and Caveat (handwriting) for labels on pictures. Icons come from the bundled set in `app/assets/icons` (85 icons; the model picks names from the list in its prompt, and a wrong name becomes the closest real one or none).
 5. ffmpeg stretches each audio clip with silence to the video length, joins the scenes and levels the voice to -16 LUFS. The audio is MP3 rather than AAC because some editors (VS Code on Linux) cannot decode AAC and play the video silent.
 
 Every scene gets the same finish from `app/render/scenes/stage.py`: a soft gradient backdrop with drifting brand-colour tiles, a mosaic wipe that opens and closes each scene (the closing one matches the next scene's opening, so the cut is invisible), a faint preview of each part before it is spoken so the frame is never empty, a glow and a spark when a part is revealed, pictures enlarged or shrunk to fill the lesson area, and a progress strip along the bottom. The backdrop is vector shapes on purpose: an image in the scene makes every camera move about 30 times slower to render.
 
-The plan is also checked for faults a schema cannot see (`plan_problems` in `generate/pipeline.py`): a graph, fractions, number line, probability or solid picture is rejected unless the subject is maths or the lecture mentions it, and the same picture twice in a row is rejected. The model gets the fault and tries again.
+The plan is also checked for faults a schema cannot see (`plan_problems` in `generate/pipeline.py`): a graph, fractions, number line, probability or solid picture is rejected unless the subject is maths or the lecture mentions it, and the same picture twice in a row is rejected. So is a narration outside the length limits: 260 to 700 words in English, scaled for the other languages by their speaking rate (`WORDS_PER_SECOND` in `generate/prompts.py`). The model gets the fault and tries again; after the last attempt the best plan is kept with the review warning.
 
 If a scene fails to render it is retried as plain bullets built from its narration. Equations are checked against a LaTeX command allowlist before they reach LaTeX.
 
@@ -89,11 +91,11 @@ docker compose up -d --build
 
 Open `http://localhost:3100` for the landing page; the tool itself is at `http://localhost:3100/studio` (change the port with `FRONTEND_PORT`). Stop with `docker compose down`.
 
-- Only the web app is published, on localhost. The engine and transcription service are reachable inside the compose network only.
-- Recordings, transcripts and lecture-linked results use named volumes and remain until deleted in the studio. They are not protected by sign-in. Creating materials can send the transcript to the configured AI provider; use fictional recordings while privacy review is open.
+- Only the web app is published, on localhost. The engine, the transcription service and the speech service are reachable inside the compose network only.
+- Recordings, transcripts and lecture-linked results use named volumes and remain until deleted in the studio. The engine has no sign-in; it relies on the header above and must never be published to the host. Creating materials can send the transcript to the configured AI provider; use fictional recordings while privacy review is open.
 - Finished videos and slides are copied to `exports/` in the repository folder and stay until you delete them. Each job gets a folder named `class-<number>-<subject>-<n>`, where `n` starts at 1 and goes up for each earlier folder with the same class and subject (`class-7-science-1`, `class-7-science-2`). Jobs themselves expire after 24 hours.
-- The voice model is built into the image and checked against a pinned checksum, so there is nothing to download by hand.
-- The frontend and content engine run as normal users with read-only filesystems and memory limits. Temporary job files live in memory-backed storage; lecture data is persisted separately.
+- The English voice model is built into the image and checked against a pinned checksum, so there is nothing to download by hand. The Hindi, Kannada, Telugu and Tamil voice lives in the speech service, whose model volume is filled on first use (`speech-service/README.md`).
+- The frontend and content engine run as normal users with read-only filesystems and memory limits. Each job's record and files live in the `engine-jobs` volume and expire after 24 hours, so a restart keeps finished jobs and fails the interrupted ones as retryable; the rest of the working folder is memory-backed, and lecture data is persisted separately.
 - A code-only rebuild takes seconds. Heavy layers (system packages, Python packages, model) are cached.
 
 How the engine image stays small (Docker reports 2.0 GB, down from 3.0 GB, and that now includes the 350 MB voice model):
@@ -120,14 +122,14 @@ cd .. && cp .env.example .env   # then edit
 .venv/bin/uvicorn app.main:app --port 8000
 ```
 
-Run exactly one worker. Standalone jobs live in memory; recordings, transcripts and lecture-linked results use `LECTURE_DIR` and `STORAGE_PATH`, or `data/lectures` and `data/storage` by default. Start the transcription service separately with the same `STORAGE_PATH`; set `TRANSCRIPTION_SERVICE_URL` if it is not at `http://127.0.0.1:8002`. Finished videos are copied to `EXPORT_DIR` (default `exports/` here).
+Run exactly one worker. Jobs are saved under `JOB_DIR` (default `data/jobs`); recordings, transcripts and lecture-linked results use `LECTURE_DIR` and `STORAGE_PATH`, or `data/lectures` and `data/storage` by default. Start the transcription service separately with the same `STORAGE_PATH`; set `TRANSCRIPTION_SERVICE_URL` if it is not at `http://127.0.0.1:8002`. Finished videos are copied to `EXPORT_DIR` (default `exports/` here).
 
 ## Code layout
 
 - `app/main.py`, `config.py`, `errors.py`: start-up, settings and the error format.
 - `app/api/`: the HTTP routes and the request schema.
 - `app/lectures/`: recording storage, transcription-service coordination, and persisted lecture-linked results.
-- `app/jobs/`: the in-memory job table (`manager.py`), one job's state (`job.py`), what a job produces (`pipeline.py`) and the numbered export folders (`export.py`).
+- `app/jobs/`: the job table, saved to disk (`manager.py`), one job's state (`job.py`), what a job produces (`pipeline.py`) and the numbered export folders (`export.py`).
 - `app/llm/`: one client per provider (Gemini, Groq, mock) behind a common base.
 - `app/generate/`: the prompts, the generate, review and retry loop, and `models/`, the schemas the model fills in: text, quiz, slides, review and, under `models/scenes/`, one module per subject. Each scene type carries its own repair and check rules.
 - `app/render/video/`: the voice (`tts.py`), the cues, the derived facts and the pipeline that renders and joins the scenes.
@@ -160,6 +162,6 @@ This app is standalone, so it does not edit `contracts/`. Where it differs:
 
 ## Limits and not yet verified
 
-- Video is English-only for now (Kokoro voice and on-screen fonts). Other output languages work for text formats.
+- Videos work in English, Hindi, Kannada, Telugu and Tamil. The narrated video in the last four needs `SPEECH_SERVICE_URL`; without it they are refused and silent videos still work. The cell picture labels its parts in each language with names written by the developer, not checked by a native speaker.
 - Transcripts above `MAX_TRANSCRIPT_CHARS` (100,000) are rejected with 413.
 - Tested with real Gemini and Groq keys on short transcripts (about 3 minutes of speech). Long lectures were tested only through the condensing step, not for output quality.

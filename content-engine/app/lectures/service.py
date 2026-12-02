@@ -81,9 +81,9 @@ class LectureService:
         self.result_tasks[record["id"]] = task
         task.add_done_callback(lambda _: self.result_tasks.pop(record["id"], None))
 
-    def saved_job(self, job_id: str) -> dict[str, Any] | None:
+    def saved_job(self, job_id: str, owner: str) -> dict[str, Any] | None:
         return next((r["saved_job"] for r in self.store.records.values()
-                     if (r.get("saved_job") or {}).get("job_id") == job_id), None)
+                     if r.get("owner") == owner and (r.get("saved_job") or {}).get("job_id") == job_id), None)
 
     def discard_job(self, job_id: str) -> None:
         for record in self.store.records.values():

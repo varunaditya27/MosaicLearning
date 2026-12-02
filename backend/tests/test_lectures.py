@@ -23,6 +23,15 @@ def test_a_teacher_sees_only_their_own_lectures(client, engine):
     assert other.delete("/api/v1/lectures/lec_0001").status_code == 404
 
 
+def test_every_engine_call_says_which_teacher_it_is_for(client, engine):
+    register(client, "teacher")
+    teacher_id = client.get("/api/v1/users/me").json()["id"]
+    lecture_id = upload(client).json()["id"]
+    client.get("/api/v1/lectures")
+    client.get(f"/api/v1/lectures/{lecture_id}/transcript")
+    assert engine.callers and set(engine.callers) == {teacher_id}
+
+
 def test_the_same_key_does_not_store_a_lecture_twice(client, engine):
     register(client, "teacher")
     key = str(uuid.uuid4())

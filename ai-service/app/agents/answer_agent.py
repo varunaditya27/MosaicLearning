@@ -26,6 +26,7 @@ class Draft(BaseModel):
 
 
 class Plain(BaseModel):
+    in_scope: bool
     answer_md: str
 
 
@@ -96,7 +97,7 @@ class AnswerAgent:
                                            answer_prompt(req.question, history, found, issues), Draft)
             plain = await self.llm.json(UNGROUNDED_SYSTEM.format(grade=req.grade, language=language),
                                         answer_prompt(req.question, history, [], issues), Plain)
-            return Draft(answerable=True, answer_md=plain.answer_md)
+            return Draft(answerable=plain.in_scope, answer_md=plain.answer_md)
 
         issues: list[str] = []
         for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -115,6 +116,10 @@ class AnswerAgent:
                 found = []
                 draft = await write(issues)
             emit({"event": "content.done"})
+            if not found and not draft.answerable:
+                # Not school science, or not for a child: the same decline as when the textbook has nothing.
+                return material(req, grounded=False, concept_ids=[], citations=[], review=NOTHING_TO_REVIEW | {"attempts": attempt},
+                                body={"declined": True, "suggested_concept_ids": [m.concept.id for m in matches]})
 
             emit({"event": "review.started"})
             checked = await review(self.llm, req.grade, req.output_language, f"Answer this question: {req.question}", draft.answer_md, found)
@@ -123,11 +128,14 @@ class AnswerAgent:
                 break
             issues = checked.feedback()
 
-        used = [p for p in passages if p.chunk_id in draft.used_passages] or passages
+        # Only passages the model named count. When it names none we can find, the answer carries no citation and is not
+        # called grounded, rather than being credited to every passage that was retrieved.
+        used = [p for p in passages if p.chunk_id in draft.used_passages] if found else []
+        grounded = bool(found and used)
         citations = [{k: v for k, v in p.model_dump(include={"source_id", "title", "chapter", "page_range", "chunk_id"}).items()
-                      if v is not None} for p in used] if found else []
+                      if v is not None} for p in used] if grounded else []
         return material(
-            req, grounded=bool(found), concept_ids=concept_ids if found else [], citations=citations,
+            req, grounded=grounded, concept_ids=concept_ids if grounded else [], citations=citations,
             review=checked.block(attempt),
             body={"declined": False, "answer_md": draft.answer_md, "related_concept_ids": concept_ids,
                   "suggested_concept_ids": []},

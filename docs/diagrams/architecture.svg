@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 540" width="1040" height="540" role="img" aria-labelledby="architecture-title architecture-desc">
 <title id="architecture-title">The Mosaic Learning services</title>
-<desc id="architecture-desc">The frontend talks to the backend, and its studio talks to the content engine. The backend keeps its data in PostgreSQL and calls the AI service and the content engine. The AI service reads concepts from Neo4j and passages from ChromaDB; the content engine sends lectures to the transcription service.</desc>
+<desc id="architecture-desc">The frontend talks to the backend, and its studio talks to the content engine. The backend keeps its data in PostgreSQL and calls the AI service and the content engine. The AI service reads concepts from Neo4j and passages from ChromaDB; the content engine sends lectures to the transcription service and narration text to the speech service.</desc>
 <defs><marker id="architecture-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#0d172f"/></marker></defs>
 <rect width="1040" height="540" fill="#fbfbf5"/>
 <path d="M200 236 L300 236" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
@@ -23,6 +23,9 @@
 <path d="M120 272 L120 444 Q120 452 128 452 L682 452 Q690 452 690 444 L690 372" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
 <rect x="190.0" y="422" width="60" height="20" rx="3" fill="#fbfbf5"/>
 <text x="220" y="436" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">STUDIO</text>
+<path d="M780 356 L826 356 Q834 356 834 364 L834 432 Q834 440 842 440 L870 440" fill="none" stroke="#0d172f" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<rect x="808.0" y="384" width="52" height="20" rx="3" fill="#fbfbf5"/>
+<text x="834" y="398" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#535b6c">SPEAK</text>
 <rect x="40" y="204" width="160" height="72" rx="8" fill="#cc3d3d"/><rect x="40" y="200" width="160" height="72" rx="8" fill="#fd736d"/>
 <text x="120.0" y="228.0" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0d172f">Frontend</text>
 <text x="120.0" y="246.0" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#0d172f">Next.js</text>
@@ -47,6 +50,9 @@
 <rect x="870" y="304" width="130" height="72" rx="8" fill="#033ba6"/><rect x="870" y="300" width="130" height="72" rx="8" fill="#245fd4"/>
 <text x="935.0" y="328.0" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">Transcription</text>
 <text x="935.0" y="346.0" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">speech to text</text>
+<rect x="870" y="408" width="130" height="72" rx="8" fill="#033ba6"/><rect x="870" y="404" width="130" height="72" rx="8" fill="#245fd4"/>
+<text x="935.0" y="432.0" text-anchor="middle" font-family="Lexend, Figtree, ui-rounded, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fbfbf5">Speech service</text>
+<text x="935.0" y="450.0" text-anchor="middle" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fbfbf5">Hindi to Tamil voice</text>
 <line x1="40" y1="492" x2="1000" y2="492" stroke="#c9cfdb"/>
 <rect x="40" y="506" width="16" height="16" rx="4" fill="#cc3d3d"/><rect x="40" y="502" width="16" height="16" rx="4" fill="#fd736d"/>
 <text x="64" y="515" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#535b6c">Person or screen</text>

@@ -1,0 +1,9 @@
+# The tests use a stand-in for the model, so they need neither torch nor parler-tts.
+fastapi==0.165.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+numpy==2.5.5
+soundfile==0.14.0
+httpx==0.29.0
+pytest==9.2.0
+pytest-asyncio==1.4.1.post1

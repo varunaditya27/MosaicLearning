@@ -18,10 +18,6 @@ def get_settings_dep(request: Request) -> Settings:
     return request.app.state.settings
 
 
-def get_engine(request: Request):
-    return request.app.state.engine
-
-
 def get_ai(request: Request):
     return request.app.state.ai
 
@@ -53,3 +49,8 @@ def require_role(role: str) -> Callable[[User], User]:
 
 teacher_only = require_role("teacher")
 student_only = require_role("student")
+
+
+def get_engine(request: Request, teacher: User = Depends(teacher_only)):
+    """The content engine, acting for the signed-in teacher: it shows each teacher only their own jobs and lectures."""
+    return request.app.state.engine.as_teacher(teacher.id)

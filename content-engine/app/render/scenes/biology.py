@@ -5,6 +5,19 @@ from manim import (Circle, Create, Dot, Ellipse, FadeIn, LEFT, Line, Polygon, RI
 from .kit import AREA_Y, BG, BLUE, CORAL, FG, MINT, MUTED, TILES, YELLOW, fit, label, part, tag
 
 
+# The seven cell parts in each narrated language. Written by the developer, not checked by a native speaker.
+CELL_PARTS = {
+    "hi": {"cell_membrane": "कोशिका झिल्ली", "cell_wall": "कोशिका भित्ति", "cytoplasm": "कोशिका द्रव्य", "nucleus": "केंद्रक",
+           "mitochondria": "माइटोकॉन्ड्रिया", "chloroplast": "हरित लवक", "vacuole": "रसधानी"},
+    "kn": {"cell_membrane": "ಕೋಶ ಪೊರೆ", "cell_wall": "ಕೋಶ ಭಿತ್ತಿ", "cytoplasm": "ಕೋಶದ್ರವ್ಯ", "nucleus": "ಕೇಂದ್ರಕ",
+           "mitochondria": "ಮೈಟೊಕಾಂಡ್ರಿಯಾ", "chloroplast": "ಕ್ಲೋರೋಪ್ಲಾಸ್ಟ್", "vacuole": "ರಸಧಾನಿ"},
+    "te": {"cell_membrane": "కణ త్వచం", "cell_wall": "కణ కవచం", "cytoplasm": "కణ ద్రవ్యం", "nucleus": "కేంద్రకం",
+           "mitochondria": "మైటోకాండ్రియా", "chloroplast": "హరిత రేణువు", "vacuole": "రిక్తిక"},
+    "ta": {"cell_membrane": "செல் சவ்வு", "cell_wall": "செல் சுவர்", "cytoplasm": "சைட்டோபிளாசம்", "nucleus": "உட்கரு",
+           "mitochondria": "மைட்டோகாண்ட்ரியா", "chloroplast": "பசுங்கணிகம்", "vacuole": "வேக்குவோல்"},
+}
+
+
 class BiologyScenes:
     """Biology pictures: cells, gene crosses and energy pyramids."""
 
@@ -58,7 +71,9 @@ class BiologyScenes:
             side = 1 if target[0] >= cx else -1
             y = cy + slots[sides[side]]
             sides[side] += 1
-            note = tag(name.replace("_", " "), 30, 14).move_to([cx + side * 5.1, y, 0])
+            names = CELL_PARTS.get(self.spec.get("language", "en"), {})
+            # width 24 stops a name wrapping mid-word; fit keeps a long one off the cell
+            note = fit(tag(names.get(name, name.replace("_", " ")), 30, 24), 3.1, 1.0).move_to([cx + side * 5.1, y, 0])
             leader = Line(target, note.get_edge_center(-side * RIGHT) + (-side) * RIGHT * 0.1, color=FG, stroke_width=3)
             parts.append(part(VGroup(leader, Dot(target, radius=0.07, color=FG), note), shapes[name]))
         return parts

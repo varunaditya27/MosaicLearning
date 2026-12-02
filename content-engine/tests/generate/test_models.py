@@ -137,12 +137,9 @@ def test_a_plan_needs_6_to_14_scenes_and_at_most_2_recaps():
         ScenePlan.model_validate(data)
 
 
-def test_the_narration_length_decides_the_video_length():
-    data = plan()
-    for scene in data["scenes"]:
-        scene["narration"] = scene["narration"][:70]
-    with pytest.raises(ValidationError, match="words"):
-        ScenePlan.model_validate(data)
+def test_the_plan_prompt_scales_its_word_targets_to_the_language():
+    from app.generate.prompts import build_prompt
+    assert "184 to 316 spoken words" in build_prompt("plan", "t", 6, "science", "kn")
 
 
 def test_a_wrong_icon_name_is_corrected_to_the_closest_real_icon_or_none():

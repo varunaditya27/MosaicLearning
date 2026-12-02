@@ -15,12 +15,18 @@ class Vectors:
         self.host, self.port = host, port
         self.client: Any = None
 
-    async def nearest(self, collection: str, vector: list[float], k: int, where: dict | None) -> list[dict]:
-        """The `k` closest entries, closest first, each with `id`, `document`, `metadata` and `score` (cosine similarity)."""
+    async def _connect(self) -> Any:
         # Connected on first use, so the service starts even while ChromaDB is still coming up.
         if self.client is None:
             self.client = await chromadb.AsyncHttpClient(host=self.host, port=self.port)
-        col = await self.client.get_collection(collection)
+        return self.client
+
+    async def heartbeat(self) -> None:
+        await (await self._connect()).heartbeat()
+
+    async def nearest(self, collection: str, vector: list[float], k: int, where: dict | None) -> list[dict]:
+        """The `k` closest entries, closest first, each with `id`, `document`, `metadata` and `score` (cosine similarity)."""
+        col = await (await self._connect()).get_collection(collection)
         found = await col.query(query_embeddings=[vector], n_results=k, where=where or None,
                                 include=["documents", "metadatas", "distances"])
         return [

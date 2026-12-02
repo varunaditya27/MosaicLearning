@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import httpx
@@ -12,11 +13,20 @@ from app.errors import ProblemError
 class EngineClient:
     def __init__(self, base_url: str, transport: httpx.BaseTransport | None = None, timeout: float = 30) -> None:
         self.http = httpx.Client(base_url=base_url, transport=transport, timeout=timeout)
+        self.teacher_id: str | None = None
+
+    def as_teacher(self, teacher_id: str) -> EngineClient:
+        """The same connection acting for one teacher: the engine shows each teacher only their own jobs and lectures."""
+        scoped = copy.copy(self)
+        scoped.teacher_id = teacher_id
+        return scoped
 
     def close(self) -> None:
         self.http.close()
 
     def _send(self, method: str, path: str, passthrough: bool = False, **kwargs: Any) -> httpx.Response:
+        if self.teacher_id:
+            kwargs["headers"] = {**kwargs.get("headers", {}), "X-Mosaic-Teacher": self.teacher_id}
         try:
             response = self.http.request(method, path, **kwargs)
         except httpx.HTTPError:

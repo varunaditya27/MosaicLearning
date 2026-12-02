@@ -3,12 +3,12 @@ info:
   title: Mosaic Transcription Service
   version: 1.0.0-draft
   description: |
-    Backend -> Transcription service. Internal only: reachable on the compose network, **never
+    The content engine -> Transcription service. Internal only: reachable on the compose network, **never
     published to the host or the internet**, and unauthenticated by design. Owner: Member D.
 
-    - Backend writes the audio to the shared volume, then submits the path. The service reads the file
+    - The content engine writes the audio to the shared volume, then submits the path. The service reads the file
       from there and has **no database access**. Job state lives on disk or in memory.
-    - Backend polls for status, fetches the result once, and stores it in PostgreSQL.
+    - The content engine polls for status, fetches the result once, and keeps it with the lecture record.
     - The service never starts generation. That happens only when the teacher confirms.
     - Unknown request fields are rejected with 400 `validation_failed`. Consumers ignore unknown
       response fields. See `contracts/README.md` for all conventions.
@@ -88,7 +88,7 @@ paths:
       description: |
         Stops a `queued` or `processing` job (status becomes `cancelled`, then the job is removed).
         For a finished job it discards the stored result. Repeating the call after success returns 404.
-        The audio file on the shared volume is never touched; Backend owns it.
+        The audio file on the shared volume is never touched; the content engine owns it.
       responses:
         "204":
           description: Cancelled or discarded.
@@ -103,7 +103,7 @@ paths:
       summary: Result of a completed job
       description: |
         Available only when status is `completed`; otherwise 409 `conflict`. Results are kept for 24 hours
-        after completion unless discarded earlier, then the job is 404. Backend stores the result
+        after completion unless discarded earlier, then the job is 404. The content engine stores the result
         immediately on completion.
       responses:
         "200":

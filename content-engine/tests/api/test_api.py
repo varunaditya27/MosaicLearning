@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import json
 import time
 from pathlib import Path
 
@@ -17,11 +18,13 @@ from app.render.video.tts import Narrator
 from app.api.schemas import JobRequest
 from tests.conftest import Scripted
 
+OWNER = "usr_a"
+HEADERS = {"x-mosaic-teacher": OWNER}
 BODY = {"transcript_text": "A fictional lecture about water.", "grade": 6, "subject": "science",
         "output_language": "en", "formats": ["notes", "quiz"]}
 
 
-async def fake_render(plan: ScenePlan, narrator, work: Path, settings, on_stage, plain_animation: bool = False) -> dict:
+async def fake_render(plan: ScenePlan, narrator, work: Path, settings, on_stage, plain_animation: bool = False, language: str = "en") -> dict:
     work.mkdir(parents=True, exist_ok=True)
     out = {"scenes": [{"heading": s.heading, "narration": s.narration} for s in plan.scenes],
            "duration_seconds": 1.0, "animation": work / "animation.mp4"}
@@ -44,7 +47,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setattr(job_pipeline, "render_video", fake_render)
     monkeypatch.setattr(Narrator, "missing_files", lambda self: [])
     from app.main import create_app
-    with TestClient(create_app()) as c:
+    with TestClient(create_app(), headers=HEADERS) as c:
         yield c
     config.get_settings.cache_clear()
 
@@ -145,7 +148,7 @@ async def test_an_unwritable_export_folder_does_not_fail_the_job(settings, tmp_p
     mgr = JobManager(settings.model_copy(update={"export_dir": blocker / "exports"}), MockClient(),
                      Narrator(Path("x"), Path("y"), "a", 1.0))
     await mgr.start()
-    job = mgr.submit(JobRequest(**{**BODY, "formats": ["animation"]}))
+    job = mgr.submit(JobRequest(**{**BODY, "formats": ["animation"]}), OWNER)
     await job.task
     assert job.status == "completed"
     await mgr.stop()
@@ -170,7 +173,7 @@ def test_video_formats_and_file_download(client):
 @pytest.mark.parametrize("patch,field", [
     ({"grade": 13}, "/grade"), ({"subject": "Bad Subject"}, "/subject"), ({"formats": []}, "/formats"),
     ({"formats": ["notes", "notes"]}, "/"), ({"transcript_text": "   "}, "/"), ({"extra": 1}, "/extra"),
-    ({"output_language": "hi", "formats": ["animation"]}, "/"), ({"formats": ["poem"]}, "/formats/0"),
+    ({"formats": ["poem"]}, "/formats/0"),
 ])
 def test_bad_requests_are_400_problem_json(client, patch, field):
     r = client.post("/api/v1/jobs", json={**BODY, **patch})
@@ -207,7 +210,7 @@ def test_delete_discards_a_finished_job(client):
 async def test_cancel_before_the_task_starts(settings):
     mgr = JobManager(settings, Scripted(), Narrator(Path("x"), Path("y"), "af_heart", 1.0))
     await mgr.start()
-    job = mgr.submit(JobRequest(**BODY))
+    job = mgr.submit(JobRequest(**BODY), OWNER)
     mgr.cancel_or_discard(job.id)  # no await in between: the task has not run yet
     await asyncio.sleep(0.1)
     assert job.status == "cancelled" and job.error["code"] == "job_cancelled"
@@ -223,7 +226,7 @@ async def test_cancel_while_running_stops_llm_work(settings):
     llm = Hang()
     mgr = JobManager(settings, llm, Narrator(Path("x"), Path("y"), "af_heart", 1.0))
     await mgr.start()
-    job = mgr.submit(JobRequest(**BODY))
+    job = mgr.submit(JobRequest(**BODY), OWNER)
     await asyncio.sleep(0.1)
     assert job.status == "running"
     mgr.cancel_or_discard(job.id)
@@ -235,7 +238,7 @@ async def test_cancel_while_running_stops_llm_work(settings):
 async def test_llm_failure_becomes_a_failed_job_with_problem(settings):
     mgr = JobManager(settings, Scripted(["{}"] * 20, max_retries=1), Narrator(Path("x"), Path("y"), "a", 1.0))
     await mgr.start()
-    job = mgr.submit(JobRequest(**{**BODY, "formats": ["notes"]}))
+    job = mgr.submit(JobRequest(**{**BODY, "formats": ["notes"]}), OWNER)
     await job.task
     assert job.status == "failed" and job.error["code"] == "generation_failed" and job.error["retryable"]
     assert "transcript" not in str(job.error).lower()
@@ -249,7 +252,7 @@ async def test_unexpected_crash_is_internal_error_without_details(settings):
 
     mgr = JobManager(settings, Boom(), Narrator(Path("x"), Path("y"), "a", 1.0))
     await mgr.start()
-    job = mgr.submit(JobRequest(**{**BODY, "formats": ["notes"]}))
+    job = mgr.submit(JobRequest(**{**BODY, "formats": ["notes"]}), OWNER)
     await job.task
     assert job.error["code"] in ("internal_error", "generation_failed")
     assert "secret transcript" not in str(job.error)
@@ -276,3 +279,123 @@ def test_a_deck_written_elsewhere_renders_to_a_pdf(client):
     assert r.status_code == 200 and r.headers["content-type"] == "application/pdf" and r.content.startswith(b"%PDF")
     assert client.post("/api/v1/render/slides-pdf", json={"body": {"deck_title": "x", "slides": []}, "grade": 7,
                                                            "subject": "science"}).status_code == 400
+
+
+def test_a_job_belongs_to_the_teacher_who_made_it(client):
+    job_id = client.post("/api/v1/jobs", json=BODY).json()["job_id"]
+    wait(client, job_id)
+    other = {"x-mosaic-teacher": "usr_b"}
+    for method, path in (("get", ""), ("get", "/stream"), ("get", "/files/slides.pdf"), ("delete", "")):
+        r = getattr(client, method)(f"/api/v1/jobs/{job_id}{path}", headers=other)
+        assert r.status_code == 404, path
+    assert client.get(f"/api/v1/jobs/{job_id}").status_code == 200  # still there for its owner
+
+
+def test_a_request_without_a_teacher_is_refused(client):
+    r = client.get("/api/v1/jobs/abc", headers={"x-mosaic-teacher": ""})
+    assert r.status_code == 401 and r.json()["code"] == "unauthenticated"
+    assert client.get("/api/v1/lectures", headers={"x-mosaic-teacher": "bad value!"}).status_code == 401
+
+
+def test_lectures_are_listed_only_for_their_owner_and_old_ones_stay_hidden(client):
+    store = client.app.state.lectures.store
+    store.records["lec_old"] = {"id": "lec_old", "title": "saved before owners existed"}
+    store.records["lec_mine"] = {"id": "lec_mine", "owner": OWNER, "title": "mine", "status": "transcribed", "model": "english",
+                                "language": "en", "created_at": "2026-01-01T00:00:00+00:00", "audio_name": "x"}
+    assert [i["id"] for i in client.get("/api/v1/lectures").json()["items"]] == ["lec_mine"]
+    assert client.get("/api/v1/lectures", headers={"x-mosaic-teacher": "usr_b"}).json()["items"] == []
+    assert client.get("/api/v1/lectures/lec_old").status_code == 404
+    assert client.get("/api/v1/lectures/lec_mine", headers={"x-mosaic-teacher": "usr_b"}).status_code == 404
+
+
+def _manager(settings):
+    return JobManager(settings, MockClient(), Narrator(Path("x"), Path("y"), "af_heart", 1.0))
+
+
+async def test_a_finished_job_survives_a_restart_with_its_owner(settings):
+    first = _manager(settings)
+    await first.start()
+    job = first.submit(JobRequest(**BODY), OWNER)
+    await job.task
+    await first.stop()
+    second = _manager(settings)
+    await second.start()
+    again = second.get(job.id, OWNER)
+    assert again.status == "completed" and again.view()["result"] == job.view()["result"]
+    with pytest.raises(Exception) as other:
+        second.get(job.id, "usr_b")
+    assert other.value.status == 404
+    await second.stop()
+
+
+async def test_a_job_the_restart_interrupted_fails_as_retryable(settings):
+    first = _manager(settings)
+    await first.start()
+    job = first.submit(JobRequest(**BODY), OWNER)
+    job.task.cancel()
+    await first.stop()
+    record = job.record() | {"status": "running", "stage": "notes"}  # as if the process died mid-run
+    (first.root / job.id / "job.json").write_text(json.dumps(record))
+    second = _manager(settings)
+    await second.start()
+    view = second.get(job.id, OWNER).view()
+    assert view["status"] == "failed" and view["error"]["retryable"] is True and view["error"]["code"] == "internal_error"
+    await second.stop()
+
+
+async def test_a_folder_without_a_readable_record_is_removed_on_start(settings):
+    junk = settings.data_dir / "jobs" / "junk"
+    junk.mkdir(parents=True)
+    (junk / "job.json").write_text("not json")
+    manager = _manager(settings)
+    await manager.start()
+    assert not junk.exists() and manager.jobs == {}
+    await manager.stop()
+
+
+def _speech_app(monkeypatch, tmp_path, reply):
+    """An app wired to a stand-in speech service, and the narrators the pipeline was given."""
+    import httpx
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("EXPORT_DIR", str(tmp_path / "exports"))
+    monkeypatch.setenv("SPEECH_SERVICE_URL", "http://speech.test")
+    config.get_settings.cache_clear()
+    seen: list = []
+
+    async def recording_render(plan, narrator, *args, **kwargs):
+        seen.append(narrator)
+        return await fake_render(plan, narrator, *args, **kwargs)
+
+    monkeypatch.setattr(job_pipeline, "render_video", recording_render)
+    from app.main import create_app
+    return TestClient(create_app(speech_transport=httpx.MockTransport(reply)), headers=HEADERS), seen
+
+
+def test_a_narrated_video_in_an_indian_language_is_narrated_by_the_speech_service(monkeypatch, tmp_path):
+    from app.render.video.tts import RemoteNarrator
+    client, seen = _speech_app(monkeypatch, tmp_path, lambda r: __import__("httpx").Response(200, json={"status": "ok"}))
+    with client:
+        r = client.post("/api/v1/jobs", json={**BODY, "output_language": "kn", "formats": ["narrated_video"]})
+        assert r.status_code == 202
+        assert wait(client, r.json()["job_id"])["status"] == "completed"
+        assert client.get("/api/v1/health").json()["speech_service"] is True
+    assert len(seen) == 1 and isinstance(seen[0], RemoteNarrator) and seen[0].language == "kn"
+
+
+def test_english_narration_stays_with_kokoro_even_when_the_speech_service_is_set(monkeypatch, tmp_path):
+    from app.render.video.tts import Narrator
+    monkeypatch.setattr(Narrator, "missing_files", lambda self: [])
+    client, seen = _speech_app(monkeypatch, tmp_path, lambda r: __import__("httpx").Response(200, json={"status": "ok"}))
+    with client:
+        r = client.post("/api/v1/jobs", json={**BODY, "formats": ["narrated_video"]})
+        assert wait(client, r.json()["job_id"])["status"] == "completed"
+    assert isinstance(seen[0], Narrator)
+
+
+def test_without_a_speech_service_an_indian_language_narration_is_refused_but_a_silent_video_is_not(client):
+    r = client.post("/api/v1/jobs", json={**BODY, "output_language": "ta", "formats": ["narrated_video"]})
+    assert r.status_code == 503 and r.json()["code"] == "upstream_unavailable"
+    ok = client.post("/api/v1/jobs", json={**BODY, "output_language": "ta", "formats": ["animation"]})
+    assert ok.status_code == 202
+    assert client.get("/api/v1/health").json()["speech_service"] is False

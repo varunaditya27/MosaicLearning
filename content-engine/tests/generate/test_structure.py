@@ -87,18 +87,31 @@ def test_an_explanation_ends_with_one_sentence():
 
 
 def test_a_plan_of_related_pictures_has_no_problems():
-    assert plan_problems(plan(), "science", "the water cycle: evaporation, condensation and rain; a chart of rainfall") == []
+    assert plan_problems(plan(), "science", "the water cycle: evaporation, condensation and rain; a chart of rainfall", "en") == []
 
 
 def test_a_picture_the_lecture_never_mentions_is_a_problem_in_a_science_lesson():
     p = plan()
     p.scenes[2].kind = "graph"  # the plan's third scene stands in for a graph the model drew from nowhere
-    assert any("graph" in problem for problem in plan_problems(p, "science", "plants make food"))
-    assert not plan_problems(p, "maths", "plants make food")
-    assert not any("graph" in problem for problem in plan_problems(p, "science", "we plot a graph of growth"))
+    assert any("graph" in problem for problem in plan_problems(p, "science", "plants make food", "en"))
+    assert not plan_problems(p, "maths", "plants make food", "en")
+    assert not any("graph" in problem for problem in plan_problems(p, "science", "we plot a graph of growth", "en"))
 
 
 def test_the_same_picture_twice_in_a_row_is_a_problem():
     p = plan()
     p.scenes[1] = p.scenes[0]
-    assert any("vary" in problem for problem in plan_problems(p, "science", "the water cycle"))
+    assert any("vary" in problem for problem in plan_problems(p, "science", "the water cycle", "en"))
+
+
+def test_the_narration_length_limit_scales_with_the_language():
+    short = plan()
+    for s in short.scenes:
+        s.narration = "word " * 20
+    assert any("between 137 and 369" in x for x in plan_problems(short, "science", "x", "kn"))
+    assert any("between 260 and 700" in x for x in plan_problems(short, "science", "x", "en"))
+    in_range = plan()
+    for s in in_range.scenes:
+        s.narration = "word " * (200 // len(in_range.scenes) + 1)
+    assert not any("narration has" in x for x in plan_problems(in_range, "science", "x", "kn"))
+    assert any("narration has" in x for x in plan_problems(in_range, "science", "x", "en"))

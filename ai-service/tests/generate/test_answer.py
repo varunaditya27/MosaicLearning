@@ -39,6 +39,20 @@ def test_allow_ungrounded_gives_a_general_answer(client):
     assert m["grounded"] is False and m["body"]["declined"] is False and m["citations"] == []
 
 
+def test_a_question_outside_school_science_is_declined_even_when_general_answers_are_allowed(client, llm):
+    llm.in_scope = False
+    m = events(post(client, question="Who won the cricket world cup?", allow_ungrounded=True))[-1]["data"]["materials"][0]
+    assert m["grounded"] is False and m["body"]["declined"] is True and "answer_md" not in m["body"]
+    assert "Review" not in llm.calls  # nothing was written, so nothing is reviewed
+
+
+def test_an_answer_whose_cited_passages_cannot_be_found_has_no_citation_and_is_not_grounded(client, llm):
+    llm.used_passages = ["an-id-the-model-made-up"]
+    m = events(post(client))[-1]["data"]["materials"][0]
+    assert m["body"]["declined"] is False and m["grounded"] is False
+    assert m["citations"] == [] and m["concept_ids"] == []
+
+
 def test_review_failure_retries_five_times_then_returns(client, llm):
     llm.scores = {k: 0.2 for k in llm.scores}
     stream = events(post(client))

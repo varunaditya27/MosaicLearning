@@ -34,7 +34,7 @@ class UpdateConversationRequest(Request):
 class PostMessageRequest(Request):
     text: str = Field(min_length=1, max_length=2000)
     output_language: Language
-    allow_ungrounded: bool = False
+    allow_ungrounded: bool = True
 
 
 class ConversationOut(Response):

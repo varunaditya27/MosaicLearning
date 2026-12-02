@@ -38,9 +38,10 @@ class LectureStore:
             except (OSError, ValueError, KeyError, TypeError):
                 log.error("Could not read a lecture record")
 
-    def get(self, lecture_id: str) -> dict[str, Any]:
+    def get(self, lecture_id: str, owner: str) -> dict[str, Any]:
+        """A lecture saved before owners existed has none, so it matches nobody and stays hidden."""
         record = self.records.get(lecture_id)
-        if record is None:
+        if record is None or record.get("owner") != owner:
             raise AppError(404, "not_found", "Lecture not found")
         return record
 

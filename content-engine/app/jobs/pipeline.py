@@ -14,7 +14,7 @@ from app.jobs.job import Job
 from app.llm.base import LLMClient
 from app.render.slides import render_slides_pdf
 from app.render.video import render_video
-from app.render.video.tts import Narrator
+from app.render.video.tts import Narrator, RemoteNarrator
 
 log = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ def _video_body(job: Job, plan, video: dict, fmt: str) -> dict:
             "video_url": f"/api/v1/jobs/{job.id}/files/{fmt}.mp4", "poster_url": f"/api/v1/jobs/{job.id}/files/poster.jpg"}
 
 
-async def produce(job: Job, *, settings: Settings, llm: LLMClient, narrator: Narrator, folder: Path,
+async def produce(job: Job, *, settings: Settings, llm: LLMClient, narrator: Narrator | RemoteNarrator, folder: Path,
                   stage: Callable[[str], Awaitable[None]]) -> list[dict]:
     """Generate everything the request asked for and return the materials in the requested order."""
     req = job.request
@@ -51,7 +51,7 @@ async def produce(job: Job, *, settings: Settings, llm: LLMClient, narrator: Nar
     video = None
     if plan is not None:
         video = await render_video(plan[0], narrator if "narrated_video" in req.formats else None, folder, settings, stage,
-                                   plain_animation="animation" in req.formats)
+                                   plain_animation="animation" in req.formats, language=req.output_language)
         files.update({k: video[k] for k in ("animation", "narrated_video", "poster") if k in video})
     if files:
         await export_files(settings.export_dir, job, files)

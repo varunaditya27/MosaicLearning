@@ -88,6 +88,11 @@ only at the Python interface in Section 5.4.
 - SSE progress UI; typed API client generated from `/contracts`
 - Same-origin `/api/*` proxy and its SSE/upload limits (verify in Phase 1)
 
+### 2.6 Owned by the group: the content engine and the speech service
+- `content-engine/`: the studio's material and videos, lecture audio and transcripts. Its API is not in `contracts/`.
+- `speech-service/`: narration of videos in Hindi, Kannada, Telugu and Tamil. Only the content engine calls it; its API is not in `contracts/`.
+- Neither has a single owner, so a change to either is agreed in the group (`AGENTS.md` Section 2).
+
 ## 3. Contracts
 
 Layout, conventions and process: [`contracts/README.md`](../contracts/README.md). Decisions and
@@ -116,7 +121,7 @@ Rules
 | PostgreSQL | Backend (A) | Backend API |
 | Neo4j | AI service retrieval layer (C) | `GET /curriculum/*` on AI service; Backend proxies for the frontend |
 | ChromaDB | AI service retrieval layer (C) | Python `Retriever` interface (agents) |
-| Shared audio volume | Backend writes, Transcription reads | file path in the transcribe request |
+| Shared audio volume | Content engine writes, Transcription reads | file path in the transcribe request |
 
 ## 5. Interfaces between units
 
@@ -137,12 +142,12 @@ persists the final result. A client disconnect is a cancel: the AI service stops
 AI service has no job table and no database. Job IDs, persistence and idempotency belong to
 Backend. A change request reuses the same endpoint with an optional `revision` block.
 
-### 5.3 Backend → Transcription (A ↔ D)
-1. Backend writes audio to the shared volume: `/storage/lectures/{teacher_id}/{lecture_id}.{ext}`
+### 5.3 Content engine → Transcription (A ↔ D)
+1. The content engine (which the Backend uses for lectures, P29) writes audio to the shared volume: `/storage/lectures/{folder}/{lecture_id}.{ext}`
 2. `POST /api/v1/transcribe` with `{lecture_id, audio_path, model: english|indic, language,
    engine?, speaker_detection}`
-3. Backend polls `GET /transcribe/{job_id}` (status/progress) and fetches `/result` on
-   completion, then stores the transcript in PostgreSQL. `DELETE /transcribe/{job_id}` cancels.
+3. The content engine polls `GET /transcribe/{job_id}` (status/progress) and fetches `/result` on
+   completion, then keeps the transcript itself; the Backend reads it through the engine. `DELETE /transcribe/{job_id}` cancels.
 4. Transcription keeps job state on disk/in memory only
 
 ### 5.4 Agents ↔ Retrieval (B ↔ C), inside the AI service
@@ -237,10 +242,10 @@ Everyone first reads [`AGENTS.md`](../AGENTS.md) and this document.
 
 - Who owns `ai-service/` files outside Member B's and Member C's directories (`main.py`, Dockerfile,
   `requirements.txt`, tests, shared config). `CODEOWNERS` lists both B and C until the group decides.
-- Which NCERT classes/subjects are in MVP scope (the plan assumes Class 7 Science first; Member C
-  needs a definitive list before building the graph beyond the fixture chapter).
+- Which NCERT classes/subjects are in the first release. The graph built so far covers science for classes 6 to 10;
+  whether other subjects join is undecided.
 - Rights to NCERT text for embedding/redistribution (check before committing the corpus).
 - Decided: Gemini is the language model for now (decision 3.15 in `contracts/DECISIONS.md`). The default model is `gemini-3.5-flash-lite` (project owner, 2026-11-29); its quality in hi/kn/te/ta is not yet measured.
-- Multilingual embedding model for ChromaDB: Member C decides in Phase 1.
+- Decided: the embedding model is `Qwen/Qwen3-Embedding-0.6B`, with IndicTrans2 translating questions first (`docs/AI-SERVICE.md`).
 - Privacy and consent review for student chats (shared by default) and audio retention. See
   `contracts/DECISIONS.md` Section 6.

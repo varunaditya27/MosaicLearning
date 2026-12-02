@@ -16,7 +16,7 @@ The terms used across the docs, in plain words. Where a term names a tool or a s
 | Scene | One step of the explainer video: a heading, a spoken line and a picture, such as a graph or a molecule. |
 | Narration | The spoken line of a scene. |
 | Review Agent | The step that scores a draft for accuracy, clarity and fit to the class before anyone sees it. |
-| Grounded | Backed by the curriculum. An answer is grounded when it came from passages the system retrieved, not from the model's memory alone. |
+| Grounded | Backed by the curriculum. An answer is grounded when it came from textbook passages the system retrieved, with citations, not from the model's memory alone. An ungrounded answer is general knowledge and is labelled "Not from your textbook". |
 | NCERT | The National Council of Educational Research and Training, which publishes the school textbooks the curriculum is built on. [ncert.nic.in](https://ncert.nic.in) |
 | Class 7 | A school year in the Indian system, used in the examples. |
 
@@ -59,10 +59,9 @@ The terms used across the docs, in plain words. Where a term names a tool or a s
 | Citation | A reference to a textbook source (title, chapter, page). The passage text itself never leaves the AI service. |
 | Chunk | A piece of a chapter, here about 200 words ending on a sentence, that is embedded and searched as one unit. |
 | Cosine similarity | How alike two embeddings are, from about 0 (unrelated) to 1 (same meaning). Search scores here are cosine similarities. |
-| Relevance threshold | The score below which a search result is treated as no match, so the app says "not in your textbook" instead of guessing. Chosen from measurements (`docs/AI-SERVICE.md`). |
+| Relevance threshold | The score below which a search result is treated as no match, so the app does not present it as coming from the textbook. Chosen from measurements (`docs/AI-SERVICE.md`). |
 | Query translation | Turning a question in Hindi, Kannada, Telugu or Tamil into English before searching the English textbooks. Here: IndicTrans2 from AI4Bharat, run locally. [huggingface.co/ai4bharat](https://huggingface.co/ai4bharat/indictrans2-indic-en-dist-200M) |
 | Qwen3-Embedding | The embedding model used here, 0.6 billion parameters, run on the local graphics card. [huggingface.co/Qwen](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) |
-| Grounded | An answer built from textbook passages, with citations. An ungrounded answer is general knowledge and is labelled "Not from your textbook". |
 | Gated model | A model whose download needs an account that has accepted its terms; the account's token goes in `HF_TOKEN`. |
 
 ## Speech
@@ -75,6 +74,9 @@ The terms used across the docs, in plain words. Where a term names a tool or a s
 | WER | Word error rate: the share of words a transcript gets wrong compared with a correct one. Lower is better. |
 | Real-time factor | Processing time divided by audio length. Under 1 means faster than the audio plays. |
 | Kokoro | The text-to-speech model that speaks the video narration. [github.com/hexgrad/kokoro](https://github.com/hexgrad/kokoro) |
+| Indic Parler-TTS | The text-to-speech model, from AI4Bharat, that speaks the video narration in Hindi, Kannada, Telugu and Tamil. [huggingface.co/ai4bharat/indic-parler-tts](https://huggingface.co/ai4bharat/indic-parler-tts) |
+| Speech service | The container that runs Indic Parler-TTS. Only the content engine calls it. |
+| Speaking rate | Words spoken per second in a language; the video word limits are scaled by it (Hindi 1.95, Kannada 1.37, Telugu 1.56, Tamil 1.67, English 2.6, measured on one passage each). |
 | Manim | A library that draws maths-style animations from code; the video scenes are made with it. [docs.manim.community](https://docs.manim.community) |
 
 ## Building the code
@@ -89,7 +91,6 @@ The terms used across the docs, in plain words. Where a term names a tool or a s
 | Alembic | The tool that writes and runs SQLAlchemy migrations. [alembic.sqlalchemy.org](https://alembic.sqlalchemy.org) |
 | Draft | Material saved to a teacher's account when a studio job finishes, before they send it to the review queue. Students never see drafts. |
 | Quiz try | One go at a quiz by one student. Every try is saved, and the server works out the score. |
-| Material | What the product makes from a lecture: notes, a quiz, slides, an explanation or a video. |
 | Lecture | What a teacher uploads or pastes: the audio, or its text. The words they say are the lecture text. |
 | Glyph | A small drawn icon in the product's tile style. |
 | Seed data | Invented starting data loaded into a development database so the screens have something to show. |

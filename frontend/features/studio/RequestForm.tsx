@@ -33,16 +33,10 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
   const fileInput = useRef<HTMLInputElement>(null);
 
   const maxChars = health?.max_transcript_chars ?? 100_000;
-  const videoBlocked = language !== "en";
-  const narratorMissing = health !== null && !health.kokoro_files;
-  const isBlocked = (id: Format) =>
-    (id === "animation" || id === "narrated_video") && (videoBlocked || (id === "narrated_video" && narratorMissing));
+  // English is narrated by Kokoro inside the engine, the other four languages by the speech service.
+  const narratorMissing = health !== null && !(language === "en" ? health.kokoro_files : health.speech_service);
+  const isBlocked = (id: Format) => id === "narrated_video" && narratorMissing;
   const effective = selected.filter((f) => !isBlocked(f));
-
-  function changeLanguage(next: Language) {
-    setLanguage(next);
-    if (next !== "en") onSelect(selected.filter((f) => f !== "animation" && f !== "narrated_video"));
-  }
 
   function toggle(id: Format, on: boolean) {
     onSelect(FORMATS.map((f) => f.id).filter((f) => (f === id ? on : selected.includes(f))));
@@ -140,7 +134,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
         </div>
         <div className="field">
           <label htmlFor={`${uid}-language`}>Language</label>
-          <select id={`${uid}-language`} value={language} disabled={busy} onChange={(e) => changeLanguage(e.target.value as Language)}>
+          <select id={`${uid}-language`} value={language} disabled={busy} onChange={(e) => setLanguage(e.target.value as Language)}>
             {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
           </select>
         </div>
@@ -166,8 +160,7 @@ export function RequestForm({ health, busy, selected, onSelect, onSubmit, server
             </label>
           );
         })}
-        {videoBlocked && <p className="meta">Videos are in English only for now.</p>}
-        {!videoBlocked && narratorMissing && <p className="meta">Videos with a voice are not available right now.</p>}
+        {narratorMissing && <p className="meta">Videos with a voice are not available in this language right now.</p>}
         {message("formats")}
       </fieldset>
 

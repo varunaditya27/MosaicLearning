@@ -25,7 +25,7 @@ export function Languages() {
       <div className="container">
         <div className="lp-languages__head" data-reveal>
           <h2 id="languages-title" className="lp-title">The same lecture, in your language</h2>
-          <p className="lp-lead">Notes, quizzes and slides in Hindi, Kannada, Telugu and Tamil. Videos are in English for now.</p>
+          <p className="lp-lead">Notes, quizzes, slides and videos in Hindi, Kannada, Telugu and Tamil.</p>
         </div>
         <div className="lp-languages__grid">
           {LANGUAGES.map((l, i) => (

@@ -59,7 +59,7 @@ export function StudentChats() {
       }));
       const job = await call(backend.POST("/api/v1/conversations/{conversation_id}/messages", {
         params: { path: { conversation_id: conv.id }, header: { ...CSRF, "Idempotency-Key": key.current } },
-        body: { text, output_language: String(form.get("language")) as Schemas["Language"], allow_ungrounded: false },
+        body: { text, output_language: String(form.get("language")) as Schemas["Language"], allow_ungrounded: true },
       }));
       router.push(`/student/ask/${conv.id}?job=${job.id}`);
     } catch (e) {

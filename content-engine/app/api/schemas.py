@@ -37,8 +37,6 @@ class JobRequest(BaseModel):
             raise ValueError("transcript_text must not be blank")
         if len(set(self.formats)) != len(self.formats):
             raise ValueError("formats must be unique")
-        if self.output_language != "en" and any(f in VIDEO_FORMATS for f in self.formats):
-            raise ValueError("animation and narrated_video are English-only for now (output_language must be en)")
         if self.revision and (len(self.formats) != 1 or self.formats[0] not in TEXT_FORMATS):
             raise ValueError("a revision regenerates exactly one text material")
         return self

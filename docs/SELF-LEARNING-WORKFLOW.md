@@ -44,7 +44,7 @@ Student sees:
 
 What happens:
 - Language preference saved
-- All content generation will be in selected language
+- Generated text, answers and slides are in the selected language (videos come only from the studio and are narrated in all five languages; the interface is English)
 - Can switch between languages easily
 
 Key Feature: Not just translation—content generation is language-aware
@@ -125,9 +125,9 @@ Follow-ups and history:
 - Conversations are saved so the student can return to them, and can delete any of them
 - A chat started inside a class is shared with that class's teacher by default (read-only, with the student's name; P27). The student can switch a chat to private at any time, and private chats are never visible to teachers
 
-If the question is outside the loaded curriculum:
-- The system says so and suggests nearby topics instead of guessing
-- The student can choose "Answer anyway from general knowledge", which is flagged as not grounded
+If the textbook has nothing on the question:
+- A school science or mathematics question gets a short general answer that says it is not from the textbook (`grounded: false`)
+- Any other question is declined, and nearby topics are suggested
 
 What's Special:
 - Not a generic ChatGPT response

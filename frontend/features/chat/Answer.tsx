@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Glyph } from "@/components/brand/Glyph";
-import { Button } from "@/components/ui/Button";
 import { Markdown } from "@/components/ui/Markdown";
 import { Sources } from "@/features/textbook/Sources";
 import type { Schemas } from "@/lib/api/client";
@@ -20,16 +19,16 @@ export const conceptName = (id: string) => {
  * One of Mira's replies. The sources sit apart from the answer, so they are seen and can be checked. Passage text never
  * reaches the browser; a source is a chapter and its pages.
  */
-export function Answer({ material, onAskAnyway, conceptHref }: {
-  material: Material; onAskAnyway?: () => void; conceptHref?: (id: string) => string;
+export function Answer({ material, conceptHref }: {
+  material: Material; conceptHref?: (id: string) => string;
 }) {
   const body = material.body as AnswerBody;
   if (body.declined) {
     return (
       <div className="bubble bubble--mira bubble--declined">
         <p className="bubble__who">Mira <span className="tag">AI tutor</span></p>
-        <p className="bubble__title">Your textbook doesn&apos;t cover this</p>
-        <p>I answer only from your science textbook, so I won&apos;t guess.</p>
+        <p className="bubble__title">I can&apos;t help with this one</p>
+        <p>I answer school science and maths questions.</p>
         {body.suggested_concept_ids.length > 0 && (
           <div className="stack">
             <span className="meta">These are close to it in your textbook</span>
@@ -42,7 +41,6 @@ export function Answer({ material, onAskAnyway, conceptHref }: {
             </ul>
           </div>
         )}
-        {onAskAnyway && <Button small onClick={onAskAnyway}>Answer from general knowledge</Button>}
       </div>
     );
   }
@@ -57,7 +55,7 @@ export function Answer({ material, onAskAnyway, conceptHref }: {
       {cited ? (
         <Sources citations={material.citations} />
       ) : (
-        <p className="sources sources--none"><Glyph name="info" /> Not from your textbook. Mira answered from general knowledge.</p>
+        <p className="sources sources--none"><Glyph name="info" /> Not from your textbook: no page is cited for this answer.</p>
       )}
     </div>
   );

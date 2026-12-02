@@ -44,6 +44,37 @@ services:
     restart: unless-stopped
     expose: ["8002"]
 
+  speech-service:
+    build: ./speech-service
+    image: mosaic-speech-service:local
+    # Narration for videos in Hindi, Kannada, Telugu and Tamil. Only the content engine talks to it, so it is never published.
+    environment:
+      HF_TOKEN:  # downloads the gated model (3.6 GB, once); the account must have accepted its terms
+    volumes:
+      - speech-models:/models
+    # The model (2.4 GB in half precision) sits on the graphics card only while a video is being narrated.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8003/api/v1/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    tmpfs:
+      - /tmp
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 6g
+    restart: unless-stopped
+    expose: ["8003"]
+
   neo4j:
     image: neo4j:5.26.34-community
     # The curriculum graph. Only the AI service talks to it, so it is never published.
@@ -68,6 +99,12 @@ services:
     volumes:
       - chroma-data:/data
     mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
     restart: unless-stopped
     expose: ["8000"]
 
@@ -150,12 +187,15 @@ services:
       EXPORT_DIR: /app/exports
       STORAGE_PATH: /storage
       LECTURE_DIR: /app/lectures
+      JOB_DIR: /app/jobs
       TRANSCRIPTION_SERVICE_URL: http://transcription-service:8002
+      SPEECH_SERVICE_URL: http://speech-service:8003
     volumes:
       # Finished videos are kept here on your machine. The z flag lets SELinux hosts (Fedora, RHEL) write to it.
       - ./exports:/app/exports:z
       - lecture-audio:/storage
       - lecture-records:/app/lectures
+      - engine-jobs:/app/jobs
     tmpfs:
       - /app/data:size=2g,uid=1000,gid=1000
       # exec: the voice engine unpacks a shared library into /tmp and loads it from there.
@@ -198,8 +238,10 @@ volumes:
   material-files:
   lecture-audio:
   lecture-records:
+  engine-jobs:
   transcription-models:
   transcription-model-cache:
+  speech-models:
   neo4j-data:
   chroma-data:
   embedding-models:

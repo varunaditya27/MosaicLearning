@@ -46,7 +46,7 @@ A new character must draw something for every mood. It may use any technique (SV
 
 Narrated videos have Mira standing in a strip on the right of the frame for the whole video. The scene camera is zoomed out about 8% to make the strip, so lesson pictures are drawn that much smaller, and the scene's own camera zoom is switched off while Mira is there so she can never cover the lesson.
 
-Its mouth follows the narration. The speech model gives the start time of each word, and `presenter/timeline.py` turns those into a mouth shape per word. It is an approximation of lip-sync, not phoneme-accurate, and it works for English only because the narration voice is English only. When a part of the picture is revealed she nods and points toward it.
+Its mouth follows the narration. The English voice (Kokoro) gives the start time of each word, and `presenter/timeline.py` turns those into a mouth shape per word. The Hindi, Kannada, Telugu and Tamil voice gives no word times, so her mouth moves on word times estimated from the length of the audio. Either way it is an approximation of lip-sync, not phoneme-accurate. When a part of the picture is revealed she nods and points toward it.
 
 The silent animation has no presenter. A job that asks for both the animation and the narrated video renders the scenes twice, once with Mira and once without, so the animation stays plain. Set `PRESENTER_ENABLED=false` in the engine's environment to leave Mira out of videos.
 

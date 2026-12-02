@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     data_dir: Path = ROOT / "data"
     storage_path: Path | None = None
     lecture_dir: Path | None = None
+    job_dir: Path | None = None
     transcription_service_url: str = "http://127.0.0.1:8002"
     # Finished videos are copied here and kept until you delete them (jobs themselves expire after job_ttl_hours).
     export_dir: Path = ROOT / "exports"
@@ -44,6 +45,8 @@ class Settings(BaseSettings):
     kokoro_voices_path: Path = ROOT / "models" / "voices-v1.0.bin"
     kokoro_voice: str = "af_heart"
     kokoro_speed: float = 1.0
+    # Narration in Hindi, Kannada, Telugu and Tamil comes from the speech service. Unset, those narrated videos are refused.
+    speech_service_url: str | None = None
 
     max_concurrent_jobs: int = 2
     job_ttl_hours: float = 24

@@ -84,6 +84,7 @@ export interface Health {
   llm_provider: string;
   ffmpeg: boolean;
   kokoro_files: boolean;
+  speech_service: boolean;
   max_transcript_chars: number;
 }
 
