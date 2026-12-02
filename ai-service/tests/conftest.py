@@ -23,6 +23,7 @@ class FakeLLM:
         self.scores, self.answerable, self.calls = scores or GOOD, answerable, []
         # What the question is rewritten to when the first search finds nothing; by default something off-topic.
         self.rewrite, self.rewrite_error, self.rewrite_delay = "Something about cricket.", None, 0.0
+        self.in_scope, self.used_passages = True, ["fixture-chunk-1"]
 
     async def json(self, system, prompt, shape, temperature=0.3):
         self.calls.append(shape.__name__)
@@ -35,9 +36,9 @@ class FakeLLM:
             # `answerable` may be a list: one value per answer written, to script "not answerable, then answerable".
             answerable = self.answerable.pop(0) if isinstance(self.answerable, list) else self.answerable
             return Draft(answerable=answerable, answer_md="Leaves are green because of **chlorophyll**.",
-                         used_passages=["fixture-chunk-1"])
+                         used_passages=self.used_passages)
         if shape is Plain:
-            return Plain(answer_md="A general answer. This is not from your textbook.")
+            return Plain(in_scope=self.in_scope, answer_md="A general answer. This is not from your textbook.")
         if shape is TextBody:
             return TextBody(title="Photosynthesis", sections=[{"heading": "What it is", "body_md": "Plants make **food**."}])
         if shape is QuizDraft:
