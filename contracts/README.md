@@ -12,8 +12,8 @@ The contract is the ground truth for every interaction between units. Prose docs
 Status: drafts of all three OpenAPI specs, the five shared schemas and the retrieval interface exist
 (`1.0.0-draft`), plus fixtures for every endpoint family. They validate (OpenAPI 3.1 validator, JSON Schema 2020-12,
 fixtures against their schemas), and the project owner has accepted every decision and proposal in
-`DECISIONS.md`. They are not yet reviewed by each member or frozen. Phase 0 ends when every consumer has
-reviewed them and `contracts-v1.0.0` is tagged. Coverage gaps are listed in [`fixtures/README.md`](fixtures/README.md).
+`DECISIONS.md`. They were never formally frozen: no `contracts-v1.0.0` tag exists. They are the working specification, and the code is
+built and tested against them. Coverage gaps are listed in [`fixtures/README.md`](fixtures/README.md).
 
 ## Layout
 

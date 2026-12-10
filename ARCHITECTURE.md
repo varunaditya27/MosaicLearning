@@ -228,6 +228,8 @@ See `docs/TRANSCRIPTION-SERVICE.md` for complete details.
 
 ## 5. Development Sequence
 
+This is the plan the project started with. All units are now built and run together; what is still open is in [`docs/KNOWN-LIMITS.md`](docs/KNOWN-LIMITS.md).
+
 ### Phase 0: Contract
 Gate for everything else
 

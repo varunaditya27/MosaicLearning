@@ -1,0 +1,25 @@
+Class 7 - Maths: Integers on a number line
+
+Teacher: Good morning, everyone. It is very cold in Shimla today, minus 3 degrees. Who can tell me what minus 3 means?
+
+Student 1: Three degrees below zero?
+
+Teacher: Exactly. Numbers below zero are negative numbers. Together with zero and the positive numbers, they are called integers. Imagine a number line. Zero is in the middle. Positive numbers go to the right: 1, 2, 3. Negative numbers go to the left: minus 1, minus 2, minus 3. The further right a number is, the bigger it is. So 2 is bigger than minus 5.
+
+Student 2: Is minus 1 bigger than minus 4?
+
+Teacher: Yes, minus 1 is to the right of minus 4, so it is bigger.
+
+Now adding integers. To add a positive number, we move right on the number line. To add a negative number, we move left. Start at minus 3 and add 5. We move five steps right and land on 2. So minus 3 plus 5 equals 2.
+
+Subtracting is moving the other way. Start at 2 and subtract 5. We move five steps left and land on minus 3. So 2 minus 5 equals minus 3.
+
+If both numbers are negative, we add their sizes and keep the minus sign. Minus 4 minus 2 equals minus 6. Here is a trick for different signs: subtract the smaller size from the bigger size and keep the sign of the bigger one. So minus 7 plus 3 equals minus 4, because 7 is bigger than 3 and 7 was negative.
+
+Here is a real example. A diver is 8 metres below the sea surface, which is minus 8. She swims up 5 metres. Minus 8 plus 5 equals minus 3. She is now 3 metres below the surface.
+
+Every integer has an opposite on the other side of zero. The opposite of 4 is minus 4. When we add an integer to its opposite, we always get zero. The distance of a number from zero, ignoring its sign, is called its absolute value, so minus 6 and 6 are both 6 steps away from zero.
+
+Integers are used in many places: temperatures below zero, a lift that goes down to a basement floor, and the balance of a bank account that has gone into debt.
+
+For homework, mark minus 6, 0 and 4 on a number line. Then work out minus 9 plus 4, 3 minus 7 and minus 5 minus 2. Tomorrow we will measure the temperature in the school garden at different times of day.

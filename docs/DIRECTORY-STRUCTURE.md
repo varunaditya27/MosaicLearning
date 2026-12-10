@@ -40,10 +40,11 @@ The layout is derived from `docs/TEAM-SPLIT.md` (ownership) and the decisions in
 | `.env.example` | the variables Compose reads from the root (the Hugging Face token, the web app port, the development database), no secrets; Member A. The content engine and the AI service keep their own `.env.example` beside them |
 | `.gitignore` | files git ignores |
 | `LICENSE` | the MIT licence |
+| `CONTRIBUTING.md` | how to propose a change |
+| `SECURITY.md` | how to report a vulnerability |
 | `assets/brand/` | the brand banner, mark and footer |
 | `exports/` | videos and PDFs the content engine saves; created at runtime and git-ignored |
 | `tools/` | `backup.sh`, which saves the database and the uploaded files |
-| `samples.txt` | a sample lecture transcript for trying the studio |
 | `content-engine/` | the content engine (the studio's material and videos, lecture audio and transcripts); the group owns it; see its README |
 | `speech-service/` | narration in Hindi, Kannada, Telugu and Tamil; the group owns it; Section 6b |
 | `contracts/` | API contracts. Member A owns; see contracts/README.md |
@@ -75,10 +76,12 @@ Root-level rules:
 | `docs/TEACHER-ASSISTED-WORKFLOW.md` | shared |
 | `docs/SELF-LEARNING-WORKFLOW.md` | shared |
 | `docs/ASR-BENCHMARK.md` | Member D, created with the Phase 1 benchmark (not created yet) |
+| `docs/samples/` | invented lectures, one file per lecture, to paste into the studio; `README.md` lists them |
+| `docs/RUNNING.md` | running the stack from a fresh clone, with the textbooks and the curriculum load |
 | `docs/KNOWN-LIMITS.md` | what does not work yet or works only partly |
 | `docs/DEV-CREDENTIALS.md` | the fixed development passwords, the demo school and how to run the backend |
 | `docs/DESIGN-SYSTEM.md`, `docs/COMPANION.md` | the web app's design system and the mascot |
-| `docs/glossary.md` | every term used in the docs, in plain words |
+| `docs/GLOSSARY.md` | every term used in the docs, in plain words |
 | `docs/diagrams/` | the diagrams, as SVG |
 | `contracts/{README.md, DECISIONS.md, CHANGELOG.md}` | the conventions, every decision with its reason, and the change log |
 | `contracts/openapi/` | backend.yaml, ai-service.yaml, transcription.yaml |
@@ -290,7 +293,7 @@ Imports point one way: `api` and routes call `services` and the pipeline, which 
 | `data/graph/seeds/` | the hand-written curriculum (`grade6.py` to `grade10.py`) and the graph built from it (`ncert-science.json`) |
 | `data/ingestion/` | offline jobs: `build_seed.py` (checks and builds the graph file), `load.py` (PDF text, chunks, embeddings, Neo4j and ChromaDB) |
 | `data/eval/` | the retrieval test set and the script that measures it |
-| `data/raw/` | the textbook PDFs. Not committed (large) |
+| `data/raw/` | the textbook PDFs, one folder per class (`class6-science/chapter-01.pdf` and so on). Not committed (rights unresolved); see `docs/RUNNING.md` |
 | `data/processed/` | reserved for derived files. Not committed |
 
 - `raw/` and `processed/` are listed in `.gitignore`. The stores themselves live in Docker volumes and are rebuilt by

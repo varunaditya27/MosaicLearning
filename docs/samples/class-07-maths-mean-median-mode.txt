@@ -1,0 +1,25 @@
+Class 7 - Maths: Mean, median and mode
+
+Teacher: Good morning, everyone. Five friends scored marks in a quiz: 4, 6, 6, 8 and 11. A newspaper wants to report one number for the whole group. Which number should it choose? Today we learn three answers.
+
+The first is the mean, the usual average. Add all the values and divide by how many there are. 4 plus 6 plus 6 plus 8 plus 11 is 35. Divide by 5. The mean is 7.
+
+The second is the median, the middle value when the numbers are in order. Our numbers are already in order: 4, 6, 6, 8, 11. The middle one is the third, which is 6. So the median is 6.
+
+Student 1: What if there are two middle numbers?
+
+Teacher: Then you take the mean of the two. For 2, 4, 6, 10, the middle numbers are 4 and 6, so the median is 5.
+
+The third is the mode, the value that appears most often. In our data, 6 appears twice and every other value once. So the mode is 6.
+
+There is also the range, which tells us how spread out the data is. It is the biggest value minus the smallest value: 11 minus 4 equals 7.
+
+Notice the 11. It pulls the mean up to 7, but the median stays at 6. So when one value is very different from the rest, the median can describe the group better.
+
+Now let us draw a bar graph. Put the friends' names on the bottom, and the marks on the side. Each friend gets one bar, and its height is the score. At a glance you can see who scored highest.
+
+Before choosing a number, ask what the data will be used for. A shoe shop owner cares about the mode, because the most common shoe size is the one to stock most of. A teacher comparing the results of two classes may prefer the mean.
+
+When you collect data by asking people, write a tally mark for each answer, and draw the fifth mark across the four before it. Groups of five are quick to count. Then turn the totals into a table before drawing your bar graph.
+
+For homework, find the mean, median, mode and range of 3, 5, 5, 7, 10. Then draw a bar graph of the number of books you read in each of the last four weeks. Tomorrow we will collect the class's shoe sizes and find the mode.

@@ -53,6 +53,8 @@ What does not work yet, or works only partly, as of 2026-12-02. Fixed items are 
 - The cell picture labels its seven parts in the video's language. The Hindi, Kannada, Telugu and Tamil names were
   written by the developer and no native speaker has checked them; where the school term was not known they are
   transliterations (Kannada chloroplast, Tamil cytoplasm and vacuole).
+- The particle picture (solid, liquid, gas) prints the state names in English whatever the video's language. The notes
+  under them follow the language (`content-engine/app/render/scenes/physics.py`).
 - The speech service image is about 12.6 GB. The model download (3.6 GB) from inside Docker ran at about 0.6 MB/s on the
   development machine; copying an existing Hugging Face cache into the `speech-models` volume avoided it
   (`speech-service/README.md`).

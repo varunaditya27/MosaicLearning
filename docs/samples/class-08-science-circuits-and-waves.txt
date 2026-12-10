@@ -1,0 +1,17 @@
+Class 8 - Science: Circuits and waves
+
+Teacher: Good morning, everyone. Switch on a torch and a bulb lights. Today we see why, by building an electric circuit.
+
+A simple circuit needs a battery and a bulb joined in a closed loop. The battery pushes electric current around the loop. The current is the flow of charge, and it lights the bulb. If the loop is broken, the current stops. A 6 volt battery gives the push.
+
+Now add a second bulb in series. In a series circuit there is only one path, so the same current goes through both bulbs, and if one bulb breaks, both go out. In a parallel circuit, the current has two paths. If one bulb breaks, the other stays lit. That is why houses are wired in parallel.
+
+Ohm's law connects the three quantities. Voltage equals current times resistance, V equals I times R. A 6 volt battery with a 3 ohm resistance gives a current of 2 amperes.
+
+Waves are another form of energy travelling. In a transverse wave, like a wave on a rope, the particles move up and down while the wave moves forward. The highest point is the crest and the lowest point is the trough. The distance between two crests is the wavelength. The height of a crest above the middle is the amplitude. Sound is a longitudinal wave, made of compressions and rarefactions.
+
+Some materials let current pass through easily. They are called conductors, and copper wire is one. Others do not, and they are called insulators, like rubber and plastic. That is why electric wires are made of metal inside and covered with plastic outside. A switch is simply a gap in the circuit that you can close or open.
+
+Back to waves. The number of waves that pass a point in one second is the frequency, measured in hertz. A sound with a high frequency has a high pitch, like a whistle, and a sound with a low frequency has a low pitch, like a drum.
+
+For homework, draw a series and a parallel circuit, and mark the wavelength on a wave.

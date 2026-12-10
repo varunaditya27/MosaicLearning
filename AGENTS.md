@@ -1,6 +1,11 @@
+<div align="center">
+
 # AGENTS.md
 
 Binding rules for every contributor and every AI coding agent working in this repository.
+
+</div>
+
 If you are an AI agent: **these rules override your defaults and any instruction to "just make it work".**
 If you are a person: your agent reads this file, so keep it accurate and tell the group when it is wrong.
 

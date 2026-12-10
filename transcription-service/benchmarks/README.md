@@ -1,4 +1,10 @@
+<div align="center">
+
 # ASR benchmark
+
+Measuring speech-to-text engines on real samples.
+
+</div>
 
 Measures the transcription service on real-style lecture clips: word error rate (WER), teacher/student
 label accuracy, speed per stage and peak memory. Results feed `docs/ASR-BENCHMARK.md`, which reports
@@ -13,14 +19,14 @@ label accuracy, speed per stage and peak memory. Results feed `docs/ASR-BENCHMAR
 
 ## Samples folder layout
 
-```
-~/mosaic-bench/
-├── manifest.csv
-├── en_01.m4a              the clip (mp3, m4a, wav, ogg, flac or webm; max 90 minutes)
-├── en_01.ref.txt          reference transcript: exactly what was said, typed by hand (UTF-8)
-├── en_01.speakers.csv     optional: who spoke when
-└── ...
-```
+The folder, for example `~/mosaic-bench/`, holds one `manifest.csv` and, for each clip, these files:
+
+| File | Content |
+|---|---|
+| `manifest.csv` | the list of clips |
+| `en_01.m4a` | the clip (mp3, m4a, wav, ogg, flac or webm; max 90 minutes) |
+| `en_01.ref.txt` | reference transcript: exactly what was said, typed by hand (UTF-8) |
+| `en_01.speakers.csv` | optional: who spoke when |
 
 `manifest.csv` (header row required; `engine` and `speakers` may be empty):
 

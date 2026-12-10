@@ -1,0 +1,37 @@
+Class 5 - Maths: Fractions
+
+Teacher: Good morning, everyone. I have one pizza and four hungry friends. If we share it equally, how much does each friend get?
+
+Student 1: One quarter?
+
+Teacher: Exactly. One quarter, which we write as 1/4. That is a fraction. A fraction describes a part of a whole thing that has been divided into equal parts.
+
+Every fraction has two numbers. The bottom number is called the denominator. It tells us how many equal parts the whole is cut into. The top number is called the numerator. It tells us how many of those parts we are talking about. So in 3/4, the denominator is 4, because the whole is cut into four equal parts, and the numerator is 3, because we take three of them.
+
+Student 2: Does the cutting have to be equal?
+
+Teacher: Yes, that is very important. If the pieces are not equal, it is not a fraction of the whole in the way we mean.
+
+Now let me show you something surprising. Take one half of a chocolate bar, written 1/2. Cut each half into two. Now the bar has four pieces, and your share is two of them, which is 2/4. Cut again, and it is 4/8. These fractions look different, but they are the same amount. We call them equivalent fractions. To make an equivalent fraction, multiply or divide the numerator and the denominator by the same number. For example, 1/2 times 2 over 2 gives 2/4.
+
+Student 3: Can we go backwards?
+
+Teacher: Yes. If we divide the top and the bottom by the same number, we simplify the fraction. For example, 4/8 divided by 4 over 4 gives 1/2. A fraction is in its simplest form when no number except 1 divides both the numerator and the denominator.
+
+Next, adding fractions. When the denominators are the same, it is easy. We just add the numerators and keep the denominator. So 2/8 plus 3/8 equals 5/8.
+
+When the denominators are different, we first make them the same. Let us add 1/2 and 1/4. We change 1/2 into 2/4. Now we add: 2/4 plus 1/4 equals 3/4.
+
+One more useful skill: finding a fraction of a number. To find 3/4 of 12, divide 12 by the denominator 4, which gives 3. Then multiply by the numerator 3, which gives 9. So 3/4 of 12 is 9.
+
+To summarise: the denominator says how many equal parts, the numerator says how many we take, equivalent fractions have the same value, and we add fractions only after the denominators match.
+
+Fractions can also be compared. When the denominators are the same, the bigger numerator means the bigger fraction: 5/8 is bigger than 3/8. When the numerators are the same, the bigger denominator means smaller pieces: 1/3 is bigger than 1/4, because a pizza shared among three friends gives each of them more than a pizza shared among four.
+
+Student 1: Is 2/3 bigger than 3/5?
+
+Teacher: Make the denominators the same first. 2/3 is the same as 10/15, and 3/5 is the same as 9/15. Ten fifteenths is more than nine fifteenths, so 2/3 is bigger.
+
+Fractions also have a place on the number line, between the whole numbers. The fraction 1/2 sits exactly halfway between 0 and 1.
+
+For homework, simplify 6/8 and 10/15. Add 1/3 and 1/6. Then find 2/5 of 20. Tomorrow we will fold paper strips to see equivalent fractions with our own hands.

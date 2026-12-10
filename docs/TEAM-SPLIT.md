@@ -31,7 +31,7 @@ Five members, contracts first, and no blocking by design.
 | AI Agents | Member B (Aniket) | `ai-service/app/generate/`, `ai-service/app/agents/`, `ai-service/app/prompts/`, `ai-service/app/llm/` | 8001 |
 | Data + RAG | Member C (Varun) | `ai-service/app/retrieval/`, `ai-service/app/curriculum/`, `data/` | 8001 (same service as B) |
 | Transcription | Member D (Anushka) | `transcription-service/` | 8002 |
-| Frontend | Member E (Vishruth) | `frontend/` | 3000 |
+| Frontend | Member E (Vishruth) | `frontend/` | 3000 (published as 3100) |
 
 Roster and GitHub IDs:
 
@@ -187,6 +187,8 @@ Two independent engines, chosen by the teacher via a toggle in the UI
 - The first deliverable is a benchmark report in `docs/`, not production code.
 
 ## 7. Phases (no cross-unit blocking)
+
+This was the starting plan. All five units are now built and run together; what remains is in [`KNOWN-LIMITS.md`](KNOWN-LIMITS.md).
 
 A phase ends when its exit criteria are met, not on a date. Each member's work in any phase depends
 only on the frozen contract and fixtures, never on another member's unfinished code.

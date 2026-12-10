@@ -1,0 +1,27 @@
+Class 8 - Maths: The Pythagoras theorem
+
+Teacher: Good morning, everyone. A ladder 5 metres long leans against a wall. Its foot is 3 metres from the wall. How high up the wall does it reach? Today's idea will solve this without climbing anything.
+
+The ladder, the wall and the ground make a right-angled triangle. A right-angled triangle has one angle of exactly 90 degrees. The longest side, opposite the right angle, is called the hypotenuse. The other two sides are the legs.
+
+The Pythagoras theorem says: in a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides. If the legs are a and b and the hypotenuse is c, then a squared plus b squared equals c squared.
+
+Student 1: What does squared mean?
+
+Teacher: A number multiplied by itself. 3 squared is 3 times 3, which is 9.
+
+Let us check with a triangle whose sides are 3, 4 and 5. 3 squared is 9. 4 squared is 16. Add them: 25. And 5 squared is 25. It works.
+
+Now the ladder. The hypotenuse is 5 and one leg is 3. We want the other leg, call it h. So 3 squared plus h squared equals 5 squared. That is 9 plus h squared equals 25. Subtract 9 from both sides: h squared equals 16. The number that multiplied by itself gives 16 is 4. So the ladder reaches 4 metres up the wall.
+
+Student 2: Does it work for any triangle?
+
+Teacher: Only right-angled triangles. Other well-known sets of sides are 5, 12, 13 and 6, 8, 10. A good test: if the sides of a triangle satisfy a squared plus b squared equals c squared, then it must be right-angled.
+
+The theorem is useful for finding diagonals too. A rectangular field is 12 metres long and 5 metres wide. The diagonal is the hypotenuse of a right-angled triangle whose legs are 12 and 5. 12 squared is 144 and 5 squared is 25. Together they make 169, and 13 times 13 is 169, so the diagonal is 13 metres.
+
+Student 3: So walking across is shorter than walking round the edge?
+
+Teacher: Yes. Round the edge you walk 12 plus 5, which is 17 metres. Across the field you walk only 13 metres, so you save 4 metres.
+
+For homework, find the hypotenuse of a right triangle with legs 6 and 8. Then check whether 7, 24 and 25 make a right-angled triangle. Tomorrow we will make a 3, 4, 5 triangle with string and test the corner of our classroom.

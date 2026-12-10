@@ -220,7 +220,7 @@ uvicorn app.main:app --reload --port 8000
 ### Docker
 ```bash
 docker-compose up backend
-# Runs on http://localhost:8000 (the only service compose publishes besides the frontend)
+# Not published to the host: the web app reaches it through its proxy at http://localhost:3100/api
 ```
 
 ## Database Schema
@@ -366,7 +366,7 @@ Phase 3
 
 ## API Reference
 
-Interactive docs: http://localhost:8000/docs (Swagger)
+Interactive docs (Swagger) at `/docs` when you run the backend directly with `uvicorn`, as in the commands above. In Docker the backend is not published
 
 System context: See `ARCHITECTURE.md`
 

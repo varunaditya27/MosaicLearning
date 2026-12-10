@@ -1,0 +1,15 @@
+Class 7 - Science: Cells and heredity
+
+Teacher: Good morning, everyone. Every living thing is made of cells. Today we look at an animal cell and a plant cell.
+
+An animal cell is surrounded by a thin cell membrane, which controls what enters and leaves. Inside is the cytoplasm, a jelly-like fluid where the work happens. The nucleus is the control centre. It holds the instructions for the cell. The mitochondria are the powerhouses. They release energy from food.
+
+A plant cell has all of these, and three more things. It has a stiff cell wall outside the membrane, which gives the plant its shape. It has chloroplasts, green parts that make food using sunlight. And it has a large vacuole filled with water that keeps the cell firm.
+
+Now genes. Mendel studied pea plants. Tallness is controlled by a gene with two forms, called alleles. The capital T allele for tall is dominant, and the small t allele for short is recessive. If we cross two plants that are both Tt, each parent gives one allele. The offspring can be TT, Tt, Tt or tt. Three of the four are tall, and only tt is short. So the ratio is three tall to one short.
+
+We can write the cross in a box. Put one parent's alleles across the top, T and t. Put the other parent's alleles down the side, T and t. Fill each box with the pair that meets there: TT, Tt, Tt and tt.
+
+The allele pair is called the genotype. How the plant looks, tall or short, is called the phenotype. Plants with TT and Tt have different genotypes but the same phenotype, because T is dominant over t.
+
+For homework, draw a plant cell and label five parts. Then cross Tt with tt and write the offspring.

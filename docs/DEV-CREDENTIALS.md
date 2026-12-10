@@ -83,8 +83,7 @@ explanation waiting for review. The second topic shows the other states a person
   second topic waits for review.
 - 79 quiz tries by the students of the classes a quiz is shared with, with different scores, several tries each and typed answers.
 
-Slide decks have no PDF (the seed does not call the generation service), and there are no student chats or recordings,
-because those are not in the backend database yet.
+Slide decks have no PDF (the seed does not call the generation service), and the seed creates no student chats or recordings.
 
 Create all of it with the stack running: `docker compose exec backend python -m app.seed_demo`. It does nothing if the
 school is already there, and it builds on the small seed in `app/seed.py` (Ms. Rao, Asha and class 7A), which the tests use.

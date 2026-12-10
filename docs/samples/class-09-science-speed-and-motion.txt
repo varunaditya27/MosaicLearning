@@ -1,0 +1,21 @@
+Class 9 - Science: Speed and motion
+
+Teacher: Good morning, everyone. A bus travels 120 kilometres in 2 hours. How fast is it going, on average?
+
+Student 1: 60 kilometres per hour?
+
+Teacher: Correct. Speed tells us how much distance an object covers in one unit of time. The formula is speed equals distance divided by time. Here, 120 divided by 2 is 60 kilometres per hour.
+
+The same formula can be turned around. Distance equals speed times time. If the bus keeps going at 60 kilometres per hour for 3 hours, it covers 180 kilometres. And time equals distance divided by speed. To cover 90 kilometres at 60 kilometres per hour takes 90 divided by 60, which is 1.5 hours.
+
+Student 2: What are the units?
+
+Teacher: Speed is measured in metres per second in science, or kilometres per hour in daily life. To change from kilometres per hour to metres per second, multiply by 5 and divide by 18. So 36 kilometres per hour is 10 metres per second.
+
+Now let us read a distance-time graph. Time goes along the bottom and distance goes up the side. A runner starts at 0 metres. After 2 seconds she is at 10 metres, after 4 seconds at 20, and after 6 seconds at 30. The points form a straight sloping line. A straight line means constant speed, here 5 metres per second. The steeper the line, the faster the motion. Now suppose she stops at 30 metres and rests for 4 seconds. The graph becomes a flat horizontal line, because the distance is not changing, so the speed is zero.
+
+A car travels 60 kilometres in the first hour and 40 kilometres in the next hour. What is its average speed? We do not average 60 and 40 by guessing. We take the total distance, 100 kilometres, and divide it by the total time, 2 hours. The average speed is 50 kilometres per hour.
+
+Speed tells us only how fast something moves. Velocity tells us how fast and in which direction. A car going round a circular track at a steady 40 kilometres per hour has a constant speed, but its direction keeps changing, so its velocity is changing.
+
+For homework, a cyclist covers 45 kilometres in 3 hours. Find her speed, and the distance she covers in 5 hours at the same speed. Then draw a distance-time graph for the runner we discussed. Tomorrow we will time our friends running 50 metres and calculate their speeds.
